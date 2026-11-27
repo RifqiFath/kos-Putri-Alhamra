@@ -205,19 +205,10 @@ export const DaftarTiketKerusakan = ({
             type="button"
             onClick={muatData}
             title="Muat Ulang Data"
-            className="p-2.5 rounded-xl border border-garis bg-permukaan hover:bg-latar text-cokelat-tua transition-colors"
+            className="p-2.5 rounded-xl border border-garis bg-permukaan hover:bg-latar text-cokelat-tua transition-colors cursor-pointer"
             aria-label="Segarkan data tiket"
           >
             <RefreshCw className={`w-4 h-4 ${sedangMemuat ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            type="button"
-            onClick={tanganiResetData}
-            title="Reset ke Sampel Awal"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-garis bg-permukaan hover:bg-latar text-xs font-semibold text-terakota transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Reset Sampel</span>
           </button>
         </div>
       </div>
@@ -321,11 +312,17 @@ export const DaftarTiketKerusakan = ({
           <SkeletonLoader varian="kartu" />
         </div>
       ) : tiketTerfilter.length === 0 ? (
-        <div className="kartu-bento p-12 text-center space-y-3 bg-latar/40 border-dashed border-garis">
-          <AlertCircle className="w-10 h-10 text-gray-400 mx-auto" />
-          <h3 className="font-bold text-sm text-cokelat-tua">Tidak ada tiket yang cocok</h3>
-          <p className="text-xs text-cokelat-tua/60 max-w-sm mx-auto">
-            Coba ubah kata kunci pencarian atau sesuaikan opsi filter status/kategori di atas.
+        <div className="rounded-2xl border border-dashed border-garis p-12 text-center space-y-2 bg-permukaan">
+          <AlertCircle className="w-8 h-8 text-cokelat-tua/35 mx-auto" />
+          <h3 className="font-bold text-sm text-cokelat-tua">
+            {daftarTiket.length === 0
+              ? 'Belum ada laporan kerusakan'
+              : 'Tidak ada laporan yang cocok'}
+          </h3>
+          <p className="text-xs text-cokelat-tua/65 max-w-sm mx-auto leading-relaxed">
+            {daftarTiket.length === 0
+              ? 'Jika ada fasilitas kamar atau area bersama yang bermasalah, silakan buat laporan baru.'
+              : 'Coba ubah kata kunci pencarian atau sesuaikan filter status dan kategori.'}
           </p>
         </div>
       ) : (

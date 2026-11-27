@@ -353,48 +353,60 @@ export const RiwayatTagihan = () => {
                 )}
               </div>
             ) : (
-              <div className="kartu-bento p-8 text-center text-xs text-cokelat-tua/60">
-                Tidak ada tagihan aktif untuk akun ini.
+              <div className="rounded-2xl bg-permukaan border border-dashed border-garis p-10 text-center space-y-2">
+                <CreditCard className="w-8 h-8 text-cokelat-tua/35 mx-auto" />
+                <h3 className="text-sm font-bold text-cokelat-tua">
+                  Belum ada tagihan berjalan
+                </h3>
+                <p className="text-xs text-cokelat-tua/65 max-w-sm mx-auto leading-relaxed">
+                  Tagihan sewa bulanan akan muncul di sini saat diterbitkan oleh pengelola kos setiap tanggal 1.
+                </p>
               </div>
             )}
 
             {/* Riwayat Tagihan Semua Periode */}
-            <div className="kartu-bento p-6 space-y-4">
-              <h3 className="font-bold text-sm text-marun pb-2 border-b border-garis">
-                Daftar Riwayat Tagihan Sewa
+            <div className="rounded-2xl bg-permukaan border border-garis p-6 space-y-4">
+              <h3 className="font-bold text-sm text-marun pb-3 border-b border-garis">
+                Riwayat Tagihan Sewa
               </h3>
-              <div className="space-y-3">
-                {daftarTagihan.map((t) => (
-                  <div
-                    key={t.id}
-                    className="p-3.5 rounded-xl bg-latar border border-garis flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-cokelat-tua">{t.periode_bulan}</span>
-                        <LencanaStatusTagihan status={t.status} />
+              {daftarTagihan.length === 0 ? (
+                <p className="text-xs text-cokelat-tua/60 py-6 text-center">
+                  Belum ada riwayat tagihan tercatat.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {daftarTagihan.map((t) => (
+                    <div
+                      key={t.id}
+                      className="p-3.5 rounded-xl bg-latar border border-garis flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-cokelat-tua">{t.periode_bulan}</span>
+                          <LencanaStatusTagihan status={t.status} />
+                        </div>
+                        <p className="text-[11px] text-cokelat-tua/70 mt-0.5">
+                          Jatuh tempo: {t.jatuh_tempo} &middot; Kamar {t.nomor_kamar}
+                        </p>
                       </div>
-                      <p className="text-[11px] text-cokelat-tua/70 mt-0.5">
-                        Jatuh tempo: {t.jatuh_tempo} • Kamar {t.nomor_kamar}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <span className="font-bold text-sm text-marun">
+                          {formatMataUang(t.nominal)}
+                        </span>
+                        {t.status === 'lunas' && (
+                          <button
+                            type="button"
+                            onClick={() => setKuitansiDipilih(t)}
+                            className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200 transition-colors cursor-pointer"
+                          >
+                            Kuitansi
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-bold text-sm text-marun">
-                        {formatMataUang(t.nominal)}
-                      </span>
-                      {t.status === 'lunas' && (
-                        <button
-                          type="button"
-                          onClick={() => setKuitansiDipilih(t)}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200 transition-colors"
-                        >
-                          Kuitansi
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

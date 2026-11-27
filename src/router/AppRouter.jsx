@@ -21,6 +21,8 @@ import RiwayatTagihan from '../pages/penghuni/RiwayatTagihan';
 // Halaman Dasbor Penjaga (Staff)
 import DasborPenjaga from '../pages/penjaga/DasborPenjaga';
 import DaftarPerbaikanFasilitas from '../pages/penjaga/DaftarPerbaikanFasilitas';
+import CatatPengeluaranPenjaga from '../pages/penjaga/CatatPengeluaranPenjaga';
+import DataKamarPenjaga from '../pages/penjaga/DataKamarPenjaga';
 
 // Halaman Dasbor Pemilik (Owner)
 import DasborPemilik from '../pages/pemilik/DasborPemilik';
@@ -65,7 +67,8 @@ export const AppRouter = () => {
       >
         <Route index element={<DasborPenjaga />} />
         <Route path="perbaikan" element={<DaftarPerbaikanFasilitas />} />
-        <Route path="lapor-kerusakan" element={<FormLaporKerusakan />} />
+        <Route path="pengeluaran" element={<CatatPengeluaranPenjaga />} />
+        <Route path="kamar" element={<DataKamarPenjaga />} />
       </Route>
 
       {/* Rute Terproteksi: Pemilik (Owner) */}

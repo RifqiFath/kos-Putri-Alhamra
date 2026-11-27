@@ -46,7 +46,8 @@ export const DashboardLayout = () => {
       return [
         { label: 'Dasbor Tugas', path: '/penjaga', ikon: LayoutDashboard },
         { label: 'Perbaikan Fasilitas', path: '/penjaga/perbaikan', ikon: Wrench },
-        { label: 'Catat Kerusakan Baru', path: '/penjaga/lapor-kerusakan', ikon: FileText },
+        { label: 'Catat Pengeluaran', path: '/penjaga/pengeluaran', ikon: Wallet },
+        { label: 'Data Kamar', path: '/penjaga/kamar', ikon: Home },
       ];
     }
     // Default: tenant
@@ -70,7 +71,7 @@ export const DashboardLayout = () => {
       {/* Sidebar Desktop */}
       <aside className="hidden md:flex flex-col w-72 bg-permukaan border-r border-garis shrink-0 min-h-screen p-6">
         {/* Brand */}
-        <Link to="/" className="flex items-center pb-6 border-b border-garis">
+        <Link to="/" className="flex items-center justify-center pb-6 border-b border-garis">
           <img
             src={logoAlhamra}
             alt="Kos Putri Alhamra"
@@ -78,23 +79,8 @@ export const DashboardLayout = () => {
           />
         </Link>
 
-        {/* Profil Mini */}
-        <div className="my-6 p-4 rounded-xl bg-latar border border-garis flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-kuning-mas/30 text-marun flex items-center justify-center font-bold">
-            <User className="w-5 h-5" />
-          </div>
-          <div className="overflow-hidden">
-            <p className="font-semibold text-sm truncate text-cokelat-tua">
-              {pengguna?.nama_lengkap || 'Pengguna Demo'}
-            </p>
-            <span className="inline-block text-[11px] px-2 py-0.5 rounded-full bg-marun text-permukaan font-medium mt-0.5">
-              {labelPeran}
-            </span>
-          </div>
-        </div>
-
         {/* Daftar Navigasi */}
-        <nav className="flex-1 space-y-1.5" aria-label="Menu Dasbor">
+        <nav className="flex-1 space-y-1.5 pt-6" aria-label="Menu Dasbor">
           {menuAktif.map((item) => {
             const Ikon = item.ikon;
             const aktif = lokasi.pathname === item.path;
@@ -116,18 +102,11 @@ export const DashboardLayout = () => {
         </nav>
 
         {/* Bawah Sidebar */}
-        <div className="pt-6 border-t border-garis space-y-2">
-          <Link
-            to="/"
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-cokelat-tua/70 hover:bg-latar hover:text-marun transition-colors"
-          >
-            <Home className="w-4 h-4 text-terakota" />
-            <span>Halaman Publik</span>
-          </Link>
+        <div className="pt-6 border-t border-garis">
           <button
             type="button"
             onClick={tanganiLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             <span>Keluar Akun</span>
@@ -157,10 +136,6 @@ export const DashboardLayout = () => {
       {/* Menu Mobile Dropdown */}
       {bukaSidebarMobile && (
         <div className="md:hidden bg-permukaan border-b border-garis p-4 space-y-2">
-          <div className="pb-3 mb-2 border-b border-garis">
-            <p className="font-semibold text-sm text-cokelat-tua">{pengguna?.nama_lengkap}</p>
-            <p className="text-xs text-terakota">{labelPeran}</p>
-          </div>
           {menuAktif.map((item) => {
             const Ikon = item.ikon;
             const aktif = lokasi.pathname === item.path;
@@ -178,18 +153,11 @@ export const DashboardLayout = () => {
               </Link>
             );
           })}
-          <div className="pt-3 border-t border-garis flex justify-between">
-            <Link
-              to="/"
-              onClick={() => setBukaSidebarMobile(false)}
-              className="text-xs text-cokelat-tua/80 hover:text-marun flex items-center gap-1.5"
-            >
-              <Home className="w-4 h-4" /> Beranda
-            </Link>
+          <div className="pt-3 border-t border-garis flex justify-end">
             <button
               type="button"
               onClick={tanganiLogout}
-              className="text-xs text-rose-700 font-semibold flex items-center gap-1.5"
+              className="text-xs text-rose-700 font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-4 h-4" /> Keluar
             </button>

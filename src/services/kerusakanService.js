@@ -1,21 +1,19 @@
-import dataAwal from '../data/test_data_kerusakan.json';
-
-const STORAGE_KEY = 'tiket_kerusakan_alhamra';
+const STORAGE_KEY = 'tiket_kerusakan_alhamra_clean';
 
 /**
- * Inisialisasi data tiket di penyimpanan lokal dari file test_data_kerusakan.json
+ * Inisialisasi data tiket di penyimpanan lokal (kosong secara default)
  */
 const inisialisasiPenyimpanan = () => {
   try {
     const dataTersimpan = localStorage.getItem(STORAGE_KEY);
     if (!dataTersimpan) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(dataAwal));
-      return dataAwal;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      return [];
     }
     return JSON.parse(dataTersimpan);
   } catch (error) {
     console.error('Gagal menginisialisasi tiket dari storage:', error);
-    return dataAwal;
+    return [];
   }
 };
 
@@ -247,11 +245,11 @@ export const perbaruiStatusTiket = async (id, statusBaru, pembaruanTambahan = {}
 };
 
 /**
- * Reset data tiket ke data dummy awal (untuk keperluan pengujian ulang)
+ * Mengosongkan data tiket di penyimpanan lokal
  */
 export const resetDataTiketKeAwal = () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(dataAwal));
-  return dataAwal;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+  return [];
 };
 
 export default {

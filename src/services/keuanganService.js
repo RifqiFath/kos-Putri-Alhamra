@@ -1,10 +1,10 @@
 import dataAwal from '../data/test_data_keuangan.json';
 
-const STORAGE_KEY_TAGIHAN = 'tagihan_sewa_alhamra';
-const STORAGE_KEY_TRANSAKSI = 'transaksi_kas_alhamra';
+const STORAGE_KEY_TAGIHAN = 'tagihan_sewa_alhamra_clean';
+const STORAGE_KEY_TRANSAKSI = 'transaksi_kas_alhamra_clean';
 
 /**
- * Inisialisasi penyimpanan lokal untuk data keuangan
+ * Inisialisasi penyimpanan lokal untuk data keuangan (kosong secara default)
  */
 const inisialisasiPenyimpanan = () => {
   try {
@@ -12,12 +12,12 @@ const inisialisasiPenyimpanan = () => {
     let transaksi = localStorage.getItem(STORAGE_KEY_TRANSAKSI);
 
     if (!tagihan) {
-      localStorage.setItem(STORAGE_KEY_TAGIHAN, JSON.stringify(dataAwal.tagihan_sewa));
-      tagihan = JSON.stringify(dataAwal.tagihan_sewa);
+      localStorage.setItem(STORAGE_KEY_TAGIHAN, JSON.stringify([]));
+      tagihan = '[]';
     }
     if (!transaksi) {
-      localStorage.setItem(STORAGE_KEY_TRANSAKSI, JSON.stringify(dataAwal.transaksi_kas));
-      transaksi = JSON.stringify(dataAwal.transaksi_kas);
+      localStorage.setItem(STORAGE_KEY_TRANSAKSI, JSON.stringify([]));
+      transaksi = '[]';
     }
 
     return {
@@ -27,8 +27,8 @@ const inisialisasiPenyimpanan = () => {
   } catch (error) {
     console.error('Gagal memuat data keuangan dari localStorage:', error);
     return {
-      tagihan: dataAwal.tagihan_sewa,
-      transaksi: dataAwal.transaksi_kas,
+      tagihan: [],
+      transaksi: [],
     };
   }
 };
@@ -320,12 +320,12 @@ export const ambilRekeningPengelola = () => {
 };
 
 /**
- * Reset data keuangan ke kondisi awal
+ * Mengosongkan data keuangan di penyimpanan lokal
  */
 export const resetDataKeuanganKeAwal = () => {
-  localStorage.setItem(STORAGE_KEY_TAGIHAN, JSON.stringify(dataAwal.tagihan_sewa));
-  localStorage.setItem(STORAGE_KEY_TRANSAKSI, JSON.stringify(dataAwal.transaksi_kas));
-  return dataAwal;
+  localStorage.setItem(STORAGE_KEY_TAGIHAN, JSON.stringify([]));
+  localStorage.setItem(STORAGE_KEY_TRANSAKSI, JSON.stringify([]));
+  return { tagihan_sewa: [], transaksi_kas: [] };
 };
 
 export default {

@@ -106,42 +106,6 @@ export const FormLaporKerusakan = () => {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Sampel Kasus Cepat (Membantu Pengujian / Evaluasi)
-  const terapkanKasusUji = (kategoriContoh) => {
-    if (kategoriContoh === 'darurat_listrik') {
-      setLokasiFasilitas('Kamar Tidur Utama');
-      setJudulMasalah('Stopkontak meja belajar keluar percikan api dan berasap');
-      setDeskripsi(
-        'Stopkontak di samping meja belajar mendadak keluar percikan api dan ada asap berbau kabel hangus terbakar saat charger dicolok.'
-      );
-      setFotoSebelumUrl(
-        'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80'
-      );
-      setNamaBerkas('stopkontak_berasap.jpg');
-    } else if (kategoriContoh === 'plumbing') {
-      setLokasiFasilitas('Kamar Mandi Dalam');
-      setJudulMasalah('Pipa wastafel pecah dan air meluap ke lantai');
-      setDeskripsi(
-        'Pipa pembuangan wastafel kamar mandi retak bocor sehingga air mengalir deras ke lantai dan tidak bisa ditutup rapat.'
-      );
-      setFotoSebelumUrl(
-        'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=600&q=80'
-      );
-      setNamaBerkas('pipa_bocor.jpg');
-    } else {
-      setLokasiFasilitas('Kamar Tidur Utama');
-      setJudulMasalah('Engsel pintu lemari pakaian longgar');
-      setDeskripsi(
-        'Engsel pintu lemari pakaian bagian bawah agak kendur sehingga pintu miring dan berderit saat dibuka.'
-      );
-      setFotoSebelumUrl(
-        'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=600&q=80'
-      );
-      setNamaBerkas('engsel_lemari.jpg');
-    }
-    tampilkanToast('Kasus uji otomatis telah dimuat.', 'info');
-  };
-
   // Submit Form
   const tanganiKirimLaporan = async (e) => {
     e.preventDefault();
@@ -178,7 +142,6 @@ export const FormLaporKerusakan = () => {
         5000
       );
 
-      // Arahkan ke daftar perbaikan sesuai peran
       if (pengguna?.role === 'staff') {
         navigate('/penjaga/perbaikan');
       } else {
@@ -192,54 +155,17 @@ export const FormLaporKerusakan = () => {
     }
   };
 
+  // Form Utama
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      {/* <!-- dikerjakan oleh Syifa 'Alin Anufy (Modul Pelaporan Kerusakan) --> */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-garis">
-        <div>
-          <h1 className="text-2xl font-bold text-marun">Formulir Pelaporan Kerusakan Fasilitas</h1>
-          <p className="text-sm text-cokelat-tua/75 mt-0.5">
-            Sistem klasifikasi AI otomatis akan memetakan kategori dan tingkat urgensi penanganan teknisi.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-kuning-mas/20 border border-kuning-mas/40 text-xs font-semibold text-cokelat-tua">
-          <MapPin className="w-4 h-4 text-terakota" />
-          <span>Kamar Pelapor: {pengguna?.nomor_kamar || 'Kamar A-05'}</span>
-        </div>
-      </div>
-
-      {/* Baris Tombol Kasus Uji Cepat (Untuk Penguji / Dosen) */}
-      <div className="p-4 rounded-2xl bg-permukaan border border-garis space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-terakota flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4" /> Uji Cepat Klasifikasi AI (Data Sampel):
-          </span>
-          <span className="text-[11px] text-cokelat-tua/60 font-medium">Klik untuk isi otomatis</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => terapkanKasusUji('darurat_listrik')}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition-colors"
-          >
-            🔥 Kasus 1: Stopkontak Berasap (Urgensi Tinggi)
-          </button>
-          <button
-            type="button"
-            onClick={() => terapkanKasusUji('plumbing')}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition-colors"
-          >
-            💧 Kasus 2: Pipa Wastafel Bocor (Plumbing)
-          </button>
-          <button
-            type="button"
-            onClick={() => terapkanKasusUji('furnitur')}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
-          >
-            🪑 Kasus 3: Engsel Lemari Longgar (Minor/Rendah)
-          </button>
-        </div>
-      </div>
+    <div className="space-y-8 max-w-3xl mx-auto">
+      <header className="pb-5 border-b border-garis space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-black text-marun tracking-tight">
+          Lapor Kerusakan Fasilitas
+        </h1>
+        <p className="text-sm text-cokelat-tua/75">
+          Sampaikan kendala fasilitas kamar atau area bersama agar segera ditangani penjaga kos.
+        </p>
+      </header>
 
       {/* Form Utama */}
       <form onSubmit={tanganiKirimLaporan} className="space-y-6">
