@@ -1,28 +1,14 @@
 import React, { useState } from 'react';
 import {
   Bed,
-  ShieldCheck,
-  Wifi,
-  Sparkles,
   MapPin,
-  Clock,
   CheckCircle2,
-  HelpCircle,
   MessageCircle,
   ChevronDown,
   ChevronUp,
   Camera,
-  Video,
-  Info,
-  Calendar,
-  Lock,
-  Ban,
-  Zap,
   Coffee,
-  Tv,
-  Users,
   Car,
-  Star,
   ArrowRight,
   ArrowUpRight,
   ExternalLink,
@@ -42,6 +28,52 @@ export const LandingPage = () => {
 
   const pesanWhatsApp = (pesan) =>
     `https://wa.me/${nomorWhatsApp}?text=${encodeURIComponent(pesan)}`;
+
+  // Data tipe kamar dengan struktur seragam dan data sesuai masing-masing tipe
+  const daftarTipeKamar = [
+    {
+      id: 'sendiri',
+      nama: 'Kamar Tipe Sendiri',
+      jumlahUnit: '16 Kamar',
+      statusKetersediaan: 'Tersedia 1 Kamar',
+      statusTersedia: true,
+      deskripsi:
+        'Kamar privat yang tenang dan nyaman, dirancang bagi mahasiswi yang membutuhkan ruang istirahat dan fokus belajar mandiri.',
+      harga: 700000,
+      fasilitas: [
+        'Kamar mandi dalam privat',
+        'Kasur empuk, bantal, dan lemari pakaian (Full Furnished)',
+        'Lantai granit sejuk dan mudah dirawat',
+        'Biaya air bersih sudah termasuk dalam sewa',
+        'Meteran token listrik mandiri per unit kamar',
+        'Akses WiFi bersama tanpa biaya tambahan',
+      ],
+      labelTombol: 'Pesan Kamar Tipe Sendiri',
+      pesanWa:
+        'Halo Pak Yusuf, saya berminat memesan Kamar Tipe Sendiri (Rp700.000/bln) di Kos Putri Alhamra.',
+    },
+    {
+      id: 'berdua',
+      nama: 'Kamar Tipe Berdua',
+      jumlahUnit: '4 Kamar',
+      statusKetersediaan: 'Hubungi Pengelola',
+      statusTersedia: false,
+      deskripsi:
+        'Dirancang untuk dihuni 2 orang mahasiswi (teman kuliah atau saudara) agar biaya sewa bulanan terasa lebih hemat.',
+      harga: 900000,
+      fasilitas: [
+        'Kamar mandi dalam privat',
+        'Kapasitas 2 orang dengan kasur, bantal, dan lemari lengkap',
+        'Lantai granit sejuk dan mudah dirawat',
+        'Biaya air bersih sudah termasuk dalam sewa',
+        'Meteran token listrik mandiri per unit kamar',
+        'Akses WiFi bersama tanpa biaya tambahan',
+      ],
+      labelTombol: 'Tanya Kamar Tipe Berdua',
+      pesanWa:
+        'Halo Pak Yusuf, saya ingin menanyakan ketersediaan Kamar Tipe Berdua (Rp900.000/bln) di Kos Putri Alhamra.',
+    },
+  ];
 
   // Data Fasilitas dengan Angka Editorial
   const daftarFasilitasEditorial = [
@@ -64,42 +96,42 @@ export const LandingPage = () => {
       judul: 'Lantai Granit Sejuk',
       deskripsi:
         'Seluruh lantai kamar dan area bersama menggunakan granit modern yang bersih, sejuk, dan mudah dibersihkan.',
-      highlight: 'Bangunan Modern Minimalis',
+      highlight: 'Bangunan Modern',
     },
     {
       nomor: '04',
       judul: 'Koneksi WiFi Bersama',
       deskripsi:
-        'Akses internet nirkabel gratis untuk kelancaran tugas kuliah, riset daring, dan streaming tanpa kuota habis.',
+        'Akses internet nirkabel gratis untuk kelancaran tugas kuliah dan riset daring tanpa khawatir kuota habis.',
       highlight: 'Free WiFi Mahasiswi',
     },
     {
       nomor: '05',
       judul: 'CCTV 24 Jam & Penjaga Siaga',
       deskripsi:
-        'Kamera pengawas aktif di seluruh titik akses bersama serta kehadiran penjaga kos untuk rasa aman maksimal.',
+        'Kamera pengawas aktif di titik akses bersama serta kehadiran penjaga kos untuk rasa aman maksimal.',
       highlight: 'Keamanan Lingkungan',
     },
     {
       nomor: '06',
-      judul: 'Dapur Bersama & Ruang Santai TV',
+      judul: 'Dapur Bersama & Ruang TV',
       deskripsi:
         'Fasilitas memasak mandiri yang praktis dan ruang TV komunal untuk bersosialisasi santai sesama mahasiswi.',
-      highlight: 'Area Komunal Nyaman',
+      highlight: 'Area Komunal',
     },
     {
       nomor: '07',
-      judul: 'Parkiran Motor Beratap Gratis',
+      judul: 'Parkiran Motor Beratap',
       deskripsi:
         'Kapasitas sekitar 10 motor di dalam pagar berkanopi yang terkunci aman saat jam malam tiba.',
       highlight: 'Parkir Gratis Aman',
     },
     {
       nomor: '08',
-      judul: 'Pengelolaan Kebersihan Sampah',
+      judul: 'Pengelolaan Sampah Rutin',
       deskripsi:
-        'Penanganan kebersihan lorong dan pengangkutan sampah rutin dikelola langsung tanpa membebani penghuni.',
-      highlight: 'Lingkungan Asri',
+        'Penanganan kebersihan lorong dan pengangkutan sampah rutin dikelola langsung oleh pihak kos.',
+      highlight: 'Lingkungan Terawat',
     },
   ];
 
@@ -117,12 +149,12 @@ export const LandingPage = () => {
     {
       tanya: 'Apakah biaya sewa sudah termasuk listrik dan air?',
       jawab:
-        'Biaya sewa sudah termasuk pemakaian air bersih sepuasnya. Untuk listrik menggunakan meteran token mandiri per kamar yang dibeli sendiri sesuai pemakaian kamu.',
+        'Biaya sewa sudah termasuk pemakaian air bersih. Untuk listrik menggunakan meteran token mandiri per kamar yang dibeli sendiri sesuai pemakaian.',
     },
     {
       tanya: 'Berapa total kamar dan ketersediaannya saat ini?',
       jawab:
-        'Terdapat total 20 kamar (16 kamar Tipe Sendiri dan 4 kamar Tipe Berdua). Saat ini tersedia 1 kamar kosong (Kamar 08) yang siap disurvei dan dihuni.',
+        'Terdapat total 20 kamar (16 kamar Tipe Sendiri dan 4 kamar Tipe Berdua). Saat ini tersedia 1 kamar kosong yang siap disurvei dan dihuni.',
     },
     {
       tanya: 'Bagaimana ketentuan jam malam di kos ini?',
@@ -137,7 +169,7 @@ export const LandingPage = () => {
     {
       tanya: 'Bolehkah membawa barang elektronik tambahan?',
       jawab:
-        'Boleh! Kamu bebas membawa kulkas mini, dispenser, penanak nasi (rice cooker), atau setrika tanpa dikenakan biaya tambahan.',
+        'Boleh. Kamu bebas membawa kulkas mini, dispenser, penanak nasi (rice cooker), atau setrika tanpa dikenakan biaya tambahan.',
     },
     {
       tanya: 'Bagaimana cara menjadwalkan survei kamar?',
@@ -149,132 +181,108 @@ export const LandingPage = () => {
   return (
     <div className="text-cokelat-tua antialiased selection:bg-kuning-mas/40 selection:text-marun">
       {/* ========================================================= */}
-      {/* 1. HERO SECTION (ELEVASI & STRATEGI ANTI-SLOP)           */}
+      {/* 1. HERO SECTION                                           */}
       {/* ========================================================= */}
       <section
         id="beranda"
         aria-label="Beranda Utama"
-        className="relative bg-latar pt-12 pb-20 lg:pt-20 lg:pb-32 overflow-hidden"
+        className="relative bg-latar pt-16 pb-24 lg:pt-24 lg:pb-32 overflow-hidden"
       >
-        {/* Glow ambient background halus */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-kuning-mas/15 rounded-full blur-3xl pointer-events-none -mr-40 -mt-20"></div>
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-terakota/10 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20"></div>
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* Kolom Teks Hero Kiri */}
-            <div className="lg:col-span-7 space-y-7">
-              {/* Pill Badge Elegan */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-marun/10 border border-marun/15 text-marun text-xs font-bold tracking-wide">
-                <Sparkles className="w-3.5 h-3.5 text-terakota" />
-                <span>Rumah Kos Minimalis, Unik, Bersih & Nyaman</span>
-              </div>
-
-              {/* Judul Hero Tipografi Berani */}
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-marun tracking-tight leading-[1.12]">
-                Hunian Kos Putri Idaman di Kawasan Kampus Pekanbaru
+            <div className="lg:col-span-7 space-y-8">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-marun tracking-tight leading-[1.1]">
+                Hunian Kos Putri Nyaman di Kawasan Kampus Pekanbaru
               </h1>
 
-              {/* Deskripsi Teks Lapang & Bernapas */}
               <p className="text-base sm:text-lg text-cokelat-tua/80 leading-relaxed max-w-2xl font-normal">
-                Suasana asri, aman, dan tenang untuk mahasiswi{' '}
-                <strong className="text-marun font-bold">UNRI</strong>,{' '}
-                <strong className="text-marun font-bold">STIFAR</strong>, dan{' '}
-                <strong className="text-marun font-bold">UIN Suska</strong>.
-                Lantai granit sejuk, kamar mandi dalam, perabot lengkap, dan penjagaan CCTV 24 jam.
+                Suasana tenang, aman, dan bersih untuk mahasiswi{' '}
+                <strong className="text-marun font-semibold">UNRI</strong>,{' '}
+                <strong className="text-marun font-semibold">STIFAR</strong>, dan{' '}
+                <strong className="text-marun font-semibold">UIN Suska</strong>.
+                Dilengkapi lantai granit sejuk, kamar mandi dalam, perabot lengkap, dan pengawasan CCTV 24 jam.
               </p>
 
-              {/* Sorotan Fitur Bersih (Tanpa Kotak Abu-abu Kaku) */}
-              <div className="flex flex-wrap items-center gap-y-2 gap-x-6 pt-1 text-xs font-semibold text-cokelat-tua/85">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Kamar Mandi Dalam
+              {/* Sorotan Fitur Utama */}
+              <div className="flex flex-wrap items-center gap-y-2.5 gap-x-6 text-xs sm:text-sm font-medium text-cokelat-tua/85">
+                <span className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" /> Kamar Mandi Dalam
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Free WiFi Cepat
+                <span className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" /> Free WiFi
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" /> CCTV 24 Jam
+                <span className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" /> CCTV 24 Jam
                 </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Air Gratis Termasuk
+                <span className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" /> Air Termasuk Sewa
                 </span>
               </div>
 
-              {/* Tombol Aksi Hero: 1 Primary CTA Menyala + 1 Secondary CTA Elegan */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-3">
-                {/* PRIMARY CTA: Bintang Utama Halaman */}
-                <a
-                  href={pesanWhatsApp(
-                    'Halo Pak Yusuf, saya tertarik ingin memesan kamar di Kos Putri Alhamra. Mohon info ketersediaan unit terbaru.'
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-kuning-mas hover:bg-[#d8b056] text-cokelat-tua font-extrabold text-sm sm:text-base shadow-xl shadow-kuning-mas/30 hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-kuning-mas/80 group"
-                >
-                  <MessageCircle className="w-5 h-5 text-cokelat-tua group-hover:rotate-12 transition-transform" />
-                  <span>Pesan via WhatsApp</span>
-                </a>
-
-                {/* SECONDARY CTA: Link Elegan Tanpa Menumpuk */}
+              {/* 1 Primary CTA Bersih (Tanpa duplikasi tombol WA melayang) */}
+              <div className="flex flex-wrap items-center gap-6 pt-2">
                 <a
                   href="#kamar"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl text-marun hover:text-terakota font-bold text-sm sm:text-base hover:bg-white/60 transition-all border border-marun/20"
+                  className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-marun hover:bg-marun/90 text-permukaan font-bold text-sm sm:text-base shadow-lg shadow-marun/15 hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
                 >
-                  <span>Lihat Pilihan Kamar & Tarif</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Lihat Tipe Kamar & Tarif</span>
+                  <ArrowRight className="w-4 h-4 text-kuning-mas" />
+                </a>
+
+                <a
+                  href="#lokasi"
+                  className="inline-flex items-center gap-1.5 text-sm sm:text-base font-semibold text-marun hover:text-terakota underline underline-offset-8 decoration-marun/30 hover:decoration-terakota transition-colors cursor-pointer"
+                >
+                  <span>Cek Lokasi Kos</span>
                 </a>
               </div>
             </div>
 
-            {/* Kolom Kartu Hero Kanan (Floating Tactile Glassmorphism Card) */}
+            {/* Kolom Kartu Ringkasan Hunian Kanan */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-3xl p-7 sm:p-9 bg-white/95 backdrop-blur-md shadow-2xl shadow-marun/10 border border-kuning-mas/50 space-y-6">
-                {/* Aksen Label Eksklusif */}
+              <div className="rounded-3xl p-7 sm:p-9 bg-permukaan shadow-xl shadow-marun/8 border border-garis space-y-6">
                 <div className="flex items-center justify-between pb-5 border-b border-garis">
-                  <span className="text-[11px] font-extrabold tracking-widest uppercase text-terakota">
-                    STATUS HUNIAN TERKINI
+                  <span className="text-xs font-bold tracking-wider uppercase text-terakota">
+                    Ringkasan Hunian
                   </span>
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>1 Kamar Tersedia</span>
-                  </div>
+                  <span className="text-xs font-bold text-emerald-800">
+                    1 Kamar Tersedia
+                  </span>
                 </div>
 
-                {/* Tampilan Tarif Sewa */}
                 <div>
-                  <span className="text-xs text-cokelat-tua/60 font-medium">Tarif Sewa Bulanan:</span>
+                  <span className="text-xs text-cokelat-tua/65 font-medium">Tarif Sewa Bulanan</span>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-3xl sm:text-4xl font-black text-marun tracking-tight">
                       Mulai {formatMataUang(700000)}
                     </span>
                     <span className="text-xs font-semibold text-cokelat-tua/70">/ bulan</span>
                   </div>
-                  <p className="text-xs text-emerald-700 font-semibold mt-1 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Biaya air sudah termasuk di harga sewa
+                  <p className="text-xs text-emerald-800 font-medium mt-1.5">
+                    Sudah termasuk pemakaian air bersih
                   </p>
                 </div>
 
-                {/* List Informasi Tanpa Garis-Garis Kotak Kaku */}
-                <div className="space-y-3.5 text-xs text-cokelat-tua/85 pt-1">
-                  <div className="flex items-center justify-between py-1.5 border-b border-garis/60">
-                    <span className="text-cokelat-tua/70">Total Unit Kamar:</span>
-                    <span className="font-bold text-marun">20 Kamar (16 Sendiri + 4 Berdua)</span>
+                <div className="space-y-3.5 text-xs sm:text-sm text-cokelat-tua/85 pt-1">
+                  <div className="flex items-center justify-between py-2 border-b border-garis/60">
+                    <span className="text-cokelat-tua/70">Total Unit</span>
+                    <span className="font-semibold text-marun">20 Kamar (16 Sendiri, 4 Berdua)</span>
                   </div>
-                  <div className="flex items-center justify-between py-1.5 border-b border-garis/60">
-                    <span className="text-cokelat-tua/70">Jatuh Tempo Sewa:</span>
-                    <span className="font-bold text-marun">Setiap Tanggal 1 Bulanan</span>
+                  <div className="flex items-center justify-between py-2 border-b border-garis/60">
+                    <span className="text-cokelat-tua/70">Jatuh Tempo</span>
+                    <span className="font-semibold text-marun">Setiap Tanggal 1</span>
                   </div>
-                  <div className="flex items-center justify-between py-1.5 border-b border-garis/60">
-                    <span className="text-cokelat-tua/70">Akses Kampus UNRI:</span>
-                    <span className="font-bold text-emerald-800">± 5 Menit dari Kos</span>
+                  <div className="flex items-center justify-between py-2 border-b border-garis/60">
+                    <span className="text-cokelat-tua/70">Jarak ke UNRI</span>
+                    <span className="font-semibold text-marun">± 5 Menit Berkendara</span>
                   </div>
-                  <div className="flex items-center justify-between py-1.5">
-                    <span className="text-cokelat-tua/70">Listrik Kamar:</span>
-                    <span className="font-bold text-marun">Meteran Token Mandiri</span>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-cokelat-tua/70">Listrik Kamar</span>
+                    <span className="font-semibold text-marun">Token Mandiri</span>
                   </div>
                 </div>
 
-                {/* Lokasi & Google Maps Link */}
                 <div className="pt-4 border-t border-garis flex items-center justify-between text-xs">
                   <span className="flex items-center gap-1.5 text-cokelat-tua/80 font-medium">
                     <MapPin className="w-4 h-4 text-terakota shrink-0" />
@@ -284,9 +292,9 @@ export const LandingPage = () => {
                     href={urlGoogleMaps}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-marun hover:text-terakota flex items-center gap-1 underline underline-offset-4"
+                    className="font-bold text-marun hover:text-terakota flex items-center gap-1 underline underline-offset-4 cursor-pointer"
                   >
-                    <span>Peta</span>
+                    <span>Google Maps</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -297,200 +305,100 @@ export const LandingPage = () => {
       </section>
 
       {/* ========================================================= */}
-      {/* 2. TIPE KAMAR & HARGA (SURFACE: PUTIH BERSIH & ELEGAN)    */}
+      {/* 2. TIPE KAMAR & HARGA (KEDUA CARD SERAGAM)                */}
       {/* ========================================================= */}
       <section
         id="kamar"
         aria-label="Tipe Kamar dan Harga"
-        className="bg-white py-24 lg:py-32 border-y border-garis/50"
+        className="bg-permukaan py-24 lg:py-32 border-y border-garis/60"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header Section Editorial */}
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-              PILIHAN HUNIAN MAHASISWI
-            </span>
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
               Pilihan Tipe Kamar & Tarif Sewa
             </h2>
-            <p className="text-base text-cokelat-tua/75 leading-relaxed font-normal">
-              Semua kamar dilengkapi lantai granit sejuk, ventilasi udara yang baik, dan kamar mandi dalam pribadi untuk kenyamanan studi kamu di Pekanbaru.
+            <p className="text-base text-cokelat-tua/75 leading-relaxed">
+              Semua kamar dilengkapi lantai granit sejuk, ventilasi baik, dan kamar mandi dalam pribadi.
             </p>
           </div>
 
-          {/* Grid Dua Pilihan Kamar (Desain Asimetris Berkarakter) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 max-w-5xl mx-auto">
-            {/* TIPE SENDIRI (Paling Populer) */}
-            <div className="rounded-3xl p-8 sm:p-10 bg-gradient-to-b from-latar via-white to-latar border-2 border-kuning-mas/60 shadow-xl shadow-kuning-mas/10 flex flex-col justify-between relative">
-              {/* Badge Highlight */}
-              <div className="absolute top-6 right-6">
-                <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                  Tersedia (Kamar 08)
-                </span>
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <span className="text-xs font-bold text-terakota uppercase tracking-wider">
-                    16 Kamar Tersedia
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-black text-marun mt-1">
-                    Kamar Tipe Sendiri
-                  </h3>
-                  <p className="text-sm text-cokelat-tua/75 mt-2 leading-relaxed">
-                    Kamar privat yang tenang dan nyaman, dirancang bagi mahasiswi yang membutuhkan ruang istirahat dan fokus belajar mandiri.
-                  </p>
-                </div>
-
-                {/* Harga Sewa */}
-                <div className="py-4 border-y border-garis/80">
-                  <span className="text-xs text-cokelat-tua/60 font-medium">Biaya Sewa Bulanan:</span>
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-4xl font-black text-marun">
-                      {formatMataUang(700000)}
+            {daftarTipeKamar.map((kamar) => (
+              <div
+                key={kamar.id}
+                className="rounded-3xl p-8 sm:p-10 bg-permukaan border border-garis shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
+              >
+                <div className="space-y-6">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="text-terakota uppercase tracking-wider">
+                      {kamar.jumlahUnit}
                     </span>
-                    <span className="text-xs text-cokelat-tua/70 font-semibold">/ bulan (termasuk air)</span>
+                    <span
+                      className={
+                        kamar.statusTersedia ? 'text-emerald-800 font-bold' : 'text-cokelat-tua/70'
+                      }
+                    >
+                      {kamar.statusKetersediaan}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-2xl sm:text-3xl font-black text-marun">
+                      {kamar.nama}
+                    </h3>
+                    <p className="text-sm text-cokelat-tua/75 mt-2 leading-relaxed">
+                      {kamar.deskripsi}
+                    </p>
+                  </div>
+
+                  <div className="py-5 border-y border-garis">
+                    <span className="text-xs text-cokelat-tua/65 font-medium">
+                      Biaya Sewa Bulanan
+                    </span>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-4xl font-black text-marun">
+                        {formatMataUang(kamar.harga)}
+                      </span>
+                      <span className="text-xs text-cokelat-tua/70 font-semibold">
+                        / bulan (termasuk air)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-terakota">
+                      Fasilitas Dalam Kamar
+                    </p>
+                    <ul className="space-y-2.5 text-sm text-cokelat-tua/85">
+                      {kamar.fasilitas.map((item, index) => (
+                        <li key={index} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 
-                {/* Fasilitas Kamar */}
-                <div className="space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-terakota">
-                    Fasilitas Kamar Termasuk:
-                  </p>
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-cokelat-tua/85">
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Kamar mandi dalam privat (bersih & sanitasi terjaga)</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Kasur empuk, bantal, dan lemari pakaian (Full Furnished)</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Lantai granit modern yang sejuk dan mudah dirawat</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Biaya pemakaian air gratis sudah termasuk sewa</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Meteran token listrik mandiri per unit kamar</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Akses internet WiFi bersama tanpa biaya ekstra</span>
-                    </li>
-                  </ul>
+                <div className="pt-8 mt-8 border-t border-garis">
+                  <a
+                    href={pesanWhatsApp(kamar.pesanWa)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2.5 py-4 rounded-xl bg-marun hover:bg-marun/90 text-permukaan font-bold text-sm sm:text-base shadow-sm active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <MessageCircle className="w-5 h-5 text-kuning-mas" />
+                    <span>{kamar.labelTombol}</span>
+                  </a>
                 </div>
               </div>
-
-              {/* Tombol Pesan */}
-              <div className="pt-8 mt-8 border-t border-garis">
-                <a
-                  href={pesanWhatsApp(
-                    'Halo Pak Yusuf, saya berminat memesan Kamar Tipe Sendiri (Rp700.000/bln) di Kos Putri Alhamra.'
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl bg-marun hover:bg-marun/90 text-permukaan font-bold text-sm sm:text-base shadow-md transition-all active:scale-[0.98]"
-                >
-                  <MessageCircle className="w-5 h-5 text-kuning-mas" />
-                  <span>Pesan Kamar Tipe Sendiri</span>
-                </a>
-              </div>
-            </div>
-
-            {/* TIPE BERDUA */}
-            <div className="rounded-3xl p-8 sm:p-10 bg-latar/80 border border-garis/80 shadow-md flex flex-col justify-between relative">
-              {/* Badge Info */}
-              <div className="absolute top-6 right-6">
-                <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
-                  Hubungi Pengelola
-                </span>
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <span className="text-xs font-bold text-terakota uppercase tracking-wider">
-                    4 Kamar Total
-                  </span>
-                  <h3 className="text-2xl sm:text-3xl font-black text-marun mt-1">
-                    Kamar Tipe Berdua
-                  </h3>
-                  <p className="text-sm text-cokelat-tua/75 mt-2 leading-relaxed">
-                    Dirancang untuk dihuni 2 orang mahasiswi (teman kuliah atau saudara) agar biaya sewa bulanan terasa jauh lebih hemat.
-                  </p>
-                </div>
-
-                {/* Harga Sewa */}
-                <div className="py-4 border-y border-garis/80">
-                  <span className="text-xs text-cokelat-tua/60 font-medium">Biaya Sewa Bulanan:</span>
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-4xl font-black text-marun">
-                      {formatMataUang(900000)}
-                    </span>
-                    <span className="text-xs text-cokelat-tua/70 font-semibold">/ bulan (termasuk air)</span>
-                  </div>
-                </div>
-
-                {/* Fasilitas Kamar */}
-                <div className="space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-terakota">
-                    Fasilitas Kamar Termasuk:
-                  </p>
-                  <ul className="space-y-2.5 text-xs sm:text-sm text-cokelat-tua/85">
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Kamar mandi dalam privat</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Kapasitas 2 kasur dan lemari pakaian untuk berdua</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Lantai granit modern yang sejuk</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Biaya air gratis sudah termasuk sewa</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Meteran token listrik mandiri per kamar</span>
-                    </li>
-                    <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Akses internet WiFi bersama</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-
-              {/* Tombol Tanya */}
-              <div className="pt-8 mt-8 border-t border-garis">
-                <a
-                  href={pesanWhatsApp(
-                    'Halo Pak Yusuf, saya ingin menanyakan ketersediaan Kamar Tipe Berdua (Rp900.000/bln) di Kos Putri Alhamra.'
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl bg-white hover:bg-latar text-cokelat-tua font-bold text-sm sm:text-base border border-garis transition-all shadow-sm active:scale-[0.98]"
-                >
-                  <MessageCircle className="w-5 h-5 text-terakota" />
-                  <span>Tanya Ketersediaan Tipe Berdua</span>
-                </a>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ========================================================= */}
-      {/* 3. FASILITAS (BREAK THE BOX MATRIX: INFOGRAFIS NOMOR 01-08)*/}
+      {/* 3. FASILITAS (INFOGRAFIS EDITORIAL BERNOMOR 01-08)        */}
       {/* ========================================================= */}
       <section
         id="fasilitas"
@@ -498,28 +406,22 @@ export const LandingPage = () => {
         className="bg-latar py-24 lg:py-32"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header Section */}
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-20">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-              KENYAMANAN MAHASISWI
-            </span>
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-20">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
-              Fasilitas Lengkap Pendukung Kuliah
+              Fasilitas & Keamanan Hunian
             </h2>
-            <p className="text-base text-cokelat-tua/75 leading-relaxed font-normal">
-              Setiap sudut dirancang fungsional untuk menciptakan suasana hunian yang tenang, bersih, dan bebas repot.
+            <p className="text-base text-cokelat-tua/75 leading-relaxed">
+              Setiap sudut dirancang fungsional untuk menciptakan suasana tempat tinggal yang tenang, bersih, dan aman.
             </p>
           </div>
 
-          {/* Grid Editorial Bernomor (Bukan Kotak-Kotak Abu-Abu Generik) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
             {daftarFasilitasEditorial.map((item) => (
               <div
                 key={item.nomor}
                 className="group relative pt-6 border-t-2 border-garis hover:border-marun transition-colors"
               >
-                {/* Angka Raksasa Tipografi Editorial di Belakang */}
-                <span className="text-4xl sm:text-5xl font-black text-kuning-mas/35 tracking-tighter select-none block mb-2 font-mono group-hover:text-marun/20 transition-colors">
+                <span className="text-4xl sm:text-5xl font-black text-kuning-mas/40 tracking-tighter select-none block mb-2 font-mono group-hover:text-marun/25 transition-colors">
                   {item.nomor}
                 </span>
 
@@ -530,7 +432,7 @@ export const LandingPage = () => {
                   <h3 className="text-lg font-bold text-marun leading-snug">
                     {item.judul}
                   </h3>
-                  <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed pt-1">
+                  <p className="text-sm text-cokelat-tua/75 leading-relaxed pt-1">
                     {item.deskripsi}
                   </p>
                 </div>
@@ -541,109 +443,97 @@ export const LandingPage = () => {
       </section>
 
       {/* ========================================================= */}
-      {/* 4. GALERI BANGUNAN (ASYMMETRICAL BENTO / EDITORIAL GRID)   */}
+      {/* 4. GALERI BANGUNAN (ASYMMETRICAL EDITORIAL GRID)          */}
       {/* ========================================================= */}
       <section
         id="galeri"
-        aria-label="Galeri Foto dan Video"
-        className="bg-white py-24 lg:py-32 border-y border-garis/50"
+        aria-label="Galeri Foto dan Bangunan"
+        className="bg-permukaan py-24 lg:py-32 border-y border-garis/60"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header Section */}
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-              DOKUMENTASI VISUAL
-            </span>
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
-              Galeri Bangunan & Penataan Ruang
+              Galeri Bangunan & Ruang
             </h2>
-            <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 max-w-lg mx-auto flex items-center justify-center gap-2">
-              <Info className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>Dokumentasi asli kos akan dipublikasikan setelah persetujuan Pak Yusuf.</span>
-            </div>
+            <p className="text-base text-cokelat-tua/75 leading-relaxed">
+              Gambaran penataan area depan, kamar tidur, sanitasi, dan fasilitas bersama penghuni.
+            </p>
           </div>
 
-          {/* Asymmetrical Bento Grid (Satu Hero Foto Besar + Grid Pendukung Majalah) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* 1. Foto Hero Utama Besar (Kiri - 7 Kolom) */}
-            <div className="lg:col-span-7 rounded-3xl overflow-hidden relative group min-h-[380px] sm:min-h-[460px] bg-gradient-to-br from-marun/85 via-cokelat-tua/90 to-marun flex flex-col justify-end p-8 text-white shadow-xl">
+            {/* Foto Utama Besar (Kiri - 7 Kolom) */}
+            <div className="lg:col-span-7 rounded-3xl overflow-hidden relative group min-h-[380px] sm:min-h-[460px] bg-gradient-to-br from-marun/90 via-cokelat-tua to-marun flex flex-col justify-end p-8 text-white shadow-lg">
               <div className="absolute inset-0 bg-[radial-gradient(#E3BD67_1px,transparent_1px)] [background-size:16px_16px] opacity-15"></div>
-              <div className="absolute top-6 left-6">
-                <span className="px-3 py-1 rounded-full text-[11px] font-mono tracking-widest uppercase bg-white/20 backdrop-blur-md text-kuning-mas border border-white/20">
-                  01 / FASAD BANGUNAN
-                </span>
-              </div>
               <div className="relative z-10 space-y-2">
-                <Camera className="w-8 h-8 text-kuning-mas mb-1 group-hover:scale-110 transition-transform" />
+                <Camera className="w-8 h-8 text-kuning-mas mb-1 group-hover:scale-105 transition-transform" />
+                <span className="text-[11px] font-mono tracking-widest uppercase text-kuning-mas block">
+                  01 / Fasad Bangunan
+                </span>
                 <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                   Tampak Depan & Pagar Keamanan
                 </h3>
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
-                  Fasad minimalis warna marun dan kuning mas, dilengkapi pagar batas keamanan ganda yang dikunci setiap jam malam.
+                <p className="text-sm text-white/80 leading-relaxed max-w-md">
+                  Fasad minimalis bernuansa marun dan emas, dilengkapi pagar keamanan ganda yang dikunci setiap jam malam.
                 </p>
               </div>
             </div>
 
-            {/* 2. Grid Pendukung Sebelah Kanan (5 Kolom) */}
+            {/* Grid Pendukung Sebelah Kanan (5 Kolom) */}
             <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {/* Kamar Tidur */}
-              <div className="rounded-3xl p-6 bg-latar border border-garis/80 hover:border-marun/40 transition-all flex flex-col justify-between group shadow-sm">
+              <div className="rounded-3xl p-6 bg-latar border border-garis hover:border-marun/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-terakota uppercase">
-                    02 / KAMAR TIDUR
+                  <span className="text-[11px] font-mono font-bold text-terakota uppercase">
+                    02 / Kamar Tidur
                   </span>
-                  <Bed className="w-5 h-5 text-marun group-hover:scale-110 transition-transform" />
+                  <Bed className="w-5 h-5 text-marun group-hover:scale-105 transition-transform" />
                 </div>
-                <div className="mt-8 space-y-1">
-                  <h4 className="font-bold text-sm text-marun">Interior Kamar</h4>
+                <div className="mt-10 space-y-1">
+                  <h4 className="font-bold text-base text-marun">Interior Kamar</h4>
                   <p className="text-xs text-cokelat-tua/75 leading-relaxed">
                     Lantai granit, kasur, bantal, dan lemari pakaian.
                   </p>
                 </div>
               </div>
 
-              {/* Kamar Mandi */}
-              <div className="rounded-3xl p-6 bg-latar border border-garis/80 hover:border-marun/40 transition-all flex flex-col justify-between group shadow-sm">
+              <div className="rounded-3xl p-6 bg-latar border border-garis hover:border-marun/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-terakota uppercase">
-                    03 / SANITASI
+                  <span className="text-[11px] font-mono font-bold text-terakota uppercase">
+                    03 / Sanitasi
                   </span>
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700 group-hover:scale-105 transition-transform" />
                 </div>
-                <div className="mt-8 space-y-1">
-                  <h4 className="font-bold text-sm text-marun">Kamar Mandi Dalam</h4>
+                <div className="mt-10 space-y-1">
+                  <h4 className="font-bold text-base text-marun">Kamar Mandi Dalam</h4>
                   <p className="text-xs text-cokelat-tua/75 leading-relaxed">
                     Sanitasi higienis privat di setiap kamar.
                   </p>
                 </div>
               </div>
 
-              {/* Dapur & Ruang Santai */}
-              <div className="rounded-3xl p-6 bg-latar border border-garis/80 hover:border-marun/40 transition-all flex flex-col justify-between group shadow-sm">
+              <div className="rounded-3xl p-6 bg-latar border border-garis hover:border-marun/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-terakota uppercase">
-                    04 / KOMUNAL
+                  <span className="text-[11px] font-mono font-bold text-terakota uppercase">
+                    04 / Komunal
                   </span>
-                  <Coffee className="w-5 h-5 text-amber-700 group-hover:scale-110 transition-transform" />
+                  <Coffee className="w-5 h-5 text-amber-800 group-hover:scale-105 transition-transform" />
                 </div>
-                <div className="mt-8 space-y-1">
-                  <h4 className="font-bold text-sm text-marun">Dapur & Ruang TV</h4>
+                <div className="mt-10 space-y-1">
+                  <h4 className="font-bold text-base text-marun">Dapur & Ruang TV</h4>
                   <p className="text-xs text-cokelat-tua/75 leading-relaxed">
-                    Fasilitas memasak santai dan area kumpul.
+                    Fasilitas memasak santai dan area berkumpul.
                   </p>
                 </div>
               </div>
 
-              {/* Parkiran Motor */}
-              <div className="rounded-3xl p-6 bg-latar border border-garis/80 hover:border-marun/40 transition-all flex flex-col justify-between group shadow-sm">
+              <div className="rounded-3xl p-6 bg-latar border border-garis hover:border-marun/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono font-bold text-terakota uppercase">
-                    05 / PARKIR
+                  <span className="text-[11px] font-mono font-bold text-terakota uppercase">
+                    05 / Parkir
                   </span>
-                  <Car className="w-5 h-5 text-terakota group-hover:scale-110 transition-transform" />
+                  <Car className="w-5 h-5 text-terakota group-hover:scale-105 transition-transform" />
                 </div>
-                <div className="mt-8 space-y-1">
-                  <h4 className="font-bold text-sm text-marun">Parkir Motor Beratap</h4>
+                <div className="mt-10 space-y-1">
+                  <h4 className="font-bold text-base text-marun">Parkir Motor Beratap</h4>
                   <p className="text-xs text-cokelat-tua/75 leading-relaxed">
                     Kapasitas ~10 motor di dalam pagar aman.
                   </p>
@@ -655,7 +545,7 @@ export const LandingPage = () => {
       </section>
 
       {/* ========================================================= */}
-      {/* 5. LOKASI & AKSES STRATEGIS (SURFACE: OFF-WHITE LAPANG)   */}
+      {/* 5. LOKASI & AKSES STRATEGIS                               */}
       {/* ========================================================= */}
       <section
         id="lokasi"
@@ -664,23 +554,18 @@ export const LandingPage = () => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            {/* Narasi Akses Kiri */}
             <div className="lg:col-span-6 space-y-7">
-              <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-                AKSES STRATEGIS
-              </span>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight leading-tight">
-                Lokasi Tenang, Hitungan Menit ke Kampus Utama
+                Lokasi Tenang, Dekat Kampus Utama Pekanbaru
               </h2>
-              <p className="text-base text-cokelat-tua/80 leading-relaxed font-normal">
+              <p className="text-base text-cokelat-tua/80 leading-relaxed">
                 Beralamat di <strong>Jl. Buraq, Simpang Baru, Kec. Binawidya (Panam), Pekanbaru</strong>.
-                Bebas dari bisingnya jalan raya utama, namun sangat dekat dengan fasilitas kebutuhan mahasiswa dan tiga kampus ternama.
+                Berada di lingkungan pemukiman yang tenang, namun dekat dengan tiga kampus utama serta fasilitas harian mahasiswi.
               </p>
 
-              {/* List Akses Editorial (Tanpa Kotak Berborder Abu-Abu) */}
               <div className="space-y-4 pt-2">
                 <div className="flex items-start gap-4 pb-4 border-b border-garis">
-                  <span className="text-sm font-mono font-bold text-marun w-12 shrink-0">± 5 mnt</span>
+                  <span className="text-sm font-mono font-bold text-marun w-14 shrink-0">± 5 mnt</span>
                   <div>
                     <h4 className="text-sm font-bold text-marun">Universitas Riau (UNRI) Kampus Bina Widya</h4>
                     <p className="text-xs text-cokelat-tua/70 mt-0.5">Akses cepat dan lancar tanpa hambatan macet.</p>
@@ -688,63 +573,47 @@ export const LandingPage = () => {
                 </div>
 
                 <div className="flex items-start gap-4 pb-4 border-b border-garis">
-                  <span className="text-sm font-mono font-bold text-terakota w-12 shrink-0">± 7 mnt</span>
+                  <span className="text-sm font-mono font-bold text-terakota w-14 shrink-0">± 7 mnt</span>
                   <div>
                     <h4 className="text-sm font-bold text-marun">UIN Sultan Syarif Kasim Riau (UIN Suska)</h4>
-                    <p className="text-xs text-cokelat-tua/70 mt-0.5">Dekat dengan rute transportasi umum dan warung makan.</p>
+                    <p className="text-xs text-cokelat-tua/70 mt-0.5">Dekat dengan rute transportasi dan pusat kuliner.</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <span className="text-sm font-mono font-bold text-amber-700 w-12 shrink-0">± 8 mnt</span>
+                  <span className="text-sm font-mono font-bold text-amber-800 w-14 shrink-0">± 8 mnt</span>
                   <div>
                     <h4 className="text-sm font-bold text-marun">Sekolah Tinggi Ilmu Farmasi Riau (STIFAR)</h4>
-                    <p className="text-xs text-cokelat-tua/70 mt-0.5">Jarak dekat untuk efisiensi jadwal kuliah padat.</p>
+                    <p className="text-xs text-cokelat-tua/70 mt-0.5">Jarak dekat untuk efisiensi jadwal perkuliahan.</p>
                   </div>
                 </div>
-              </div>
-
-              <div className="pt-2">
-                <a
-                  href={urlGoogleMaps}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-marun hover:text-terakota underline underline-offset-8 transition-colors"
-                >
-                  <MapPin className="w-4 h-4 text-terakota" />
-                  <span>Petunjuk Arah Google Maps Navigasi</span>
-                </a>
               </div>
             </div>
 
-            {/* Peta Interaktif Kanan (Tactile Card) */}
             <div className="lg:col-span-6">
-              <div className="rounded-3xl p-6 sm:p-8 bg-white shadow-2xl shadow-marun/10 border border-garis/80 space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-bold text-base text-marun">Peta Presisi Lokasi Kos</h3>
-                    <p className="text-xs text-cokelat-tua/70 mt-0.5">Jl. Buraq, Simpang Baru, Binawidya</p>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full">
-                    Kawasan Panam
-                  </span>
+              <div className="rounded-3xl p-6 sm:p-8 bg-permukaan shadow-xl shadow-marun/8 border border-garis space-y-6">
+                <div>
+                  <h3 className="font-bold text-base text-marun">Titik Peta Lokasi Kos</h3>
+                  <p className="text-xs text-cokelat-tua/70 mt-0.5">
+                    Jl. Buraq, Simpang Baru, Kec. Binawidya, Kota Pekanbaru, Riau 28292
+                  </p>
                 </div>
 
                 <div className="aspect-video w-full rounded-2xl bg-latar border border-garis flex flex-col items-center justify-center p-6 text-center space-y-3">
-                  <MapPin className="w-10 h-10 text-marun animate-bounce" />
+                  <MapPin className="w-10 h-10 text-marun" />
                   <div>
                     <p className="text-sm font-bold text-cokelat-tua">Kos Putri Alhamra Pekanbaru</p>
-                    <p className="text-xs text-cokelat-tua/60 max-w-xs mt-1">
-                      Buka titik presisi langsung pada Google Maps peramban untuk panduan rute navigasi.
+                    <p className="text-xs text-cokelat-tua/65 max-w-xs mt-1">
+                      Buka koordinat lokasi langsung di Google Maps untuk panduan rute tercepat.
                     </p>
                   </div>
                   <a
                     href={urlGoogleMaps}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-marun hover:bg-marun/90 text-white text-xs font-bold shadow-md transition-all active:scale-95"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-marun hover:bg-marun/90 text-permukaan text-xs font-bold shadow-sm active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    <span>Buka Peta Google Maps</span>
+                    <span>Buka Google Maps</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -755,79 +624,73 @@ export const LandingPage = () => {
       </section>
 
       {/* ========================================================= */}
-      {/* 6. PERATURAN & KETENTUAN (EDITORIAL TATA TERTIB)          */}
+      {/* 6. PERATURAN & KETENTUAN                                  */}
       {/* ========================================================= */}
       <section
         id="peraturan"
         aria-label="Peraturan dan Ketentuan Sewa"
-        className="bg-white py-24 lg:py-32 border-y border-garis/50"
+        className="bg-permukaan py-24 lg:py-32 border-y border-garis/60"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header Section */}
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-              TATA TERTIB KOS
-            </span>
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
-              Peraturan untuk Kenyamanan Bersama
+              Peraturan & Ketentuan Sewa
             </h2>
-            <p className="text-base text-cokelat-tua/75 leading-relaxed font-normal">
-              Diterapkan dengan penuh kesadaran demi ketenangan istirahat, keamanan mahasiswi, dan keharmonisan lingkungan.
+            <p className="text-base text-cokelat-tua/75 leading-relaxed">
+              Diterapkan demi ketenangan istirahat, keselamatan mahasiswi, dan keharmonisan bersama.
             </p>
           </div>
 
-          {/* 4 Pilar Tata Tertib Editorial */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-3 pb-6 border-b-2 border-garis hover:border-marun transition-colors">
-              <span className="text-xs font-mono font-bold text-terakota uppercase">01 / KEAMANAN</span>
+              <span className="text-xs font-mono font-bold text-terakota uppercase">01 / Keamanan</span>
               <h3 className="text-lg font-bold text-marun">Jam Malam & Kunci</h3>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
-                Pintu gerbang batas dikunci pukul <strong>22.00 WIB</strong> (Senin–Jumat & Minggu) dan <strong>22.30 WIB</strong> (Sabtu). Kunci kamar dipegang masing-masing penghuni.
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
+                Pintu pagar dikunci pukul <strong>22.00 WIB</strong> (hari biasa) dan <strong>22.30 WIB</strong> (malam Minggu). Setiap penghuni memegang kunci kamar masing-masing.
               </p>
             </div>
 
             <div className="space-y-3 pb-6 border-b-2 border-garis hover:border-marun transition-colors">
-              <span className="text-xs font-mono font-bold text-terakota uppercase">02 / KUNJUNGAN</span>
+              <span className="text-xs font-mono font-bold text-terakota uppercase">02 / Kunjungan</span>
               <h3 className="text-lg font-bold text-marun">Aturan Tamu & Menginap</h3>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
                 Tamu berkunjung di ruang tamu. Jatah menginap <strong>2 kali sebulan</strong>: keluarga maksimal 1 minggu dan teman sesama mahasiswi maksimal 2 hari.
               </p>
             </div>
 
             <div className="space-y-3 pb-6 border-b-2 border-garis hover:border-marun transition-colors">
-              <span className="text-xs font-mono font-bold text-terakota uppercase">03 / KETERTIBAN</span>
+              <span className="text-xs font-mono font-bold text-terakota uppercase">03 / Ketertiban</span>
               <h3 className="text-lg font-bold text-marun">Larangan Merokok & Hewan</h3>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
-                Dilarang membawa <strong>hewan peliharaan</strong> dan dilarang <strong>merokok/vape</strong> di seluruh area kos demi kualitas udara bersih dan kesehatan.
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
+                Dilarang membawa <strong>hewan peliharaan</strong> dan dilarang <strong>merokok/vape</strong> di seluruh area kos demi udara bersih dan kenyamanan.
               </p>
             </div>
 
             <div className="space-y-3 pb-6 border-b-2 border-garis hover:border-marun transition-colors">
-              <span className="text-xs font-mono font-bold text-terakota uppercase">04 / FLEKSIBILITAS</span>
-              <h3 className="text-lg font-bold text-marun">Elektronik Tanpa Biaya</h3>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
-                Bebas membawa kulkas mini, dispenser, kompor, atau setrika <strong>tanpa biaya tambahan</strong> (listrik menggunakan token mandiri kamar).
+              <span className="text-xs font-mono font-bold text-terakota uppercase">04 / Fleksibilitas</span>
+              <h3 className="text-lg font-bold text-marun">Elektronik Tambahan</h3>
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
+                Bebas membawa kulkas mini, dispenser, kompor, atau setrika <strong>tanpa biaya tambahan</strong> (listrik memakai token mandiri kamar).
               </p>
             </div>
           </div>
 
-          {/* Strip Ringkas Ketentuan Sewa */}
-          <div className="mt-16 p-8 rounded-3xl bg-latar border border-garis/80 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs sm:text-sm">
+          <div className="mt-16 p-8 rounded-3xl bg-latar border border-garis grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
             <div>
               <h4 className="font-bold text-marun uppercase tracking-wider text-xs">Jatuh Tempo Sewa</h4>
-              <p className="text-cokelat-tua/75 mt-1 leading-relaxed">
-                Pembayaran sewa jatuh tempo setiap <strong>tanggal 1</strong> setiap bulan melalui transfer bank.
+              <p className="text-cokelat-tua/75 mt-1.5 leading-relaxed">
+                Pembayaran sewa jatuh tempo setiap <strong>tanggal 1</strong> setiap bulan via transfer bank.
               </p>
             </div>
             <div>
               <h4 className="font-bold text-marun uppercase tracking-wider text-xs">Pemberitahuan Pindah</h4>
-              <p className="text-cokelat-tua/75 mt-1 leading-relaxed">
-                Mohon mengabari pengelola kos sekurang-kurangnya <strong>1 minggu sebelumnya</strong> saat masa sewa selesai.
+              <p className="text-cokelat-tua/75 mt-1.5 leading-relaxed">
+                Mohon mengabari pengelola kos sekurang-kurangnya <strong>1 minggu sebelumnya</strong> saat masa sewa berakhir.
               </p>
             </div>
             <div>
-              <h4 className="font-bold text-marun uppercase tracking-wider text-xs">Durasi Kontrak</h4>
-              <p className="text-cokelat-tua/75 mt-1 leading-relaxed">
+              <h4 className="font-bold text-marun uppercase tracking-wider text-xs">Durasi Sewa</h4>
+              <p className="text-cokelat-tua/75 mt-1.5 leading-relaxed">
                 Sistem sewa adalah <strong>bulanan</strong> (tidak melayani sewa harian).
               </p>
             </div>
@@ -836,159 +699,119 @@ export const LandingPage = () => {
       </section>
 
       {/* ========================================================= */}
-      {/* 7. ALUR PEMESANAN (PROGRESSIVE LINEAR JOURNEY)            */}
+      {/* 7. ALUR PEMESANAN (4 LANGKAH BERSIH)                      */}
       {/* ========================================================= */}
       <section
         id="cara-pesan"
         aria-label="Cara Pemesanan Kamar"
-        className="bg-gradient-to-br from-latar via-kuning-mas/10 to-latar py-24 lg:py-32"
+        className="bg-latar py-24 lg:py-32"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-20">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-              PROSEDUR SEWA
-            </span>
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-20">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
-              4 Langkah Mudah Menuju Kamar Impian
+              Cara Memesan Kamar
             </h2>
-            <p className="text-base text-cokelat-tua/75 leading-relaxed font-normal">
-              Alur pemesanan transparan, cepat, dan tanpa birokrasi rumit:
+            <p className="text-base text-cokelat-tua/75 leading-relaxed">
+              Empat langkah sederhana mulai dari menanyakan kamar hingga serah terima kunci.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-3">
-              <span className="text-3xl font-black text-marun font-mono">01.</span>
-              <h4 className="font-bold text-base text-marun">Hubungi WhatsApp</h4>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
-                Kirim pesan langsung ke Pak Yusuf untuk mengecek ketersediaan tipe kamar pilihanmu.
+              <span className="text-3xl font-black text-marun font-mono">01</span>
+              <h4 className="font-bold text-base text-marun">Hubungi Pengelola</h4>
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
+                Kirim pesan ke Pak Yusuf lewat tombol WhatsApp untuk menanyakan ketersediaan kamar.
               </p>
             </div>
 
             <div className="space-y-3">
-              <span className="text-3xl font-black text-terakota font-mono">02.</span>
+              <span className="text-3xl font-black text-terakota font-mono">02</span>
               <h4 className="font-bold text-base text-marun">Survei Lokasi</h4>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
-                Kunjungi kos didampingi penjaga ramah untuk melihat unit dan fasilitas secara langsung.
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
+                Datang ke Jl. Buraq dan lihat unit kamar secara langsung didampingi penjaga kos.
               </p>
             </div>
 
             <div className="space-y-3">
-              <span className="text-3xl font-black text-kuning-mas font-mono">03.</span>
+              <span className="text-3xl font-black text-kuning-mas font-mono">03</span>
               <h4 className="font-bold text-base text-marun">Pilih & Konfirmasi</h4>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
-                Tentukan tipe kamar (Sendiri / Berdua) dan lakukan pembayaran sewa bulan pertama.
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
+                Tentukan tipe kamar (Sendiri atau Berdua) dan selesaikan pembayaran sewa bulan pertama.
               </p>
             </div>
 
             <div className="space-y-3">
-              <span className="text-3xl font-black text-emerald-700 font-mono">04.</span>
+              <span className="text-3xl font-black text-emerald-700 font-mono">04</span>
               <h4 className="font-bold text-base text-marun">Serah Terima Kunci</h4>
-              <p className="text-xs sm:text-sm text-cokelat-tua/75 leading-relaxed">
-                Dapatkan kunci kamar dari penjaga kos dan kamar siap kamu huni dengan nyaman!
+              <p className="text-sm text-cokelat-tua/75 leading-relaxed">
+                Dapatkan kunci kamar dari penjaga kos dan kamar siap ditempati dengan nyaman.
               </p>
             </div>
-          </div>
-
-          <div className="mt-16 text-center">
-            <a
-              href={pesanWhatsApp(
-                'Halo Pak Yusuf, saya ingin memesan kamar di Kos Putri Alhamra. Mohon informasi prosedurnya.'
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-kuning-mas hover:bg-[#d8b056] text-cokelat-tua font-extrabold text-sm sm:text-base shadow-xl shadow-kuning-mas/30 hover:scale-105 active:scale-95 transition-all border-2 border-kuning-mas/80"
-            >
-              <MessageCircle className="w-5 h-5 text-cokelat-tua" />
-              <span>Hubungi Pengelola via WhatsApp (+62 813-7195-8826)</span>
-            </a>
           </div>
         </div>
       </section>
 
       {/* ========================================================= */}
-      {/* 8. TESTIMONI (QUOTE BLOCKS ELEGAN DENGAN TANDA KUTIP BESAR)*/}
+      {/* 8. TESTIMONI (QUOTE BLOCKS ELEGAN)                        */}
       {/* ========================================================= */}
       <section
         aria-label="Ulasan Penghuni"
-        className="bg-white py-24 lg:py-32 border-y border-garis/50"
+        className="bg-permukaan py-24 lg:py-32 border-y border-garis/60"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-              ULASAN TERVERIFIKASI
-            </span>
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
-              Apa Kata Penghuni Tentang Kos Alhamra?
+              Ulasan Penghuni Kos
             </h2>
-            <p className="text-base text-cokelat-tua/75 font-normal">
-              Dikutip langsung dari ulasan publik Google Maps Kos Putri Alhamra Pekanbaru:
+            <p className="text-base text-cokelat-tua/75">
+              Dikutip dari ulasan publik Google Maps Kos Putri Alhamra Pekanbaru.
             </p>
           </div>
 
-          {/* Quote Blocks Elegan dengan Tanda Kutip Raksasa Transparan */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Ulasan 1 */}
-            <div className="relative rounded-3xl p-8 sm:p-9 bg-latar border border-garis/80 flex flex-col justify-between overflow-hidden shadow-sm">
-              <span className="absolute top-2 right-4 text-8xl font-serif text-kuning-mas/25 select-none pointer-events-none leading-none">
+            <div className="relative rounded-3xl p-8 sm:p-9 bg-latar border border-garis flex flex-col justify-between overflow-hidden">
+              <span className="absolute top-2 right-5 text-8xl font-serif text-kuning-mas/30 select-none pointer-events-none leading-none">
                 “
               </span>
               <div className="relative z-10 space-y-4">
-                <div className="flex items-center gap-1 text-kuning-mas">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-kuning-mas" />
-                  ))}
-                </div>
-                <p className="text-sm sm:text-base text-cokelat-tua/90 italic leading-relaxed">
+                <p className="text-base text-cokelat-tua/90 italic leading-relaxed">
                   "Tempat kost yang nyaman dan bersih."
                 </p>
               </div>
-              <div className="pt-6 mt-6 border-t border-garis/70 relative z-10">
-                <p className="text-xs font-bold text-marun">Yulia D*****</p>
-                <p className="text-[11px] text-cokelat-tua/60">Ulasan Google Maps</p>
+              <div className="pt-6 mt-6 border-t border-garis relative z-10">
+                <p className="text-sm font-bold text-marun">Yulia D*****</p>
+                <p className="text-xs text-cokelat-tua/60">Ulasan Google Maps</p>
               </div>
             </div>
 
-            {/* Ulasan 2 */}
-            <div className="relative rounded-3xl p-8 sm:p-9 bg-latar border border-garis/80 flex flex-col justify-between overflow-hidden shadow-sm">
-              <span className="absolute top-2 right-4 text-8xl font-serif text-kuning-mas/25 select-none pointer-events-none leading-none">
+            <div className="relative rounded-3xl p-8 sm:p-9 bg-latar border border-garis flex flex-col justify-between overflow-hidden">
+              <span className="absolute top-2 right-5 text-8xl font-serif text-kuning-mas/30 select-none pointer-events-none leading-none">
                 “
               </span>
               <div className="relative z-10 space-y-4">
-                <div className="flex items-center gap-1 text-kuning-mas">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-kuning-mas" />
-                  ))}
-                </div>
-                <p className="text-sm sm:text-base text-cokelat-tua/90 italic leading-relaxed">
+                <p className="text-base text-cokelat-tua/90 italic leading-relaxed">
                   "Tempatnya bagus dan bersih."
                 </p>
               </div>
-              <div className="pt-6 mt-6 border-t border-garis/70 relative z-10">
-                <p className="text-xs font-bold text-marun">Doni H*** G***</p>
-                <p className="text-[11px] text-cokelat-tua/60">Ulasan Google Maps</p>
+              <div className="pt-6 mt-6 border-t border-garis relative z-10">
+                <p className="text-sm font-bold text-marun">Doni H*** G***</p>
+                <p className="text-xs text-cokelat-tua/60">Ulasan Google Maps</p>
               </div>
             </div>
 
-            {/* Ulasan 3 */}
-            <div className="relative rounded-3xl p-8 sm:p-9 bg-latar border border-garis/80 flex flex-col justify-between overflow-hidden shadow-sm">
-              <span className="absolute top-2 right-4 text-8xl font-serif text-kuning-mas/25 select-none pointer-events-none leading-none">
+            <div className="relative rounded-3xl p-8 sm:p-9 bg-latar border border-garis flex flex-col justify-between overflow-hidden">
+              <span className="absolute top-2 right-5 text-8xl font-serif text-kuning-mas/30 select-none pointer-events-none leading-none">
                 “
               </span>
               <div className="relative z-10 space-y-4">
-                <div className="flex items-center gap-1 text-kuning-mas">
-                  {[...Array(4)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-kuning-mas" />
-                  ))}
-                  <Star className="w-4 h-4 text-gray-300" />
-                </div>
-                <p className="text-sm sm:text-base text-cokelat-tua/90 italic leading-relaxed">
+                <p className="text-base text-cokelat-tua/90 italic leading-relaxed">
                   "Kamarnya enak, fasilitas dan harga pas. Pemilik dan penjaganya ramah. Sayangnya parkir motor agak sesak kalau sedang ramai."
                 </p>
               </div>
-              <div className="pt-6 mt-6 border-t border-garis/70 relative z-10">
-                <p className="text-xs font-bold text-marun">Kim D****</p>
-                <p className="text-[11px] text-cokelat-tua/60">Ulasan Google Maps</p>
+              <div className="pt-6 mt-6 border-t border-garis relative z-10">
+                <p className="text-sm font-bold text-marun">Kim D****</p>
+                <p className="text-xs text-cokelat-tua/60">Ulasan Google Maps</p>
               </div>
             </div>
           </div>
@@ -996,7 +819,7 @@ export const LandingPage = () => {
       </section>
 
       {/* ========================================================= */}
-      {/* 9. FAQ INTERAKTIF (CLEAN UNDERLINE MINIMALIST ACCORDION)  */}
+      {/* 9. FAQ INTERAKTIF (CLEAN UNDERLINE ACCORDION)             */}
       {/* ========================================================= */}
       <section
         id="faq"
@@ -1005,27 +828,23 @@ export const LandingPage = () => {
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center space-y-4 mb-16">
-            <span className="inline-block text-xs font-extrabold uppercase tracking-widest text-terakota bg-terakota/10 px-4 py-1.5 rounded-full">
-              PUSAT INFORMASI
-            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
               Pertanyaan yang Sering Diajukan
             </h2>
-            <p className="text-base text-cokelat-tua/75 font-normal">
-              Informasi lengkap seputar operasional, fasilitas, dan ketentuan hunian:
+            <p className="text-base text-cokelat-tua/75">
+              Informasi lengkap seputar operasional, fasilitas, dan ketentuan hunian.
             </p>
           </div>
 
-          {/* Akordeon Minimalis dengan Underline Divider */}
-          <div className="divide-y divide-garis/80 border-y border-garis/80">
+          <div className="divide-y divide-garis border-y border-garis">
             {daftarFaq.map((item, idx) => {
               const terbuka = faqTerbuka === idx;
               return (
-                <div key={idx} className="py-2 transition-colors">
+                <div key={idx} className="py-1">
                   <button
                     type="button"
                     onClick={() => toggleFaq(idx)}
-                    className="w-full flex items-center justify-between py-5 text-left text-base sm:text-lg font-bold text-marun hover:text-terakota transition-colors focus:outline-none"
+                    className="w-full flex items-center justify-between py-5 text-left text-base sm:text-lg font-bold text-marun hover:text-terakota transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-marun rounded-lg cursor-pointer"
                     aria-expanded={terbuka}
                   >
                     <span className="pr-6">{item.tanya}</span>
@@ -1036,7 +855,7 @@ export const LandingPage = () => {
                     )}
                   </button>
                   {terbuka && (
-                    <div className="pb-6 pt-1 text-sm text-cokelat-tua/80 leading-relaxed max-w-3xl animate-fadeIn">
+                    <div className="pb-6 pt-1 text-sm text-cokelat-tua/80 leading-relaxed max-w-3xl">
                       {item.jawab}
                     </div>
                   )}

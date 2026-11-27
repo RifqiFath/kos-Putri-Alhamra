@@ -18,12 +18,8 @@ export const Footer = () => {
               />
             </Link>
             <p className="text-permukaan/80 text-sm leading-relaxed max-w-md">
-              Rumah kos putri minimalis, unik, bersih, dan nyaman. Menawarkan suasana tenang dan kondusif untuk mahasiswi yang menempuh pendidikan di Pekanbaru.
+              Hunian kos khusus putri yang tenang, bersih, dan aman untuk mahasiswi di kawasan Panam, Pekanbaru.
             </p>
-            <div className="flex items-center gap-2 text-xs text-kuning-mas/90 bg-marun/60 w-fit px-3 py-1.5 rounded-lg border border-marun">
-              <ShieldCheck className="w-4 h-4 text-kuning-mas" />
-              <span>Khusus Putri • Lingkungan Aman & Berkeluarga</span>
-            </div>
           </div>
 
           {/* Kolom 2: Navigasi Tautan */}

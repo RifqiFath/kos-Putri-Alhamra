@@ -11,6 +11,19 @@
   body {
     @apply bg-latar text-cokelat-tua antialiased selection:bg-kuning-mas/30 selection:text-marun;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 /* Custom Soft Bento card styles */
@@ -20,14 +33,14 @@
   }
 
   .tombol-marun {
-    @apply inline-flex items-center justify-center font-medium rounded-xl px-5 py-3 bg-marun text-permukaan hover:bg-marun/90 active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center font-medium rounded-xl px-5 py-3 bg-marun text-permukaan hover:bg-marun/90 active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
   }
 
   .tombol-kuning {
-    @apply inline-flex items-center justify-center font-medium rounded-xl px-5 py-3 bg-kuning-mas text-cokelat-tua hover:bg-kuning-mas/90 active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center font-medium rounded-xl px-5 py-3 bg-kuning-mas text-cokelat-tua hover:bg-kuning-mas/90 active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
   }
 
   .tombol-garis {
-    @apply inline-flex items-center justify-center font-medium rounded-xl px-5 py-3 border border-garis bg-permukaan text-cokelat-tua hover:bg-latar active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center font-medium rounded-xl px-5 py-3 border border-garis bg-permukaan text-cokelat-tua hover:bg-latar active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer;
   }
 }
