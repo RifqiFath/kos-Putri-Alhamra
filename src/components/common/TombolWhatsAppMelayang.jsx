@@ -17,10 +17,10 @@ export const TombolWhatsAppMelayang = () => {
         href={tautanWhatsApp}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white px-4 py-3.5 rounded-full shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-white focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
+        className="flex items-center bg-[#25D366] hover:bg-[#20ba59] text-white p-3.5 group-hover:px-4 rounded-full shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 border-2 border-white focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
       >
-        <MessageCircle className="w-5 h-5 fill-white" />
-        <span className="font-semibold text-sm hidden sm:inline-block">
+        <MessageCircle className="w-6 h-6 fill-white shrink-0" />
+        <span className="font-semibold text-sm max-w-0 overflow-hidden opacity-0 group-hover:max-w-[180px] group-hover:opacity-100 group-hover:ml-2.5 whitespace-nowrap transition-all duration-300">
           WhatsApp Pengelola
         </span>
       </a>

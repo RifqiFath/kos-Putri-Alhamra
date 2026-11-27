@@ -35,8 +35,6 @@ export const LandingPage = () => {
       id: 'sendiri',
       nama: 'Kamar Tipe Sendiri',
       jumlahUnit: '16 Kamar',
-      statusKetersediaan: 'Tersedia 1 Kamar',
-      statusTersedia: true,
       deskripsi:
         'Kamar privat yang tenang dan nyaman, dirancang bagi mahasiswi yang membutuhkan ruang istirahat dan fokus belajar mandiri.',
       harga: 700000,
@@ -56,8 +54,6 @@ export const LandingPage = () => {
       id: 'berdua',
       nama: 'Kamar Tipe Berdua',
       jumlahUnit: '4 Kamar',
-      statusKetersediaan: 'Hubungi Pengelola',
-      statusTersedia: false,
       deskripsi:
         'Dirancang untuk dihuni 2 orang mahasiswi (teman kuliah atau saudara) agar biaya sewa bulanan terasa lebih hemat.',
       harga: 900000,
@@ -329,16 +325,9 @@ export const LandingPage = () => {
                 className="rounded-3xl p-8 sm:p-10 bg-permukaan border border-garis shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
               >
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between text-xs font-semibold">
+                  <div className="text-xs font-semibold">
                     <span className="text-terakota uppercase tracking-wider">
                       {kamar.jumlahUnit}
-                    </span>
-                    <span
-                      className={
-                        kamar.statusTersedia ? 'text-emerald-800 font-bold' : 'text-cokelat-tua/70'
-                      }
-                    >
-                      {kamar.statusKetersediaan}
                     </span>
                   </div>
 
