@@ -1,19 +1,28 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Home, Bed, ShieldCheck, MapPin, HelpCircle, LogIn } from 'lucide-react';
-import logoAlhamra from '../../assets/logos/logo-alhamra.svg';
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import {
+  Menu,
+  X,
+  Home,
+  Bed,
+  ShieldCheck,
+  MapPin,
+  HelpCircle,
+  LogIn,
+} from "lucide-react";
+import logoAlhamra from "../../assets/logos/logo-alhamra.svg";
 
 export const NavbarUtama = () => {
   const [bukaMenuMobile, setBukaMenuMobile] = useState(false);
   const lokasi = useLocation();
 
   const daftarMenu = [
-    { label: 'Beranda', href: '#beranda', ikon: Home },
-    { label: 'Tipe Kamar', href: '#kamar', ikon: Bed },
-    { label: 'Fasilitas', href: '#fasilitas', ikon: ShieldCheck },
-    { label: 'Lokasi', href: '#lokasi', ikon: MapPin },
-    { label: 'Peraturan', href: '#peraturan', ikon: ShieldCheck },
-    { label: 'FAQ', href: '#faq', ikon: HelpCircle },
+    { label: "Beranda", href: "#beranda", ikon: Home },
+    { label: "Tipe Kamar", href: "#kamar", ikon: Bed },
+    { label: "Fasilitas", href: "#fasilitas", ikon: ShieldCheck },
+    { label: "Lokasi", href: "#lokasi", ikon: MapPin },
+    { label: "Peraturan", href: "#peraturan", ikon: ShieldCheck },
+    { label: "FAQ", href: "#faq", ikon: HelpCircle },
   ];
 
   const tutupMenu = () => setBukaMenuMobile(false);
@@ -35,7 +44,10 @@ export const NavbarUtama = () => {
           </Link>
 
           {/* Navigasi Desktop */}
-          <nav className="hidden md:flex items-center gap-1.5" aria-label="Navigasi Utama">
+          <nav
+            className="hidden md:flex items-center gap-1.5"
+            aria-label="Navigasi Utama"
+          >
             {daftarMenu.map((menu) => (
               <a
                 key={menu.label}
@@ -51,7 +63,7 @@ export const NavbarUtama = () => {
           <div className="hidden md:flex items-center gap-3">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-garis text-marun text-sm font-semibold hover:bg-latar hover:border-marun/30 shadow-sm transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-marun text-white text-sm font-semibold hover:bg-marun/90 shadow-sm transition-all"
             >
               <LogIn className="w-4 h-4" />
               <span>Login</span>
@@ -64,9 +76,13 @@ export const NavbarUtama = () => {
               type="button"
               onClick={() => setBukaMenuMobile(!bukaMenuMobile)}
               className="p-2.5 rounded-xl text-cokelat-tua hover:text-marun hover:bg-latar focus:outline-none focus:ring-2 focus:ring-kuning-mas"
-              aria-label={bukaMenuMobile ? 'Tutup navigasi' : 'Buka navigasi'}
+              aria-label={bukaMenuMobile ? "Tutup navigasi" : "Buka navigasi"}
             >
-              {bukaMenuMobile ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {bukaMenuMobile ? (
+                <X className="w-6 h-6" />
+              ) : (
+                <Menu className="w-6 h-6" />
+              )}
             </button>
           </div>
         </div>

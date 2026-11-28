@@ -2,7 +2,6 @@ import React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import NavbarUtama from '../components/layout/NavbarUtama';
 import Footer from '../components/layout/Footer';
-import TombolWhatsAppMelayang from '../components/common/TombolWhatsAppMelayang';
 import TombolChatbotMelayang from '../components/common/TombolChatbotMelayang';
 
 export const MainLayout = () => {
@@ -16,7 +15,7 @@ export const MainLayout = () => {
         <Outlet />
       </main>
       <Footer />
-      {diLandingPage ? <TombolChatbotMelayang /> : <TombolWhatsAppMelayang />}
+      {diLandingPage ? <TombolChatbotMelayang /> : null}
     </div>
   );
 };
