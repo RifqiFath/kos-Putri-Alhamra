@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Home, Bed, ShieldCheck, MapPin, HelpCircle, LogIn, LayoutDashboard } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { Menu, X, Home, Bed, ShieldCheck, MapPin, HelpCircle, LogIn } from 'lucide-react';
 import logoAlhamra from '../../assets/logos/logo-alhamra.svg';
 
 export const NavbarUtama = () => {
   const [bukaMenuMobile, setBukaMenuMobile] = useState(false);
   const lokasi = useLocation();
-  const { pengguna, sudahLogin } = useAuth();
 
   const daftarMenu = [
     { label: 'Beranda', href: '#beranda', ikon: Home },
@@ -17,14 +15,6 @@ export const NavbarUtama = () => {
     { label: 'Peraturan', href: '#peraturan', ikon: ShieldCheck },
     { label: 'FAQ', href: '#faq', ikon: HelpCircle },
   ];
-
-  // Penentuan tautan Dasbor sesuai peran jika sudah login
-  const dapatkanRuteDasbor = () => {
-    if (!pengguna) return '/login';
-    if (pengguna.role === 'owner') return '/pemilik';
-    if (pengguna.role === 'staff') return '/penjaga';
-    return '/penghuni';
-  };
 
   const tutupMenu = () => setBukaMenuMobile(false);
 
@@ -57,25 +47,15 @@ export const NavbarUtama = () => {
             ))}
           </nav>
 
-          {/* Tombol Masuk / Dasbor Desktop */}
+          {/* Tombol Login Desktop */}
           <div className="hidden md:flex items-center gap-3">
-            {sudahLogin ? (
-              <Link
-                to={dapatkanRuteDasbor()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-marun text-permukaan text-sm font-semibold hover:bg-marun/90 shadow-sm transition-all"
-              >
-                <LayoutDashboard className="w-4 h-4 text-kuning-mas" />
-                <span>Dasbor {pengguna.role === 'owner' ? 'Pemilik' : pengguna.role === 'staff' ? 'Penjaga' : 'Penghuni'}</span>
-              </Link>
-            ) : (
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-garis text-marun text-sm font-semibold hover:bg-latar hover:border-marun/30 shadow-sm transition-all"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Masuk Portal</span>
-              </Link>
-            )}
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-garis text-marun text-sm font-semibold hover:bg-latar hover:border-marun/30 shadow-sm transition-all"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Login</span>
+            </Link>
           </div>
 
           {/* Tombol Hamburger Mobile */}
@@ -110,25 +90,14 @@ export const NavbarUtama = () => {
             );
           })}
           <div className="pt-4 border-t border-garis">
-            {sudahLogin ? (
-              <Link
-                to={dapatkanRuteDasbor()}
-                onClick={tutupMenu}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-marun text-permukaan font-semibold shadow-sm"
-              >
-                <LayoutDashboard className="w-5 h-5 text-kuning-mas" />
-                <span>Dasbor {pengguna.role === 'owner' ? 'Pemilik' : pengguna.role === 'staff' ? 'Penjaga' : 'Penghuni'}</span>
-              </Link>
-            ) : (
-              <Link
-                to="/login"
-                onClick={tutupMenu}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-latar border border-garis text-marun font-semibold shadow-sm"
-              >
-                <LogIn className="w-5 h-5" />
-                <span>Masuk Portal Kos</span>
-              </Link>
-            )}
+            <Link
+              to="/login"
+              onClick={tutupMenu}
+              className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl bg-latar border border-garis text-marun font-semibold shadow-sm"
+            >
+              <LogIn className="w-5 h-5" />
+              <span>Login</span>
+            </Link>
           </div>
         </div>
       )}

@@ -232,6 +232,17 @@ export const LandingPage = () => {
                 >
                   <span>Cek Lokasi Kos</span>
                 </a>
+
+                <a
+                  href={pesanWhatsApp(
+                    'Halo Pak Yusuf, saya tertarik dengan informasi kamar di Kos Putri Alhamra. Apakah masih ada kamar yang tersedia untuk disurvei?'
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm sm:text-base font-semibold text-marun hover:text-terakota underline underline-offset-8 decoration-marun/30 hover:decoration-terakota transition-colors cursor-pointer"
+                >
+                  <span>Hubungi Pemilik</span>
+                </a>
               </div>
             </div>
 

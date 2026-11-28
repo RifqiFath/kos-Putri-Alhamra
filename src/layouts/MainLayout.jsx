@@ -1,10 +1,14 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import NavbarUtama from '../components/layout/NavbarUtama';
 import Footer from '../components/layout/Footer';
 import TombolWhatsAppMelayang from '../components/common/TombolWhatsAppMelayang';
+import TombolChatbotMelayang from '../components/common/TombolChatbotMelayang';
 
 export const MainLayout = () => {
+  const lokasi = useLocation();
+  const diLandingPage = lokasi.pathname === '/';
+
   return (
     <div className="min-h-screen flex flex-col bg-latar text-cokelat-tua">
       <NavbarUtama />
@@ -12,7 +16,7 @@ export const MainLayout = () => {
         <Outlet />
       </main>
       <Footer />
-      <TombolWhatsAppMelayang />
+      {diLandingPage ? <TombolChatbotMelayang /> : <TombolWhatsAppMelayang />}
     </div>
   );
 };
