@@ -1,0 +1,571 @@
+id,teks,kategori,urgensi,penghuni_id,kamar_id,tanggal_lapor,tanggal_selesai,status
+1,Kran air kamar saya bocor dari tadi malam,air,tinggi,,,,,
+2,AC kamar 5 mati gak bisa dinyalain,listrik,tinggi,,,,,
+3,Lampu kamar mandi berkedip terus,listrik,sedang,,,,,
+4,Shower rusak airnya gak keluar,air,tinggi,,,,,
+5,Stop kontak di kamar longgar dan percikan api,listrik,tinggi,,,,,
+6,Kasur sudah kempes banget gak nyaman,furnitur,rendah,,,,,
+7,Lemari pintu lepas dari engselnya,furnitur,sedang,,,,,
+8,Air panas gak jalan di kamar mandi,air,sedang,,,,,
+9,Kipas angin bunyi berisik banget,listrik,sedang,,,,,
+10,Meja belajar patah kakinya,furnitur,sedang,,,,,
+11,Pipa air di bawah wastafel bocor parah,air,tinggi,,,,,
+12,Toilet mampet gak bisa diflush,air,tinggi,,,,,
+13,WC mampet udah 2 hari,air,tinggi,,,,,
+14,Saklar lampu kamar rusak,listrik,sedang,,,,,
+15,Listrik sering mati sendiri di kamar 3,listrik,tinggi,,,,,
+16,Kursi belajar goyang mau patah,furnitur,rendah,,,,,
+17,Gorden udah sobek perlu diganti,furnitur,rendah,,,,,
+18,Air PDAM mati dari pagi,air,tinggi,,,,,
+19,Pompa air bunyi tapi air gak keluar,air,tinggi,,,,,
+20,Lampu taman depan mati,listrik,rendah,,,,,
+21,Rak sepatu di depan kamar lepas,furnitur,rendah,,,,,
+22,Kunci kamar susah dibuka,lainnya,sedang,,,,,
+23,Jendela gak bisa ditutup rapat,lainnya,sedang,,,,,
+24,Pintu kamar mandi gak bisa dikunci,lainnya,sedang,,,,,
+25,Atap bocor kalau hujan deras,lainnya,tinggi,,,,,
+26,Cat dinding mengelupas,lainnya,rendah,,,,,
+27,Lantai kamar mandi licin banget,lainnya,sedang,,,,,
+28,Genteng pecah ada bocor,lainnya,tinggi,,,,,
+29,Plafon retak dan rembes air,lainnya,tinggi,,,,,
+30,Saluran got mampet bau,lainnya,sedang,,,,,
+31,Wifi kos lemot banget akhir-akhir ini,listrik,rendah,,,,,
+32,CCTV di lorong mati udah seminggu,lainnya,sedang,,,,,
+33,Pagar depan kos rusak,lainnya,sedang,,,,,
+34,Kran dapur gak bisa ditutup rapat terus netes,air,sedang,,,,,
+35,Pompa air hidup terus gak mati-mati,air,sedang,,,,,
+36,Bak mandi retak ada rembesan,air,sedang,,,,,
+37,Water heater gak panas,air,sedang,,,,,
+38,MCB kamar sering turun sendiri,listrik,tinggi,,,,,
+39,Colokan listrik di dapur mati,listrik,sedang,,,,,
+40,AC bocor airnya netes ke lantai,listrik,sedang,,,,,
+41,Lampu lorong mati gelap banget malam,listrik,sedang,,,,,
+42,Kipas exhaust kamar mandi rusak,listrik,sedang,,,,,
+43,Meja rias retak kacanya,furnitur,rendah,,,,,
+44,Spring bed pegas keluar,furnitur,sedang,,,,,
+45,Rak dinding lepas jatuh,furnitur,sedang,,,,,
+46,Gantungan baju patah,furnitur,rendah,,,,,
+47,Laci lemari macet gak bisa dibuka,furnitur,rendah,,,,,
+48,Cermin kamar mandi pecah,furnitur,sedang,,,,,
+49,Pintu kamar bunyi decit,lainnya,rendah,,,,,
+50,Keset kamar mandi sudah bolong,lainnya,rendah,,,,,
+51,Air kran kuning keruh,air,sedang,,,,,
+52,Talang air pecah,air,sedang,,,,,
+53,Selang shower putus,air,sedang,,,,,
+54,Keran wastafel patah,air,tinggi,,,,,
+55,Mesin cuci listriknya sering konslet,listrik,tinggi,,,,,
+56,TV di ruang tamu mati,listrik,rendah,,,,,
+57,Setrika kos rusak,listrik,rendah,,,,,
+58,Sandaran kursi patah,furnitur,rendah,,,,,
+59,Kasur bau apek perlu dijemur,furnitur,rendah,,,,,
+60,Rak buku miring mau jatuh,furnitur,sedang,,,,,
+61,Jendela kaca pecah,lainnya,tinggi,,,,,
+62,Pintu depan kos susah ditutup,lainnya,sedang,,,,,
+63,Tembok berjamur lembab,lainnya,sedang,,,,,
+64,Lubang ventilasi tertutup,lainnya,sedang,,,,,
+65,Sapu dan pel kos udah rusak,lainnya,rendah,,,,,
+66,Ada semut banyak di kamar,kebersihan,rendah,,,,,
+67,Kecoa masuk dari lubang pipa,kebersihan,rendah,,,,,
+68,Air PAM mati tiba-tiba,air,tinggi,,,,,
+69,Pipa PVC retak di kamar mandi,air,tinggi,,,,,
+70,WC gak bisa disiram airnya kecil,air,sedang,,,,,
+71,Tombol lampu gak responsif,listrik,rendah,,,,,
+72,Kabel listrik terbuka bahaya,listrik,tinggi,,,,,
+73,Dispenser listrik rusak,listrik,rendah,,,,,
+74,Meja makan goyang,furnitur,rendah,,,,,
+75,Bantal dan guling sudah kempes,furnitur,rendah,,,,,
+76,Hanger di lemari patah semua,furnitur,rendah,,,,,
+77,Pintu pagar macet gak bisa dibuka,lainnya,sedang,,,,,
+78,Intercom kos rusak,lainnya,rendah,,,,,
+79,Tangga ke lantai 2 ada yang keropos,lainnya,tinggi,,,,,
+80,Kusen jendela lapuk dimakan rayap,lainnya,sedang,,,,,
+81,Saluran air kamar mandi tersumbat,air,sedang,,,,,
+82,Closet retak perlu diganti,air,tinggi,,,,,
+83,Steker listrik meleleh,listrik,tinggi,,,,,
+84,Lampu emergency mati,listrik,sedang,,,,,
+85,Nakas samping tempat tidur engselnya lepas,furnitur,rendah,,,,,
+86,Jemuran di belakang patah,furnitur,sedang,,,,,
+87,Exhaust fan dapur mati,listrik,sedang,,,,,
+88,Keramik lantai pecah,lainnya,sedang,,,,,
+89,Kunci gembok kamar hilang,lainnya,sedang,,,,,
+90,Dinding kamar retak cukup lebar,lainnya,tinggi,,,,,
+91,AC kamar bau gak enak,listrik,sedang,,,,,
+92,Shower mati air gak keluar sama sekali,air,tinggi,,,,,
+93,Gagang pintu lepas,lainnya,sedang,,,,,
+94,Rel gorden patah,furnitur,rendah,,,,,
+95,Pompa air mati total,air,tinggi,,,,,
+96,Lampu tidur di kamar mati,listrik,rendah,,,,,
+97,Kunci pintu belakang macet,lainnya,sedang,,,,,
+98,Kasur ada kutu busuk,furnitur,tinggi,,,,,
+99,Rak piring di dapur mau jatuh,furnitur,sedang,,,,,
+100,Pintu kamar gak bisa dikunci dari luar,lainnya,tinggi,,,,,
+101,Dapur bersama kotor dan sampah menumpuk,kebersihan,tinggi,,,,,
+102,Lemari es dapur bersama bau dan tidak higienis,kebersihan,tinggi,,,,,
+103,Area memasak bersama kotor dari minyak goreng,kebersihan,sedang,,,,,
+104,Kamar mandi umum bau dan lantai licin,kebersihan,sedang,,,,,
+105,Sampah di lorong kos tidak dibuang dua hari,kebersihan,tinggi,,,,,
+L00001,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P044,K08,2021-01-23,2021-02-01,Selesai
+L00002,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P082,K14,2021-01-29,2021-02-01,Selesai
+L00003,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P025,K05,2021-02-09,2021-02-15,Selesai
+L00004,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P105,K18,2021-02-12,2021-02-21,Selesai
+L00005,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P044,K08,2021-02-15,2021-02-28,Selesai
+L00006,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P017,K04,2021-02-18,2021-02-27,Selesai
+L00007,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P084,K15,2021-02-22,2021-02-22,Selesai
+L00008,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P017,K04,2021-02-22,2021-02-24,Selesai
+L00009,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P044,K08,2021-02-25,2021-03-03,Selesai
+L00010,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P017,K04,2021-02-28,2021-03-03,Selesai
+L00011,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P044,K08,2021-03-03,2021-03-12,Selesai
+L00012,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P009,K02,2021-03-08,2021-03-14,Selesai
+L00013,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P017,K04,2021-03-08,2021-03-14,Selesai
+L00014,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P044,K08,2021-03-08,2021-03-13,Selesai
+L00015,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P110,K19,2021-03-11,2021-03-21,Selesai
+L00016,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P110,K19,2021-03-11,2021-03-22,Selesai
+L00017,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P044,K08,2021-03-15,2021-03-26,Selesai
+L00018,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P073,K13,2021-03-27,2021-04-05,Selesai
+L00019,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P017,K04,2021-04-03,2021-04-19,Selesai
+L00020,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P009,K02,2021-04-03,2021-04-05,Selesai
+L00021,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P105,K18,2021-04-04,2021-04-16,Selesai
+L00022,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P044,K08,2021-04-10,2021-04-16,Selesai
+L00023,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P044,K08,2021-04-10,2021-04-24,Selesai
+L00024,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P030,K06,2021-04-11,2021-04-25,Selesai
+L00025,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P044,K08,2021-04-13,2021-04-20,Selesai
+L00026,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P030,K06,2021-04-14,2021-04-22,Selesai
+L00027,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P060,K11,2021-04-15,2021-04-22,Selesai
+L00028,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P097,K17,2021-05-11,2021-05-15,Selesai
+L00029,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P094,K16,2021-05-11,2021-05-14,Selesai
+L00030,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P025,K05,2021-05-12,2021-05-19,Selesai
+L00031,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P017,K04,2021-05-12,2021-05-17,Selesai
+L00032,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P001,K01,2021-05-25,2021-06-03,Selesai
+L00033,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P017,K04,2021-05-27,2021-06-16,Selesai
+L00034,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P025,K05,2021-06-01,2021-06-14,Selesai
+L00035,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P097,K17,2021-06-10,2021-06-11,Selesai
+L00036,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P044,K08,2021-06-12,2021-06-18,Selesai
+L00037,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P094,K16,2021-06-13,2021-06-23,Selesai
+L00038,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P105,K18,2021-06-22,2021-06-26,Selesai
+L00039,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P009,K02,2021-06-24,2021-07-08,Selesai
+L00040,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P017,K04,2021-07-07,2021-07-08,Selesai
+L00041,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P060,K11,2021-07-07,2021-07-14,Selesai
+L00042,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P110,K19,2021-07-14,2021-07-14,Selesai
+L00043,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P110,K19,2021-07-14,2021-07-20,Selesai
+L00044,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P030,K06,2021-07-20,2021-07-28,Selesai
+L00045,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P025,K05,2021-07-22,2021-08-03,Selesai
+L00046,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P030,K06,2021-07-22,2021-07-23,Selesai
+L00047,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P045,K08,2021-08-10,2021-08-21,Selesai
+L00048,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P025,K05,2021-08-12,2021-08-20,Selesai
+L00049,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P061,K11,2021-08-14,2021-08-23,Selesai
+L00050,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P094,K16,2021-08-15,2021-08-22,Selesai
+L00051,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P012,K03,2021-08-26,2021-09-01,Selesai
+L00052,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P061,K11,2021-08-27,2021-09-09,Selesai
+L00053,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P061,K11,2021-09-03,2021-09-10,Selesai
+L00054,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P045,K08,2021-09-04,2021-09-12,Selesai
+L00055,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P018,K04,2021-09-06,2021-09-20,Selesai
+L00056,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P111,K19,2021-09-07,2021-09-18,Selesai
+L00057,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P018,K04,2021-09-10,2021-09-14,Selesai
+L00058,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P012,K03,2021-09-15,2021-09-18,Selesai
+L00059,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P094,K16,2021-09-15,2021-09-20,Selesai
+L00060,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P111,K19,2021-09-16,2021-09-27,Selesai
+L00061,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P116,K20,2021-09-20,2021-09-22,Selesai
+L00062,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P049,K09,2021-09-24,2021-09-25,Selesai
+L00063,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P010,K02,2021-09-28,2021-09-28,Selesai
+L00064,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P111,K19,2021-10-01,2021-10-11,Selesai
+L00065,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P045,K08,2021-10-01,2021-10-05,Selesai
+L00066,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P061,K11,2021-10-14,2021-10-20,Selesai
+L00067,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P039,K07,2021-10-16,2021-10-19,Selesai
+L00068,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P018,K04,2021-10-22,2021-10-25,Selesai
+L00069,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P061,K11,2021-10-23,2021-10-25,Selesai
+L00070,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P049,K09,2021-10-25,2021-10-29,Selesai
+L00071,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P111,K19,2021-10-27,2021-10-30,Selesai
+L00072,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P061,K11,2021-10-31,2021-11-06,Selesai
+L00073,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P018,K04,2021-11-02,2021-11-10,Selesai
+L00074,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P018,K04,2021-11-04,2021-11-07,Selesai
+L00075,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P031,K06,2021-11-11,2021-11-12,Selesai
+L00076,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P049,K09,2021-11-15,2021-11-21,Selesai
+L00077,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P018,K04,2021-11-15,2021-11-27,Selesai
+L00078,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P010,K02,2021-11-16,2021-11-27,Selesai
+L00079,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P025,K05,2021-11-22,2021-12-04,Selesai
+L00080,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P045,K08,2021-11-23,2021-12-06,Selesai
+L00081,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P085,K15,2021-11-24,2021-11-26,Selesai
+L00082,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P094,K16,2021-11-24,2021-12-02,Selesai
+L00083,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P061,K11,2021-12-01,2021-12-06,Selesai
+L00084,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P111,K19,2021-12-01,2021-12-08,Selesai
+L00085,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P098,K17,2021-12-05,2021-12-17,Selesai
+L00086,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P025,K05,2021-12-06,2021-12-17,Selesai
+L00087,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P025,K05,2021-12-07,2021-12-10,Selesai
+L00088,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P025,K05,2021-12-08,2021-12-14,Selesai
+L00089,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P025,K05,2021-12-09,2021-12-14,Selesai
+L00090,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P085,K15,2021-12-12,2021-12-13,Selesai
+L00091,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P002,K01,2021-12-18,2021-12-24,Selesai
+L00092,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P049,K09,2021-12-18,2021-12-28,Selesai
+L00093,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P002,K01,2021-12-20,2021-12-22,Selesai
+L00094,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P094,K16,2021-12-22,2021-12-26,Selesai
+L00095,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P098,K17,2021-12-23,2021-12-28,Selesai
+L00096,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P025,K05,2021-12-31,2022-01-14,Selesai
+L00097,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P002,K01,2022-01-08,2022-01-13,Selesai
+L00098,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P010,K02,2022-01-09,2022-01-17,Selesai
+L00099,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P025,K05,2022-01-11,2022-01-14,Selesai
+L00100,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P039,K07,2022-01-26,2022-02-02,Selesai
+L00101,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P025,K05,2022-02-01,2022-02-04,Selesai
+L00102,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P059,K10,2022-02-03,2022-02-05,Selesai
+L00103,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P010,K02,2022-02-04,2022-02-12,Selesai
+L00104,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P111,K19,2022-02-14,2022-02-26,Selesai
+L00105,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P111,K19,2022-02-23,2022-02-25,Selesai
+L00106,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P018,K04,2022-02-23,2022-03-13,Selesai
+L00107,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P085,K15,2022-03-12,2022-03-16,Selesai
+L00108,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P062,K11,2022-03-13,2022-03-19,Selesai
+L00109,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P074,K13,2022-03-17,2022-03-25,Selesai
+L00110,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P071,K12,2022-03-20,2022-03-21,Selesai
+L00111,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P094,K16,2022-03-26,2022-04-12,Selesai
+L00112,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P013,K03,2022-03-29,2022-03-31,Selesai
+L00113,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P099,K17,2022-04-04,2022-04-06,Selesai
+L00114,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P116,K20,2022-04-08,2022-04-12,Selesai
+L00115,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P050,K09,2022-04-09,2022-04-25,Selesai
+L00116,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P112,K19,2022-04-10,2022-04-16,Selesai
+L00117,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P062,K11,2022-04-15,2022-04-21,Selesai
+L00118,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P039,K07,2022-04-19,2022-04-25,Selesai
+L00119,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P099,K17,2022-04-29,2022-05-05,Selesai
+L00120,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P050,K09,2022-05-01,2022-05-05,Selesai
+L00121,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P026,K05,2022-05-12,2022-05-18,Selesai
+L00122,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P013,K03,2022-05-13,2022-05-21,Selesai
+L00123,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P039,K07,2022-05-14,2022-05-20,Selesai
+L00124,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P112,K19,2022-05-16,2022-05-19,Selesai
+L00125,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P062,K11,2022-05-19,2022-05-27,Selesai
+L00126,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P050,K09,2022-05-25,2022-05-30,Selesai
+L00127,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P062,K11,2022-06-04,2022-06-15,Selesai
+L00128,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P013,K03,2022-06-04,2022-06-13,Selesai
+L00129,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P003,K01,2022-06-09,2022-06-22,Selesai
+L00130,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P094,K16,2022-06-17,2022-06-29,Selesai
+L00131,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P026,K05,2022-06-19,2022-06-26,Selesai
+L00132,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P050,K09,2022-06-21,2022-06-23,Selesai
+L00133,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P094,K16,2022-06-29,2022-07-11,Selesai
+L00134,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P099,K17,2022-06-29,2022-07-01,Selesai
+L00135,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P013,K03,2022-06-30,2022-07-04,Selesai
+L00136,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P019,K04,2022-07-22,2022-07-29,Selesai
+L00137,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P046,K08,2022-08-15,2022-08-22,Selesai
+L00138,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P074,K13,2022-08-16,2022-08-20,Selesai
+L00139,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P106,K18,2022-08-17,2022-08-20,Selesai
+L00140,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P074,K13,2022-08-24,2022-08-29,Selesai
+L00141,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P074,K13,2022-08-26,2022-08-31,Selesai
+L00142,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P050,K09,2022-08-31,2022-09-02,Selesai
+L00143,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P013,K03,2022-09-05,2022-09-09,Selesai
+L00144,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P046,K08,2022-09-05,2022-09-08,Selesai
+L00145,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P019,K04,2022-09-09,2022-09-16,Selesai
+L00146,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P094,K16,2022-09-12,2022-09-15,Selesai
+L00147,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P050,K09,2022-09-16,2022-09-21,Selesai
+L00148,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P003,K01,2022-09-21,2022-09-28,Selesai
+L00149,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P086,K15,2022-09-25,2022-10-04,Selesai
+L00150,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P011,K02,2022-10-01,2022-10-04,Selesai
+L00151,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P106,K18,2022-10-11,2022-10-14,Selesai
+L00152,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P003,K01,2022-10-11,2022-10-16,Selesai
+L00153,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P117,K20,2022-10-12,2022-10-13,Selesai
+L00154,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P099,K17,2022-10-13,2022-10-17,Selesai
+L00155,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P072,K12,2022-10-19,2022-10-24,Selesai
+L00156,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P003,K01,2022-10-19,2022-10-20,Selesai
+L00157,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P051,K09,2022-10-29,2022-11-01,Selesai
+L00158,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P094,K16,2022-10-30,2022-11-08,Selesai
+L00159,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P099,K17,2022-10-31,2022-11-07,Selesai
+L00160,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P027,K05,2022-11-01,2022-11-06,Selesai
+L00161,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P113,K19,2022-11-02,2022-11-05,Selesai
+L00162,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P027,K05,2022-11-04,2022-11-10,Selesai
+L00163,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P027,K05,2022-11-22,2022-11-29,Selesai
+L00164,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P094,K16,2022-11-22,2022-12-03,Selesai
+L00165,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P072,K12,2022-12-07,2022-12-10,Selesai
+L00166,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P051,K09,2022-12-09,2022-12-16,Selesai
+L00167,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P040,K07,2022-12-13,2022-12-18,Selesai
+L00168,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P113,K19,2022-12-14,2022-12-27,Selesai
+L00169,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P099,K17,2022-12-21,2022-12-31,Selesai
+L00170,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P027,K05,2022-12-22,2022-12-30,Selesai
+L00171,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P032,K06,2022-12-26,2023-01-05,Selesai
+L00172,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P003,K01,2023-01-01,2023-01-02,Selesai
+L00173,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P113,K19,2023-01-06,2023-01-08,Selesai
+L00174,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P106,K18,2023-01-31,2023-02-06,Selesai
+L00175,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P072,K12,2023-02-09,2023-02-12,Selesai
+L00176,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P027,K05,2023-02-09,2023-02-18,Selesai
+L00177,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P027,K05,2023-02-10,2023-02-11,Selesai
+L00178,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P003,K01,2023-02-15,2023-02-22,Selesai
+L00179,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P106,K18,2023-02-20,2023-02-28,Selesai
+L00180,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P106,K18,2023-02-21,2023-02-25,Selesai
+L00181,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P027,K05,2023-02-23,2023-03-04,Selesai
+L00182,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P075,K13,2023-03-07,2023-03-08,Selesai
+L00183,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P113,K19,2023-03-08,2023-03-12,Selesai
+L00184,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P095,K16,2023-03-12,2023-03-19,Selesai
+L00185,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P117,K20,2023-03-14,2023-03-20,Selesai
+L00186,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P020,K04,2023-03-20,2023-03-29,Selesai
+L00187,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P075,K13,2023-03-28,2023-03-29,Selesai
+L00188,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P014,K03,2023-03-29,2023-03-30,Selesai
+L00189,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P063,K11,2023-03-29,2023-04-02,Selesai
+L00190,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P032,K06,2023-04-07,2023-04-19,Selesai
+L00191,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P020,K04,2023-04-09,2023-04-10,Selesai
+L00192,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P095,K16,2023-04-14,2023-04-15,Selesai
+L00193,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P032,K06,2023-04-15,2023-04-20,Selesai
+L00194,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P020,K04,2023-04-24,2023-04-29,Selesai
+L00195,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P063,K11,2023-04-24,2023-04-30,Selesai
+L00196,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P027,K05,2023-04-30,2023-05-06,Selesai
+L00197,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P027,K05,2023-05-03,2023-05-06,Selesai
+L00198,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P004,K01,2023-05-05,2023-05-08,Selesai
+L00199,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P087,K15,2023-05-06,2023-05-11,Selesai
+L00200,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P020,K04,2023-05-15,2023-05-26,Selesai
+L00201,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P100,K17,2023-05-16,2023-05-17,Selesai
+L00202,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P020,K04,2023-05-22,2023-05-30,Selesai
+L00203,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P106,K18,2023-06-01,2023-06-03,Selesai
+L00204,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P020,K04,2023-06-01,2023-06-07,Selesai
+L00205,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P083,K14,2023-06-05,2023-06-08,Selesai
+L00206,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P020,K04,2023-06-08,2023-06-15,Selesai
+L00207,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P027,K05,2023-06-16,2023-06-29,Selesai
+L00208,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P004,K01,2023-06-26,2023-06-29,Selesai
+L00209,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P014,K03,2023-06-29,2023-06-29,Selesai
+L00210,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P014,K03,2023-07-01,2023-07-02,Selesai
+L00211,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P052,K09,2023-07-03,2023-07-09,Selesai
+L00212,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P027,K05,2023-07-05,2023-07-13,Selesai
+L00213,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P088,K15,2023-07-06,2023-07-13,Selesai
+L00214,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P052,K09,2023-07-07,2023-07-12,Selesai
+L00215,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P063,K11,2023-07-08,2023-07-11,Selesai
+L00216,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P088,K15,2023-07-13,2023-07-25,Selesai
+L00217,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P088,K15,2023-07-15,2023-07-19,Selesai
+L00218,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P014,K03,2023-08-03,2023-08-14,Selesai
+L00219,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P027,K05,2023-08-06,2023-08-15,Selesai
+L00220,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P027,K05,2023-08-14,2023-08-20,Selesai
+L00221,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P052,K09,2023-08-18,2023-08-22,Selesai
+L00222,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P118,K20,2023-08-30,2023-09-08,Selesai
+L00223,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P076,K13,2023-09-05,2023-09-05,Selesai
+L00224,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P052,K09,2023-09-09,2023-09-09,Selesai
+L00225,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P118,K20,2023-09-16,2023-09-26,Selesai
+L00226,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P020,K04,2023-09-18,2023-09-20,Selesai
+L00227,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P020,K04,2023-09-20,2023-09-28,Selesai
+L00228,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P114,K19,2023-09-24,2023-09-29,Selesai
+L00229,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P118,K20,2023-09-24,2023-10-02,Selesai
+L00230,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P004,K01,2023-10-04,2023-10-05,Selesai
+L00231,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P004,K01,2023-10-12,2023-10-18,Selesai
+L00232,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P004,K01,2023-10-14,2023-10-14,Selesai
+L00233,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P052,K09,2023-10-18,2023-10-25,Selesai
+L00234,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P020,K04,2023-11-07,2023-11-14,Selesai
+L00235,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P114,K19,2023-11-07,2023-11-16,Selesai
+L00236,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P064,K11,2023-11-09,2023-11-17,Selesai
+L00237,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P064,K11,2023-11-16,2023-11-21,Selesai
+L00238,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P020,K04,2023-11-20,2023-11-29,Selesai
+L00239,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P100,K17,2023-11-23,2023-11-27,Selesai
+L00240,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P020,K04,2023-11-28,2023-12-05,Selesai
+L00241,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P076,K13,2023-12-04,2023-12-04,Selesai
+L00242,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P088,K15,2023-12-08,2023-12-14,Selesai
+L00243,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P014,K03,2023-12-10,2023-12-15,Selesai
+L00244,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P088,K15,2023-12-12,2023-12-24,Selesai
+L00245,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P083,K14,2023-12-15,2023-12-24,Selesai
+L00246,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P064,K11,2023-12-23,2023-12-28,Selesai
+L00247,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P034,K06,2023-12-26,2023-12-27,Selesai
+L00248,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P041,K07,2023-12-28,2023-12-28,Selesai
+L00249,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P100,K17,2023-12-29,2024-01-05,Selesai
+L00250,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P005,K01,2023-12-29,2024-01-11,Selesai
+L00251,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P020,K04,2024-01-02,2024-01-16,Selesai
+L00252,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P005,K01,2024-01-04,2024-01-06,Selesai
+L00253,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P047,K08,2024-01-06,2024-01-06,Selesai
+L00254,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P100,K17,2024-01-17,2024-01-19,Selesai
+L00255,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P072,K12,2024-01-19,2024-01-24,Selesai
+L00256,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P064,K11,2024-01-22,2024-02-01,Selesai
+L00257,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P005,K01,2024-01-24,2024-02-02,Selesai
+L00258,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P020,K04,2024-02-05,2024-02-09,Selesai
+L00259,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P095,K16,2024-02-10,2024-02-16,Selesai
+L00260,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P005,K01,2024-02-19,2024-02-22,Selesai
+L00261,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P064,K11,2024-02-20,2024-03-04,Selesai
+L00262,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P064,K11,2024-02-27,2024-03-07,Selesai
+L00263,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P095,K16,2024-03-11,2024-03-19,Selesai
+L00264,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P020,K04,2024-03-11,2024-03-14,Selesai
+L00265,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P119,K20,2024-03-17,2024-03-18,Selesai
+L00266,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P119,K20,2024-03-23,2024-03-26,Selesai
+L00267,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P076,K13,2024-03-25,2024-03-28,Selesai
+L00268,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P053,K09,2024-03-25,2024-04-01,Selesai
+L00269,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P083,K14,2024-04-04,2024-04-06,Selesai
+L00270,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P005,K01,2024-04-07,2024-04-10,Selesai
+L00271,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P107,K18,2024-04-08,2024-04-14,Selesai
+L00272,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P119,K20,2024-04-11,2024-04-13,Selesai
+L00273,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P115,K19,2024-04-12,2024-04-16,Selesai
+L00274,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P107,K18,2024-04-12,2024-04-13,Selesai
+L00275,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P005,K01,2024-04-26,2024-04-29,Selesai
+L00276,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P042,K07,2024-05-01,2024-05-03,Selesai
+L00277,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P119,K20,2024-05-09,2024-05-11,Selesai
+L00278,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P095,K16,2024-05-15,2024-05-21,Selesai
+L00279,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P107,K18,2024-05-21,2024-05-26,Selesai
+L00280,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P065,K11,2024-06-03,2024-06-10,Selesai
+L00281,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P089,K15,2024-06-14,2024-06-15,Selesai
+L00282,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P028,K05,2024-06-21,2024-06-26,Selesai
+L00283,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P077,K13,2024-06-26,2024-07-04,Selesai
+L00284,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P065,K11,2024-06-27,2024-07-03,Selesai
+L00285,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P021,K04,2024-07-04,2024-07-05,Selesai
+L00286,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P054,K09,2024-07-05,2024-07-12,Selesai
+L00287,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P054,K09,2024-07-06,2024-07-12,Selesai
+L00288,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P006,K01,2024-07-06,2024-07-11,Selesai
+L00289,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P035,K06,2024-07-08,2024-07-18,Selesai
+L00290,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P054,K09,2024-07-17,2024-07-25,Selesai
+L00291,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P065,K11,2024-07-18,2024-07-20,Selesai
+L00292,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P014,K03,2024-07-20,2024-07-28,Selesai
+L00293,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P101,K17,2024-07-20,2024-07-23,Selesai
+L00294,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P077,K13,2024-08-04,2024-08-10,Selesai
+L00295,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P107,K18,2024-08-11,2024-08-19,Selesai
+L00296,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P054,K09,2024-08-12,2024-08-20,Selesai
+L00297,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P054,K09,2024-08-13,2024-08-23,Selesai
+L00298,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P107,K18,2024-08-14,2024-08-20,Selesai
+L00299,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P021,K04,2024-08-28,2024-09-05,Selesai
+L00300,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P021,K04,2024-08-28,2024-08-28,Selesai
+L00301,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P107,K18,2024-09-03,2024-09-08,Selesai
+L00302,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P042,K07,2024-09-04,2024-09-09,Selesai
+L00303,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P101,K17,2024-09-07,2024-09-10,Selesai
+L00304,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P028,K05,2024-09-08,2024-09-12,Selesai
+L00305,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P120,K20,2024-09-15,2024-09-19,Selesai
+L00306,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P006,K01,2024-09-17,2024-09-29,Selesai
+L00307,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P115,K19,2024-09-20,2024-09-25,Selesai
+L00308,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P077,K13,2024-09-27,2024-09-28,Selesai
+L00309,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P065,K11,2024-09-30,2024-10-07,Selesai
+L00310,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P054,K09,2024-10-06,2024-10-08,Selesai
+L00311,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P065,K11,2024-10-08,2024-10-09,Selesai
+L00312,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P006,K01,2024-10-09,2024-10-17,Selesai
+L00313,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P035,K06,2024-10-10,2024-10-20,Selesai
+L00314,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P021,K04,2024-10-11,2024-10-22,Selesai
+L00315,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P077,K13,2024-10-20,2024-10-27,Selesai
+L00316,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P054,K09,2024-10-30,2024-11-03,Selesai
+L00317,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P035,K06,2024-11-02,2024-11-10,Selesai
+L00318,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P095,K16,2024-11-05,2024-11-09,Selesai
+L00319,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P095,K16,2024-11-18,2024-11-22,Selesai
+L00320,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P054,K09,2024-11-21,2024-11-27,Selesai
+L00321,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P029,K05,2024-11-22,2024-11-24,Selesai
+L00322,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P054,K09,2024-11-25,2024-11-26,Selesai
+L00323,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P077,K13,2024-11-26,2024-11-30,Selesai
+L00324,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P021,K04,2024-11-29,2024-12-02,Selesai
+L00325,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P021,K04,2024-11-29,2024-12-11,Selesai
+L00326,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P077,K13,2024-12-01,2024-12-07,Selesai
+L00327,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P054,K09,2024-12-05,2024-12-13,Selesai
+L00328,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P101,K17,2024-12-07,2024-12-10,Selesai
+L00329,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P021,K04,2024-12-12,2024-12-20,Selesai
+L00330,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P054,K09,2024-12-13,2024-12-19,Selesai
+L00331,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P021,K04,2024-12-26,2025-01-01,Selesai
+L00332,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P090,K15,2024-12-28,2025-01-08,Selesai
+L00333,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P066,K11,2025-01-02,2025-01-04,Selesai
+L00334,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P055,K09,2025-01-07,2025-01-15,Selesai
+L00335,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P095,K16,2025-01-21,2025-01-26,Selesai
+L00336,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P055,K09,2025-01-30,2025-02-03,Selesai
+L00337,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P090,K15,2025-02-02,2025-02-05,Selesai
+L00338,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P101,K17,2025-02-03,2025-02-09,Selesai
+L00339,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P108,K18,2025-02-13,2025-02-17,Selesai
+L00340,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P021,K04,2025-02-14,2025-02-16,Selesai
+L00341,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P055,K09,2025-02-14,2025-02-18,Selesai
+L00342,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P015,K03,2025-02-28,2025-03-04,Selesai
+L00343,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P059,K10,2025-02-28,2025-03-03,Selesai
+L00344,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P029,K05,2025-03-01,2025-03-06,Selesai
+L00345,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P015,K03,2025-03-02,2025-03-02,Selesai
+L00346,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P101,K17,2025-03-07,2025-03-12,Selesai
+L00347,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P108,K18,2025-03-09,2025-03-18,Selesai
+L00348,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P035,K06,2025-03-21,2025-04-05,Selesai
+L00349,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P101,K17,2025-03-21,2025-03-25,Selesai
+L00350,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P115,K19,2025-03-25,2025-04-02,Selesai
+L00351,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P059,K10,2025-03-27,2025-04-02,Selesai
+L00352,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P072,K12,2025-03-31,2025-04-03,Selesai
+L00353,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P055,K09,2025-04-06,2025-04-12,Selesai
+L00354,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P078,K13,2025-04-06,2025-04-15,Selesai
+L00355,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P043,K07,2025-04-10,2025-04-12,Selesai
+L00356,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P091,K15,2025-04-11,2025-04-30,Selesai
+L00357,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P095,K16,2025-04-12,2025-04-21,Selesai
+L00358,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P072,K12,2025-04-14,2025-04-18,Selesai
+L00359,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P120,K20,2025-04-19,2025-04-22,Selesai
+L00360,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P120,K20,2025-04-19,2025-04-22,Selesai
+L00361,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P091,K15,2025-04-25,2025-04-28,Selesai
+L00362,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P035,K06,2025-04-27,2025-05-06,Selesai
+L00363,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P101,K17,2025-05-05,2025-05-15,Selesai
+L00364,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P007,K01,2025-05-21,2025-05-26,Selesai
+L00365,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P091,K15,2025-05-22,2025-05-30,Selesai
+L00366,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P035,K06,2025-05-25,2025-06-06,Selesai
+L00367,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P055,K09,2025-06-05,2025-06-09,Selesai
+L00368,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P007,K01,2025-06-08,2025-06-16,Selesai
+L00369,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P035,K06,2025-06-08,2025-06-10,Selesai
+L00370,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P091,K15,2025-06-10,2025-06-20,Selesai
+L00371,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P015,K03,2025-07-08,2025-07-13,Selesai
+L00372,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P091,K15,2025-07-21,2025-08-11,Selesai
+L00373,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P022,K04,2025-07-28,2025-08-01,Selesai
+L00374,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P091,K15,2025-08-01,2025-08-06,Selesai
+L00375,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P083,K14,2025-08-03,2025-08-07,Selesai
+L00376,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P091,K15,2025-08-07,2025-08-22,Selesai
+L00377,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P022,K04,2025-08-14,2025-08-22,Selesai
+L00378,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P007,K01,2025-08-17,2025-08-28,Selesai
+L00379,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P007,K01,2025-08-19,2025-08-23,Selesai
+L00380,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P007,K01,2025-08-19,2025-08-27,Selesai
+L00381,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P072,K12,2025-08-19,2025-08-23,Selesai
+L00382,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P056,K09,2025-08-26,2025-08-30,Selesai
+L00383,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P091,K15,2025-08-31,2025-09-09,Selesai
+L00384,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P072,K12,2025-09-02,2025-09-03,Selesai
+L00385,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P067,K11,2025-09-11,2025-09-18,Selesai
+L00386,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P007,K01,2025-09-12,2025-09-16,Selesai
+L00387,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P079,K13,2025-09-13,2025-09-20,Selesai
+L00388,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P015,K03,2025-09-14,2025-09-22,Selesai
+L00389,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P091,K15,2025-09-24,2025-10-08,Selesai
+L00390,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P067,K11,2025-10-02,2025-10-03,Selesai
+L00391,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P047,K08,2025-10-03,2025-10-05,Selesai
+L00392,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P079,K13,2025-10-07,2025-10-09,Selesai
+L00393,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P115,K19,2025-10-15,2025-10-18,Selesai
+L00394,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P095,K16,2025-10-26,2025-10-27,Selesai
+L00395,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P108,K18,2025-10-29,2025-11-04,Selesai
+L00396,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P007,K01,2025-10-30,2025-11-05,Selesai
+L00397,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P015,K03,2025-11-03,2025-11-11,Selesai
+L00398,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P121,K20,2025-11-07,2025-11-08,Selesai
+L00399,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P067,K11,2025-11-14,2025-11-20,Selesai
+L00400,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P102,K17,2025-11-17,2025-11-17,Selesai
+L00401,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P079,K13,2025-11-25,2025-11-30,Selesai
+L00402,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P092,K15,2025-11-25,2025-12-02,Selesai
+L00403,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P108,K18,2025-11-26,2025-11-27,Selesai
+L00404,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P121,K20,2025-11-27,2025-12-03,Selesai
+L00405,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P056,K09,2025-12-05,2025-12-06,Selesai
+L00406,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi,P079,K13,2025-12-07,2025-12-07,Selesai
+L00407,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P036,K06,2025-12-08,2025-12-09,Selesai
+L00408,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P079,K13,2025-12-13,2025-12-16,Selesai
+L00409,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P059,K10,2025-12-20,2025-12-24,Selesai
+L00410,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P072,K12,2025-12-23,2026-01-04,Selesai
+L00411,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P043,K07,2025-12-26,2025-12-27,Selesai
+L00412,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P103,K17,2026-01-04,2026-01-12,Selesai
+L00413,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P056,K09,2026-01-08,2026-01-15,Selesai
+L00414,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P029,K05,2026-01-10,2026-01-20,Selesai
+L00415,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P036,K06,2026-01-14,2026-01-25,Selesai
+L00416,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P015,K03,2026-01-17,2026-01-21,Selesai
+L00417,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P036,K06,2026-01-21,2026-01-29,Selesai
+L00418,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P015,K03,2026-02-03,2026-02-07,Selesai
+L00419,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P122,K20,2026-02-04,2026-02-11,Selesai
+L00420,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P103,K17,2026-02-05,2026-02-16,Selesai
+L00421,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P036,K06,2026-02-10,2026-02-21,Selesai
+L00422,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P015,K03,2026-02-15,2026-02-20,Selesai
+L00423,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P095,K16,2026-02-24,2026-03-04,Selesai
+L00424,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P108,K18,2026-03-02,2026-03-11,Selesai
+L00425,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P023,K04,2026-03-10,2026-03-12,Selesai
+L00426,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P092,K15,2026-03-23,2026-03-26,Selesai
+L00427,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P068,K11,2026-03-27,2026-04-02,Selesai
+L00428,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P122,K20,2026-03-28,2026-04-04,Selesai
+L00429,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P103,K17,2026-03-30,2026-03-30,Selesai
+L00430,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P103,K17,2026-04-04,2026-04-07,Selesai
+L00431,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang,P007,K01,2026-04-10,2026-04-19,Selesai
+L00432,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P115,K19,2026-04-11,2026-04-12,Selesai
+L00433,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P047,K08,2026-04-18,2026-04-22,Selesai
+L00434,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P095,K16,2026-04-23,2026-04-27,Selesai
+L00435,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah,P095,K16,2026-04-25,2026-05-06,Selesai
+L00436,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P015,K03,2026-04-30,2026-05-01,Selesai
+L00437,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P029,K05,2026-05-03,2026-05-09,Selesai
+L00438,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P036,K06,2026-05-06,2026-05-10,Selesai
+L00439,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P029,K05,2026-05-13,2026-05-17,Selesai
+L00440,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P007,K01,2026-05-17,2026-05-24,Selesai
+L00441,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P083,K14,2026-05-21,2026-05-27,Selesai
+L00442,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P080,K13,2026-05-23,2026-05-27,Selesai
+L00443,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P007,K01,2026-05-25,2026-05-28,Selesai
+L00444,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P016,K03,2026-06-23,2026-06-24,Selesai
+L00445,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P016,K03,2026-06-26,2026-07-07,Selesai
+L00446,pipa air utama pecah dan kran patah air banjir deras,air,tinggi,P080,K13,2026-07-14,2026-07-19,Selesai
+L00447,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P072,K12,2026-07-18,2026-07-20,Selesai
+L00448,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P093,K15,2026-07-30,2026-08-07,Selesai
+L00449,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi,P123,K20,2026-08-15,2026-08-18,Selesai
+L00450,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P104,K17,2026-08-22,2026-08-31,Selesai
+L00451,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P093,K15,2026-08-26,2026-08-29,Selesai
+L00452,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P016,K03,2026-08-26,2026-09-03,Selesai
+L00453,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi,P123,K20,2026-08-28,2026-08-31,Selesai
+L00454,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P047,K08,2026-09-10,2026-09-16,Selesai
+L00455,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P072,K12,2026-09-12,2026-09-18,Selesai
+L00456,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang,P043,K07,2026-09-12,2026-09-14,Selesai
+L00457,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi,P096,K16,2026-09-22,2026-09-24,Selesai
+L00458,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang,P081,K13,2026-10-07,2026-10-11,Selesai
+L00459,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang,P037,K06,2026-10-12,2026-10-16,Selesai
+L00460,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang,P123,K20,2026-10-18,2026-10-29,Selesai
+L00461,saklar lampu agak longgar dan lampu meja redup,listrik,rendah,P016,K03,2026-10-21,2026-10-29,Selesai
+L00462,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah,P016,K03,2026-10-28,2026-11-06,Selesai
+L00463,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah,P024,K04,2026-10-31,2026-11-08,Selesai
+L00464,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P123,K20,2026-11-11,2026-11-23,Selesai
+L00465,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah,P123,K20,2026-11-17,2026-11-27,Selesai

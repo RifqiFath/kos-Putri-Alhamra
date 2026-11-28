@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+venv/
+tests/
+docs/
+notebooks/
+scripts/
+merge_data.py
+*.md
+.idea/
+.vscode/
+.ipynb_checkpoints
+AGENTS.md

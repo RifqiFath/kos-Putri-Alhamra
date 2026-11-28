@@ -1,0 +1,76 @@
+id,teks,intent
+1,Berapa harga kamar per bulan,info_kos
+2,Ada kamar kosong gak sekarang,info_kos
+3,Fasilitas kamar apa saja,info_kos
+4,Kamar mandi di dalam atau di luar,info_kos
+5,Boleh lihat foto kamarnya,info_kos
+6,Ada parkir motor gak,info_kos
+7,Boleh masak di kamar,info_kos
+8,Jam malam kos jam berapa,info_kos
+9,Ada wifi di kos,info_kos
+10,Boleh bawa teman menginap,info_kos
+11,Harga kamar AC dan non-AC beda berapa,info_kos
+12,Fasilitas kos apa aja yang tersedia,info_kos
+13,Kos ini campur apa khusus putri,info_kos
+14,Minimal sewa berapa bulan,info_kos
+15,Dekat mana aja kos ini,info_kos
+16,Ada dapur bersama gak,info_kos
+17,Kapan bisa survey kamar,info_kos
+18,Peraturan kos apa saja,info_kos
+19,Boleh pelihara hewan di kos,info_kos
+20,Kalau mau pindah prosedurnya gimana,info_kos
+21,Tagihan listrik sebulan berapa kira-kira,tagihan
+22,Kapan batas bayar sewa tiap bulan,tagihan
+23,Bayar sewa bisa pakai transfer gak,tagihan
+24,Kalau telat bayar kena denda gak,tagihan
+25,Deposit sewa berapa bulan,tagihan
+26,Tagihan air termasuk di biaya sewa,tagihan
+27,Mau tanya soal tagihan bulan ini,tagihan
+28,Sudah transfer tapi belum dikonfirmasi,tagihan
+29,Cara bayar sewa lewat apa saja,tagihan
+30,Bon listrik bulan lalu kenapa besar,tagihan
+31,Saya mau bayar sewa sekarang bisa,tagihan
+32,Ada cicilan atau harus lunas,tagihan
+33,Tagihan saya bulan ini berapa,tagihan
+34,Tolong cek pembayaran saya sudah masuk belum,tagihan
+35,Cara membayar iuran kebersihan gimana,tagihan
+36,Kran air di kamar saya bocor,laporan
+37,Lampu mati gak bisa nyala,laporan
+38,AC kamar saya rusak panas banget,laporan
+39,Mau lapor pintu kamar mandi macet,laporan
+40,Pompa air mati dari tadi pagi,laporan
+41,Lemari pintu lepas,laporan
+42,Toilet mampet,laporan
+43,Colokan listrik percikan api,laporan
+44,Atap bocor kalau hujan,laporan
+45,Kasur saya ada yang rusak,laporan
+46,Kunci kamar susah dibuka,laporan
+47,Shower gak keluar airnya,laporan
+48,Mau laporin ada kabel listrik terbuka,laporan
+49,Ada masalah dengan wastafel,laporan
+50,Jendela gak bisa ditutup,laporan
+51,Hubungi pemilik kos dong,hubungi_pemilik
+52,Nomor WA pemilik berapa,hubungi_pemilik
+53,Mau bicara langsung sama pemilik,hubungi_pemilik
+54,Kontak pemilik kos gimana,hubungi_pemilik
+55,Bisa minta nomor Pak Yusuf,hubungi_pemilik
+56,Pemilik kos ada tidak sekarang,hubungi_pemilik
+57,Saya mau temu langsung sama pengelola,hubungi_pemilik
+58,Hubungi pengelola lewat mana,hubungi_pemilik
+59,Ada email atau nomor telepon pemilik,hubungi_pemilik
+60,Mau komplain langsung ke pemilik,hubungi_pemilik
+61,Resep masakan rendang apa,luar_konteks
+62,Siapa presiden Amerika,luar_konteks
+63,Tolong buatkan puisi cinta,luar_konteks
+64,Cara main saham yang baik,luar_konteks
+65,Rekomendasi film bagus 2024,luar_konteks
+66,Terjemahkan ini ke bahasa Inggris,luar_konteks
+67,Hitunglah integral dari sin x,luar_konteks
+68,Siapa yang menang piala dunia terakhir,luar_konteks
+69,Berikan contoh kode Python sorting,luar_konteks
+70,Cuaca hari ini di Jakarta,luar_konteks
+71,Hei kamu bisa gak,luar_konteks
+72,Harga saham Tesla sekarang berapa,luar_konteks
+73,Tolong bantu saya buat CV,luar_konteks
+74,Apa itu machine learning,luar_konteks
+75,Jadwal kereta dari Bandung ke Jakarta,luar_konteks
