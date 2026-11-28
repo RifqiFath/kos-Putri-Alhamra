@@ -22,5 +22,8 @@ app.get('/api/v1/health', async (req, res) => {
   }
 });
 
+// Route auth: /api/v1/auth/login dan /api/v1/auth/me
+app.use('/api/v1/auth', require('./modules/auth/authRoutes'));
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Backend jalan di http://localhost:${PORT}`));
