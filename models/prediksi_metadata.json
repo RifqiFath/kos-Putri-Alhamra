@@ -1,9 +1,9 @@
 {
   "version": "prediksi-v1",
-  "date": "2026-11-28T14:15:00.879912",
+  "date": "2026-11-28T20:52:34.382954",
   "metrics": {
-    "f1_macro": 0.8321678321678322,
-    "recall_macro": 0.8333333333333333
+    "f1_macro": 0.8243005811596162,
+    "recall_macro": 0.8289473684210527
   },
   "features": [
     "durasi_hunian_bulan",
