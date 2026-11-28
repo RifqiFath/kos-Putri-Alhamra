@@ -14,3 +14,4 @@ merge_data.py
 .vscode/
 .ipynb_checkpoints
 AGENTS.md
+data/chroma_db/
