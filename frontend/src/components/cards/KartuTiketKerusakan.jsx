@@ -11,6 +11,8 @@ import {
   DollarSign,
   Maximize2,
   X,
+  UserCheck,
+  UserPlus,
 } from 'lucide-react';
 import { LencanaStatus, LencanaUrgensi, LencanaKategori } from './LencanaStatusKerusakan';
 import formatTanggal from '../../utils/formatTanggal';
@@ -19,7 +21,8 @@ import formatMataUang from '../../utils/formatMataUang';
 export const KartuTiketKerusakan = ({
   tiket,
   peranPengguna = 'tenant',
-  onAksiPerbarui,
+  onAksiPerbarui, // penjaga: ubah status & catatan
+  onAksiTugaskan, // pemilik: tugaskan ke penjaga
 }) => {
   const [modalFoto, setModalFoto] = useState(null); // URL foto yang diperbesar
 
@@ -117,6 +120,24 @@ export const KartuTiketKerusakan = ({
         </div>
 
         {/* Catatan Teknisi (Jika sudah ada) */}
+        {/* Info penugasan */}
+        {tiket.nama_penjaga ? (
+          <div className="flex items-center gap-2 text-xs text-cokelat-tua/80">
+            <UserCheck className="w-4 h-4 text-emerald-700" />
+            <span>
+              Ditugaskan ke <span className="font-bold text-cokelat-tua">{tiket.nama_penjaga}</span>
+              {tiket.status_pekerjaan === 'dijadwalkan' && ' (belum mulai dikerjakan)'}
+            </span>
+          </div>
+        ) : (
+          tiket.status === 'menunggu' && (
+            <div className="flex items-center gap-2 text-xs text-cokelat-tua/60">
+              <UserPlus className="w-4 h-4" />
+              <span>Belum ditugaskan ke penjaga</span>
+            </div>
+          )
+        )}
+
         {tiket.catatan_teknisi && (
           <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 space-y-1">
             <span className="text-xs font-bold text-blue-900 flex items-center gap-1.5">
@@ -148,8 +169,21 @@ export const KartuTiketKerusakan = ({
             </span>
           </div>
 
-          {/* Tombol Aksi untuk Penjaga (Staff) / Pemilik (Owner) */}
-          {(peranPengguna === 'staff' || peranPengguna === 'owner') && onAksiPerbarui && (
+          {/* Tombol Aksi Pemilik (Owner): hanya menugaskan, tidak mengubah status */}
+          {peranPengguna === 'owner' && onAksiTugaskan &&
+            !['selesai', 'ditolak'].includes(tiket.status) && (
+            <button
+              type="button"
+              onClick={() => onAksiTugaskan(tiket)}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-marun hover:bg-marun/90 text-permukaan font-semibold text-xs shadow-sm transition-all shrink-0 cursor-pointer"
+            >
+              <UserPlus className="w-3.5 h-3.5 text-kuning-mas" />
+              <span>{tiket.nama_penjaga ? 'Ganti Penjaga' : 'Tugaskan ke Penjaga'}</span>
+            </button>
+          )}
+
+          {/* Tombol Aksi Penjaga (Staff): mengerjakan & memperbarui status */}
+          {peranPengguna === 'staff' && onAksiPerbarui && (
             <button
               type="button"
               onClick={() => onAksiPerbarui(tiket)}

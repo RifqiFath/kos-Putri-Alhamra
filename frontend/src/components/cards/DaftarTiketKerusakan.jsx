@@ -15,10 +15,13 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import KartuTiketKerusakan from './KartuTiketKerusakan';
+import BarisTiketKerusakan from './BarisTiketKerusakan';
 import SkeletonLoader from '../feedback/SkeletonLoader';
 import {
   ambilSemuaTiket,
   perbaruiStatusTiket,
+  ambilDaftarPenjaga,
+  tugaskanKePenjaga,
   resetDataTiketKeAwal,
 } from '../../services/kerusakanService';
 import { useToast } from '../../context/ToastContext';
@@ -49,6 +52,66 @@ export const DaftarTiketKerusakan = ({
   const [sedangMenyimpan, setSedangMenyimpan] = useState(false);
 
   const fileAfterRef = useRef(null);
+
+  // Laporan yang sedang dibuka detailnya (null = tampilan daftar saja)
+  const [tiketDetail, setTiketDetail] = useState(null);
+
+  // Tutup detail dengan tombol Escape
+  useEffect(() => {
+    if (!tiketDetail) return undefined;
+    const tanganiTombol = (e) => {
+      if (e.key === 'Escape') setTiketDetail(null);
+    };
+    window.addEventListener('keydown', tanganiTombol);
+    return () => window.removeEventListener('keydown', tanganiTombol);
+  }, [tiketDetail]);
+
+  // Modal State Penugasan (khusus Pemilik)
+  const [tiketDitugaskan, setTiketDitugaskan] = useState(null);
+  const [daftarPenjaga, setDaftarPenjaga] = useState([]);
+  const [penjagaTerpilih, setPenjagaTerpilih] = useState('');
+  const [sedangMenugaskan, setSedangMenugaskan] = useState(false);
+
+  const bukaModalTugaskan = async (tiket) => {
+    setTiketDetail(null);
+    setTiketDitugaskan(tiket);
+    setPenjagaTerpilih(tiket.penjaga_id ? String(tiket.penjaga_id) : '');
+    try {
+      setDaftarPenjaga(await ambilDaftarPenjaga());
+    } catch (galat) {
+      tampilkanToast(galat.message || 'Gagal memuat daftar penjaga.', 'galat');
+    }
+  };
+
+  const tutupModalTugaskan = () => {
+    setTiketDitugaskan(null);
+    setPenjagaTerpilih('');
+  };
+
+  const simpanPenugasan = async (e) => {
+    e.preventDefault();
+    if (!tiketDitugaskan || !penjagaTerpilih) {
+      tampilkanToast('Pilih penjaga terlebih dahulu.', 'galat');
+      return;
+    }
+    setSedangMenugaskan(true);
+    try {
+      const { pesan } = await tugaskanKePenjaga(tiketDitugaskan.id, Number(penjagaTerpilih));
+      tampilkanToast(pesan || 'Laporan berhasil ditugaskan.', 'sukses');
+      tutupModalTugaskan();
+      muatData();
+    } catch (galat) {
+      tampilkanToast(galat.message || 'Gagal menugaskan laporan.', 'galat');
+    } finally {
+      setSedangMenugaskan(false);
+    }
+  };
+
+  // Dari detail -> buka modal perbarui penanganan
+  const bukaPembaruanDariDetail = (tiket) => {
+    setTiketDetail(null);
+    bukaModalPembaruan(tiket);
+  };
 
   // Ambil data tiket
   const muatData = async () => {
@@ -158,7 +221,7 @@ export const DaftarTiketKerusakan = ({
     // Filter Kategori
     if (
       filterKategori !== 'semua' &&
-      t.kategori_ai.toLowerCase() !== filterKategori.toLowerCase()
+      (t.kategori_ai || '').toLowerCase() !== filterKategori.toLowerCase()
     ) {
       return false;
     }
@@ -166,7 +229,7 @@ export const DaftarTiketKerusakan = ({
     // Filter Urgensi
     if (
       filterUrgensi !== 'semua' &&
-      t.tingkat_urgensi.toLowerCase() !== filterUrgensi.toLowerCase()
+      (t.tingkat_urgensi || '').toLowerCase() !== filterUrgensi.toLowerCase()
     ) {
       return false;
     }
@@ -174,11 +237,12 @@ export const DaftarTiketKerusakan = ({
     // Filter Kata Kunci
     if (kataKunci.trim()) {
       const k = kataKunci.toLowerCase();
-      const cocokJudul = t.judul_masalah.toLowerCase().includes(k);
-      const cocokDeskripsi = t.deskripsi.toLowerCase().includes(k);
-      const cocokLokasi = t.lokasi_fasilitas.toLowerCase().includes(k);
-      const cocokId = t.id.toLowerCase().includes(k);
-      const cocokNama = t.nama_pelapor.toLowerCase().includes(k);
+      const teks = (nilai) => String(nilai ?? '').toLowerCase();
+      const cocokJudul = teks(t.judul_masalah).includes(k);
+      const cocokDeskripsi = teks(t.deskripsi).includes(k);
+      const cocokLokasi = teks(t.lokasi_fasilitas).includes(k);
+      const cocokId = teks(t.id).includes(k);
+      const cocokNama = teks(t.nama_pelapor).includes(k);
       return cocokJudul || cocokDeskripsi || cocokLokasi || cocokId || cocokNama;
     }
 
@@ -326,15 +390,116 @@ export const DaftarTiketKerusakan = ({
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           {tiketTerfilter.map((tiket) => (
-            <KartuTiketKerusakan
-              key={tiket.id}
-              tiket={tiket}
-              peranPengguna={peranPengguna}
-              onAksiPerbarui={bukaModalPembaruan}
-            />
+            <BarisTiketKerusakan key={tiket.id} tiket={tiket} onKlik={setTiketDetail} />
           ))}
+        </div>
+      )}
+
+      {/* Modal Detail Laporan (muncul saat baris diklik) */}
+      {tiketDetail && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Detail laporan ${tiketDetail.judul_masalah}`}
+          className="fixed inset-0 z-40 bg-black/50 flex items-start sm:items-center justify-center p-4 backdrop-blur-sm animate-fadeIn overflow-y-auto"
+          onClick={() => setTiketDetail(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full my-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-end mb-2">
+              <button
+                type="button"
+                onClick={() => setTiketDetail(null)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-permukaan border border-garis text-xs font-semibold text-cokelat-tua hover:text-marun hover:border-marun transition-colors cursor-pointer"
+                aria-label="Tutup detail laporan"
+              >
+                <X className="w-4 h-4" />
+                <span>Tutup</span>
+              </button>
+            </div>
+            <KartuTiketKerusakan
+              tiket={tiketDetail}
+              peranPengguna={peranPengguna}
+              onAksiPerbarui={peranPengguna === 'staff' ? bukaPembaruanDariDetail : undefined}
+              onAksiTugaskan={peranPengguna === 'owner' ? bukaModalTugaskan : undefined}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Modal Tugaskan ke Penjaga (khusus Pemilik) */}
+      {tiketDitugaskan && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn"
+          onClick={tutupModalTugaskan}
+        >
+          <form
+            onSubmit={simpanPenugasan}
+            className="relative max-w-md w-full bg-permukaan rounded-2xl p-6 space-y-5 shadow-2xl border border-garis"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-marun">
+                {tiketDitugaskan.nama_penjaga ? 'Ganti Penjaga' : 'Tugaskan ke Penjaga'}
+              </h3>
+              <p className="text-xs text-cokelat-tua/75">
+                #{tiketDitugaskan.id} · {tiketDitugaskan.judul_masalah} ({tiketDitugaskan.nomor_kamar})
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              {daftarPenjaga.length === 0 ? (
+                <p className="text-xs text-cokelat-tua/60">Memuat daftar penjaga...</p>
+              ) : (
+                daftarPenjaga.map((pj) => (
+                  <label
+                    key={pj.akun_id}
+                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                      penjagaTerpilih === String(pj.akun_id)
+                        ? 'border-marun bg-marun/5'
+                        : 'border-garis hover:border-marun/40'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <input
+                        type="radio"
+                        name="penjaga"
+                        value={pj.akun_id}
+                        checked={penjagaTerpilih === String(pj.akun_id)}
+                        onChange={(e) => setPenjagaTerpilih(e.target.value)}
+                        className="accent-marun"
+                      />
+                      <span className="text-sm font-semibold text-cokelat-tua">{pj.nama}</span>
+                    </span>
+                    <span className="text-[11px] text-cokelat-tua/60">{pj.tugas_aktif} tugas aktif</span>
+                  </label>
+                ))
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={tutupModalTugaskan}
+                className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={sedangMenugaskan || !penjagaTerpilih}
+                className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {sedangMenugaskan ? 'Menyimpan...' : 'Tugaskan'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

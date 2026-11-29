@@ -1,21 +1,43 @@
-const STORAGE_KEY = 'tiket_kerusakan_alhamra_clean';
+import api from './api';
 
-/**
- * Inisialisasi data tiket di penyimpanan lokal (kosong secara default)
+/*
+ * Layanan laporan kerusakan.
+ * Data sekarang diambil dari backend (/api/v1/laporan), bukan localStorage.
+ * Bentuk data dari backend diubah ke bentuk "tiket" yang sudah dipakai
+ * komponen KartuTiketKerusakan & DaftarTiketKerusakan, jadi komponen tidak perlu diubah.
  */
-const inisialisasiPenyimpanan = () => {
-  try {
-    const dataTersimpan = localStorage.getItem(STORAGE_KEY);
-    if (!dataTersimpan) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
-      return [];
-    }
-    return JSON.parse(dataTersimpan);
-  } catch (error) {
-    console.error('Gagal menginisialisasi tiket dari storage:', error);
-    return [];
-  }
-};
+
+// Foto dummy di database masih berupa path palsu (belum ada di Storage).
+// Hanya tampilkan foto yang URL-nya benar-benar bisa dibuka.
+const urlFotoValid = (url) => (url && /^(https?:|data:)/.test(url) ? url : null);
+
+const angkaAtauNull = (nilai) =>
+  nilai === null || nilai === undefined ? undefined : Number(nilai);
+
+// Ubah 1 baris laporan dari backend ke bentuk tiket frontend
+const keTiket = (l) => ({
+  id: l.laporan_id,
+  reporter_id: l.pelapor_id,
+  nama_pelapor: l.nama_pelapor,
+  nomor_kamar: l.nomor_kamar ? `Kamar ${l.nomor_kamar}` : 'Area bersama',
+  lokasi_fasilitas: l.lokasi_detail || '-',
+  judul_masalah: l.judul,
+  deskripsi: l.deskripsi || '',
+  foto_sebelum_url: urlFotoValid(l.foto_kerusakan),
+  foto_sesudah_url: urlFotoValid(l.foto_hasil_perbaikan),
+  kategori_ai: l.kategori || '',
+  tingkat_urgensi: l.prioritas || '',
+  skor_urgensi: angkaAtauNull(l.confidence),
+  alasan_ai: null,
+  status: l.status,
+  catatan_teknisi: l.catatan_teknisi || null,
+  nama_penjaga: l.nama_penjaga || null,
+  penjaga_id: l.penjaga_id || null,
+  status_pekerjaan: l.status_pekerjaan || null,
+  biaya_realisasi: angkaAtauNull(l.biaya_realisasi) ?? null,
+  created_at: l.created_at,
+  updated_at: l.updated_at,
+});
 
 /**
  * Layanan Simulasi Klasifikasi AI (NLP Classifier Service)
@@ -126,137 +148,97 @@ export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '') => {
 };
 
 /**
- * Mengambil semua daftar tiket dari penyimpanan lokal
+ * Mengambil daftar laporan.
+ * Penghuni otomatis hanya mendapat laporannya sendiri (diatur backend).
  */
 export const ambilSemuaTiket = async (filter = {}) => {
-  // Simulasi latensi pemanggilan API (200ms)
-  await new Promise((resolve) => setTimeout(resolve, 200));
-  let daftar = inisialisasiPenyimpanan();
+  const params = {};
+  if (filter.status) params.status = filter.status.toLowerCase();
 
-  if (filter.status) {
-    daftar = daftar.filter((t) => t.status.toLowerCase() === filter.status.toLowerCase());
-  }
-
-  if (filter.reporter_id) {
-    daftar = daftar.filter((t) => t.reporter_id === filter.reporter_id);
-  }
+  const hasil = await api.get('/laporan', { params });
+  let daftar = (hasil.data || []).map(keTiket);
 
   if (filter.kategori) {
     daftar = daftar.filter((t) => t.kategori_ai.toLowerCase() === filter.kategori.toLowerCase());
   }
-
   if (filter.urgensi) {
     daftar = daftar.filter((t) => t.tingkat_urgensi.toLowerCase() === filter.urgensi.toLowerCase());
   }
-
-  // Urutkan dari yang terbaru
-  return daftar.sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  );
+  return daftar;
 };
 
 /**
- * Mengambil tiket tunggal berdasarkan ID
+ * Mengambil satu laporan berdasarkan ID
  */
 export const ambilTiketBerdasarkanId = async (id) => {
-  await new Promise((resolve) => setTimeout(resolve, 150));
-  const daftar = inisialisasiPenyimpanan();
-  return daftar.find((t) => t.id === id) || null;
+  const hasil = await api.get(`/laporan/${id}`);
+  return hasil.data ? keTiket(hasil.data) : null;
 };
 
 /**
- * Membuat tiket kerusakan baru
+ * Membuat laporan kerusakan baru
+ * (foto belum dikirim: menunggu endpoint upload ke Supabase Storage)
  */
-export const buatTiketBaru = async (dataInput, penggunaAktif) => {
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  const daftar = inisialisasiPenyimpanan();
-
-  // Jalankan klasifikasi AI jika belum ada
-  const hasilAI = await klasifikasiKerusakanAI(
-    dataInput.deskripsi,
-    dataInput.lokasi_fasilitas
-  );
-
-  const idTiket = `TIK-${new Date().getFullYear()}-${String(
-    daftar.length + 1
-  ).padStart(3, '0')}`;
-
-  const tiketBaru = {
-    id: idTiket,
-    reporter_id: penggunaAktif?.id || 'usr-anon',
-    nama_pelapor: penggunaAktif?.nama_lengkap || 'Penghuni Kos',
-    nomor_kamar: penggunaAktif?.nomor_kamar || dataInput.nomor_kamar || 'Kamar A-05',
-    lokasi_fasilitas: dataInput.lokasi_fasilitas || 'Kamar Mandi Dalam',
-    judul_masalah: dataInput.judul_masalah || 'Laporan Kerusakan Fasilitas',
-    deskripsi: dataInput.deskripsi,
-    foto_sebelum_url: dataInput.foto_sebelum_url || null,
-    foto_sesudah_url: null,
-    kategori_ai: dataInput.kategori_ai || hasilAI.kategori_ai,
-    tingkat_urgensi: dataInput.tingkat_urgensi || hasilAI.tingkat_urgensi,
-    skor_urgensi: hasilAI.skor_urgensi,
-    alasan_ai: hasilAI.alasan_ai,
-    status: 'menunggu',
-    catatan_teknisi: null,
-    estimasi_biaya: dataInput.estimasi_biaya || null,
-    biaya_realisasi: null,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
-
-  const daftarBaru = [tiketBaru, ...daftar];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(daftarBaru));
-  return tiketBaru;
-};
-
-/**
- * Memperbarui status penanganan tiket oleh Penjaga (Staff) / Pemilik (Owner)
- */
-export const perbaruiStatusTiket = async (id, statusBaru, pembaruanTambahan = {}) => {
-  await new Promise((resolve) => setTimeout(resolve, 250));
-  const daftar = inisialisasiPenyimpanan();
-  const indeks = daftar.findIndex((t) => t.id === id);
-
-  if (indeks === -1) {
-    throw new Error(`Tiket dengan ID ${id} tidak ditemukan.`);
+export const buatTiketBaru = async (dataInput) => {
+  // Klasifikasi sementara memakai simulasi kata kunci, nanti diganti model AI dari backend
+  let hasilAI = null;
+  if (!dataInput.kategori_ai || !dataInput.tingkat_urgensi) {
+    hasilAI = await klasifikasiKerusakanAI(dataInput.deskripsi, dataInput.lokasi_fasilitas);
   }
 
-  const tiketLama = daftar[indeks];
-  const tiketTerbarui = {
-    ...tiketLama,
-    status: statusBaru,
-    catatan_teknisi:
-      pembaruanTambahan.catatan_teknisi !== undefined
-        ? pembaruanTambahan.catatan_teknisi
-        : tiketLama.catatan_teknisi,
-    foto_sesudah_url:
-      pembaruanTambahan.foto_sesudah_url !== undefined
-        ? pembaruanTambahan.foto_sesudah_url
-        : tiketLama.foto_sesudah_url,
-    biaya_realisasi:
-      pembaruanTambahan.biaya_realisasi !== undefined
-        ? Number(pembaruanTambahan.biaya_realisasi)
-        : tiketLama.biaya_realisasi,
-    updated_at: new Date().toISOString(),
-  };
-
-  daftar[indeks] = tiketTerbarui;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(daftar));
-  return tiketTerbarui;
+  const hasil = await api.post('/laporan', {
+    judul: dataInput.judul_masalah,
+    deskripsi: dataInput.deskripsi,
+    lokasi_detail: dataInput.lokasi_fasilitas,
+    kategori: dataInput.kategori_ai || hasilAI?.kategori_ai,
+    prioritas: dataInput.tingkat_urgensi || hasilAI?.tingkat_urgensi,
+    confidence: hasilAI?.skor_urgensi ?? null,
+    versi_model: 'simulasi-frontend',
+  });
+  return keTiket(hasil.data);
 };
 
 /**
- * Mengosongkan data tiket di penyimpanan lokal
+ * Memperbarui status laporan oleh Penjaga (Staff) / Pemilik (Owner)
  */
-export const resetDataTiketKeAwal = () => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
-  return [];
+export const perbaruiStatusTiket = async (id, statusBaru, pembaruanTambahan = {}) => {
+  const hasil = await api.patch(`/laporan/${id}/status`, {
+    status: statusBaru,
+    catatan: pembaruanTambahan.catatan_teknisi || null,
+    biaya_realisasi: pembaruanTambahan.biaya_realisasi || null,
+  });
+  return keTiket(hasil.data);
 };
+
+/**
+ * (Pemilik) Mengambil daftar penjaga beserta jumlah tugas yang belum selesai
+ */
+export const ambilDaftarPenjaga = async () => {
+  const hasil = await api.get('/laporan/penjaga');
+  return hasil.data || [];
+};
+
+/**
+ * (Pemilik) Menugaskan laporan ke seorang penjaga
+ */
+export const tugaskanKePenjaga = async (id, penjagaId) => {
+  const hasil = await api.patch(`/laporan/${id}/tugaskan`, { penjaga_id: penjagaId });
+  return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
+};
+
+/**
+ * Dulu dipakai untuk mengosongkan data localStorage.
+ * Sekarang data ada di database, jadi fungsi ini tidak melakukan apa-apa.
+ */
+export const resetDataTiketKeAwal = () => [];
 
 export default {
   ambilSemuaTiket,
   ambilTiketBerdasarkanId,
   buatTiketBaru,
   perbaruiStatusTiket,
+  ambilDaftarPenjaga,
+  tugaskanKePenjaga,
   klasifikasiKerusakanAI,
   resetDataTiketKeAwal,
 };
