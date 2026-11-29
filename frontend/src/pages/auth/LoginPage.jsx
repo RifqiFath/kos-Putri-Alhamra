@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, UserCheck, Wrench, Building } from 'lucide-react';
+import { ArrowLeft, Mail, Lock, Eye, EyeOff, LogIn, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import logoAlhamra from '../../assets/logos/logo-alhamra.svg';
 
 export const LoginPage = () => {
+  const [email, setEmail] = useState('');
+  const [kataSandi, setKataSandi] = useState('');
+  const [tampilkanSandi, setTampilkanSandi] = useState(false);
+  const [pesanGalat, setPesanGalat] = useState('');
   const [sedangMemproses, setSedangMemproses] = useState(false);
 
-  const { quickLogin } = useAuth();
+  const { login } = useAuth();
   const { tampilkanToast } = useToast();
   const navigate = useNavigate();
   const lokasi = useLocation();
@@ -25,42 +29,26 @@ export const LoginPage = () => {
     else navigate('/penghuni', { replace: true });
   };
 
-  const tanganiQuickLogin = async (peran) => {
+  const tanganiSubmit = async (event) => {
+    event.preventDefault();
+    setPesanGalat('');
+
+    if (!email.trim() || !kataSandi) {
+      setPesanGalat('Email dan kata sandi wajib diisi.');
+      return;
+    }
+
     setSedangMemproses(true);
-    const hasil = await quickLogin(peran);
+    const hasil = await login(email.trim(), kataSandi);
     setSedangMemproses(false);
 
     if (hasil.sukses) {
-      tampilkanToast(`Masuk sebagai ${hasil.data.nama_lengkap}`, 'sukses');
+      tampilkanToast(`Selamat datang, ${hasil.data.nama_lengkap}`, 'sukses');
       arahkanSesuaiPeran(hasil.data.role);
     } else {
-      tampilkanToast(hasil.pesan || 'Gagal masuk akun.', 'galat');
+      setPesanGalat(hasil.pesan || 'Gagal masuk. Periksa kembali email dan kata sandi.');
     }
   };
-
-  const daftarPeran = [
-    {
-      peran: 'owner',
-      judul: 'Pemilik (Owner)',
-      deskripsi: 'Bapak Yusuf • Dasbor Keuangan & Verifikasi',
-      ikon: Building,
-      warnaIkon: 'bg-marun text-kuning-mas',
-    },
-    {
-      peran: 'staff',
-      judul: 'Penjaga (Staff)',
-      deskripsi: 'Pak Joko • Antrean Perbaikan & Fasilitas',
-      ikon: Wrench,
-      warnaIkon: 'bg-terakota text-permukaan',
-    },
-    {
-      peran: 'tenant',
-      judul: 'Penghuni (Tenant)',
-      deskripsi: 'Siti Rahma • Lapor Kerusakan & Tagihan',
-      ikon: UserCheck,
-      warnaIkon: 'bg-kuning-mas text-cokelat-tua',
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-latar flex items-center justify-center px-6 py-8">
@@ -76,9 +64,9 @@ export const LoginPage = () => {
           </Link>
         </div>
 
-        {/* Kartu Utama Login Desktop Windows */}
+        {/* Kartu Login */}
         <div className="rounded-3xl bg-permukaan border border-garis shadow-xl shadow-marun/8 p-8 sm:p-10 space-y-8">
-          {/* Header Logo Resmi */}
+          {/* Header Logo */}
           <div className="flex flex-col items-center text-center space-y-4">
             <img
               src={logoAlhamra}
@@ -90,43 +78,91 @@ export const LoginPage = () => {
                 Portal Operasional Kos
               </h1>
               <p className="text-sm text-cokelat-tua/75">
-                Mode debugging — pilih peran untuk langsung masuk ke dasbor
+                Masuk dengan email dan kata sandi akun anda
               </p>
             </div>
           </div>
 
-          {/* Daftar Quick Login */}
-          <section aria-label="Quick Login Peran" className="space-y-3">
-            {daftarPeran.map((item) => {
-              const Ikon = item.ikon;
-              return (
-                <button
-                  key={item.peran}
-                  type="button"
+          {/* Form Login */}
+          <form onSubmit={tanganiSubmit} className="space-y-5" noValidate>
+            {/* Email */}
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="block text-sm font-semibold text-cokelat-tua">
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cokelat-tua/50" />
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="username"
+                  placeholder="nama@alhamra.id"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   disabled={sedangMemproses}
-                  onClick={() => tanganiQuickLogin(item.peran)}
-                  className="w-full flex items-center justify-between p-4 rounded-2xl border border-garis bg-latar/60 hover:bg-permukaan hover:border-marun hover:-translate-y-0.5 active:scale-[0.99] text-left transition-all duration-200 group cursor-pointer disabled:opacity-50"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-garis bg-latar/60 text-sm text-cokelat-tua placeholder:text-cokelat-tua/40 focus:outline-none focus:border-marun focus:ring-2 focus:ring-marun/15 transition disabled:opacity-60"
+                />
+              </div>
+            </div>
+
+            {/* Kata Sandi */}
+            <div className="space-y-1.5">
+              <label htmlFor="kata-sandi" className="block text-sm font-semibold text-cokelat-tua">
+                Kata Sandi
+              </label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cokelat-tua/50" />
+                <input
+                  id="kata-sandi"
+                  type={tampilkanSandi ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Masukkan kata sandi"
+                  value={kataSandi}
+                  onChange={(e) => setKataSandi(e.target.value)}
+                  disabled={sedangMemproses}
+                  className="w-full pl-10 pr-11 py-3 rounded-xl border border-garis bg-latar/60 text-sm text-cokelat-tua placeholder:text-cokelat-tua/40 focus:outline-none focus:border-marun focus:ring-2 focus:ring-marun/15 transition disabled:opacity-60"
+                />
+                <button
+                  type="button"
+                  onClick={() => setTampilkanSandi((v) => !v)}
+                  aria-label={tampilkanSandi ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-cokelat-tua/50 hover:text-marun transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-3.5">
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${item.warnaIkon}`}
-                    >
-                      <Ikon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-marun">
-                        {item.judul}
-                      </p>
-                      <p className="text-xs text-cokelat-tua/70 mt-0.5">
-                        {item.deskripsi}
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-terakota group-hover:translate-x-1 transition-transform shrink-0" />
+                  {tampilkanSandi ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
-              );
-            })}
-          </section>
+              </div>
+            </div>
+
+            {/* Pesan galat */}
+            {pesanGalat && (
+              <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                {pesanGalat}
+              </p>
+            )}
+
+            {/* Tombol Masuk */}
+            <button
+              type="submit"
+              disabled={sedangMemproses}
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-marun text-permukaan text-sm font-bold hover:bg-marun/90 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {sedangMemproses ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Memproses...</span>
+                </>
+              ) : (
+                <>
+                  <LogIn className="w-4 h-4" />
+                  <span>Masuk</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          <p className="text-xs text-center text-cokelat-tua/60">
+            Belum punya akun atau lupa kata sandi? Hubungi pengelola kos.
+          </p>
         </div>
       </div>
     </div>
