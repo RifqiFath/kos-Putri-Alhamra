@@ -1,132 +1,108 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import api from '../services/api';
 
 const AuthContext = createContext(null);
 
-// Akun Demo untuk Pengujian Cepat (Quick Login)
-export const AKUN_DEMO = {
-  owner: {
-    id: 'usr-owner-001',
-    nama_lengkap: 'Bapak Yusuf',
-    email: 'pemilik@alhamra.id',
-    role: 'owner',
-    nomor_whatsapp: '+6281371958826',
-    token: 'jwt-token-demo-owner-alhamra-2026',
-  },
-  staff: {
-    id: 'usr-staff-002',
-    nama_lengkap: 'Pak Joko (Penjaga Kos)',
-    email: 'penjaga@alhamra.id',
-    role: 'staff',
-    nomor_whatsapp: '+6281234567890',
-    token: 'jwt-token-demo-staff-alhamra-2026',
-  },
-  tenant: {
-    id: 'usr-tenant-003',
-    nama_lengkap: 'Siti Rahma',
-    email: 'penghuni@alhamra.id',
-    role: 'tenant',
-    nomor_whatsapp: '+6289876543210',
-    nomor_kamar: 'A-05 (Tipe Sendiri)',
-    token: 'jwt-token-demo-tenant-alhamra-2026',
-  },
+// Role di database (pemilik/penjaga/penghuni) diterjemahkan ke role yang
+// dipakai seluruh halaman frontend (owner/staff/tenant), jadi halaman lain
+// tidak perlu diubah.
+const PERAN_KE_FRONTEND = {
+  pemilik: 'owner',
+  penjaga: 'staff',
+  penghuni: 'tenant',
 };
+
+// Akun demo untuk tombol Quick Login. Sekarang benar-benar login ke backend
+// memakai akun dari data dummy Supabase.
+export const AKUN_DEMO = {
+  owner: { username: 'pemilik@alhamra.id', password: 'password123' },
+  staff: { username: 'penjaga@alhamra.id', password: 'password123' },
+  tenant: { username: 'penghuni@alhamra.id', password: 'password123' },
+};
+
+// Ubah bentuk data akun dari backend ke bentuk yang dipakai halaman frontend
+const ubahKeFormatFrontend = (akun) => ({
+  id: akun.akun_id,
+  akun_id: akun.akun_id,
+  nama_lengkap: akun.nama,
+  email: akun.username,
+  username: akun.username,
+  role: PERAN_KE_FRONTEND[akun.role] || akun.role,
+  role_asli: akun.role,
+});
 
 export const AuthProvider = ({ children }) => {
   const [pengguna, setPengguna] = useState(null);
   const [token, setToken] = useState(null);
   const [sedangMemuat, setSedangMemuat] = useState(true);
 
-  // Inisialisasi sesi dari penyimpanan lokal
-  useEffect(() => {
-    try {
-      const tokenTersimpan = localStorage.getItem('token_alhamra');
-      const dataPenggunaTersimpan = localStorage.getItem('pengguna_alhamra');
-
-      if (tokenTersimpan && dataPenggunaTersimpan) {
-        setToken(tokenTersimpan);
-        setPengguna(JSON.parse(dataPenggunaTersimpan));
-      }
-    } catch (galat) {
-      console.error('Gagal memuat sesi pengguna:', galat);
-      localStorage.removeItem('token_alhamra');
-      localStorage.removeItem('pengguna_alhamra');
-    } finally {
-      setSedangMemuat(false);
-    }
-  }, []);
-
-  // Fungsi Login Manual
-  const login = async (email, kataSandi) => {
-    setSedangMemuat(true);
-    try {
-      // Cek apakah cocok dengan akun demo
-      const akunDitemukan = Object.values(AKUN_DEMO).find(
-        (akun) => akun.email.toLowerCase() === email.toLowerCase()
-      );
-
-      if (akunDitemukan) {
-        // Simulasi latensi otentikasi
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        localStorage.setItem('token_alhamra', akunDitemukan.token);
-        localStorage.setItem('pengguna_alhamra', JSON.stringify(akunDitemukan));
-        setToken(akunDitemukan.token);
-        setPengguna(akunDitemukan);
-        return { sukses: true, data: akunDitemukan };
-      }
-
-      // Jika bukan akun demo, buat sesi fallback tenant
-      const penggunaBaru = {
-        id: 'usr-custom-' + Date.now(),
-        nama_lengkap: email.split('@')[0],
-        email: email,
-        role: 'tenant',
-        token: 'jwt-token-custom-' + Date.now(),
-      };
-      localStorage.setItem('token_alhamra', penggunaBaru.token);
-      localStorage.setItem('pengguna_alhamra', JSON.stringify(penggunaBaru));
-      setToken(penggunaBaru.token);
-      setPengguna(penggunaBaru);
-      return { sukses: true, data: penggunaBaru };
-    } catch (error) {
-      return { sukses: false, pesan: error.message || 'Login gagal' };
-    } finally {
-      setSedangMemuat(false);
-    }
+  const simpanSesi = (tokenBaru, dataPengguna) => {
+    localStorage.setItem('token_alhamra', tokenBaru);
+    localStorage.setItem('pengguna_alhamra', JSON.stringify(dataPengguna));
+    setToken(tokenBaru);
+    setPengguna(dataPengguna);
   };
 
-  // Fungsi Quick Login untuk pengujian instan
-  const quickLogin = async (peran) => {
-    setSedangMemuat(true);
-    try {
-      const dataAkun = AKUN_DEMO[peran];
-      if (!dataAkun) {
-        throw new Error(`Peran '${peran}' tidak ditemukan dalam akun demo.`);
-      }
-
-      // Beri jeda halus untuk simulasi
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      localStorage.setItem('token_alhamra', dataAkun.token);
-      localStorage.setItem('pengguna_alhamra', JSON.stringify(dataAkun));
-      setToken(dataAkun.token);
-      setPengguna(dataAkun);
-      return { sukses: true, data: dataAkun };
-    } catch (error) {
-      return { sukses: false, pesan: error.message };
-    } finally {
-      setSedangMemuat(false);
-    }
-  };
-
-  // Fungsi Logout
-  const logout = () => {
+  const hapusSesi = () => {
     localStorage.removeItem('token_alhamra');
     localStorage.removeItem('pengguna_alhamra');
     setToken(null);
     setPengguna(null);
   };
 
-  // Pengecekan Peran
+  // Saat aplikasi dibuka: kalau ada token tersimpan, cek ke backend apakah masih berlaku
+  useEffect(() => {
+    const cekSesi = async () => {
+      const tokenTersimpan = localStorage.getItem('token_alhamra');
+      if (!tokenTersimpan) {
+        setSedangMemuat(false);
+        return;
+      }
+      try {
+        // api.js otomatis menyelipkan token dari localStorage
+        const hasil = await api.get('/auth/me');
+        const dataPengguna = ubahKeFormatFrontend(hasil.data);
+        simpanSesi(tokenTersimpan, dataPengguna);
+      } catch (galat) {
+        // Token kedaluwarsa / tidak valid -> keluar
+        console.warn('Sesi tidak berlaku lagi:', galat.message);
+        hapusSesi();
+      } finally {
+        setSedangMemuat(false);
+      }
+    };
+    cekSesi();
+  }, []);
+
+  // Login dengan username (email) dan password ke backend
+  const login = async (username, password) => {
+    setSedangMemuat(true);
+    try {
+      const hasil = await api.post('/auth/login', { username, password });
+      const dataPengguna = ubahKeFormatFrontend(hasil.data.akun);
+      simpanSesi(hasil.data.token, dataPengguna);
+      return { sukses: true, data: dataPengguna };
+    } catch (galat) {
+      // api.js sudah mengambil pesan error dari backend (field "pesan")
+      return { sukses: false, pesan: galat.message || 'Login gagal' };
+    } finally {
+      setSedangMemuat(false);
+    }
+  };
+
+  // Tombol Quick Login di halaman login: login sungguhan memakai akun demo
+  const quickLogin = async (peran) => {
+    const akun = AKUN_DEMO[peran];
+    if (!akun) {
+      return { sukses: false, pesan: `Peran '${peran}' tidak ditemukan dalam akun demo.` };
+    }
+    return login(akun.username, akun.password);
+  };
+
+  const logout = () => {
+    hapusSesi();
+  };
+
   const apakahPeran = (peranDiizinkan) => {
     if (!pengguna || !pengguna.role) return false;
     if (Array.isArray(peranDiizinkan)) {
