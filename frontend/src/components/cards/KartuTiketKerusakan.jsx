@@ -13,6 +13,7 @@ import {
   X,
   UserCheck,
   UserPlus,
+  Lock,
 } from 'lucide-react';
 import { LencanaStatus, LencanaUrgensi, LencanaKategori } from './LencanaStatusKerusakan';
 import formatTanggal from '../../utils/formatTanggal';
@@ -25,6 +26,8 @@ export const KartuTiketKerusakan = ({
   onAksiTugaskan, // pemilik: tugaskan ke penjaga
 }) => {
   const [modalFoto, setModalFoto] = useState(null); // URL foto yang diperbesar
+  // Laporan selesai / ditolak = riwayat, tidak bisa diubah lagi
+  const sudahTerkunci = ['selesai', 'ditolak'].includes(tiket?.status);
 
   if (!tiket) return null;
 
@@ -170,8 +173,7 @@ export const KartuTiketKerusakan = ({
           </div>
 
           {/* Tombol Aksi Pemilik (Owner): hanya menugaskan, tidak mengubah status */}
-          {peranPengguna === 'owner' && onAksiTugaskan &&
-            !['selesai', 'ditolak'].includes(tiket.status) && (
+          {peranPengguna === 'owner' && onAksiTugaskan && !sudahTerkunci && (
             <button
               type="button"
               onClick={() => onAksiTugaskan(tiket)}
@@ -183,7 +185,14 @@ export const KartuTiketKerusakan = ({
           )}
 
           {/* Tombol Aksi Penjaga (Staff): mengerjakan & memperbarui status */}
-          {peranPengguna === 'staff' && onAksiPerbarui && (
+          {sudahTerkunci && (peranPengguna === 'staff' || peranPengguna === 'owner') && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-latar border border-garis text-[11px] font-semibold text-cokelat-tua/70 shrink-0">
+              <Lock className="w-3.5 h-3.5" />
+              Tersimpan di riwayat
+            </span>
+          )}
+
+          {peranPengguna === 'staff' && onAksiPerbarui && !sudahTerkunci && (
             <button
               type="button"
               onClick={() => onAksiPerbarui(tiket)}

@@ -7,6 +7,7 @@ import {
   Camera,
   CheckCircle2,
   Clock,
+  History,
   AlertCircle,
   X,
   Save,
@@ -26,6 +27,9 @@ import {
 } from '../../services/kerusakanService';
 import { useToast } from '../../context/ToastContext';
 
+const STATUS_AKTIF = ['menunggu', 'diproses'];
+const STATUS_RIWAYAT = ['selesai', 'ditolak'];
+
 export const DaftarTiketKerusakan = ({
   peranPengguna = 'tenant',
   idPelapor = null,
@@ -38,7 +42,8 @@ export const DaftarTiketKerusakan = ({
   const [sedangMemuat, setSedangMemuat] = useState(true);
 
   // Filter State
-  const [tabStatus, setTabStatus] = useState('semua'); // 'semua' | 'menunggu' | 'diproses' | 'selesai'
+  // 'aktif' = menunggu + diproses, 'riwayat' = selesai + ditolak (terkunci, tidak bisa diubah)
+  const [tabStatus, setTabStatus] = useState('aktif'); // 'aktif' | 'menunggu' | 'diproses' | 'riwayat'
   const [filterKategori, setFilterKategori] = useState('semua');
   const [filterUrgensi, setFilterUrgensi] = useState('semua');
   const [kataKunci, setKataKunci] = useState('');
@@ -214,9 +219,10 @@ export const DaftarTiketKerusakan = ({
     }
 
     // Filter Tab Status
-    if (tabStatus !== 'semua' && t.status.toLowerCase() !== tabStatus.toLowerCase()) {
-      return false;
-    }
+    const statusTiket = (t.status || '').toLowerCase();
+    if (tabStatus === 'aktif' && !STATUS_AKTIF.includes(statusTiket)) return false;
+    if (tabStatus === 'riwayat' && !STATUS_RIWAYAT.includes(statusTiket)) return false;
+    if (['menunggu', 'diproses'].includes(tabStatus) && statusTiket !== tabStatus) return false;
 
     // Filter Kategori
     if (
@@ -252,7 +258,8 @@ export const DaftarTiketKerusakan = ({
   // Hitung ringkasan
   const jumlahMenunggu = daftarTiket.filter((t) => t.status === 'menunggu').length;
   const jumlahDiproses = daftarTiket.filter((t) => t.status === 'diproses').length;
-  const jumlahSelesai = daftarTiket.filter((t) => t.status === 'selesai').length;
+  const jumlahAktif = jumlahMenunggu + jumlahDiproses;
+  const jumlahRiwayat = daftarTiket.filter((t) => STATUS_RIWAYAT.includes(t.status)).length;
 
   return (
     <div className="space-y-6">
@@ -281,14 +288,14 @@ export const DaftarTiketKerusakan = ({
       <div className="flex flex-wrap gap-2 pb-1 border-b border-garis">
         <button
           type="button"
-          onClick={() => setTabStatus('semua')}
+          onClick={() => setTabStatus('aktif')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === 'semua'
+            tabStatus === 'aktif'
               ? 'bg-marun text-permukaan shadow-sm'
               : 'bg-permukaan border border-garis text-cokelat-tua/70 hover:bg-latar'
           }`}
         >
-          Semua Tiket ({daftarTiket.length})
+          Laporan Aktif ({jumlahAktif})
         </button>
         <button
           type="button"
@@ -316,15 +323,15 @@ export const DaftarTiketKerusakan = ({
         </button>
         <button
           type="button"
-          onClick={() => setTabStatus('selesai')}
+          onClick={() => setTabStatus('riwayat')}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === 'selesai'
+            tabStatus === 'riwayat'
               ? 'bg-emerald-700 text-white shadow-sm'
               : 'bg-permukaan border border-emerald-200 text-emerald-900 hover:bg-emerald-50'
           }`}
         >
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Selesai ({jumlahSelesai})</span>
+          <History className="w-3.5 h-3.5" />
+          <span>Riwayat ({jumlahRiwayat})</span>
         </button>
       </div>
 
@@ -381,7 +388,11 @@ export const DaftarTiketKerusakan = ({
           <h3 className="font-bold text-sm text-cokelat-tua">
             {daftarTiket.length === 0
               ? 'Belum ada laporan kerusakan'
-              : 'Tidak ada laporan yang cocok'}
+              : tabStatus === 'aktif' && jumlahAktif === 0
+                ? 'Tidak ada laporan aktif'
+                : tabStatus === 'riwayat' && jumlahRiwayat === 0
+                  ? 'Riwayat masih kosong'
+                  : 'Tidak ada laporan yang cocok'}
           </h3>
           <p className="text-xs text-cokelat-tua/65 max-w-sm mx-auto leading-relaxed">
             {daftarTiket.length === 0
