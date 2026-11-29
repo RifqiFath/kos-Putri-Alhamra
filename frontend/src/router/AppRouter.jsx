@@ -28,6 +28,7 @@ import DataKamarPenjaga from '../pages/penjaga/DataKamarPenjaga';
 import DasborPemilik from '../pages/pemilik/DasborPemilik';
 import ManajemenKeuangan from '../pages/pemilik/ManajemenKeuangan';
 import VerifikasiPembayaran from '../pages/pemilik/VerifikasiPembayaran';
+
 import AnalitikPrediksiChurn from '../pages/pemilik/AnalitikPrediksiChurn';
 
 export const AppRouter = () => {
@@ -83,6 +84,7 @@ export const AppRouter = () => {
         <Route index element={<DasborPemilik />} />
         <Route path="keuangan" element={<ManajemenKeuangan />} />
         <Route path="verifikasi" element={<VerifikasiPembayaran />} />
+         <Route path="perbaikan" element={<DaftarPerbaikanFasilitas />} /> 
         <Route path="prediksi-churn" element={<AnalitikPrediksiChurn />} />
       </Route>
 

@@ -39,6 +39,7 @@ export const DashboardLayout = () => {
         { label: 'Ringkasan Bisnis', path: '/pemilik', ikon: LayoutDashboard },
         { label: 'Manajemen Keuangan', path: '/pemilik/keuangan', ikon: Wallet },
         { label: 'Verifikasi Pembayaran', path: '/pemilik/verifikasi', ikon: CheckCircle },
+         { label: 'Laporan Kerusakan', path: '/pemilik/perbaikan', ikon: Wrench },
         { label: 'Prediksi Retensi AI', path: '/pemilik/prediksi-churn', ikon: TrendingUp },
       ];
     }
