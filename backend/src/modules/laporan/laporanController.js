@@ -192,14 +192,24 @@ const ubahStatusLaporan = async (req, res) => {
   try {
     await client.query('BEGIN');
 
-    const { rows } = await client.query(
-      'UPDATE laporan SET status = $1 WHERE laporan_id = $2 RETURNING laporan_id',
-      [status, id]
+    const sekarang = await client.query(
+      'SELECT status FROM laporan WHERE laporan_id = $1 FOR UPDATE',
+      [id]
     );
-    if (!rows[0]) {
+    if (!sekarang.rows[0]) {
       await client.query('ROLLBACK');
       return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
     }
+    // Laporan selesai / ditolak sudah masuk riwayat dan dikunci
+    if (['selesai', 'ditolak'].includes(sekarang.rows[0].status)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({
+        sukses: false,
+        pesan: `Laporan sudah ${sekarang.rows[0].status} dan tersimpan di riwayat, tidak bisa diubah lagi`,
+      });
+    }
+
+    await client.query('UPDATE laporan SET status = $1 WHERE laporan_id = $2', [status, id]);
 
     if (status === 'diproses' || status === 'selesai') {
       // Belum ditugaskan pemilik -> penjaga yang mengubah status jadi pelaksananya

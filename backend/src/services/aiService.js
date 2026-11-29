@@ -1,3 +1,5 @@
+// Memanggil layanan AI (FastAPI). Kalau layanan mati atau lambat, kembalikan null
+// supaya laporan tetap bisa dibuat.
 const prediksiLaporan = async (teks) => {
   const url = process.env.AI_SERVICE_URL;
   if (!url) return null;
