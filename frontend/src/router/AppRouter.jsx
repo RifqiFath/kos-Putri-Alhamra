@@ -12,6 +12,7 @@ import ProtectedRoute from './ProtectedRoute';
 import LandingPage from '../pages/publik/LandingPage';
 import HalamanKatalogKamar from '../pages/publik/HalamanKatalogKamar';
 import LoginPage from '../pages/auth/LoginPage';
+import GantiPassword from '../pages/auth/GantiPassword';
 
 // Halaman Dasbor Penghuni (Tenant)
 import DasborPenghuni from '../pages/penghuni/DasborPenghuni';
