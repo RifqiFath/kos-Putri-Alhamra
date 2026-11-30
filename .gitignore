@@ -13,4 +13,5 @@ merge_data.py
 AGENTS.md
 graphify-out/
 models/*.joblib
+data/chroma_db/
 .DS_Store
