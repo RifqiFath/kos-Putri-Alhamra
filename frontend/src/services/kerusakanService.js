@@ -176,8 +176,34 @@ export const ambilTiketBerdasarkanId = async (id) => {
 };
 
 /**
+ * Upload satu foto laporan ke backend (lalu disimpan backend ke Supabase Storage).
+ * @param {number} id - ID laporan
+ * @param {File|Blob|string} foto - berkas, atau data URL hasil FileReader
+ * @param {'kerusakan'|'hasil_perbaikan'} jenis
+ */
+export const unggahFotoLaporan = async (id, foto, jenis = 'kerusakan') => {
+  let berkas = foto;
+  if (typeof foto === 'string') {
+    // data URL -> Blob (form di frontend menyimpan foto sebagai data URL untuk pratinjau)
+    berkas = await (await fetch(foto)).blob();
+  }
+  const ekstensi = (berkas.type || 'image/jpeg').split('/')[1] || 'jpg';
+
+  const formData = new FormData();
+  formData.append('jenis', jenis);
+  formData.append('foto', berkas, `${jenis}.${ekstensi}`);
+
+  // Content-Type dikosongkan supaya browser mengisi multipart/form-data + boundary sendiri
+  const hasil = await api.post(`/laporan/${id}/foto`, formData, {
+    headers: { 'Content-Type': undefined },
+    timeout: 30000,
+  });
+  return hasil.data; // { foto_id, url, jenis, created_at }
+};
+
+/**
  * Membuat laporan kerusakan baru
- * (foto belum dikirim: menunggu endpoint upload ke Supabase Storage)
+ * (foto kondisi awal diunggah ke Supabase Storage setelah laporan tersimpan)
  */
 export const buatTiketBaru = async (dataInput) => {
   // Klasifikasi sementara memakai simulasi kata kunci, nanti diganti model AI dari backend
@@ -195,7 +221,20 @@ export const buatTiketBaru = async (dataInput) => {
     confidence: hasilAI?.skor_urgensi ?? null,
     versi_model: 'simulasi-frontend',
   });
-  return keTiket(hasil.data);
+  const tiket = keTiket(hasil.data);
+
+  // Upload foto kondisi awal (kalau ada) setelah laporan tersimpan
+  if (dataInput.foto_sebelum_url) {
+    try {
+      const foto = await unggahFotoLaporan(tiket.id, dataInput.foto_sebelum_url, 'kerusakan');
+      tiket.foto_sebelum_url = foto.url;
+    } catch (galat) {
+      // Laporan tetap tersimpan walaupun foto gagal
+      console.warn('Foto kondisi awal gagal diunggah:', galat.message);
+      tiket.peringatan_foto = galat.message;
+    }
+  }
+  return tiket;
 };
 
 /**
@@ -207,7 +246,20 @@ export const perbaruiStatusTiket = async (id, statusBaru, pembaruanTambahan = {}
     catatan: pembaruanTambahan.catatan_teknisi || null,
     biaya_realisasi: pembaruanTambahan.biaya_realisasi || null,
   });
-  return keTiket(hasil.data);
+  const tiket = keTiket(hasil.data);
+
+  // Foto hasil perbaikan baru (data URL dari input file) -> upload ke Storage
+  const fotoBaru = pembaruanTambahan.foto_sesudah_url;
+  if (fotoBaru && fotoBaru.startsWith('data:')) {
+    try {
+      const foto = await unggahFotoLaporan(id, fotoBaru, 'hasil_perbaikan');
+      tiket.foto_sesudah_url = foto.url;
+    } catch (galat) {
+      console.warn('Foto hasil perbaikan gagal diunggah:', galat.message);
+      tiket.peringatan_foto = galat.message;
+    }
+  }
+  return tiket;
 };
 
 /**
@@ -239,6 +291,7 @@ export default {
   perbaruiStatusTiket,
   ambilDaftarPenjaga,
   tugaskanKePenjaga,
+  unggahFotoLaporan,
   klasifikasiKerusakanAI,
   resetDataTiketKeAwal,
 };
