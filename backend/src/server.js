@@ -22,9 +22,10 @@ app.get('/api/v1/health', async (req, res) => {
   }
 });
 
-// Route auth: /api/v1/auth/login dan /api/v1/auth/me
+// Route auth
 app.use('/api/v1/auth', require('./modules/auth/authRoutes'));
 app.use('/api/v1/laporan', require('./modules/laporan/laporanRoutes'));
+app.use('/api/v1/kamar', require('./modules/kamar/kamarRoutes'));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Backend jalan di http://localhost:${PORT}`));
