@@ -1,36 +1,37 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 // Layouts
-import MainLayout from '../layouts/MainLayout';
-import DashboardLayout from '../layouts/DashboardLayout';
+import MainLayout from "../layouts/MainLayout";
+import DashboardLayout from "../layouts/DashboardLayout";
 
 // Guard
-import ProtectedRoute from './ProtectedRoute';
+import ProtectedRoute from "./ProtectedRoute";
 
 // Halaman Publik & Auth
-import LandingPage from '../pages/publik/LandingPage';
-import HalamanKatalogKamar from '../pages/publik/HalamanKatalogKamar';
-import LoginPage from '../pages/auth/LoginPage';
-import GantiPassword from '../pages/auth/GantiPassword';
+import LandingPage from "../pages/publik/LandingPage";
+import HalamanKatalogKamar from "../pages/publik/HalamanKatalogKamar";
+import LoginPage from "../pages/auth/LoginPage";
+import GantiPassword from "../pages/auth/GantiPassword";
+import KelolaPenghuni from "../pages/pemilik/KelolaPenghuni";
 
 // Halaman Dasbor Penghuni (Tenant)
-import DasborPenghuni from '../pages/penghuni/DasborPenghuni';
-import FormLaporKerusakan from '../pages/penghuni/FormLaporKerusakan';
-import RiwayatTagihan from '../pages/penghuni/RiwayatTagihan';
+import DasborPenghuni from "../pages/penghuni/DasborPenghuni";
+import FormLaporKerusakan from "../pages/penghuni/FormLaporKerusakan";
+import RiwayatTagihan from "../pages/penghuni/RiwayatTagihan";
 
 // Halaman Dasbor Penjaga (Staff)
-import DasborPenjaga from '../pages/penjaga/DasborPenjaga';
-import DaftarPerbaikanFasilitas from '../pages/penjaga/DaftarPerbaikanFasilitas';
-import CatatPengeluaranPenjaga from '../pages/penjaga/CatatPengeluaranPenjaga';
-import DataKamarPenjaga from '../pages/penjaga/DataKamarPenjaga';
+import DasborPenjaga from "../pages/penjaga/DasborPenjaga";
+import DaftarPerbaikanFasilitas from "../pages/penjaga/DaftarPerbaikanFasilitas";
+import CatatPengeluaranPenjaga from "../pages/penjaga/CatatPengeluaranPenjaga";
+import DataKamarPenjaga from "../pages/penjaga/DataKamarPenjaga";
 
 // Halaman Dasbor Pemilik (Owner)
-import DasborPemilik from '../pages/pemilik/DasborPemilik';
-import ManajemenKeuangan from '../pages/pemilik/ManajemenKeuangan';
-import VerifikasiPembayaran from '../pages/pemilik/VerifikasiPembayaran';
+import DasborPemilik from "../pages/pemilik/DasborPemilik";
+import ManajemenKeuangan from "../pages/pemilik/ManajemenKeuangan";
+import VerifikasiPembayaran from "../pages/pemilik/VerifikasiPembayaran";
 
-import AnalitikPrediksiChurn from '../pages/pemilik/AnalitikPrediksiChurn';
+import AnalitikPrediksiChurn from "../pages/pemilik/AnalitikPrediksiChurn";
 
 export const AppRouter = () => {
   return (
@@ -48,7 +49,7 @@ export const AppRouter = () => {
       <Route
         path="/penghuni"
         element={
-          <ProtectedRoute peranDiizinkan={['tenant', 'staff', 'owner']}>
+          <ProtectedRoute peranDiizinkan={["tenant", "staff", "owner"]}>
             <DashboardLayout />
           </ProtectedRoute>
         }
@@ -56,13 +57,14 @@ export const AppRouter = () => {
         <Route index element={<DasborPenghuni />} />
         <Route path="lapor-kerusakan" element={<FormLaporKerusakan />} />
         <Route path="tagihan" element={<RiwayatTagihan />} />
+        <Route path="password" element={<GantiPassword />} />
       </Route>
 
       {/* Rute Terproteksi: Penjaga (Staff) */}
       <Route
         path="/penjaga"
         element={
-          <ProtectedRoute peranDiizinkan={['staff', 'owner']}>
+          <ProtectedRoute peranDiizinkan={["staff", "owner"]}>
             <DashboardLayout />
           </ProtectedRoute>
         }
@@ -71,13 +73,14 @@ export const AppRouter = () => {
         <Route path="perbaikan" element={<DaftarPerbaikanFasilitas />} />
         <Route path="pengeluaran" element={<CatatPengeluaranPenjaga />} />
         <Route path="kamar" element={<DataKamarPenjaga />} />
+        <Route path="password" element={<GantiPassword />} />
       </Route>
 
       {/* Rute Terproteksi: Pemilik (Owner) */}
       <Route
         path="/pemilik"
         element={
-          <ProtectedRoute peranDiizinkan={['owner']}>
+          <ProtectedRoute peranDiizinkan={["owner"]}>
             <DashboardLayout />
           </ProtectedRoute>
         }
@@ -85,7 +88,9 @@ export const AppRouter = () => {
         <Route index element={<DasborPemilik />} />
         <Route path="keuangan" element={<ManajemenKeuangan />} />
         <Route path="verifikasi" element={<VerifikasiPembayaran />} />
-         <Route path="perbaikan" element={<DaftarPerbaikanFasilitas />} /> 
+        <Route path="perbaikan" element={<DaftarPerbaikanFasilitas />} />
+        <Route path="penghuni" element={<KelolaPenghuni />} />
+        <Route path="password" element={<GantiPassword />} />
         <Route path="prediksi-churn" element={<AnalitikPrediksiChurn />} />
       </Route>
 
