@@ -1,5 +1,6 @@
 const pool = require('../../config/db');
 const { prediksiLaporan } = require('../../services/aiService');
+const { supabase, BUCKET_FOTO } = require('../../config/supabase');
 
 const STATUS_VALID = ['menunggu', 'diproses', 'selesai', 'ditolak'];
 const PRIORITAS_VALID = ['rendah', 'sedang', 'tinggi', 'darurat'];
@@ -353,7 +354,80 @@ const tugaskanPenjaga = async (req, res) => {
   }
 };
 
+
+// POST /api/v1/laporan/:id/foto  (multipart/form-data)
+// field "foto" = file gambar, field "jenis" = 'kerusakan' | 'hasil_perbaikan'
+const unggahFoto = async (req, res) => {
+  const { id } = req.params;
+  const jenis = req.body.jenis || 'kerusakan';
+
+  if (!['kerusakan', 'hasil_perbaikan'].includes(jenis)) {
+    return res.status(400).json({ sukses: false, pesan: "Jenis foto harus 'kerusakan' atau 'hasil_perbaikan'" });
+  }
+  if (!req.file) {
+    return res.status(400).json({ sukses: false, pesan: 'Foto wajib dilampirkan (field: foto)' });
+  }
+
+  try {
+    const { rows } = await pool.query(
+      `SELECT l.laporan_id, l.pelapor_id, l.status, p.pekerjaan_id
+         FROM laporan l LEFT JOIN pekerjaan p ON p.laporan_id = l.laporan_id
+        WHERE l.laporan_id = $1`,
+      [id]
+    );
+    const laporan = rows[0];
+    if (!laporan) {
+      return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
+    }
+    if (laporan.status === 'ditolak') {
+      return res.status(400).json({ sukses: false, pesan: 'Laporan sudah ditolak' });
+    }
+
+    // Aturan akses
+    if (req.user.role === 'penghuni') {
+      if (laporan.pelapor_id !== req.user.akun_id) {
+        return res.status(403).json({ sukses: false, pesan: 'Kamu tidak punya akses ke laporan ini' });
+      }
+      if (jenis !== 'kerusakan') {
+        return res.status(403).json({ sukses: false, pesan: 'Foto hasil perbaikan hanya untuk penjaga' });
+      }
+    }
+    if (jenis === 'hasil_perbaikan' && !laporan.pekerjaan_id) {
+      return res.status(400).json({
+        sukses: false,
+        pesan: 'Ubah status laporan ke diproses dulu sebelum mengunggah foto hasil perbaikan',
+      });
+    }
+
+    // Upload ke Supabase Storage: laporan/<id>/<jenis>-<waktu>.<ekstensi>
+    const ekstensi = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[req.file.mimetype];
+    const path = `laporan/${id}/${jenis}-${Date.now()}.${ekstensi}`;
+
+    const { error: galatUpload } = await supabase.storage
+      .from(BUCKET_FOTO)
+      .upload(path, req.file.buffer, { contentType: req.file.mimetype, upsert: false });
+    if (galatUpload) {
+      console.error('Upload Supabase gagal:', galatUpload.message);
+      return res.status(502).json({ sukses: false, pesan: 'Gagal mengunggah foto ke penyimpanan' });
+    }
+
+    const { data } = supabase.storage.from(BUCKET_FOTO).getPublicUrl(path);
+
+    const foto = await pool.query(
+      `INSERT INTO foto (laporan_id, pekerjaan_id, url, jenis)
+       VALUES ($1, $2, $3, $4)
+       RETURNING foto_id, url, jenis, created_at`,
+      [id, jenis === 'hasil_perbaikan' ? laporan.pekerjaan_id : null, data.publicUrl, jenis]
+    );
+
+    return res.status(201).json({ sukses: true, pesan: 'Foto berhasil diunggah', data: foto.rows[0] });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+  }
+};
+
 module.exports = {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
-  daftarPenjaga, tugaskanPenjaga,
+  daftarPenjaga, tugaskanPenjaga, unggahFoto,
 };
