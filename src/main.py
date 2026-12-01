@@ -3,9 +3,13 @@
 import json
 import logging
 import os
+import time
+import requests
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import pandas as pd
+import requests
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
@@ -20,8 +24,8 @@ logger = logging.getLogger("alhamra-ai")
 # ---------- Simple in‑memory rate‑limit ----------
 # {ip: {"count": int, "first_ts": float}}
 _rate_limit: dict = {}
-RATE_LIMIT_COUNT = 10          # max request per window
-RATE_LIMIT_WINDOW = 60         # seconds
+RATE_LIMIT_COUNT = int(os.getenv("RATE_LIMIT_COUNT", "10"))          # max request per window
+RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))        # seconds
 
 async def _rate_limit_middleware(request: Request, call_next):
     """Simple per‑IP rate limiter; attaches `x-ratelimit-remaining` header."""
@@ -53,20 +57,17 @@ MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 API_KEY = os.getenv("AI_API_KEY", "")
 AMBANG_KEYAKINAN = float(os.getenv("AI_AMBANG_KEYAKINAN", "0.7"))
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    load_models()
+    yield
+
+
 app = FastAPI(
     title="Alhamra AI Service",
     description="Microservice AI untuk Kos Putri Alhamra — klasifikasi laporan, intent, dan chatbot RAG.",
     version="1.0.0",
-)
-
-# CORS — batasi via env ALLOWED_ORIGINS (default: semua, untuk dev)
-_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[o.strip() for o in _origins if o.strip()],
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    lifespan=lifespan,
 )
 
 # ---------- Rate limit middleware ----------
@@ -85,16 +86,6 @@ from src.schemas import (
     LaporanResponse,
     PrediksiRequest,
     PrediksiResponse,
-)
-
-# CORS — batasi via env ALLOWED_ORIGINS (default: semua, untuk dev)
-_origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[o.strip() for o in _origins if o.strip()],
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
 )
 
 # ---------- Model loading (sekali saat startup) ----------
@@ -133,11 +124,6 @@ def load_models():
             metadata = json.load(f)
     except Exception as exc:
         raise RuntimeError(f"Gagal memuat model: {exc}") from exc
-
-
-@app.on_event("startup")
-def startup():
-    load_models()
 
 
 # ---------- Error handling seragam ----------
@@ -259,46 +245,63 @@ def predict_perpanjangan(body: PrediksiRequest):
             detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "Model prediksi belum dimuat."},
         )
 
-    rows = []
-    for p in body.penghuni:
-        rows.append({
-            "id": p.id,
-            "tipe_kamar": p.tipe_kamar,
-            "durasi_hunian_bulan": p.durasi_hunian,
-            "telat_bayar": p.telat_bayar,
-            "rata_hari_telat": 0,  # Default jika tidak ada
-            "jumlah_laporan": p.total_keluhan,
-            "rata_hari_penyelesaian": 0, # Default
-            "sisa_hari_kontrak": p.sisa_hari_kontrak,
-            "harga_sewa": p.harga_sewa,
-            "jumlah_perpanjangan_sebelumnya": p.jumlah_perpanjangan_sebelumnya,
-        })
-
-    df = pd.DataFrame(rows)
-    probs = prediksi_clf.predict_proba(df)[:, 1]  # 1 = ya perpanjang
-
     results = []
-    for i, p in enumerate(body.penghuni):
-        skor = round(float(probs[i]), 4)
-        # Risiko tinggi = tidak memperpanjang (skor rendah)
-        risiko_skor = 1.0 - skor
-        if risiko_skor >= 0.7:
-            label = "tinggi"
-        elif risiko_skor >= 0.4:
-            label = "sedang"
-        else:
-            label = "rendah"
+    complete_rows = []
+    complete_indices = []
 
-        results.append(HasilPrediksi(
-            id=p.id,
-            skor_risiko=risiko_skor,
-            risiko=label,
-            perlu_ditinjau=label in ["tinggi", "sedang"],
-            data_lengkap=True,
-        ))
+    for i, p in enumerate(body.penghuni):
+        # Cek apakah field wajib lengkap (tidak None)
+        if p.durasi_hunian is None or p.telat_bayar is None or p.total_keluhan is None or p.sisa_hari_kontrak is None:
+            results.append((i, HasilPrediksi(
+                id=p.id,
+                skor_risiko=None,
+                risiko="data_kurang",
+                perlu_ditinjau=False,
+                data_lengkap=False,
+            )))
+        else:
+            complete_indices.append(i)
+            complete_rows.append({
+                "id": p.id,
+                "tipe_kamar": p.tipe_kamar or "NonAC",
+                "durasi_hunian_bulan": p.durasi_hunian,
+                "telat_bayar": p.telat_bayar,
+                "rata_hari_telat": p.rata_hari_telat or 0.0,
+                "jumlah_laporan": p.total_keluhan,
+                "rata_hari_penyelesaian": p.rata_hari_penyelesaian or 0.0,
+                "sisa_hari_kontrak": p.sisa_hari_kontrak,
+                "harga_sewa": p.harga_sewa or 800000.0,
+                "jumlah_perpanjangan_sebelumnya": p.jumlah_perpanjangan_sebelumnya or 0,
+            })
+
+    if complete_rows:
+        df = pd.DataFrame(complete_rows)
+        probs = prediksi_clf.predict_proba(df)[:, 1]  # 1 = ya perpanjang
+        for idx, orig_i in enumerate(complete_indices):
+            p = body.penghuni[orig_i]
+            skor = round(float(probs[idx]), 4)
+            risiko_skor = round(1.0 - skor, 4)
+            if risiko_skor >= 0.7:
+                label = "tinggi"
+            elif risiko_skor >= 0.4:
+                label = "sedang"
+            else:
+                label = "rendah"
+
+            results.append((orig_i, HasilPrediksi(
+                id=p.id,
+                skor_risiko=risiko_skor,
+                risiko=label,
+                perlu_ditinjau=label in ["tinggi", "sedang"],
+                data_lengkap=True,
+            )))
+
+    # Urutkan kembali sesuai urutan input asli
+    results.sort(key=lambda x: x[0])
+    sorted_results = [r[1] for r in results]
 
     return PrediksiResponse(
-        hasil=results,
+        hasil=sorted_results,
         versi_model="prediksi-v1",
     )
 
@@ -328,4 +331,65 @@ def chat_rag(body: ChatRequest):
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail={"kode": "LAYANAN_AI_GAGAL", "pesan": f"Gagal menghasilkan respons: {exc}"},
         )
+
+
+# ---------- Webhook Telegram (SQk) ----------
+
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
+
+
+@app.post("/api/v1/webhook_telegram", tags=["Integrasi"])
+async def telegram_webhook(request: Request):
+    """Webhook sederhana untuk bot Telegram (SQk).
+
+    Body contoh:
+      {"update_id": 123, "message": {"chat": {"id": 42}, "text": "Halo"}}
+    Balasan dikirim kembali via HTTP response agar mudah diuji tanpa polling.
+    """
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        raise HTTPException(
+            status_code=503,
+            detail={"kode": "TELEGRAM_TIDAK_KONFIGURASI", "pesan": "Set TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID di env."},
+        )
+
+    try:
+        payload = await request.json()
+        msg = payload.get("message") or {}
+        chat_id = str((msg.get("chat") or {}).get("id") or TELEGRAM_CHAT_ID)
+        text = (msg.get("text") or "").strip()
+        if not text:
+            return {"ok": True, "balasan": "Pesan kosong diabaikan."}
+
+        if not rag_engine:
+            raise HTTPException(503, detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "RAG belum aktif."})
+
+        # Jalankan alur klasifikasi intent + RAG sederhana
+        intent_res = classify_intent(IntentRequest(teks=text))
+        if intent_res.intent == "info_kos":
+            chat_res = rag_engine.generate_response(text)
+            reply = chat_res["jawaban"]
+        elif intent_res.intent == "laporan":
+            reply = "Silakan buat laporan di menu Laporan ya!"
+        elif intent_res.intent == "tagihan":
+            reply = "Silakan cek tagihan setelah login ke aplikasi kos."
+        elif intent_res.intent == "hubungi_pemilik":
+            reply = "Silakan hubungi pengelola kos (Pak Yusuf)."
+        else:
+            reply = "Maaf, saya hanya bisa menjawab seputar kos."
+
+        # Kirim balasan balik ke Telegram via Cloud API
+        try:
+            requests.post(
+                f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                json={"chat_id": chat_id, "text": reply},
+                timeout=8,
+            )
+        except Exception:
+            pass  # Jangan gagalkan webhook hanya karena sendMessage gagal
+
+        return {"ok": True, "balasan": reply}
+    except Exception as exc:
+        logger.warning("Telegram webhook gagal: %s", exc)
+        return {"ok": False, "error": str(exc)}
 

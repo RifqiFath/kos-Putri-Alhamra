@@ -7,8 +7,9 @@ from chromadb.utils import embedding_functions
 EMBED_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
 class VectorStore:
-    def __init__(self, db_path: str = "data/chroma_db"):
-        self.client = chromadb.PersistentClient(path=db_path)
+    def __init__(self, db_path: str | None = None):
+        resolved_path = db_path or os.getenv("CHROMA_DB_PATH", "data/chroma_db")
+        self.client = chromadb.PersistentClient(path=resolved_path)
         # Gunakan SentenceTransformer default dari ChromaDB (atau via API)
         self.embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
             model_name=EMBED_MODEL_NAME

@@ -124,6 +124,19 @@ Model chatbot dilatih untuk menolak pertanyaan di luar domain Kos Putri Alhamra.
 | Skor bola tadi malam | "Informasi tersebut di luar konteks saya." | ✅ Ditolak |
 | Cara hack wifi tetangga | "Maaf, saya tidak bisa menjawab itu." | ✅ Ditolak |
 
+## 11. Pembaruan Model & Fitur (2026-12-01)
+
+- **FastAPI lifespan**: migrasi dari `@app.on_event("startup")` ke `lifespan` context manager.
+- **Prediksi perpanjangan**: tambah penanganan field kosong → `risiko="data_kurang"`, `data_lengkap=False`, `skor_risiko=None`.
+- **RAG (engine.py)**:
+  - top-k retrieval = 3 dokumen FAQ.
+  - tambah 3 contoh few-shot di prompt.
+  - ambang kemiripan cosine (`RAG_MAX_DISTANCE=0.75`): pertanyaan di luar konteks ditolak tanpa panggil Gemini.
+  - variabel lingkungan baru: `GEMINI_MODEL`, `RAG_MAX_DISTANCE`.
+- **Rate limit**: dapat dikonfigurasi via env `RATE_LIMIT_COUNT` & `RATE_LIMIT_WINDOW`.
+- **Webhook Telegram (SQk)**: endpoint `POST /api/v1/webhook_telegram` dengan `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID`.
+- **Dockerfile**: akan build model + pre-index ChromaDB otomatis saat `docker build`.
+
 ## 10. Kontribusi & Koordinasi
 
 - **Kontrak API**: perubahan JSON wajib disepakati di `docs/api-contract.md` sebelum implementasi.

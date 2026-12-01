@@ -62,17 +62,19 @@ class ChatResponse(BaseModel):
 
 class PenghuniPrediksi(BaseModel):
     id: str
-    durasi_hunian: int
-    telat_bayar: int
-    total_keluhan: int
-    sisa_hari_kontrak: int
-    tipe_kamar: str = "NonAC"
-    harga_sewa: float = 800000.0
-    jumlah_perpanjangan_sebelumnya: int = 0
+    durasi_hunian: Optional[int] = None
+    telat_bayar: Optional[int] = None
+    total_keluhan: Optional[int] = None
+    sisa_hari_kontrak: Optional[int] = None
+    rata_hari_telat: Optional[float] = 0.0
+    rata_hari_penyelesaian: Optional[float] = 0.0
+    tipe_kamar: Optional[str] = "NonAC"
+    harga_sewa: Optional[float] = 800000.0
+    jumlah_perpanjangan_sebelumnya: Optional[int] = 0
 
 
 class PrediksiRequest(BaseModel):
-    penghuni: List[PenghuniPrediksi]
+    penghuni: List[PenghuniPrediksi] = Field(..., min_length=1, max_length=100)
 
 
 class HasilPrediksi(BaseModel):
