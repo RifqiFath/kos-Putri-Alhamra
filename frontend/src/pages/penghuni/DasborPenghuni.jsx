@@ -92,7 +92,7 @@ export const DasborPenghuni = () => {
                   Belum ada tagihan
                 </p>
                 <p className="text-xs text-cokelat-tua/65 mt-1">
-                  Tagihan sewa bulanan akan muncul setiap tanggal 1.
+                  Tagihan sewa muncul menjelang jatuh tempo kamarmu (tanggal masuk dikurangi 1 hari setiap bulan).
                 </p>
               </div>
             )}

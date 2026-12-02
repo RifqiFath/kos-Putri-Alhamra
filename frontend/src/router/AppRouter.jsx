@@ -45,11 +45,13 @@ export const AppRouter = () => {
       {/* Rute Autentikasi */}
       <Route path="/login" element={<LoginPage />} />
 
-      {/* Rute Terproteksi: Penghuni (Tenant) */}
+      {/* Rute Terproteksi: Penghuni (Tenant)
+          Setiap peran hanya boleh membuka halamannya sendiri. Peran lain yang membuka
+          URL ini otomatis dialihkan ke dasbornya (lihat ProtectedRoute). */}
       <Route
         path="/penghuni"
         element={
-          <ProtectedRoute peranDiizinkan={["tenant", "staff", "owner"]}>
+          <ProtectedRoute peranDiizinkan={["tenant"]}>
             <DashboardLayout />
           </ProtectedRoute>
         }
@@ -64,7 +66,7 @@ export const AppRouter = () => {
       <Route
         path="/penjaga"
         element={
-          <ProtectedRoute peranDiizinkan={["staff", "owner"]}>
+          <ProtectedRoute peranDiizinkan={["staff"]}>
             <DashboardLayout />
           </ProtectedRoute>
         }

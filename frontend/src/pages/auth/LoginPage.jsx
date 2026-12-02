@@ -19,14 +19,14 @@ export const LoginPage = () => {
 
   const ruteAsal = lokasi.state?.dari?.pathname;
 
+  const DASBOR_PERAN = { owner: '/pemilik', staff: '/penjaga', tenant: '/penghuni' };
+
   const arahkanSesuaiPeran = (peran) => {
-    if (ruteAsal) {
-      navigate(ruteAsal, { replace: true });
-      return;
-    }
-    if (peran === 'owner') navigate('/pemilik', { replace: true });
-    else if (peran === 'staff') navigate('/penjaga', { replace: true });
-    else navigate('/penghuni', { replace: true });
+    const dasbor = DASBOR_PERAN[peran] || '/';
+    // Kembali ke halaman asal HANYA kalau halaman itu milik peran yang baru login.
+    // (Contoh: sesi penghuni habis di /penghuni, lalu yang login pemilik -> ke /pemilik, bukan /penghuni)
+    const ruteAsalMilikPeran = ruteAsal && (ruteAsal === dasbor || ruteAsal.startsWith(`${dasbor}/`));
+    navigate(ruteAsalMilikPeran ? ruteAsal : dasbor, { replace: true });
   };
 
   const tanganiSubmit = async (event) => {
