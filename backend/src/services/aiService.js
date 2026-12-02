@@ -9,8 +9,10 @@ const prediksiLaporan = async (teks) => {
     return null;
   }
 
+  const base = url.replace(/\/$/, '');
+
   try {
-    const res = await fetch(`${url.replace(/\/$/, '')}/api/v1/laporan`, {
+    const res = await fetch(`${base}/api/v1/laporan`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -42,3 +44,31 @@ const prediksiLaporan = async (teks) => {
 };
 
 module.exports = { prediksiLaporan };
+
+const tanyaAsisten = async (pesan, riwayat = []) => {
+  const url = process.env.AI_SERVICE_URL;
+  if (!url) return null;
+
+  const apiKey = process.env.AI_SERVICE_KEY;
+  if (!apiKey) return null;
+
+  const base = url.replace(/\/$/, '');
+  try {
+    const res = await fetch(`${base}/api/v1/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': apiKey,
+      },
+      body: JSON.stringify({ pesan, riwayat }),
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!res.ok) throw new Error(`Layanan AI membalas status ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.warn('Layanan chat AI tidak tersedia:', err.message);
+    return null;
+  }
+};
+
+module.exports = { prediksiLaporan, tanyaAsisten };

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Bot, Send, X, MessageCircle } from 'lucide-react';
+import api from '../../services/api';
 
 const NOMOR_WHATSAPP = '6281371958826';
 const PESAN_WHATSAPP =
@@ -9,100 +10,12 @@ const TAUTAN_WHATSAPP = `https://wa.me/${NOMOR_WHATSAPP}?text=${encodeURICompone
 const SAPAAN =
   'Halo, aku asisten virtual Kos Putri Alhamra. Kamu bisa tanya soal harga, fasilitas, lokasi, atau peraturan kos.';
 
-const JAWABAN_CADANGAN =
-  'Maaf, aku belum punya jawaban untuk itu. Kamu bisa tanya langsung ke Pak Yusuf lewat tombol WhatsApp di bawah.';
-
 const SARAN_PERTANYAAN = [
   'Berapa harga sewa?',
   'Fasilitas apa saja?',
   'Di mana lokasinya?',
   'Apa saja peraturannya?',
 ];
-
-// Basis pengetahuan sementara (dummy) yang diambil dari informasi di landing page.
-// Nantinya diganti dengan panggilan ke POST /api/v1/ai/tanya-asisten.
-const BASIS_PENGETAHUAN = [
-  {
-    kunci: ['harga', 'sewa', 'tarif', 'biaya', 'bayar', 'pembayaran', 'transfer'],
-    jawab:
-      'Tipe Sendiri Rp700.000 per bulan dan Tipe Berdua Rp900.000 per bulan, sudah termasuk air bersih. Pembayaran bulanan via transfer bank, jatuh tempo setiap tanggal 1.',
-  },
-  {
-    kunci: ['fasilitas', 'wifi', 'kamar mandi', 'kasur', 'lemari', 'dapur', 'parkir', 'cctv', 'lantai'],
-    jawab:
-      'Setiap kamar punya kamar mandi dalam, kasur, bantal, dan lemari. Ada juga lantai granit, WiFi gratis, CCTV 24 jam dengan penjaga siaga, dapur bersama, ruang TV, dan parkiran motor beratap untuk sekitar 10 motor.',
-  },
-  {
-    kunci: ['lokasi', 'alamat', 'dimana', 'di mana', 'jarak', 'unri', 'maps', 'letak'],
-    jawab: 'Kos ada di Jl. Buraq, Binawidya, Pekanbaru, sekitar 5 menit berkendara ke UNRI.',
-  },
-  {
-    kunci: ['peraturan', 'aturan', 'ketentuan', 'larangan'],
-    jawab:
-      'Gerbang dikunci pukul 22.00 WIB (22.30 WIB pada malam Minggu). Tamu boleh berkunjung di ruang tamu, dan tamu menginap dibatasi 2 kali dalam sebulan. Barang elektronik tambahan boleh dibawa tanpa biaya tambahan.',
-  },
-  {
-    kunci: ['jam malam', 'gerbang', 'dikunci'],
-    jawab:
-      'Pintu gerbang dikunci pukul 22.00 WIB pada hari biasa dan 22.30 WIB pada malam Minggu. Setiap penghuni memegang kunci kamarnya masing-masing.',
-  },
-  {
-    kunci: ['tamu', 'menginap', 'berkunjung'],
-    jawab:
-      'Tamu boleh berkunjung di ruang tamu bersama. Tamu menginap dibatasi 2 kali dalam sebulan: keluarga maksimal 1 minggu dan teman sesama mahasiswi maksimal 2 hari.',
-  },
-  {
-    kunci: ['elektronik', 'kulkas', 'dispenser', 'rice cooker', 'penanak', 'setrika'],
-    jawab:
-      'Boleh. Kamu bebas membawa kulkas mini, dispenser, penanak nasi, atau setrika tanpa biaya tambahan.',
-  },
-  {
-    kunci: ['listrik', 'token', 'pln'],
-    jawab:
-      'Listrik memakai meteran token mandiri per kamar, jadi kamu beli sendiri sesuai pemakaian. Air bersih sudah termasuk dalam sewa.',
-  },
-  {
-    kunci: ['tersedia', 'kosong', 'ketersediaan', 'sisa', 'masih ada', 'total kamar', 'jumlah kamar'],
-    jawab:
-      'Total ada 20 kamar (16 Tipe Sendiri dan 4 Tipe Berdua). Saat ini tersedia 1 kamar kosong. Untuk kepastian terbaru, tanya Pak Yusuf lewat WhatsApp ya.',
-  },
-  {
-    kunci: ['tipe', 'sendiri', 'berdua', 'sharing', 'dua orang'],
-    jawab:
-      'Tipe Sendiri untuk 1 orang (Rp700.000 per bulan) dan Tipe Berdua untuk 2 orang (Rp900.000 per bulan). Keduanya punya kamar mandi dalam dan perabot lengkap.',
-  },
-  {
-    kunci: ['survei', 'survey', 'janji', 'lihat kamar'],
-    jawab:
-      'Kamu bisa menghubungi Pak Yusuf lewat WhatsApp untuk membuat janji temu, atau datang langsung ke Jl. Buraq dan menemui penjaga kos pada jam kerja.',
-  },
-  {
-    kunci: ['putri', 'khusus', 'laki', 'pria', 'cowok', 'putra'],
-    jawab:
-      'Ya, Kos Putri Alhamra khusus untuk mahasiswi putri demi kenyamanan, privasi, dan ketenangan bersama.',
-  },
-  {
-    kunci: ['pemilik', 'pak yusuf', 'kontak', 'hubungi', 'whatsapp'],
-    jawab: 'Kamu bisa menghubungi Pak Yusuf, pemilik kos, lewat tombol WhatsApp di bawah.',
-  },
-];
-
-// Mencari jawaban dengan mencocokkan kata kunci; intent dengan kecocokan terbanyak menang.
-const cariJawaban = (pertanyaan) => {
-  const teks = ` ${pertanyaan.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ')} `;
-  let terbaik = null;
-  let skorTerbaik = 0;
-
-  BASIS_PENGETAHUAN.forEach((butir) => {
-    const skor = butir.kunci.filter((kunci) => teks.includes(` ${kunci}`)).length;
-    if (skor > skorTerbaik) {
-      skorTerbaik = skor;
-      terbaik = butir;
-    }
-  });
-
-  return terbaik ? terbaik.jawab : JAWABAN_CADANGAN;
-};
 
 export const JendelaChatbot = ({ onTutup }) => {
   const [daftarPesan, setDaftarPesan] = useState([{ id: 1, dari: 'bot', teks: SAPAAN }]);
@@ -111,26 +24,22 @@ export const JendelaChatbot = ({ onTutup }) => {
   const akhirPesanRef = useRef(null);
   const isianRef = useRef(null);
   const penghitungIdRef = useRef(2);
-  const pewaktuRef = useRef(null);
 
-  // Fokus ke kolom ketik saat dibuka, tutup dengan tombol Escape, dan bersihkan pewaktu saat ditutup.
+  // Fokus ke kolom ketik saat dibuka, tutup dengan tombol Escape.
   useEffect(() => {
     isianRef.current?.focus();
     const tanganiTombol = (kejadian) => {
       if (kejadian.key === 'Escape') onTutup();
     };
     window.addEventListener('keydown', tanganiTombol);
-    return () => {
-      window.removeEventListener('keydown', tanganiTombol);
-      clearTimeout(pewaktuRef.current);
-    };
+    return () => window.removeEventListener('keydown', tanganiTombol);
   }, [onTutup]);
 
   useEffect(() => {
     akhirPesanRef.current?.scrollIntoView({ block: 'end' });
   }, [daftarPesan, sedangMengetik]);
 
-  const kirimPertanyaan = (teks) => {
+  const kirimPertanyaan = async (teks) => {
     const bersih = teks.trim();
     if (!bersih || sedangMengetik) return;
 
@@ -138,13 +47,34 @@ export const JendelaChatbot = ({ onTutup }) => {
     setIsian('');
     setSedangMengetik(true);
 
-    pewaktuRef.current = setTimeout(() => {
+    try {
+      const riwayat = daftarPesan
+        .filter((p) => p.id !== 1)
+        .map((p) => ({ peran: p.dari === 'pengguna' ? 'pengguna' : 'asisten', teks: p.teks }));
+
+      const hasil = await api.post('/chat', { pesan: bersih, riwayat });
+
+      const teksBalasan = hasil.ditolak
+        ? 'Maaf, aku hanya bisa menjawab seputar kos. Tanya info kos ya!'
+        : hasil.jawaban || 'Maaf, aku belum punya jawaban untuk itu.';
+
       setDaftarPesan((lama) => [
         ...lama,
-        { id: penghitungIdRef.current++, dari: 'bot', teks: cariJawaban(bersih) },
+        { id: penghitungIdRef.current++, dari: 'bot', teks: teksBalasan },
       ]);
+    } catch (err) {
+      console.error('Gagal memanggil layanan AI:', err);
+      setDaftarPesan((lama) => [
+        ...lama,
+        {
+          id: penghitungIdRef.current++,
+          dari: 'bot',
+          teks: 'Maaf, layanan AI sedang bermasalah. Coba tanya Pak Yusuf via WhatsApp di bawah.',
+        },
+      ]);
+    } finally {
       setSedangMengetik(false);
-    }, 600);
+    }
   };
 
   const tanganiKirim = (kejadian) => {
@@ -158,7 +88,6 @@ export const JendelaChatbot = ({ onTutup }) => {
       aria-label="Chatbot Asisten Kos Putri Alhamra"
       className="fixed bottom-24 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] flex flex-col bg-permukaan border border-garis rounded-3xl shadow-2xl overflow-hidden"
     >
-      {/* Kepala Jendela */}
       <header className="flex items-center justify-between gap-3 px-5 py-4 bg-marun text-permukaan">
         <div className="flex items-center gap-3">
           <span className="flex items-center justify-center w-10 h-10 rounded-full bg-permukaan/10">
@@ -179,7 +108,6 @@ export const JendelaChatbot = ({ onTutup }) => {
         </button>
       </header>
 
-      {/* Daftar Pesan */}
       <div
         role="log"
         aria-live="polite"
@@ -211,7 +139,6 @@ export const JendelaChatbot = ({ onTutup }) => {
         <div ref={akhirPesanRef} />
       </div>
 
-      {/* Saran Pertanyaan */}
       <div className="flex flex-wrap gap-2 px-4 pt-3 bg-permukaan border-t border-garis">
         {SARAN_PERTANYAAN.map((saran) => (
           <button
@@ -226,7 +153,6 @@ export const JendelaChatbot = ({ onTutup }) => {
         ))}
       </div>
 
-      {/* Kolom Ketik dan Tombol WhatsApp */}
       <div className="px-4 pt-3 pb-4 space-y-3 bg-permukaan">
         <form onSubmit={tanganiKirim} className="flex items-center gap-2">
           <input
