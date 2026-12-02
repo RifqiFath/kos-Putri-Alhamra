@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from "react";
 import {
   Wrench,
   Search,
@@ -18,13 +18,12 @@ import {
   Ban,
   Tags,
   Pencil,
-} from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
-import KartuTiketKerusakan from './KartuTiketKerusakan';
-import BarisTiketKerusakan from './BarisTiketKerusakan';
-import TimelineLaporan from './TimelineLaporan';
-import PenangkapGalat from '../feedback/PenangkapGalat';
-import SkeletonLoader from '../feedback/SkeletonLoader';
+} from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import KartuTiketKerusakan from "./KartuTiketKerusakan";
+import BarisTiketKerusakan from "./BarisTiketKerusakan";
+import TimelineLaporan from "./TimelineLaporan";
+import SkeletonLoader from "../feedback/SkeletonLoader";
 import {
   ambilSemuaTiket,
   ambilTiketBerdasarkanId,
@@ -35,28 +34,33 @@ import {
   ambilDaftarPenjaga,
   tugaskanKePenjaga,
   resetDataTiketKeAwal,
-} from '../../services/kerusakanService';
-import { useToast } from '../../context/ToastContext';
+} from "../../services/kerusakanService";
+import { useToast } from "../../context/ToastContext";
 
-const STATUS_AKTIF = ['menunggu', 'diproses'];
-const STATUS_RIWAYAT = ['selesai', 'ditolak', 'dibatalkan'];
+const STATUS_AKTIF = ["menunggu", "diproses"];
+const STATUS_RIWAYAT = ["selesai", "ditolak", "dibatalkan"];
 
 const PILIHAN_KATEGORI = [
-  { nilai: 'plumbing', label: 'Plumbing / Air' },
-  { nilai: 'listrik', label: 'Kelistrikan' },
-  { nilai: 'furnitur', label: 'Furnitur (termasuk atap, plafon, dinding, pintu)' },
-  { nilai: 'kebersihan', label: 'Kebersihan' },
+  { nilai: "plumbing", label: "Plumbing / Air" },
+  { nilai: "listrik", label: "Kelistrikan" },
+  {
+    nilai: "furnitur",
+    label: "Furnitur (termasuk atap, plafon, dinding, pintu)",
+  },
+  { nilai: "kebersihan", label: "Kebersihan" },
 ];
-const PILIHAN_URGENSI = ['rendah', 'sedang', 'tinggi', 'darurat'];
+const PILIHAN_URGENSI = ["rendah", "sedang", "tinggi", "darurat"];
 
-const kelasInput = 'w-full px-3.5 py-2.5 rounded-xl border border-garis bg-latar text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun';
-const kelasLabel = 'block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5 text-xs';
+const kelasInput =
+  "w-full px-3.5 py-2.5 rounded-xl border border-garis bg-latar text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun";
+const kelasLabel =
+  "block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5 text-xs";
 
 export const DaftarTiketKerusakan = ({
-  peranPengguna = 'tenant',
+  peranPengguna = "tenant",
   idPelapor = null,
   tampilkanHanyaMilikPelapor = false,
-  judulBagian = 'Daftar Tiket Perbaikan Fasilitas',
+  judulBagian = "Daftar Tiket Perbaikan Fasilitas",
 }) => {
   const { tampilkanToast } = useToast();
 
@@ -65,33 +69,41 @@ export const DaftarTiketKerusakan = ({
 
   // Filter State
   // 'aktif' = menunggu + diproses, 'riwayat' = selesai + ditolak (terkunci, tidak bisa diubah)
-  const [tabStatus, setTabStatus] = useState('aktif'); // 'aktif' | 'menunggu' | 'diproses' | 'riwayat'
-  const [filterKategori, setFilterKategori] = useState('semua');
-  const [filterUrgensi, setFilterUrgensi] = useState('semua');
-  const [kataKunci, setKataKunci] = useState('');
+  const [tabStatus, setTabStatus] = useState("aktif"); // 'aktif' | 'menunggu' | 'diproses' | 'riwayat'
+  const [filterKategori, setFilterKategori] = useState("semua");
+  const [filterUrgensi, setFilterUrgensi] = useState("semua");
+  const [kataKunci, setKataKunci] = useState("");
 
   // Modal State Pembaruan Tiket (Staff / Owner)
   const [tiketDipilih, setTiketDipilih] = useState(null);
-  const [statusBaru, setStatusBaru] = useState('diproses');
-  const [catatanTeknisi, setCatatanTeknisi] = useState('');
+  const [statusBaru, setStatusBaru] = useState("diproses");
+  const [catatanTeknisi, setCatatanTeknisi] = useState("");
   const [fotoSesudahUrl, setFotoSesudahUrl] = useState(null);
-  const [biayaRealisasi, setBiayaRealisasi] = useState('');
+  const [biayaRealisasi, setBiayaRealisasi] = useState("");
   const [sedangMenyimpan, setSedangMenyimpan] = useState(false);
 
   const fileAfterRef = useRef(null);
 
   // Laporan yang sedang dibuka detailnya (null = tampilan daftar saja)
   const [tiketDetail, setTiketDetail] = useState(null);
-  const [alasanTolak, setAlasanTolak] = useState('');
+  const [alasanTolak, setAlasanTolak] = useState("");
 
   // Modal koreksi kategori (pemilik, penjaga)
   const [tiketKoreksi, setTiketKoreksi] = useState(null);
-  const [formKoreksi, setFormKoreksi] = useState({ kategori: '', prioritas: '', catatan: '' });
+  const [formKoreksi, setFormKoreksi] = useState({
+    kategori: "",
+    prioritas: "",
+    catatan: "",
+  });
   // Modal ubah & batalkan (penghuni pelapor)
   const [tiketEdit, setTiketEdit] = useState(null);
-  const [formEdit, setFormEdit] = useState({ judul_masalah: '', deskripsi: '', lokasi_fasilitas: '' });
+  const [formEdit, setFormEdit] = useState({
+    judul_masalah: "",
+    deskripsi: "",
+    lokasi_fasilitas: "",
+  });
   const [tiketBatal, setTiketBatal] = useState(null);
-  const [alasanBatal, setAlasanBatal] = useState('');
+  const [alasanBatal, setAlasanBatal] = useState("");
   const [sedangAksi, setSedangAksi] = useState(false);
 
   // ?laporan=ID di URL (dari klik notifikasi) -> langsung buka detail laporan itu
@@ -102,10 +114,14 @@ export const DaftarTiketKerusakan = ({
     setTiketDetail({ ...tiket, riwayat: null });
     try {
       const lengkap = await ambilTiketBerdasarkanId(tiket.id);
-      setTiketDetail((sekarang) => (sekarang && sekarang.id === tiket.id ? lengkap : sekarang));
+      setTiketDetail((sekarang) =>
+        sekarang && sekarang.id === tiket.id ? lengkap : sekarang,
+      );
     } catch (galat) {
-      setTiketDetail((sekarang) => (sekarang ? { ...sekarang, riwayat: [] } : sekarang));
-      tampilkanToast(galat.message || 'Gagal memuat riwayat laporan.', 'galat');
+      setTiketDetail((sekarang) =>
+        sekarang ? { ...sekarang, riwayat: [] } : sekarang,
+      );
+      tampilkanToast(galat.message || "Gagal memuat riwayat laporan.", "galat");
     }
   };
 
@@ -113,7 +129,7 @@ export const DaftarTiketKerusakan = ({
   useEffect(() => {
     if (!tiketDetail) return undefined;
     const tanganiTombol = (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         // tutup modal paling atas dulu
         if (tiketKoreksi) setTiketKoreksi(null);
         else if (tiketEdit) setTiketEdit(null);
@@ -121,46 +137,49 @@ export const DaftarTiketKerusakan = ({
         else setTiketDetail(null);
       }
     };
-    window.addEventListener('keydown', tanganiTombol);
-    return () => window.removeEventListener('keydown', tanganiTombol);
+    window.addEventListener("keydown", tanganiTombol);
+    return () => window.removeEventListener("keydown", tanganiTombol);
   }, [tiketDetail, tiketKoreksi, tiketEdit, tiketBatal]);
 
   // Modal State Penugasan (khusus Pemilik)
   const [tiketDitugaskan, setTiketDitugaskan] = useState(null);
   const [daftarPenjaga, setDaftarPenjaga] = useState([]);
-  const [penjagaTerpilih, setPenjagaTerpilih] = useState('');
+  const [penjagaTerpilih, setPenjagaTerpilih] = useState("");
   const [sedangMenugaskan, setSedangMenugaskan] = useState(false);
 
   const bukaModalTugaskan = async (tiket) => {
     setTiketDetail(null);
     setTiketDitugaskan(tiket);
-    setPenjagaTerpilih(tiket.penjaga_id ? String(tiket.penjaga_id) : '');
+    setPenjagaTerpilih(tiket.penjaga_id ? String(tiket.penjaga_id) : "");
     try {
       setDaftarPenjaga(await ambilDaftarPenjaga());
     } catch (galat) {
-      tampilkanToast(galat.message || 'Gagal memuat daftar penjaga.', 'galat');
+      tampilkanToast(galat.message || "Gagal memuat daftar penjaga.", "galat");
     }
   };
 
   const tutupModalTugaskan = () => {
     setTiketDitugaskan(null);
-    setPenjagaTerpilih('');
+    setPenjagaTerpilih("");
   };
 
   const simpanPenugasan = async (e) => {
     e.preventDefault();
     if (!tiketDitugaskan || !penjagaTerpilih) {
-      tampilkanToast('Pilih penjaga terlebih dahulu.', 'galat');
+      tampilkanToast("Pilih penjaga terlebih dahulu.", "galat");
       return;
     }
     setSedangMenugaskan(true);
     try {
-      const { pesan } = await tugaskanKePenjaga(tiketDitugaskan.id, Number(penjagaTerpilih));
-      tampilkanToast(pesan || 'Laporan berhasil ditugaskan.', 'sukses');
+      const { pesan } = await tugaskanKePenjaga(
+        tiketDitugaskan.id,
+        Number(penjagaTerpilih),
+      );
+      tampilkanToast(pesan || "Laporan berhasil ditugaskan.", "sukses");
       tutupModalTugaskan();
       muatData();
     } catch (galat) {
-      tampilkanToast(galat.message || 'Gagal menugaskan laporan.', 'galat');
+      tampilkanToast(galat.message || "Gagal menugaskan laporan.", "galat");
     } finally {
       setSedangMenugaskan(false);
     }
@@ -179,8 +198,8 @@ export const DaftarTiketKerusakan = ({
       const data = await ambilSemuaTiket();
       setDaftarTiket(data);
     } catch (err) {
-      console.error('Gagal mengambil tiket:', err);
-      tampilkanToast('Gagal memuat daftar tiket kerusakan.', 'galat');
+      console.error("Gagal mengambil tiket:", err);
+      tampilkanToast("Gagal memuat daftar tiket kerusakan.", "galat");
     } finally {
       setSedangMemuat(false);
     }
@@ -191,16 +210,16 @@ export const DaftarTiketKerusakan = ({
   }, []);
 
   useEffect(() => {
-    const idDariUrl = Number(parameterUrl.get('laporan'));
+    const idDariUrl = Number(parameterUrl.get("laporan"));
     if (!idDariUrl || sedangMemuat) return;
     const tiket = daftarTiket.find((t) => t.id === idDariUrl);
     if (tiket) {
-      setTabStatus(STATUS_RIWAYAT.includes(tiket.status) ? 'riwayat' : 'aktif');
+      setTabStatus(STATUS_RIWAYAT.includes(tiket.status) ? "riwayat" : "aktif");
       bukaDetail(tiket);
     } else {
-      tampilkanToast(`Laporan #${idDariUrl} tidak ditemukan.`, 'galat');
+      tampilkanToast(`Laporan #${idDariUrl} tidak ditemukan.`, "galat");
     }
-    parameterUrl.delete('laporan');
+    parameterUrl.delete("laporan");
     setParameterUrl(parameterUrl, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [parameterUrl, sedangMemuat, daftarTiket]);
@@ -220,19 +239,26 @@ export const DaftarTiketKerusakan = ({
   // ---------- Koreksi kategori
   const bukaKoreksi = (tiket) => {
     setTiketKoreksi(tiket);
-    setFormKoreksi({ kategori: tiket.kategori_ai || '', prioritas: tiket.tingkat_urgensi || '', catatan: '' });
+    setFormKoreksi({
+      kategori: tiket.kategori_ai || "",
+      prioritas: tiket.tingkat_urgensi || "",
+      catatan: "",
+    });
   };
   const simpanKoreksi = async (e) => {
     e.preventDefault();
     setSedangAksi(true);
     try {
-      const { pesan } = await koreksiKategoriTiket(tiketKoreksi.id, formKoreksi);
-      tampilkanToast(pesan, 'sukses');
+      const { pesan } = await koreksiKategoriTiket(
+        tiketKoreksi.id,
+        formKoreksi,
+      );
+      tampilkanToast(pesan, "sukses");
       const id = tiketKoreksi.id;
       setTiketKoreksi(null);
       await segarkanSetelahAksi(id);
     } catch (galat) {
-      tampilkanToast(galat.message || 'Gagal mengoreksi kategori.', 'galat');
+      tampilkanToast(galat.message || "Gagal mengoreksi kategori.", "galat");
     } finally {
       setSedangAksi(false);
     }
@@ -242,26 +268,27 @@ export const DaftarTiketKerusakan = ({
   const bukaEdit = (tiket) => {
     setTiketEdit(tiket);
     setFormEdit({
-      judul_masalah: tiket.judul_masalah || '',
-      deskripsi: tiket.deskripsi || '',
-      lokasi_fasilitas: tiket.lokasi_fasilitas === '-' ? '' : tiket.lokasi_fasilitas || '',
+      judul_masalah: tiket.judul_masalah || "",
+      deskripsi: tiket.deskripsi || "",
+      lokasi_fasilitas:
+        tiket.lokasi_fasilitas === "-" ? "" : tiket.lokasi_fasilitas || "",
     });
   };
   const simpanEdit = async (e) => {
     e.preventDefault();
     if (!formEdit.judul_masalah.trim()) {
-      tampilkanToast('Judul laporan wajib diisi.', 'galat');
+      tampilkanToast("Judul laporan wajib diisi.", "galat");
       return;
     }
     setSedangAksi(true);
     try {
       const { pesan } = await editTiket(tiketEdit.id, formEdit);
-      tampilkanToast(pesan, 'sukses');
+      tampilkanToast(pesan, "sukses");
       const id = tiketEdit.id;
       setTiketEdit(null);
       await segarkanSetelahAksi(id);
     } catch (galat) {
-      tampilkanToast(galat.message || 'Gagal mengubah laporan.', 'galat');
+      tampilkanToast(galat.message || "Gagal mengubah laporan.", "galat");
     } finally {
       setSedangAksi(false);
     }
@@ -272,13 +299,13 @@ export const DaftarTiketKerusakan = ({
     setSedangAksi(true);
     try {
       const { pesan } = await batalkanTiket(tiketBatal.id, alasanBatal.trim());
-      tampilkanToast(pesan, 'sukses');
+      tampilkanToast(pesan, "sukses");
       setTiketBatal(null);
-      setAlasanBatal('');
+      setAlasanBatal("");
       setTiketDetail(null);
       await segarkanSetelahAksi(null, false);
     } catch (galat) {
-      tampilkanToast(galat.message || 'Gagal membatalkan laporan.', 'galat');
+      tampilkanToast(galat.message || "Gagal membatalkan laporan.", "galat");
     } finally {
       setSedangAksi(false);
     }
@@ -288,18 +315,20 @@ export const DaftarTiketKerusakan = ({
   const bukaModalPembaruan = (tiket) => {
     setTiketDipilih(tiket);
     // Dari menunggu -> pilihan awal "diproses"; status tidak bisa kembali ke menunggu
-    setStatusBaru('diproses');
-    setAlasanTolak('');
-    setCatatanTeknisi(tiket.catatan_teknisi || '');
+    setStatusBaru("diproses");
+    setAlasanTolak("");
+    setCatatanTeknisi(tiket.catatan_teknisi || "");
     setFotoSesudahUrl(tiket.foto_sesudah_url || null);
-    setBiayaRealisasi(tiket.biaya_realisasi ? String(tiket.biaya_realisasi) : '');
+    setBiayaRealisasi(
+      tiket.biaya_realisasi ? String(tiket.biaya_realisasi) : "",
+    );
   };
 
   const tutupModal = () => {
     setTiketDipilih(null);
     setFotoSesudahUrl(null);
-    setCatatanTeknisi('');
-    setBiayaRealisasi('');
+    setCatatanTeknisi("");
+    setBiayaRealisasi("");
   };
 
   // Unggah foto hasil perbaikan (After)
@@ -307,20 +336,23 @@ export const DaftarTiketKerusakan = ({
     const berkas = e.target.files?.[0];
     if (!berkas) return;
 
-    if (!berkas.type.startsWith('image/')) {
-      tampilkanToast('Harap pilih berkas gambar yang valid (JPG/PNG).', 'galat');
+    if (!berkas.type.startsWith("image/")) {
+      tampilkanToast(
+        "Harap pilih berkas gambar yang valid (JPG/PNG).",
+        "galat",
+      );
       return;
     }
 
     if (berkas.size > 5 * 1024 * 1024) {
-      tampilkanToast('Ukuran foto melebihi batas 5 MB.', 'galat');
+      tampilkanToast("Ukuran foto melebihi batas 5 MB.", "galat");
       return;
     }
 
     const pembaca = new FileReader();
     pembaca.onload = (event) => {
       setFotoSesudahUrl(event.target.result);
-      tampilkanToast('Foto hasil perbaikan berhasil dimuat.', 'sukses');
+      tampilkanToast("Foto hasil perbaikan berhasil dimuat.", "sukses");
     };
     pembaca.readAsDataURL(berkas);
   };
@@ -329,34 +361,41 @@ export const DaftarTiketKerusakan = ({
   const simpanPembaruan = async (e) => {
     e.preventDefault();
     if (!tiketDipilih) return;
-    if (statusBaru === 'ditolak' && alasanTolak.trim().length < 5) {
-      tampilkanToast('Tulis alasan penolakan (minimal 5 karakter) supaya penghuni tahu alasannya.', 'galat');
+    if (statusBaru === "ditolak" && alasanTolak.trim().length < 5) {
+      tampilkanToast(
+        "Tulis alasan penolakan (minimal 5 karakter) supaya penghuni tahu alasannya.",
+        "galat",
+      );
       return;
     }
 
     setSedangMenyimpan(true);
     try {
-      const tolak = statusBaru === 'ditolak';
+      const tolak = statusBaru === "ditolak";
       const hasil = await perbaruiStatusTiket(tiketDipilih.id, statusBaru, {
         catatan_teknisi: tolak ? null : catatanTeknisi,
         foto_sesudah_url: tolak ? null : fotoSesudahUrl,
-        biaya_realisasi: !tolak && biayaRealisasi ? Number(biayaRealisasi) : null,
+        biaya_realisasi:
+          !tolak && biayaRealisasi ? Number(biayaRealisasi) : null,
         alasan: tolak ? alasanTolak.trim() : undefined,
       });
 
       tampilkanToast(
         `Laporan #${hasil.id} diperbarui menjadi '${statusBaru.toUpperCase()}'.`,
-        'sukses'
+        "sukses",
       );
       if (hasil.peringatan_foto) {
-        tampilkanToast(`Status tersimpan, tapi foto gagal diunggah: ${hasil.peringatan_foto}`, 'galat');
+        tampilkanToast(
+          `Status tersimpan, tapi foto gagal diunggah: ${hasil.peringatan_foto}`,
+          "galat",
+        );
       }
       const id = tiketDipilih.id;
       tutupModal();
       await segarkanSetelahAksi(id, false);
     } catch (err) {
-      console.error('Gagal memperbarui tiket:', err);
-      tampilkanToast('Gagal memperbarui status tiket: ' + err.message, 'galat');
+      console.error("Gagal memperbarui tiket:", err);
+      tampilkanToast("Gagal memperbarui status tiket: " + err.message, "galat");
     } finally {
       setSedangMenyimpan(false);
     }
@@ -364,9 +403,16 @@ export const DaftarTiketKerusakan = ({
 
   // Reset data ke awal
   const tanganiResetData = () => {
-    if (window.confirm('Reset data tiket ke kondisi pengujian awal (5 tiket standar)?')) {
+    if (
+      window.confirm(
+        "Reset data tiket ke kondisi pengujian awal (5 tiket standar)?",
+      )
+    ) {
       resetDataTiketKeAwal();
-      tampilkanToast('Data tiket berhasil direset ke data sampel awal.', 'info');
+      tampilkanToast(
+        "Data tiket berhasil direset ke data sampel awal.",
+        "info",
+      );
       muatData();
     }
   };
@@ -374,28 +420,38 @@ export const DaftarTiketKerusakan = ({
   // Filter Tiket
   const tiketTerfilter = daftarTiket.filter((t) => {
     // Filter milik pelapor jika diperlukan (misal di halaman profil tenant)
-    if (tampilkanHanyaMilikPelapor && idPelapor && t.reporter_id !== idPelapor) {
+    if (
+      tampilkanHanyaMilikPelapor &&
+      idPelapor &&
+      t.reporter_id !== idPelapor
+    ) {
       return false;
     }
 
     // Filter Tab Status
-    const statusTiket = (t.status || '').toLowerCase();
-    if (tabStatus === 'aktif' && !STATUS_AKTIF.includes(statusTiket)) return false;
-    if (tabStatus === 'riwayat' && !STATUS_RIWAYAT.includes(statusTiket)) return false;
-    if (['menunggu', 'diproses'].includes(tabStatus) && statusTiket !== tabStatus) return false;
+    const statusTiket = (t.status || "").toLowerCase();
+    if (tabStatus === "aktif" && !STATUS_AKTIF.includes(statusTiket))
+      return false;
+    if (tabStatus === "riwayat" && !STATUS_RIWAYAT.includes(statusTiket))
+      return false;
+    if (
+      ["menunggu", "diproses"].includes(tabStatus) &&
+      statusTiket !== tabStatus
+    )
+      return false;
 
     // Filter Kategori
     if (
-      filterKategori !== 'semua' &&
-      (t.kategori_ai || '').toLowerCase() !== filterKategori.toLowerCase()
+      filterKategori !== "semua" &&
+      (t.kategori_ai || "").toLowerCase() !== filterKategori.toLowerCase()
     ) {
       return false;
     }
 
     // Filter Urgensi
     if (
-      filterUrgensi !== 'semua' &&
-      (t.tingkat_urgensi || '').toLowerCase() !== filterUrgensi.toLowerCase()
+      filterUrgensi !== "semua" &&
+      (t.tingkat_urgensi || "").toLowerCase() !== filterUrgensi.toLowerCase()
     ) {
       return false;
     }
@@ -403,32 +459,43 @@ export const DaftarTiketKerusakan = ({
     // Filter Kata Kunci
     if (kataKunci.trim()) {
       const k = kataKunci.toLowerCase();
-      const teks = (nilai) => String(nilai ?? '').toLowerCase();
+      const teks = (nilai) => String(nilai ?? "").toLowerCase();
       const cocokJudul = teks(t.judul_masalah).includes(k);
       const cocokDeskripsi = teks(t.deskripsi).includes(k);
       const cocokLokasi = teks(t.lokasi_fasilitas).includes(k);
       const cocokId = teks(t.id).includes(k);
       const cocokNama = teks(t.nama_pelapor).includes(k);
-      return cocokJudul || cocokDeskripsi || cocokLokasi || cocokId || cocokNama;
+      return (
+        cocokJudul || cocokDeskripsi || cocokLokasi || cocokId || cocokNama
+      );
     }
 
     return true;
   });
 
   // Hitung ringkasan
-  const jumlahMenunggu = daftarTiket.filter((t) => t.status === 'menunggu').length;
-  const jumlahDiproses = daftarTiket.filter((t) => t.status === 'diproses').length;
+  const jumlahMenunggu = daftarTiket.filter(
+    (t) => t.status === "menunggu",
+  ).length;
+  const jumlahDiproses = daftarTiket.filter(
+    (t) => t.status === "diproses",
+  ).length;
   const jumlahAktif = jumlahMenunggu + jumlahDiproses;
-  const jumlahRiwayat = daftarTiket.filter((t) => STATUS_RIWAYAT.includes(t.status)).length;
+  const jumlahRiwayat = daftarTiket.filter((t) =>
+    STATUS_RIWAYAT.includes(t.status),
+  ).length;
 
   return (
     <div className="space-y-6">
       {/* Header & Tombol Aksi */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-marun">{judulBagian}</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-marun">
+            {judulBagian}
+          </h2>
           <p className="text-xs sm:text-sm text-cokelat-tua/75 mt-0.5">
-            Pelacakan progres perbaikan transparan dengan dokumentasi before-after.
+            Pelacakan progres perbaikan transparan dengan dokumentasi
+            before-after.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -439,7 +506,9 @@ export const DaftarTiketKerusakan = ({
             className="p-2.5 rounded-xl border border-garis bg-permukaan hover:bg-latar text-cokelat-tua transition-colors cursor-pointer"
             aria-label="Segarkan data tiket"
           >
-            <RefreshCw className={`w-4 h-4 ${sedangMemuat ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`w-4 h-4 ${sedangMemuat ? "animate-spin" : ""}`}
+            />
           </button>
         </div>
       </div>
@@ -448,22 +517,22 @@ export const DaftarTiketKerusakan = ({
       <div className="flex flex-wrap gap-2 pb-1 border-b border-garis">
         <button
           type="button"
-          onClick={() => setTabStatus('aktif')}
+          onClick={() => setTabStatus("aktif")}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === 'aktif'
-              ? 'bg-marun text-permukaan shadow-sm'
-              : 'bg-permukaan border border-garis text-cokelat-tua/70 hover:bg-latar'
+            tabStatus === "aktif"
+              ? "bg-marun text-permukaan shadow-sm"
+              : "bg-permukaan border border-garis text-cokelat-tua/70 hover:bg-latar"
           }`}
         >
           Laporan Aktif ({jumlahAktif})
         </button>
         <button
           type="button"
-          onClick={() => setTabStatus('menunggu')}
+          onClick={() => setTabStatus("menunggu")}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === 'menunggu'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-permukaan border border-amber-200 text-amber-900 hover:bg-amber-50'
+            tabStatus === "menunggu"
+              ? "bg-amber-600 text-white shadow-sm"
+              : "bg-permukaan border border-amber-200 text-amber-900 hover:bg-amber-50"
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
@@ -471,11 +540,11 @@ export const DaftarTiketKerusakan = ({
         </button>
         <button
           type="button"
-          onClick={() => setTabStatus('diproses')}
+          onClick={() => setTabStatus("diproses")}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === 'diproses'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-permukaan border border-blue-200 text-blue-900 hover:bg-blue-50'
+            tabStatus === "diproses"
+              ? "bg-blue-600 text-white shadow-sm"
+              : "bg-permukaan border border-blue-200 text-blue-900 hover:bg-blue-50"
           }`}
         >
           <Wrench className="w-3.5 h-3.5" />
@@ -483,11 +552,11 @@ export const DaftarTiketKerusakan = ({
         </button>
         <button
           type="button"
-          onClick={() => setTabStatus('riwayat')}
+          onClick={() => setTabStatus("riwayat")}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === 'riwayat'
-              ? 'bg-emerald-700 text-white shadow-sm'
-              : 'bg-permukaan border border-emerald-200 text-emerald-900 hover:bg-emerald-50'
+            tabStatus === "riwayat"
+              ? "bg-emerald-700 text-white shadow-sm"
+              : "bg-permukaan border border-emerald-200 text-emerald-900 hover:bg-emerald-50"
           }`}
         >
           <History className="w-3.5 h-3.5" />
@@ -548,23 +617,27 @@ export const DaftarTiketKerusakan = ({
           <AlertCircle className="w-8 h-8 text-cokelat-tua/35 mx-auto" />
           <h3 className="font-bold text-sm text-cokelat-tua">
             {daftarTiket.length === 0
-              ? 'Belum ada laporan kerusakan'
-              : tabStatus === 'aktif' && jumlahAktif === 0
-                ? 'Tidak ada laporan aktif'
-                : tabStatus === 'riwayat' && jumlahRiwayat === 0
-                  ? 'Riwayat masih kosong'
-                  : 'Tidak ada laporan yang cocok'}
+              ? "Belum ada laporan kerusakan"
+              : tabStatus === "aktif" && jumlahAktif === 0
+                ? "Tidak ada laporan aktif"
+                : tabStatus === "riwayat" && jumlahRiwayat === 0
+                  ? "Riwayat masih kosong"
+                  : "Tidak ada laporan yang cocok"}
           </h3>
           <p className="text-xs text-cokelat-tua/65 max-w-sm mx-auto leading-relaxed">
             {daftarTiket.length === 0
-              ? 'Jika ada fasilitas kamar atau area bersama yang bermasalah, silakan buat laporan baru.'
-              : 'Coba ubah kata kunci pencarian atau sesuaikan filter status dan kategori.'}
+              ? "Jika ada fasilitas kamar atau area bersama yang bermasalah, silakan buat laporan baru."
+              : "Coba ubah kata kunci pencarian atau sesuaikan filter status dan kategori."}
           </p>
         </div>
       ) : (
         <div className="space-y-2.5">
           {tiketTerfilter.map((tiket) => (
-            <BarisTiketKerusakan key={tiket.id} tiket={tiket} onKlik={bukaDetail} />
+            <BarisTiketKerusakan
+              key={tiket.id}
+              tiket={tiket}
+              onKlik={bukaDetail}
+            />
           ))}
         </div>
       )}
@@ -581,41 +654,49 @@ export const DaftarTiketKerusakan = ({
           {/* min-h-full + centering di wadah dalam: isi pendek tetap di tengah,
               isi panjang bisa di-scroll sampai ke tombol Tutup di atas */}
           <div className="min-h-full flex items-start sm:items-center justify-center p-4">
-          <div
-            className="relative max-w-3xl w-full my-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex justify-end mb-2">
-              <button
-                type="button"
-                onClick={() => setTiketDetail(null)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-permukaan border border-garis text-xs font-semibold text-cokelat-tua hover:text-marun hover:border-marun transition-colors cursor-pointer"
-                aria-label="Tutup detail laporan"
-              >
-                <X className="w-4 h-4" />
-                <span>Tutup</span>
-              </button>
+            <div
+              className="relative max-w-3xl w-full my-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex justify-end mb-2">
+                <button
+                  type="button"
+                  onClick={() => setTiketDetail(null)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-permukaan border border-garis text-xs font-semibold text-cokelat-tua hover:text-marun hover:border-marun transition-colors cursor-pointer"
+                  aria-label="Tutup detail laporan"
+                >
+                  <X className="w-4 h-4" />
+                  <span>Tutup</span>
+                </button>
+              </div>
+              <KartuTiketKerusakan
+                tiket={tiketDetail}
+                peranPengguna={peranPengguna}
+                onAksiPerbarui={
+                  peranPengguna === "staff"
+                    ? bukaPembaruanDariDetail
+                    : undefined
+                }
+                onAksiTugaskan={
+                  peranPengguna === "owner" ? bukaModalTugaskan : undefined
+                }
+                onAksiKoreksi={
+                  peranPengguna === "owner" || peranPengguna === "staff"
+                    ? bukaKoreksi
+                    : undefined
+                }
+                onAksiEdit={peranPengguna === "tenant" ? bukaEdit : undefined}
+                onAksiBatal={
+                  peranPengguna === "tenant" ? setTiketBatal : undefined
+                }
+              />
+              <section className="mt-3 kartu-bento p-5 sm:p-6 bg-permukaan border-garis space-y-4">
+                <h4 className="text-sm font-bold text-marun flex items-center gap-2">
+                  <History className="w-4 h-4" /> Riwayat Laporan
+                </h4>
+                <TimelineLaporan riwayat={tiketDetail.riwayat} />
+              </section>
             </div>
-            <PenangkapGalat nama="kartu laporan" onTutup={() => setTiketDetail(null)}>
-            <KartuTiketKerusakan
-              tiket={tiketDetail}
-              peranPengguna={peranPengguna}
-              onAksiPerbarui={peranPengguna === 'staff' ? bukaPembaruanDariDetail : undefined}
-              onAksiTugaskan={peranPengguna === 'owner' ? bukaModalTugaskan : undefined}
-              onAksiKoreksi={peranPengguna === 'owner' || peranPengguna === 'staff' ? bukaKoreksi : undefined}
-              onAksiEdit={peranPengguna === 'tenant' ? bukaEdit : undefined}
-              onAksiBatal={peranPengguna === 'tenant' ? setTiketBatal : undefined}
-            />
-            </PenangkapGalat>
-            <PenangkapGalat nama="riwayat laporan" onTutup={() => setTiketDetail(null)}>
-            <section className="mt-3 kartu-bento p-5 sm:p-6 bg-permukaan border-garis space-y-4">
-              <h4 className="text-sm font-bold text-marun flex items-center gap-2">
-                <History className="w-4 h-4" /> Riwayat Laporan
-              </h4>
-              <TimelineLaporan riwayat={tiketDetail.riwayat} />
-            </section>
-            </PenangkapGalat>
-          </div>
           </div>
         </div>
       )}
@@ -635,24 +716,29 @@ export const DaftarTiketKerusakan = ({
           >
             <div className="space-y-1">
               <h3 className="text-lg font-bold text-marun">
-                {tiketDitugaskan.nama_penjaga ? 'Ganti Penjaga' : 'Tugaskan ke Penjaga'}
+                {tiketDitugaskan.nama_penjaga
+                  ? "Ganti Penjaga"
+                  : "Tugaskan ke Penjaga"}
               </h3>
               <p className="text-xs text-cokelat-tua/75">
-                #{tiketDitugaskan.id} · {tiketDitugaskan.judul_masalah} ({tiketDitugaskan.nomor_kamar})
+                #{tiketDitugaskan.id} · {tiketDitugaskan.judul_masalah} (
+                {tiketDitugaskan.nomor_kamar})
               </p>
             </div>
 
             <div className="space-y-2">
               {daftarPenjaga.length === 0 ? (
-                <p className="text-xs text-cokelat-tua/60">Memuat daftar penjaga...</p>
+                <p className="text-xs text-cokelat-tua/60">
+                  Memuat daftar penjaga...
+                </p>
               ) : (
                 daftarPenjaga.map((pj) => (
                   <label
                     key={pj.akun_id}
                     className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                       penjagaTerpilih === String(pj.akun_id)
-                        ? 'border-marun bg-marun/5'
-                        : 'border-garis hover:border-marun/40'
+                        ? "border-marun bg-marun/5"
+                        : "border-garis hover:border-marun/40"
                     }`}
                   >
                     <span className="flex items-center gap-3">
@@ -664,9 +750,13 @@ export const DaftarTiketKerusakan = ({
                         onChange={(e) => setPenjagaTerpilih(e.target.value)}
                         className="accent-marun"
                       />
-                      <span className="text-sm font-semibold text-cokelat-tua">{pj.nama}</span>
+                      <span className="text-sm font-semibold text-cokelat-tua">
+                        {pj.nama}
+                      </span>
                     </span>
-                    <span className="text-[11px] text-cokelat-tua/60">{pj.tugas_aktif} tugas aktif</span>
+                    <span className="text-[11px] text-cokelat-tua/60">
+                      {pj.tugas_aktif} tugas aktif
+                    </span>
                   </label>
                 ))
               )}
@@ -685,7 +775,7 @@ export const DaftarTiketKerusakan = ({
                 disabled={sedangMenugaskan || !penjagaTerpilih}
                 className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
-                {sedangMenugaskan ? 'Menyimpan...' : 'Tugaskan'}
+                {sedangMenugaskan ? "Menyimpan..." : "Tugaskan"}
               </button>
             </div>
           </form>
@@ -707,7 +797,10 @@ export const DaftarTiketKerusakan = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-1">
-              <h3 id="judul-koreksi" className="text-lg font-bold text-marun flex items-center gap-2">
+              <h3
+                id="judul-koreksi"
+                className="text-lg font-bold text-marun flex items-center gap-2"
+              >
                 <Tags className="w-5 h-5" /> Koreksi Kategori
               </h3>
               <p className="text-xs text-cokelat-tua/75">
@@ -715,56 +808,81 @@ export const DaftarTiketKerusakan = ({
               </p>
               {tiketKoreksi.kategori_prediksi_ai && (
                 <p className="text-[11px] text-cokelat-tua/60">
-                  Tebakan AI: {tiketKoreksi.kategori_prediksi_ai}, urgensi {tiketKoreksi.prioritas_prediksi_ai || '-'}.
-                  Tebakan asli tetap disimpan untuk evaluasi model.
+                  Tebakan AI: {tiketKoreksi.kategori_prediksi_ai}, urgensi{" "}
+                  {tiketKoreksi.prioritas_prediksi_ai || "-"}. Tebakan asli
+                  tetap disimpan untuk evaluasi model.
                 </p>
               )}
             </div>
             <div>
-              <label htmlFor="koreksi-kategori" className={kelasLabel}>Kategori yang benar</label>
+              <label htmlFor="koreksi-kategori" className={kelasLabel}>
+                Kategori yang benar
+              </label>
               <select
                 id="koreksi-kategori"
                 value={formKoreksi.kategori}
-                onChange={(e) => setFormKoreksi((f) => ({ ...f, kategori: e.target.value }))}
+                onChange={(e) =>
+                  setFormKoreksi((f) => ({ ...f, kategori: e.target.value }))
+                }
                 className={kelasInput}
                 required
               >
                 <option value="">Pilih kategori</option>
                 {PILIHAN_KATEGORI.map((k) => (
-                  <option key={k.nilai} value={k.nilai}>{k.label}</option>
+                  <option key={k.nilai} value={k.nilai}>
+                    {k.label}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="koreksi-urgensi" className={kelasLabel}>Tingkat urgensi</label>
+              <label htmlFor="koreksi-urgensi" className={kelasLabel}>
+                Tingkat urgensi
+              </label>
               <select
                 id="koreksi-urgensi"
                 value={formKoreksi.prioritas}
-                onChange={(e) => setFormKoreksi((f) => ({ ...f, prioritas: e.target.value }))}
+                onChange={(e) =>
+                  setFormKoreksi((f) => ({ ...f, prioritas: e.target.value }))
+                }
                 className={kelasInput}
               >
                 {PILIHAN_URGENSI.map((u) => (
-                  <option key={u} value={u}>{u.charAt(0).toUpperCase() + u.slice(1)}</option>
+                  <option key={u} value={u}>
+                    {u.charAt(0).toUpperCase() + u.slice(1)}
+                  </option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="koreksi-catatan" className={kelasLabel}>Catatan (opsional)</label>
+              <label htmlFor="koreksi-catatan" className={kelasLabel}>
+                Catatan (opsional)
+              </label>
               <input
                 id="koreksi-catatan"
                 maxLength={300}
                 placeholder="Contoh: kabel terbuka, berbahaya"
                 value={formKoreksi.catatan}
-                onChange={(e) => setFormKoreksi((f) => ({ ...f, catatan: e.target.value }))}
+                onChange={(e) =>
+                  setFormKoreksi((f) => ({ ...f, catatan: e.target.value }))
+                }
                 className={kelasInput}
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setTiketKoreksi(null)} className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setTiketKoreksi(null)}
+                className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer"
+              >
                 Batal
               </button>
-              <button type="submit" disabled={sedangAksi || !formKoreksi.kategori} className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 cursor-pointer">
-                {sedangAksi ? 'Menyimpan...' : 'Simpan Koreksi'}
+              <button
+                type="submit"
+                disabled={sedangAksi || !formKoreksi.kategori}
+                className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 cursor-pointer"
+              >
+                {sedangAksi ? "Menyimpan..." : "Simpan Koreksi"}
               </button>
             </div>
           </form>
@@ -785,49 +903,76 @@ export const DaftarTiketKerusakan = ({
             className="relative max-w-lg w-full bg-permukaan rounded-2xl p-6 space-y-4 shadow-2xl border border-garis"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="judul-edit" className="text-lg font-bold text-marun flex items-center gap-2">
+            <h3
+              id="judul-edit"
+              className="text-lg font-bold text-marun flex items-center gap-2"
+            >
               <Pencil className="w-5 h-5" /> Ubah Laporan #{tiketEdit.id}
             </h3>
             <div>
-              <label htmlFor="edit-judul" className={kelasLabel}>Judul masalah</label>
+              <label htmlFor="edit-judul" className={kelasLabel}>
+                Judul masalah
+              </label>
               <input
                 id="edit-judul"
                 maxLength={100}
                 value={formEdit.judul_masalah}
-                onChange={(e) => setFormEdit((f) => ({ ...f, judul_masalah: e.target.value }))}
+                onChange={(e) =>
+                  setFormEdit((f) => ({ ...f, judul_masalah: e.target.value }))
+                }
                 className={kelasInput}
                 required
               />
             </div>
             <div>
-              <label htmlFor="edit-lokasi" className={kelasLabel}>Lokasi</label>
+              <label htmlFor="edit-lokasi" className={kelasLabel}>
+                Lokasi
+              </label>
               <input
                 id="edit-lokasi"
                 maxLength={100}
                 value={formEdit.lokasi_fasilitas}
-                onChange={(e) => setFormEdit((f) => ({ ...f, lokasi_fasilitas: e.target.value }))}
+                onChange={(e) =>
+                  setFormEdit((f) => ({
+                    ...f,
+                    lokasi_fasilitas: e.target.value,
+                  }))
+                }
                 className={kelasInput}
               />
             </div>
             <div>
-              <label htmlFor="edit-deskripsi" className={kelasLabel}>Deskripsi</label>
+              <label htmlFor="edit-deskripsi" className={kelasLabel}>
+                Deskripsi
+              </label>
               <textarea
                 id="edit-deskripsi"
                 rows={4}
                 value={formEdit.deskripsi}
-                onChange={(e) => setFormEdit((f) => ({ ...f, deskripsi: e.target.value }))}
+                onChange={(e) =>
+                  setFormEdit((f) => ({ ...f, deskripsi: e.target.value }))
+                }
                 className={kelasInput}
               />
               <p className="mt-1 text-[11px] text-cokelat-tua/60">
-                Kalau judul atau deskripsi berubah, AI akan mengklasifikasi ulang kategori dan urgensinya.
+                Kalau judul atau deskripsi berubah, AI akan mengklasifikasi
+                ulang kategori dan urgensinya.
               </p>
             </div>
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setTiketEdit(null)} className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setTiketEdit(null)}
+                className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer"
+              >
                 Batal
               </button>
-              <button type="submit" disabled={sedangAksi} className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 cursor-pointer">
-                {sedangAksi ? 'Menyimpan...' : 'Simpan Perubahan'}
+              <button
+                type="submit"
+                disabled={sedangAksi}
+                className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 cursor-pointer"
+              >
+                {sedangAksi ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
             </div>
           </form>
@@ -847,15 +992,24 @@ export const DaftarTiketKerusakan = ({
             className="relative max-w-md w-full bg-permukaan rounded-2xl p-6 space-y-4 shadow-2xl border border-garis"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="judul-batal" className="text-lg font-bold text-rose-800 flex items-center gap-2">
+            <h3
+              id="judul-batal"
+              className="text-lg font-bold text-rose-800 flex items-center gap-2"
+            >
               <Ban className="w-5 h-5" /> Batalkan Laporan?
             </h3>
             <p className="text-sm text-cokelat-tua/80">
-              Laporan <span className="font-semibold">#{tiketBatal.id} {tiketBatal.judul_masalah}</span> akan
-              dibatalkan dan pindah ke riwayat. Pemilik dan penjaga akan diberi tahu. Ini tidak bisa diurungkan.
+              Laporan{" "}
+              <span className="font-semibold">
+                #{tiketBatal.id} {tiketBatal.judul_masalah}
+              </span>{" "}
+              akan dibatalkan dan pindah ke riwayat. Pemilik dan penjaga akan
+              diberi tahu. Ini tidak bisa diurungkan.
             </p>
             <div>
-              <label htmlFor="alasan-batal" className={kelasLabel}>Alasan (opsional)</label>
+              <label htmlFor="alasan-batal" className={kelasLabel}>
+                Alasan (opsional)
+              </label>
               <input
                 id="alasan-batal"
                 maxLength={500}
@@ -866,11 +1020,20 @@ export const DaftarTiketKerusakan = ({
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setTiketBatal(null)} className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer">
+              <button
+                type="button"
+                onClick={() => setTiketBatal(null)}
+                className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer"
+              >
                 Kembali
               </button>
-              <button type="button" onClick={simpanBatal} disabled={sedangAksi} className="px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 disabled:opacity-60 cursor-pointer">
-                {sedangAksi ? 'Membatalkan...' : 'Ya, Batalkan Laporan'}
+              <button
+                type="button"
+                onClick={simpanBatal}
+                disabled={sedangAksi}
+                className="px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 disabled:opacity-60 cursor-pointer"
+              >
+                {sedangAksi ? "Membatalkan..." : "Ya, Batalkan Laporan"}
               </button>
             </div>
           </div>
@@ -921,9 +1084,24 @@ export const DaftarTiketKerusakan = ({
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { nilai: 'diproses', label: 'DIPROSES', aktif: 'bg-blue-100 text-blue-900 border-blue-400 ring-2 ring-blue-300' },
-                    { nilai: 'selesai', label: 'SELESAI', aktif: 'bg-emerald-100 text-emerald-900 border-emerald-400 ring-2 ring-emerald-300' },
-                    { nilai: 'ditolak', label: 'TOLAK', aktif: 'bg-rose-100 text-rose-900 border-rose-400 ring-2 ring-rose-300' },
+                    {
+                      nilai: "diproses",
+                      label: "DIPROSES",
+                      aktif:
+                        "bg-blue-100 text-blue-900 border-blue-400 ring-2 ring-blue-300",
+                    },
+                    {
+                      nilai: "selesai",
+                      label: "SELESAI",
+                      aktif:
+                        "bg-emerald-100 text-emerald-900 border-emerald-400 ring-2 ring-emerald-300",
+                    },
+                    {
+                      nilai: "ditolak",
+                      label: "TOLAK",
+                      aktif:
+                        "bg-rose-100 text-rose-900 border-rose-400 ring-2 ring-rose-300",
+                    },
                   ].map((pilihan) => (
                     <button
                       key={pilihan.nilai}
@@ -933,24 +1111,28 @@ export const DaftarTiketKerusakan = ({
                       className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer ${
                         statusBaru === pilihan.nilai
                           ? pilihan.aktif
-                          : 'bg-latar border-garis text-cokelat-tua hover:bg-permukaan'
+                          : "bg-latar border-garis text-cokelat-tua hover:bg-permukaan"
                       }`}
                     >
                       {pilihan.label}
                     </button>
                   ))}
                 </div>
-                {tiketDipilih.status === 'diproses' && statusBaru === 'diproses' && (
-                  <p className="mt-1.5 text-[11px] text-cokelat-tua/60">
-                    Tetap "diproses" = hanya memperbarui catatan penanganan.
-                  </p>
-                )}
+                {tiketDipilih.status === "diproses" &&
+                  statusBaru === "diproses" && (
+                    <p className="mt-1.5 text-[11px] text-cokelat-tua/60">
+                      Tetap "diproses" = hanya memperbarui catatan penanganan.
+                    </p>
+                  )}
               </div>
 
               {/* Alasan penolakan (wajib) */}
-              {statusBaru === 'ditolak' && (
+              {statusBaru === "ditolak" && (
                 <div>
-                  <label htmlFor="alasan-tolak" className="block font-bold uppercase tracking-wider text-rose-800 mb-1.5">
+                  <label
+                    htmlFor="alasan-tolak"
+                    className="block font-bold uppercase tracking-wider text-rose-800 mb-1.5"
+                  >
                     Alasan Penolakan (wajib)
                   </label>
                   <textarea
@@ -963,90 +1145,95 @@ export const DaftarTiketKerusakan = ({
                     className="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/40 text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-rose-400"
                   />
                   <p className="mt-1 text-[11px] text-cokelat-tua/60">
-                    Alasan ini dikirim ke penghuni sebagai notifikasi dan tersimpan di riwayat.
+                    Alasan ini dikirim ke penghuni sebagai notifikasi dan
+                    tersimpan di riwayat.
                   </p>
                 </div>
               )}
 
-              {statusBaru !== 'ditolak' && (<>
-              {/* Unggah Foto Hasil Perbaikan (After) */}
-              <div>
-                <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
-                  Foto Hasil Perbaikan (After)
-                </label>
-                <input
-                  type="file"
-                  ref={fileAfterRef}
-                  accept="image/png, image/jpeg, image/jpg, image/webp"
-                  onChange={tanganiUnggahFotoAfter}
-                  className="hidden"
-                  id="unggah-foto-after"
-                />
-
-                {fotoSesudahUrl ? (
-                  <div className="relative rounded-xl overflow-hidden border border-garis bg-latar p-2.5 flex items-center gap-3">
-                    <img
-                      src={fotoSesudahUrl}
-                      alt="Hasil perbaikan"
-                      className="w-20 h-16 object-cover rounded-lg border border-garis"
+              {statusBaru !== "ditolak" && (
+                <>
+                  {/* Unggah Foto Hasil Perbaikan (After) */}
+                  <div>
+                    <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
+                      Foto Hasil Perbaikan (After)
+                    </label>
+                    <input
+                      type="file"
+                      ref={fileAfterRef}
+                      accept="image/png, image/jpeg, image/jpg, image/webp"
+                      onChange={tanganiUnggahFotoAfter}
+                      className="hidden"
+                      id="unggah-foto-after"
                     />
-                    <div className="flex-1">
-                      <p className="font-bold text-emerald-700 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Foto hasil siap disimpan
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setFotoSesudahUrl(null)}
-                      className="p-1 rounded-lg text-rose-700 hover:bg-rose-50"
-                      aria-label="Hapus foto hasil"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
+
+                    {fotoSesudahUrl ? (
+                      <div className="relative rounded-xl overflow-hidden border border-garis bg-latar p-2.5 flex items-center gap-3">
+                        <img
+                          src={fotoSesudahUrl}
+                          alt="Hasil perbaikan"
+                          className="w-20 h-16 object-cover rounded-lg border border-garis"
+                        />
+                        <div className="flex-1">
+                          <p className="font-bold text-emerald-700 flex items-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Foto hasil
+                            siap disimpan
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setFotoSesudahUrl(null)}
+                          className="p-1 rounded-lg text-rose-700 hover:bg-rose-50"
+                          aria-label="Hapus foto hasil"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <label
+                        htmlFor="unggah-foto-after"
+                        className="border-2 border-dashed border-garis hover:border-marun/50 rounded-xl p-4 text-center bg-latar flex flex-col items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <UploadCloud className="w-6 h-6 text-terakota mb-1" />
+                        <span className="font-semibold text-cokelat-tua">
+                          Klik untuk unggah foto hasil perbaikan selesai (After)
+                        </span>
+                        <span className="text-[10px] text-cokelat-tua/60">
+                          JPG/PNG maksimal 5 MB
+                        </span>
+                      </label>
+                    )}
                   </div>
-                ) : (
-                  <label
-                    htmlFor="unggah-foto-after"
-                    className="border-2 border-dashed border-garis hover:border-marun/50 rounded-xl p-4 text-center bg-latar flex flex-col items-center justify-center cursor-pointer transition-colors"
-                  >
-                    <UploadCloud className="w-6 h-6 text-terakota mb-1" />
-                    <span className="font-semibold text-cokelat-tua">
-                      Klik untuk unggah foto hasil perbaikan selesai (After)
-                    </span>
-                    <span className="text-[10px] text-cokelat-tua/60">JPG/PNG maksimal 5 MB</span>
-                  </label>
-                )}
-              </div>
 
-              {/* Catatan Teknisi */}
-              <div>
-                <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
-                  Catatan Teknisi / Tindakan Perbaikan
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Jelaskan tindakan yang diambil (misal: penggantian kran wastafel 1/2 inch baru, pengetesan kebocoran pipa)..."
-                  value={catatanTeknisi}
-                  onChange={(e) => setCatatanTeknisi(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-garis bg-latar text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun"
-                />
-              </div>
+                  {/* Catatan Teknisi */}
+                  <div>
+                    <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
+                      Catatan Teknisi / Tindakan Perbaikan
+                    </label>
+                    <textarea
+                      rows={3}
+                      placeholder="Jelaskan tindakan yang diambil (misal: penggantian kran wastafel 1/2 inch baru, pengetesan kebocoran pipa)..."
+                      value={catatanTeknisi}
+                      onChange={(e) => setCatatanTeknisi(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-garis bg-latar text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun"
+                    />
+                  </div>
 
-              {/* Biaya Realisasi */}
-              <div>
-                <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
-                  Biaya Realisasi Servis / Material (Opsional)
-                </label>
-                <input
-                  type="number"
-                  placeholder="Contoh: 85000"
-                  value={biayaRealisasi}
-                  onChange={(e) => setBiayaRealisasi(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-garis bg-latar text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun"
-                />
-              </div>
-
-              </>)}
+                  {/* Biaya Realisasi */}
+                  <div>
+                    <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
+                      Biaya Realisasi Servis / Material (Opsional)
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="Contoh: 85000"
+                      value={biayaRealisasi}
+                      onChange={(e) => setBiayaRealisasi(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-garis bg-latar text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun"
+                    />
+                  </div>
+                </>
+              )}
 
               {/* Tombol Simpan */}
               <div className="pt-2 flex justify-end gap-2.5 border-t border-garis">
@@ -1064,7 +1251,11 @@ export const DaftarTiketKerusakan = ({
                 >
                   <Save className="w-3.5 h-3.5 text-kuning-mas" />
                   <span>
-                    {sedangMenyimpan ? 'Menyimpan...' : statusBaru === 'ditolak' ? 'Tolak Laporan' : 'Simpan Pembaruan'}
+                    {sedangMenyimpan
+                      ? "Menyimpan..."
+                      : statusBaru === "ditolak"
+                        ? "Tolak Laporan"
+                        : "Simpan Pembaruan"}
                   </span>
                 </button>
               </div>
