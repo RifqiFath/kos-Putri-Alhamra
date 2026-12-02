@@ -40,7 +40,8 @@ export const DasborPenjaga = () => {
   const totalDiproses = semuaTiket.filter((t) => t.status === 'diproses').length;
   const totalSelesai = semuaTiket.filter((t) => t.status === 'selesai').length;
   const totalUrgensiTinggi = semuaTiket.filter(
-    (t) => t.tingkat_urgensi === 'tinggi' && t.status !== 'selesai'
+    // tinggi & darurat yang belum ditutup (menunggu / diproses)
+    (t) => ['tinggi', 'darurat'].includes(t.tingkat_urgensi) && ['menunggu', 'diproses'].includes(t.status)
   ).length;
 
   const toggleKontrolArea = (id) => {

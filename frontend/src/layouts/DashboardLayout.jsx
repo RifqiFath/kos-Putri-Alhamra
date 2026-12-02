@@ -20,6 +20,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import logoAlhamra from "../assets/logos/logo-alhamra.svg";
+import LoncengNotifikasi from "../components/feedback/LoncengNotifikasi";
 
 export const DashboardLayout = () => {
   const { pengguna, logout } = useAuth();
@@ -125,8 +126,13 @@ export const DashboardLayout = () => {
           />
         </Link>
 
+        {/* Notifikasi */}
+        <div className="pt-6">
+          <LoncengNotifikasi varian="sidebar" />
+        </div>
+
         {/* Daftar Navigasi */}
-        <nav className="flex-1 space-y-1.5 pt-6" aria-label="Menu Dasbor">
+        <nav className="flex-1 space-y-1.5 pt-2" aria-label="Menu Dasbor">
           {menuAktif.map((item) => {
             const Ikon = item.ikon;
             const aktif = lokasi.pathname === item.path;
@@ -171,6 +177,8 @@ export const DashboardLayout = () => {
             className="h-14 w-auto object-contain"
           />
         </Link>
+        <div className="flex items-center gap-1">
+        <LoncengNotifikasi varian="ikon" />
         <button
           type="button"
           onClick={() => setBukaSidebarMobile(!bukaSidebarMobile)}
@@ -183,6 +191,7 @@ export const DashboardLayout = () => {
             <Menu className="w-6 h-6" />
           )}
         </button>
+        </div>
       </div>
 
       {/* Menu Mobile Dropdown */}

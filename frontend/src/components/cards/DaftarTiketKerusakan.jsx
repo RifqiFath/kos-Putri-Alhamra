@@ -14,12 +14,22 @@ import {
   RotateCcw,
   Sparkles,
   UploadCloud,
+  XCircle,
+  Ban,
+  Tags,
+  Pencil,
 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import KartuTiketKerusakan from './KartuTiketKerusakan';
 import BarisTiketKerusakan from './BarisTiketKerusakan';
+import TimelineLaporan from './TimelineLaporan';
 import SkeletonLoader from '../feedback/SkeletonLoader';
 import {
   ambilSemuaTiket,
+  ambilTiketBerdasarkanId,
+  editTiket,
+  batalkanTiket,
+  koreksiKategoriTiket,
   perbaruiStatusTiket,
   ambilDaftarPenjaga,
   tugaskanKePenjaga,
@@ -28,7 +38,18 @@ import {
 import { useToast } from '../../context/ToastContext';
 
 const STATUS_AKTIF = ['menunggu', 'diproses'];
-const STATUS_RIWAYAT = ['selesai', 'ditolak'];
+const STATUS_RIWAYAT = ['selesai', 'ditolak', 'dibatalkan'];
+
+const PILIHAN_KATEGORI = [
+  { nilai: 'plumbing', label: 'Plumbing / Air' },
+  { nilai: 'listrik', label: 'Kelistrikan' },
+  { nilai: 'furnitur', label: 'Furnitur (termasuk atap, plafon, dinding, pintu)' },
+  { nilai: 'kebersihan', label: 'Kebersihan' },
+];
+const PILIHAN_URGENSI = ['rendah', 'sedang', 'tinggi', 'darurat'];
+
+const kelasInput = 'w-full px-3.5 py-2.5 rounded-xl border border-garis bg-latar text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun';
+const kelasLabel = 'block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5 text-xs';
 
 export const DaftarTiketKerusakan = ({
   peranPengguna = 'tenant',
@@ -60,16 +81,48 @@ export const DaftarTiketKerusakan = ({
 
   // Laporan yang sedang dibuka detailnya (null = tampilan daftar saja)
   const [tiketDetail, setTiketDetail] = useState(null);
+  const [alasanTolak, setAlasanTolak] = useState('');
+
+  // Modal koreksi kategori (pemilik, penjaga)
+  const [tiketKoreksi, setTiketKoreksi] = useState(null);
+  const [formKoreksi, setFormKoreksi] = useState({ kategori: '', prioritas: '', catatan: '' });
+  // Modal ubah & batalkan (penghuni pelapor)
+  const [tiketEdit, setTiketEdit] = useState(null);
+  const [formEdit, setFormEdit] = useState({ judul_masalah: '', deskripsi: '', lokasi_fasilitas: '' });
+  const [tiketBatal, setTiketBatal] = useState(null);
+  const [alasanBatal, setAlasanBatal] = useState('');
+  const [sedangAksi, setSedangAksi] = useState(false);
+
+  // ?laporan=ID di URL (dari klik notifikasi) -> langsung buka detail laporan itu
+  const [parameterUrl, setParameterUrl] = useSearchParams();
+
+  // Buka detail: tampilkan data yang ada dulu, lalu lengkapi dengan timeline dari backend
+  const bukaDetail = async (tiket) => {
+    setTiketDetail({ ...tiket, riwayat: null });
+    try {
+      const lengkap = await ambilTiketBerdasarkanId(tiket.id);
+      setTiketDetail((sekarang) => (sekarang && sekarang.id === tiket.id ? lengkap : sekarang));
+    } catch (galat) {
+      setTiketDetail((sekarang) => (sekarang ? { ...sekarang, riwayat: [] } : sekarang));
+      tampilkanToast(galat.message || 'Gagal memuat riwayat laporan.', 'galat');
+    }
+  };
 
   // Tutup detail dengan tombol Escape
   useEffect(() => {
     if (!tiketDetail) return undefined;
     const tanganiTombol = (e) => {
-      if (e.key === 'Escape') setTiketDetail(null);
+      if (e.key === 'Escape') {
+        // tutup modal paling atas dulu
+        if (tiketKoreksi) setTiketKoreksi(null);
+        else if (tiketEdit) setTiketEdit(null);
+        else if (tiketBatal) setTiketBatal(null);
+        else setTiketDetail(null);
+      }
     };
     window.addEventListener('keydown', tanganiTombol);
     return () => window.removeEventListener('keydown', tanganiTombol);
-  }, [tiketDetail]);
+  }, [tiketDetail, tiketKoreksi, tiketEdit, tiketBatal]);
 
   // Modal State Penugasan (khusus Pemilik)
   const [tiketDitugaskan, setTiketDitugaskan] = useState(null);
@@ -136,10 +189,106 @@ export const DaftarTiketKerusakan = ({
     muatData();
   }, []);
 
+  useEffect(() => {
+    const idDariUrl = Number(parameterUrl.get('laporan'));
+    if (!idDariUrl || sedangMemuat) return;
+    const tiket = daftarTiket.find((t) => t.id === idDariUrl);
+    if (tiket) {
+      setTabStatus(STATUS_RIWAYAT.includes(tiket.status) ? 'riwayat' : 'aktif');
+      bukaDetail(tiket);
+    } else {
+      tampilkanToast(`Laporan #${idDariUrl} tidak ditemukan.`, 'galat');
+    }
+    parameterUrl.delete('laporan');
+    setParameterUrl(parameterUrl, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parameterUrl, sedangMemuat, daftarTiket]);
+
+  // Setelah aksi di modal: muat ulang daftar & detail yang sedang terbuka
+  const segarkanSetelahAksi = async (id, bukaLagi = true) => {
+    await muatData();
+    if (bukaLagi && id) {
+      try {
+        setTiketDetail(await ambilTiketBerdasarkanId(id));
+      } catch {
+        setTiketDetail(null);
+      }
+    }
+  };
+
+  // ---------- Koreksi kategori
+  const bukaKoreksi = (tiket) => {
+    setTiketKoreksi(tiket);
+    setFormKoreksi({ kategori: tiket.kategori_ai || '', prioritas: tiket.tingkat_urgensi || '', catatan: '' });
+  };
+  const simpanKoreksi = async (e) => {
+    e.preventDefault();
+    setSedangAksi(true);
+    try {
+      const { pesan } = await koreksiKategoriTiket(tiketKoreksi.id, formKoreksi);
+      tampilkanToast(pesan, 'sukses');
+      const id = tiketKoreksi.id;
+      setTiketKoreksi(null);
+      await segarkanSetelahAksi(id);
+    } catch (galat) {
+      tampilkanToast(galat.message || 'Gagal mengoreksi kategori.', 'galat');
+    } finally {
+      setSedangAksi(false);
+    }
+  };
+
+  // ---------- Ubah laporan (penghuni)
+  const bukaEdit = (tiket) => {
+    setTiketEdit(tiket);
+    setFormEdit({
+      judul_masalah: tiket.judul_masalah || '',
+      deskripsi: tiket.deskripsi || '',
+      lokasi_fasilitas: tiket.lokasi_fasilitas === '-' ? '' : tiket.lokasi_fasilitas || '',
+    });
+  };
+  const simpanEdit = async (e) => {
+    e.preventDefault();
+    if (!formEdit.judul_masalah.trim()) {
+      tampilkanToast('Judul laporan wajib diisi.', 'galat');
+      return;
+    }
+    setSedangAksi(true);
+    try {
+      const { pesan } = await editTiket(tiketEdit.id, formEdit);
+      tampilkanToast(pesan, 'sukses');
+      const id = tiketEdit.id;
+      setTiketEdit(null);
+      await segarkanSetelahAksi(id);
+    } catch (galat) {
+      tampilkanToast(galat.message || 'Gagal mengubah laporan.', 'galat');
+    } finally {
+      setSedangAksi(false);
+    }
+  };
+
+  // ---------- Batalkan laporan (penghuni)
+  const simpanBatal = async () => {
+    setSedangAksi(true);
+    try {
+      const { pesan } = await batalkanTiket(tiketBatal.id, alasanBatal.trim());
+      tampilkanToast(pesan, 'sukses');
+      setTiketBatal(null);
+      setAlasanBatal('');
+      setTiketDetail(null);
+      await segarkanSetelahAksi(null, false);
+    } catch (galat) {
+      tampilkanToast(galat.message || 'Gagal membatalkan laporan.', 'galat');
+    } finally {
+      setSedangAksi(false);
+    }
+  };
+
   // Buka Modal Pembaruan Penanganan
   const bukaModalPembaruan = (tiket) => {
     setTiketDipilih(tiket);
-    setStatusBaru(tiket.status || 'diproses');
+    // Dari menunggu -> pilihan awal "diproses"; status tidak bisa kembali ke menunggu
+    setStatusBaru('diproses');
+    setAlasanTolak('');
     setCatatanTeknisi(tiket.catatan_teknisi || '');
     setFotoSesudahUrl(tiket.foto_sesudah_url || null);
     setBiayaRealisasi(tiket.biaya_realisasi ? String(tiket.biaya_realisasi) : '');
@@ -179,21 +328,31 @@ export const DaftarTiketKerusakan = ({
   const simpanPembaruan = async (e) => {
     e.preventDefault();
     if (!tiketDipilih) return;
+    if (statusBaru === 'ditolak' && alasanTolak.trim().length < 5) {
+      tampilkanToast('Tulis alasan penolakan (minimal 5 karakter) supaya penghuni tahu alasannya.', 'galat');
+      return;
+    }
 
     setSedangMenyimpan(true);
     try {
+      const tolak = statusBaru === 'ditolak';
       const hasil = await perbaruiStatusTiket(tiketDipilih.id, statusBaru, {
-        catatan_teknisi: catatanTeknisi,
-        foto_sesudah_url: fotoSesudahUrl,
-        biaya_realisasi: biayaRealisasi ? Number(biayaRealisasi) : null,
+        catatan_teknisi: tolak ? null : catatanTeknisi,
+        foto_sesudah_url: tolak ? null : fotoSesudahUrl,
+        biaya_realisasi: !tolak && biayaRealisasi ? Number(biayaRealisasi) : null,
+        alasan: tolak ? alasanTolak.trim() : undefined,
       });
 
       tampilkanToast(
-        `Tiket ${hasil.id} berhasil diperbarui menjadi '${statusBaru.toUpperCase()}'.`,
+        `Laporan #${hasil.id} diperbarui menjadi '${statusBaru.toUpperCase()}'.`,
         'sukses'
       );
+      if (hasil.peringatan_foto) {
+        tampilkanToast(`Status tersimpan, tapi foto gagal diunggah: ${hasil.peringatan_foto}`, 'galat');
+      }
+      const id = tiketDipilih.id;
       tutupModal();
-      muatData();
+      await segarkanSetelahAksi(id, false);
     } catch (err) {
       console.error('Gagal memperbarui tiket:', err);
       tampilkanToast('Gagal memperbarui status tiket: ' + err.message, 'galat');
@@ -354,7 +513,7 @@ export const DaftarTiketKerusakan = ({
             onChange={(e) => setFilterKategori(e.target.value)}
             className="w-full px-3 py-2.5 rounded-xl border border-garis bg-permukaan text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun"
           >
-            <option value="semua">Semua Kategori AI</option>
+            <option value="semua">Semua Kategori</option>
             <option value="plumbing">Plumbing / Air</option>
             <option value="listrik">Kelistrikan</option>
             <option value="furnitur">Furnitur</option>
@@ -369,6 +528,7 @@ export const DaftarTiketKerusakan = ({
             className="w-full px-3 py-2.5 rounded-xl border border-garis bg-permukaan text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun"
           >
             <option value="semua">Semua Tingkat Urgensi</option>
+            <option value="darurat">Darurat</option>
             <option value="tinggi">Urgensi Tinggi</option>
             <option value="sedang">Urgensi Sedang</option>
             <option value="rendah">Urgensi Rendah</option>
@@ -403,7 +563,7 @@ export const DaftarTiketKerusakan = ({
       ) : (
         <div className="space-y-2.5">
           {tiketTerfilter.map((tiket) => (
-            <BarisTiketKerusakan key={tiket.id} tiket={tiket} onKlik={setTiketDetail} />
+            <BarisTiketKerusakan key={tiket.id} tiket={tiket} onKlik={bukaDetail} />
           ))}
         </div>
       )}
@@ -437,7 +597,16 @@ export const DaftarTiketKerusakan = ({
               peranPengguna={peranPengguna}
               onAksiPerbarui={peranPengguna === 'staff' ? bukaPembaruanDariDetail : undefined}
               onAksiTugaskan={peranPengguna === 'owner' ? bukaModalTugaskan : undefined}
+              onAksiKoreksi={peranPengguna === 'owner' || peranPengguna === 'staff' ? bukaKoreksi : undefined}
+              onAksiEdit={peranPengguna === 'tenant' ? bukaEdit : undefined}
+              onAksiBatal={peranPengguna === 'tenant' ? setTiketBatal : undefined}
             />
+            <section className="mt-3 kartu-bento p-5 sm:p-6 bg-permukaan border-garis space-y-4">
+              <h4 className="text-sm font-bold text-marun flex items-center gap-2">
+                <History className="w-4 h-4" /> Riwayat Laporan
+              </h4>
+              <TimelineLaporan riwayat={tiketDetail.riwayat} />
+            </section>
           </div>
         </div>
       )}
@@ -514,6 +683,191 @@ export const DaftarTiketKerusakan = ({
         </div>
       )}
 
+      {/* Modal Koreksi Kategori (pemilik & penjaga) */}
+      {tiketKoreksi && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-koreksi"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn"
+          onClick={() => setTiketKoreksi(null)}
+        >
+          <form
+            onSubmit={simpanKoreksi}
+            className="relative max-w-md w-full bg-permukaan rounded-2xl p-6 space-y-4 shadow-2xl border border-garis"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-1">
+              <h3 id="judul-koreksi" className="text-lg font-bold text-marun flex items-center gap-2">
+                <Tags className="w-5 h-5" /> Koreksi Kategori
+              </h3>
+              <p className="text-xs text-cokelat-tua/75">
+                #{tiketKoreksi.id} · {tiketKoreksi.judul_masalah}
+              </p>
+              {tiketKoreksi.kategori_prediksi_ai && (
+                <p className="text-[11px] text-cokelat-tua/60">
+                  Tebakan AI: {tiketKoreksi.kategori_prediksi_ai}, urgensi {tiketKoreksi.prioritas_prediksi_ai || '-'}.
+                  Tebakan asli tetap disimpan untuk evaluasi model.
+                </p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="koreksi-kategori" className={kelasLabel}>Kategori yang benar</label>
+              <select
+                id="koreksi-kategori"
+                value={formKoreksi.kategori}
+                onChange={(e) => setFormKoreksi((f) => ({ ...f, kategori: e.target.value }))}
+                className={kelasInput}
+                required
+              >
+                <option value="">Pilih kategori</option>
+                {PILIHAN_KATEGORI.map((k) => (
+                  <option key={k.nilai} value={k.nilai}>{k.label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="koreksi-urgensi" className={kelasLabel}>Tingkat urgensi</label>
+              <select
+                id="koreksi-urgensi"
+                value={formKoreksi.prioritas}
+                onChange={(e) => setFormKoreksi((f) => ({ ...f, prioritas: e.target.value }))}
+                className={kelasInput}
+              >
+                {PILIHAN_URGENSI.map((u) => (
+                  <option key={u} value={u}>{u.charAt(0).toUpperCase() + u.slice(1)}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="koreksi-catatan" className={kelasLabel}>Catatan (opsional)</label>
+              <input
+                id="koreksi-catatan"
+                maxLength={300}
+                placeholder="Contoh: kabel terbuka, berbahaya"
+                value={formKoreksi.catatan}
+                onChange={(e) => setFormKoreksi((f) => ({ ...f, catatan: e.target.value }))}
+                className={kelasInput}
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setTiketKoreksi(null)} className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer">
+                Batal
+              </button>
+              <button type="submit" disabled={sedangAksi || !formKoreksi.kategori} className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 cursor-pointer">
+                {sedangAksi ? 'Menyimpan...' : 'Simpan Koreksi'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Ubah Laporan (penghuni, selama masih menunggu) */}
+      {tiketEdit && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-edit"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn"
+          onClick={() => setTiketEdit(null)}
+        >
+          <form
+            onSubmit={simpanEdit}
+            className="relative max-w-lg w-full bg-permukaan rounded-2xl p-6 space-y-4 shadow-2xl border border-garis"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="judul-edit" className="text-lg font-bold text-marun flex items-center gap-2">
+              <Pencil className="w-5 h-5" /> Ubah Laporan #{tiketEdit.id}
+            </h3>
+            <div>
+              <label htmlFor="edit-judul" className={kelasLabel}>Judul masalah</label>
+              <input
+                id="edit-judul"
+                maxLength={100}
+                value={formEdit.judul_masalah}
+                onChange={(e) => setFormEdit((f) => ({ ...f, judul_masalah: e.target.value }))}
+                className={kelasInput}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="edit-lokasi" className={kelasLabel}>Lokasi</label>
+              <input
+                id="edit-lokasi"
+                maxLength={100}
+                value={formEdit.lokasi_fasilitas}
+                onChange={(e) => setFormEdit((f) => ({ ...f, lokasi_fasilitas: e.target.value }))}
+                className={kelasInput}
+              />
+            </div>
+            <div>
+              <label htmlFor="edit-deskripsi" className={kelasLabel}>Deskripsi</label>
+              <textarea
+                id="edit-deskripsi"
+                rows={4}
+                value={formEdit.deskripsi}
+                onChange={(e) => setFormEdit((f) => ({ ...f, deskripsi: e.target.value }))}
+                className={kelasInput}
+              />
+              <p className="mt-1 text-[11px] text-cokelat-tua/60">
+                Kalau judul atau deskripsi berubah, AI akan mengklasifikasi ulang kategori dan urgensinya.
+              </p>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setTiketEdit(null)} className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer">
+                Batal
+              </button>
+              <button type="submit" disabled={sedangAksi} className="px-4 py-2 rounded-xl bg-marun text-permukaan text-xs font-bold hover:bg-marun/90 disabled:opacity-60 cursor-pointer">
+                {sedangAksi ? 'Menyimpan...' : 'Simpan Perubahan'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Batalkan Laporan (penghuni, selama masih menunggu) */}
+      {tiketBatal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-batal"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn"
+          onClick={() => setTiketBatal(null)}
+        >
+          <div
+            className="relative max-w-md w-full bg-permukaan rounded-2xl p-6 space-y-4 shadow-2xl border border-garis"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="judul-batal" className="text-lg font-bold text-rose-800 flex items-center gap-2">
+              <Ban className="w-5 h-5" /> Batalkan Laporan?
+            </h3>
+            <p className="text-sm text-cokelat-tua/80">
+              Laporan <span className="font-semibold">#{tiketBatal.id} {tiketBatal.judul_masalah}</span> akan
+              dibatalkan dan pindah ke riwayat. Pemilik dan penjaga akan diberi tahu. Ini tidak bisa diurungkan.
+            </p>
+            <div>
+              <label htmlFor="alasan-batal" className={kelasLabel}>Alasan (opsional)</label>
+              <input
+                id="alasan-batal"
+                maxLength={500}
+                placeholder="Contoh: Sudah bisa dipakai lagi / salah lapor"
+                value={alasanBatal}
+                onChange={(e) => setAlasanBatal(e.target.value)}
+                className={kelasInput}
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setTiketBatal(null)} className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer">
+                Kembali
+              </button>
+              <button type="button" onClick={simpanBatal} disabled={sedangAksi} className="px-4 py-2 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 disabled:opacity-60 cursor-pointer">
+                {sedangAksi ? 'Membatalkan...' : 'Ya, Batalkan Laporan'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal Pembaruan Penanganan (Khusus Staff & Owner) */}
       {tiketDipilih && (
         <div
@@ -557,42 +911,55 @@ export const DaftarTiketKerusakan = ({
                   Status Penanganan
                 </label>
                 <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setStatusBaru('menunggu')}
-                    className={`py-2 px-3 rounded-xl font-bold border transition-all ${
-                      statusBaru === 'menunggu'
-                        ? 'bg-amber-100 text-amber-900 border-amber-400 ring-2 ring-amber-300'
-                        : 'bg-latar border-garis text-cokelat-tua hover:bg-permukaan'
-                    }`}
-                  >
-                    MENUNGGU
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatusBaru('diproses')}
-                    className={`py-2 px-3 rounded-xl font-bold border transition-all ${
-                      statusBaru === 'diproses'
-                        ? 'bg-blue-100 text-blue-900 border-blue-400 ring-2 ring-blue-300'
-                        : 'bg-latar border-garis text-cokelat-tua hover:bg-permukaan'
-                    }`}
-                  >
-                    DIPROSES
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStatusBaru('selesai')}
-                    className={`py-2 px-3 rounded-xl font-bold border transition-all ${
-                      statusBaru === 'selesai'
-                        ? 'bg-emerald-100 text-emerald-900 border-emerald-400 ring-2 ring-emerald-300'
-                        : 'bg-latar border-garis text-cokelat-tua hover:bg-permukaan'
-                    }`}
-                  >
-                    SELESAI
-                  </button>
+                  {[
+                    { nilai: 'diproses', label: 'DIPROSES', aktif: 'bg-blue-100 text-blue-900 border-blue-400 ring-2 ring-blue-300' },
+                    { nilai: 'selesai', label: 'SELESAI', aktif: 'bg-emerald-100 text-emerald-900 border-emerald-400 ring-2 ring-emerald-300' },
+                    { nilai: 'ditolak', label: 'TOLAK', aktif: 'bg-rose-100 text-rose-900 border-rose-400 ring-2 ring-rose-300' },
+                  ].map((pilihan) => (
+                    <button
+                      key={pilihan.nilai}
+                      type="button"
+                      onClick={() => setStatusBaru(pilihan.nilai)}
+                      aria-pressed={statusBaru === pilihan.nilai}
+                      className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer ${
+                        statusBaru === pilihan.nilai
+                          ? pilihan.aktif
+                          : 'bg-latar border-garis text-cokelat-tua hover:bg-permukaan'
+                      }`}
+                    >
+                      {pilihan.label}
+                    </button>
+                  ))}
                 </div>
+                {tiketDipilih.status === 'diproses' && statusBaru === 'diproses' && (
+                  <p className="mt-1.5 text-[11px] text-cokelat-tua/60">
+                    Tetap "diproses" = hanya memperbarui catatan penanganan.
+                  </p>
+                )}
               </div>
 
+              {/* Alasan penolakan (wajib) */}
+              {statusBaru === 'ditolak' && (
+                <div>
+                  <label htmlFor="alasan-tolak" className="block font-bold uppercase tracking-wider text-rose-800 mb-1.5">
+                    Alasan Penolakan (wajib)
+                  </label>
+                  <textarea
+                    id="alasan-tolak"
+                    rows={3}
+                    maxLength={500}
+                    placeholder="Contoh: Kerusakan karena barang pribadi penghuni, bukan fasilitas kos."
+                    value={alasanTolak}
+                    onChange={(e) => setAlasanTolak(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/40 text-xs text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-rose-400"
+                  />
+                  <p className="mt-1 text-[11px] text-cokelat-tua/60">
+                    Alasan ini dikirim ke penghuni sebagai notifikasi dan tersimpan di riwayat.
+                  </p>
+                </div>
+              )}
+
+              {statusBaru !== 'ditolak' && (<>
               {/* Unggah Foto Hasil Perbaikan (After) */}
               <div>
                 <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
@@ -670,6 +1037,8 @@ export const DaftarTiketKerusakan = ({
                 />
               </div>
 
+              </>)}
+
               {/* Tombol Simpan */}
               <div className="pt-2 flex justify-end gap-2.5 border-t border-garis">
                 <button
@@ -685,7 +1054,9 @@ export const DaftarTiketKerusakan = ({
                   className="tombol-marun py-2.5 px-5 text-xs gap-1.5 shadow-sm"
                 >
                   <Save className="w-3.5 h-3.5 text-kuning-mas" />
-                  <span>{sedangMenyimpan ? 'Menyimpan...' : 'Simpan Pembaruan'}</span>
+                  <span>
+                    {sedangMenyimpan ? 'Menyimpan...' : statusBaru === 'ditolak' ? 'Tolak Laporan' : 'Simpan Pembaruan'}
+                  </span>
                 </button>
               </div>
             </form>

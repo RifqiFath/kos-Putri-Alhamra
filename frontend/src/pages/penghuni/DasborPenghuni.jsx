@@ -33,7 +33,8 @@ export const DasborPenghuni = () => {
     });
 
     ambilSemuaTiket().then((tiket) => {
-      const aktif = (tiket || []).filter((t) => t.status !== 'selesai');
+      // aktif = masih menunggu atau sedang diproses (ditolak & dibatalkan sudah masuk riwayat)
+      const aktif = (tiket || []).filter((t) => ['menunggu', 'diproses'].includes(t.status));
       setJumlahTiketAktif(aktif.length);
     });
   }, [pengguna]);

@@ -10,10 +10,12 @@ import {
   Zap,
   Armchair,
   Sparkles,
+  XCircle,
+  Ban,
 } from 'lucide-react';
 
 /**
- * Lencana Status Tiket (MENUNGGU, DIPROSES, SELESAI)
+ * Lencana Status Tiket (MENUNGGU, DIPROSES, SELESAI, DITOLAK, DIBATALKAN)
  */
 export const LencanaStatus = ({ status }) => {
   const s = (status || '').toLowerCase();
@@ -23,6 +25,24 @@ export const LencanaStatus = ({ status }) => {
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
         <span>SELESAI</span>
+      </span>
+    );
+  }
+
+  if (s === 'ditolak') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
+        <XCircle className="w-3.5 h-3.5 text-rose-600" />
+        <span>DITOLAK</span>
+      </span>
+    );
+  }
+
+  if (s === 'dibatalkan') {
+    return (
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-300">
+        <Ban className="w-3.5 h-3.5 text-gray-500" />
+        <span>DIBATALKAN</span>
       </span>
     );
   }
@@ -48,8 +68,22 @@ export const LencanaStatus = ({ status }) => {
 /**
  * Lencana Tingkat Urgensi AI (TINGGI, SEDANG, RENDAH)
  */
-export const LencanaUrgensi = ({ urgensi, skor }) => {
+export const LencanaUrgensi = ({ urgensi, skor: skorMentah }) => {
   const u = (urgensi || '').toLowerCase();
+  // confidence model 0-1 ditampilkan sebagai persen
+  const skor = skorMentah === undefined || skorMentah === null || Number.isNaN(Number(skorMentah))
+    ? undefined
+    : `${Math.round(Number(skorMentah) * 100)}%`;
+
+  if (u === 'darurat') {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-red-600 text-white border border-red-700">
+        <AlertOctagon className="w-3.5 h-3.5" />
+        <span>DARURAT</span>
+        {skor !== undefined && <span className="opacity-80">({skor})</span>}
+      </span>
+    );
+  }
 
   if (u === 'tinggi') {
     return (
@@ -110,6 +144,16 @@ export const LencanaKategori = ({ kategori }) => {
       <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
         <Sparkles className="w-3.5 h-3.5 text-teal-600" />
         <span>Kebersihan Area</span>
+      </span>
+    );
+  }
+
+  // Kategori lain dari model AI (contoh: 'ac', 'atap') ditampilkan apa adanya
+  if (k && k !== 'furnitur') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-cokelat-tua bg-latar px-2 py-0.5 rounded border border-garis">
+        <Armchair className="w-3.5 h-3.5 text-terakota" />
+        <span className="capitalize">{k.replace(/_/g, ' ')}</span>
       </span>
     );
   }

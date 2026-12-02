@@ -1,26 +1,68 @@
 const pool = require('../../config/db');
-const { prediksiLaporan } = require('../../services/aiService');
+const { prediksiLaporan, cekStatusAI } = require('../../services/aiService');
 const { supabase, BUCKET_FOTO } = require('../../config/supabase');
 
-const STATUS_VALID = ['menunggu', 'diproses', 'selesai', 'ditolak'];
+const STATUS_VALID = ['menunggu', 'diproses', 'selesai', 'ditolak', 'dibatalkan'];
+const STATUS_TERKUNCI = ['selesai', 'ditolak', 'dibatalkan']; // sudah masuk riwayat
 const PRIORITAS_VALID = ['rendah', 'sedang', 'tinggi', 'darurat'];
+// Kategori yang disepakati tim (atap, plafon, dinding termasuk furnitur)
+const KATEGORI_VALID = ['plumbing', 'listrik', 'furnitur', 'kebersihan'];
 
-// POST /api/v1/laporan/prediksi  body: { judul?, deskripsi }
-// Pratinjau hasil AI saat penghuni mengetik. Tidak menyimpan apa pun.
-const prediksiKategori = async (req, res) => {
-  const { judul, deskripsi } = req.body;
-  const teks = `${judul || ''}. ${deskripsi || ''}`.trim();
-
-  if (teks.length < 10) {
-    return res.status(400).json({ sukses: false, pesan: 'Teks terlalu pendek untuk diklasifikasi' });
-  }
-
-  const hasilAI = await prediksiLaporan(teks);
-  if (!hasilAI) {
-    return res.status(503).json({ sukses: false, pesan: 'Layanan AI sedang tidak tersedia' });
-  }
-  return res.json({ sukses: true, pesan: 'Prediksi berhasil', data: hasilAI });
+// Perubahan status yang boleh dilakukan penjaga
+const TRANSISI_STATUS = {
+  menunggu: ['diproses', 'selesai', 'ditolak'],
+  diproses: ['diproses', 'selesai', 'ditolak'], // diproses -> diproses = memperbarui catatan
 };
+
+// Teks yang dikirim ke AI. Dipakai pratinjau & simpan supaya sama persis (kena cache, Gemini dipanggil sekali).
+const teksLaporan = (judul, deskripsi) =>
+  [judul, deskripsi].map((t) => (typeof t === 'string' ? t.trim() : '')).filter(Boolean).join('. ');
+
+const galatServer = (res, err) => {
+  console.error(err);
+  return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+};
+
+// ---------------------------------------------------------------------------
+// Pembantu: timeline & notifikasi (dipanggil di dalam transaksi yang sama)
+// ---------------------------------------------------------------------------
+
+const catatRiwayat = (client, laporanId, aksi, akunId, catatan = null) => client.query(
+  `INSERT INTO riwayat_laporan (laporan_id, aksi, oleh_akun_id, catatan) VALUES ($1, $2, $3, $4)`,
+  [laporanId, aksi, akunId, catatan]
+);
+
+/**
+ * Kirim notifikasi ke beberapa akun sekaligus. Tautan dibuat sesuai role penerima,
+ * jadi saat diklik langsung membuka laporan di halaman yang benar.
+ * penerima: array akun_id (boleh berisi null / duplikat, dibersihkan di sini)
+ */
+const kirimNotifikasi = async (client, penerima, judul, pesan, laporanId, tipe = 'laporan') => {
+  const ids = [...new Set(penerima.filter(Boolean).map(Number))];
+  if (!ids.length) return;
+  await client.query(
+    `INSERT INTO notifikasi (akun_id, judul, pesan, tipe, tautan)
+     SELECT a.akun_id, $2, $3, $4,
+            CASE a.role
+              WHEN 'pemilik' THEN '/pemilik/perbaikan?laporan=' || $5
+              WHEN 'penjaga' THEN '/penjaga/perbaikan?laporan=' || $5
+              ELSE '/penghuni?laporan=' || $5
+            END
+       FROM akun a
+      WHERE a.akun_id = ANY (string_to_array($1, ',')::int[]) AND a.is_active`,
+    [ids.join(','), judul, pesan, tipe, String(laporanId)]
+  );
+};
+
+const idPemilik = async (client) =>
+  (await client.query("SELECT akun_id FROM akun WHERE role = 'pemilik' AND is_active")).rows.map((r) => r.akun_id);
+
+const idPenjagaAktif = async (client) =>
+  (await client.query("SELECT akun_id FROM akun WHERE role = 'penjaga' AND is_active")).rows.map((r) => r.akun_id);
+
+// ---------------------------------------------------------------------------
+// Query dasar
+// ---------------------------------------------------------------------------
 
 // Kolom yang dikirim ke frontend untuk daftar & detail laporan
 const SELECT_LAPORAN = `
@@ -33,9 +75,13 @@ const SELECT_LAPORAN = `
          (SELECT f.url FROM foto f
            WHERE f.laporan_id = l.laporan_id AND f.jenis = 'hasil_perbaikan'
            ORDER BY f.foto_id DESC LIMIT 1) AS foto_hasil_perbaikan,
-         (SELECT rk.confidence FROM riwayat_klasifikasi rk
-           WHERE rk.laporan_id = l.laporan_id
-           ORDER BY rk.klasifikasi_id DESC LIMIT 1) AS confidence,
+         ai.confidence, ai.kategori_prediksi AS kategori_ai, ai.prioritas_prediksi AS prioritas_ai,
+         ai.versi_model,
+         (SELECT r.catatan FROM riwayat_laporan r
+           WHERE r.laporan_id = l.laporan_id AND r.aksi IN ('ditolak', 'dibatalkan')
+           ORDER BY r.created_at DESC, r.riwayat_id DESC LIMIT 1) AS alasan_penutupan,
+         EXISTS (SELECT 1 FROM riwayat_laporan r
+                  WHERE r.laporan_id = l.laporan_id AND r.aksi = 'kategori_dikoreksi') AS kategori_dikoreksi,
          p.catatan AS catatan_teknisi,
          p.status AS status_pekerjaan,
          p.penjaga_id,
@@ -46,7 +92,36 @@ const SELECT_LAPORAN = `
     JOIN akun a ON a.akun_id = l.pelapor_id
     LEFT JOIN kamar k ON k.kamar_id = l.kamar_id
     LEFT JOIN pekerjaan p ON p.laporan_id = l.laporan_id
-    LEFT JOIN akun pj ON pj.akun_id = p.penjaga_id`;
+    LEFT JOIN akun pj ON pj.akun_id = p.penjaga_id
+    LEFT JOIN LATERAL (
+      SELECT rk.confidence, rk.kategori_prediksi, rk.prioritas_prediksi, rk.versi_model
+        FROM riwayat_klasifikasi rk
+       WHERE rk.laporan_id = l.laporan_id
+       ORDER BY rk.klasifikasi_id DESC LIMIT 1
+    ) ai ON TRUE`;
+
+const ambilSatu = async (db, id) => (await db.query(`${SELECT_LAPORAN} WHERE l.laporan_id = $1`, [id])).rows[0];
+
+// ---------------------------------------------------------------------------
+// Endpoint
+// ---------------------------------------------------------------------------
+
+// POST /api/v1/laporan/prediksi  body: { judul?, deskripsi }
+// Pratinjau hasil AI saat penghuni mengetik. Tidak menyimpan apa pun.
+const prediksiKategori = async (req, res) => {
+  const { judul, deskripsi } = req.body;
+  const teks = teksLaporan(judul, deskripsi);
+
+  if (teks.length < 10) {
+    return res.status(400).json({ sukses: false, pesan: 'Teks terlalu pendek untuk diklasifikasi' });
+  }
+
+  const hasilAI = await prediksiLaporan(teks);
+  if (!hasilAI) {
+    return res.status(503).json({ sukses: false, pesan: 'Layanan AI sedang tidak tersedia' });
+  }
+  return res.json({ sukses: true, pesan: 'Prediksi berhasil', data: hasilAI });
+};
 
 // GET /api/v1/laporan?status=menunggu
 const daftarLaporan = async (req, res) => {
@@ -65,16 +140,14 @@ const daftarLaporan = async (req, res) => {
 
     return res.json({ sukses: true, pesan: 'Daftar laporan berhasil dimuat', data: rows });
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+    return galatServer(res, err);
   }
 };
 
-// GET /api/v1/laporan/:id
+// GET /api/v1/laporan/:id  -> detail + semua foto + timeline
 const detailLaporan = async (req, res) => {
   try {
-    const { rows } = await pool.query(`${SELECT_LAPORAN} WHERE l.laporan_id = $1`, [req.params.id]);
-    const laporan = rows[0];
+    const laporan = await ambilSatu(pool, req.params.id);
 
     if (!laporan) {
       return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
@@ -87,22 +160,31 @@ const detailLaporan = async (req, res) => {
       'SELECT foto_id, url, jenis, created_at FROM foto WHERE laporan_id = $1 ORDER BY foto_id',
       [req.params.id]
     );
+    const riwayat = await pool.query(
+      `SELECT r.riwayat_id, r.aksi, r.catatan, r.created_at,
+              a.nama AS oleh_nama, a.role AS oleh_role
+         FROM riwayat_laporan r
+         LEFT JOIN akun a ON a.akun_id = r.oleh_akun_id
+        WHERE r.laporan_id = $1
+        ORDER BY r.created_at, r.riwayat_id`,
+      [req.params.id]
+    );
 
     return res.json({
       sukses: true,
       pesan: 'Detail laporan berhasil dimuat',
-      data: { ...laporan, foto: foto.rows },
+      data: { ...laporan, foto: foto.rows, riwayat: riwayat.rows },
     });
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+    return galatServer(res, err);
   }
 };
 
 // POST /api/v1/laporan
-// body: { judul, deskripsi, lokasi_detail, kamar_id?, kategori?, prioritas?, confidence?, versi_model? }
+// body: { judul, deskripsi, lokasi_detail, kamar_id?, kategori?, prioritas? }
+// kategori & prioritas dari browser hanya cadangan kalau layanan AI mati
 const buatLaporan = async (req, res) => {
-  const { judul, deskripsi, lokasi_detail, kategori, prioritas, confidence, versi_model } = req.body;
+  const { judul, deskripsi, lokasi_detail, kategori, prioritas } = req.body;
   let { kamar_id } = req.body;
 
   if (!judul || judul.trim() === '') {
@@ -119,11 +201,12 @@ const buatLaporan = async (req, res) => {
   }
 
   // Klasifikasi oleh model AI. Kalau layanan AI mati, pakai nilai dari frontend (simulasi)
-  const hasilAI = await prediksiLaporan(`${judul}. ${deskripsi || ''}`);
+  const hasilAI = await prediksiLaporan(teksLaporan(judul, deskripsi));
   const kategoriFinal = hasilAI?.kategori || kategori || null;
   const prioritasFinal = hasilAI?.prioritas || prioritas || null;
-  const confidenceFinal = hasilAI?.confidence ?? confidence ?? null;
-  const versiFinal = hasilAI?.versi_model || versi_model || 'simulasi-frontend';
+  // Skor & label model hanya dipercaya dari layanan AI; kiriman browser selalu dicatat sebagai simulasi
+  const confidenceFinal = hasilAI ? hasilAI.confidence : null;
+  const versiFinal = hasilAI ? hasilAI.versi_model : 'simulasi-frontend';
 
   const client = await pool.connect();
   try {
@@ -160,29 +243,53 @@ const buatLaporan = async (req, res) => {
       );
     }
 
+    await catatRiwayat(client, laporanId, 'dibuat', req.user.akun_id);
+
+    // Pemilik selalu diberi tahu. Laporan darurat juga langsung ke semua penjaga aktif.
+    const darurat = prioritasFinal === 'darurat';
+    const penerima = [...await idPemilik(client), ...(darurat ? await idPenjagaAktif(client) : [])];
+    await kirimNotifikasi(
+      client,
+      penerima.filter((id) => id !== req.user.akun_id),
+      darurat ? 'Laporan DARURAT baru' : 'Laporan kerusakan baru',
+      `#${laporanId} ${judul.trim()}${kategoriFinal ? ` (${kategoriFinal}, ${prioritasFinal || '-'})` : ''}`,
+      laporanId
+    );
+
     await client.query('COMMIT');
 
-    const hasil = await pool.query(`${SELECT_LAPORAN} WHERE l.laporan_id = $1`, [laporanId]);
-    return res.status(201).json({ sukses: true, pesan: 'Laporan berhasil dibuat', data: hasil.rows[0] });
+    return res.status(201).json({
+      sukses: true, pesan: 'Laporan berhasil dibuat', data: await ambilSatu(pool, laporanId),
+    });
   } catch (err) {
-    await client.query('ROLLBACK');
-    console.error(err);
-    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
   } finally {
     client.release();
   }
 };
 
-// PATCH /api/v1/laporan/:id/status  body: { status, catatan?, biaya_realisasi? }
+// PATCH /api/v1/laporan/:id/status  (penjaga)
+// body: { status, catatan?, biaya_realisasi?, alasan? }   alasan WAJIB kalau status = 'ditolak'
 const ubahStatusLaporan = async (req, res) => {
   const { id } = req.params;
   const { status, catatan, biaya_realisasi } = req.body;
+  const alasan = typeof req.body.alasan === 'string' ? req.body.alasan.trim() : '';
 
-  if (!STATUS_VALID.includes(status)) {
+  if (!['diproses', 'selesai', 'ditolak'].includes(status)) {
     return res.status(400).json({
       sukses: false,
-      pesan: `Status harus salah satu dari: ${STATUS_VALID.join(', ')}`,
+      pesan: 'Status harus salah satu dari: diproses, selesai, ditolak',
     });
+  }
+  if (status === 'ditolak' && alasan.length < 5) {
+    return res.status(400).json({
+      sukses: false,
+      pesan: 'Alasan penolakan wajib diisi (minimal 5 karakter) supaya penghuni tahu alasannya',
+    });
+  }
+  if (alasan.length > 500) {
+    return res.status(400).json({ sukses: false, pesan: 'Alasan maksimal 500 karakter' });
   }
   const biaya = biaya_realisasi ? Number(biaya_realisasi) : 0;
   if (Number.isNaN(biaya) || biaya < 0) {
@@ -194,19 +301,37 @@ const ubahStatusLaporan = async (req, res) => {
     await client.query('BEGIN');
 
     const sekarang = await client.query(
-      'SELECT status FROM laporan WHERE laporan_id = $1 FOR UPDATE',
+      `SELECT l.status, l.judul, l.pelapor_id, p.penjaga_id
+         FROM laporan l LEFT JOIN pekerjaan p ON p.laporan_id = l.laporan_id
+        WHERE l.laporan_id = $1 FOR UPDATE OF l`,
       [id]
     );
-    if (!sekarang.rows[0]) {
+    const lap = sekarang.rows[0];
+    if (!lap) {
       await client.query('ROLLBACK');
       return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
     }
-    // Laporan selesai / ditolak sudah masuk riwayat dan dikunci
-    if (['selesai', 'ditolak'].includes(sekarang.rows[0].status)) {
+    // Laporan selesai / ditolak / dibatalkan sudah masuk riwayat dan dikunci
+    if (STATUS_TERKUNCI.includes(lap.status)) {
       await client.query('ROLLBACK');
       return res.status(400).json({
         sukses: false,
-        pesan: `Laporan sudah ${sekarang.rows[0].status} dan tersimpan di riwayat, tidak bisa diubah lagi`,
+        pesan: `Laporan sudah ${lap.status} dan tersimpan di riwayat, tidak bisa diubah lagi`,
+      });
+    }
+    // Sudah ditugaskan ke penjaga lain -> hanya penjaga itu yang boleh mengerjakan
+    if (lap.penjaga_id && lap.penjaga_id !== req.user.akun_id) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({
+        sukses: false,
+        pesan: 'Laporan ini ditugaskan ke penjaga lain. Minta pemilik memindahkan tugasnya kalau perlu.',
+      });
+    }
+    if (!(TRANSISI_STATUS[lap.status] || []).includes(status)) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({
+        sukses: false,
+        pesan: `Status tidak bisa diubah dari ${lap.status} ke ${status}`,
       });
     }
 
@@ -247,19 +372,255 @@ const ubahStatusLaporan = async (req, res) => {
       }
     }
 
+    if (status === 'ditolak') {
+      // Tugas yang sempat dijadwalkan ikut ditutup supaya tidak dihitung sebagai tugas aktif
+      await client.query(
+        "UPDATE pekerjaan SET status = 'selesai', tanggal_selesai = CURRENT_DATE WHERE laporan_id = $1",
+        [id]
+      );
+    }
+
+    // Timeline: memperbarui catatan saat masih diproses juga dicatat
+    const hanyaCatatan = status === lap.status;
+    if (!hanyaCatatan || catatan) {
+      const isiCatatan = status === 'ditolak' ? alasan
+        : [catatan, status === 'selesai' && biaya > 0 ? `Biaya Rp${biaya.toLocaleString('id-ID')}` : null]
+          .filter(Boolean).join(' · ') || null;
+      await catatRiwayat(client, id, status, req.user.akun_id, isiCatatan);
+    }
+
+    // Beri tahu pelapor (dan pemilik saat laporan ditutup)
+    if (!hanyaCatatan) {
+      const pesanPelapor = {
+        diproses: `Laporan "${lap.judul}" sedang ditangani penjaga.`,
+        selesai: `Perbaikan "${lap.judul}" sudah selesai. Cek foto hasilnya di riwayat laporan.`,
+        ditolak: `Laporan "${lap.judul}" ditolak. Alasan: ${alasan}`,
+      }[status];
+      const judulNotif = { diproses: 'Laporan sedang diproses', selesai: 'Perbaikan selesai', ditolak: 'Laporan ditolak' }[status];
+      await kirimNotifikasi(client, [lap.pelapor_id], judulNotif, pesanPelapor, id);
+      if (status !== 'diproses') {
+        await kirimNotifikasi(
+          client, await idPemilik(client), judulNotif,
+          `#${id} ${lap.judul}${status === 'ditolak' ? ` — alasan: ${alasan}` : ''}`, id
+        );
+      }
+    }
+
     await client.query('COMMIT');
 
-    const hasil = await pool.query(`${SELECT_LAPORAN} WHERE l.laporan_id = $1`, [id]);
-    return res.json({ sukses: true, pesan: `Status laporan diubah menjadi ${status}`, data: hasil.rows[0] });
+    return res.json({
+      sukses: true,
+      pesan: hanyaCatatan ? 'Catatan penanganan diperbarui' : `Status laporan diubah menjadi ${status}`,
+      data: await ambilSatu(pool, id),
+    });
   } catch (err) {
-    await client.query('ROLLBACK');
-    console.error(err);
-    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
   } finally {
     client.release();
   }
 };
 
+// PATCH /api/v1/laporan/:id   (penghuni pelapor)  body: { judul?, deskripsi?, lokasi_detail? }
+// Hanya selama laporan masih menunggu. Kalau teks berubah, AI mengklasifikasi ulang
+// (kecuali kategori sudah dikoreksi manual oleh pemilik/penjaga).
+const editLaporan = async (req, res) => {
+  const { id } = req.params;
+  const b = req.body;
+  const judul = typeof b.judul === 'string' ? b.judul.trim() : undefined;
+
+  if (judul !== undefined && (judul === '' || judul.length > 100)) {
+    return res.status(400).json({ sukses: false, pesan: 'Judul wajib diisi dan maksimal 100 karakter' });
+  }
+  if (b.lokasi_detail !== undefined && String(b.lokasi_detail).length > 100) {
+    return res.status(400).json({ sukses: false, pesan: 'Lokasi maksimal 100 karakter' });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const lama = (await client.query(
+      `SELECT l.*, p.penjaga_id FROM laporan l LEFT JOIN pekerjaan p ON p.laporan_id = l.laporan_id
+        WHERE l.laporan_id = $1 FOR UPDATE OF l`,
+      [id]
+    )).rows[0];
+
+    if (!lama) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
+    }
+    if (lama.pelapor_id !== req.user.akun_id) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ sukses: false, pesan: 'Hanya pelapor yang bisa mengubah laporan ini' });
+    }
+    if (lama.status !== 'menunggu') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({
+        sukses: false, pesan: 'Laporan sudah ditangani, tidak bisa diubah lagi',
+      });
+    }
+
+    const baru = {
+      judul: judul ?? lama.judul,
+      deskripsi: b.deskripsi !== undefined ? (String(b.deskripsi).trim() || null) : lama.deskripsi,
+      lokasi_detail: b.lokasi_detail !== undefined ? (String(b.lokasi_detail).trim() || null) : lama.lokasi_detail,
+    };
+    const berubah = Object.keys(baru).filter((k) => (baru[k] || null) !== (lama[k] || null));
+    if (!berubah.length) {
+      await client.query('ROLLBACK');
+      return res.json({ sukses: true, pesan: 'Tidak ada perubahan', data: await ambilSatu(pool, id) });
+    }
+
+    let { kategori, prioritas } = lama;
+    const teksBerubah = berubah.includes('judul') || berubah.includes('deskripsi');
+    const sudahDikoreksi = (await client.query(
+      "SELECT 1 FROM riwayat_laporan WHERE laporan_id = $1 AND aksi = 'kategori_dikoreksi' LIMIT 1", [id]
+    )).rowCount > 0;
+    if (teksBerubah && !sudahDikoreksi) {
+      const hasilAI = await prediksiLaporan(teksLaporan(baru.judul, baru.deskripsi));
+      if (hasilAI) {
+        ({ kategori, prioritas } = hasilAI);
+        await client.query(
+          `INSERT INTO riwayat_klasifikasi (laporan_id, kategori_prediksi, prioritas_prediksi, confidence, versi_model)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [id, hasilAI.kategori, hasilAI.prioritas, hasilAI.confidence, hasilAI.versi_model]
+        );
+      }
+    }
+
+    await client.query(
+      `UPDATE laporan SET judul = $2, deskripsi = $3, lokasi_detail = $4, kategori = $5, prioritas = $6
+        WHERE laporan_id = $1`,
+      [id, baru.judul, baru.deskripsi, baru.lokasi_detail, kategori, prioritas]
+    );
+    const namaKolom = { judul: 'judul', deskripsi: 'deskripsi', lokasi_detail: 'lokasi' };
+    await catatRiwayat(client, id, 'diedit', req.user.akun_id,
+      `Mengubah ${berubah.map((k) => namaKolom[k]).join(', ')}`);
+    if (lama.penjaga_id) {
+      await kirimNotifikasi(client, [lama.penjaga_id], 'Laporan diperbarui pelapor',
+        `#${id} ${baru.judul}: pelapor mengubah ${berubah.map((k) => namaKolom[k]).join(', ')}`, id);
+    }
+
+    await client.query('COMMIT');
+    return res.json({ sukses: true, pesan: 'Laporan berhasil diperbarui', data: await ambilSatu(pool, id) });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
+  } finally {
+    client.release();
+  }
+};
+
+// PATCH /api/v1/laporan/:id/batal   (penghuni pelapor)  body: { alasan? }
+// Hanya selama laporan masih menunggu (belum dikerjakan).
+const batalkanLaporan = async (req, res) => {
+  const { id } = req.params;
+  const alasan = typeof req.body.alasan === 'string' ? req.body.alasan.trim().slice(0, 500) : '';
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const lap = (await client.query(
+      `SELECT l.status, l.judul, l.pelapor_id, p.penjaga_id
+         FROM laporan l LEFT JOIN pekerjaan p ON p.laporan_id = l.laporan_id
+        WHERE l.laporan_id = $1 FOR UPDATE OF l`,
+      [id]
+    )).rows[0];
+
+    if (!lap) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
+    }
+    if (lap.pelapor_id !== req.user.akun_id) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ sukses: false, pesan: 'Hanya pelapor yang bisa membatalkan laporan ini' });
+    }
+    if (lap.status !== 'menunggu') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({
+        sukses: false, pesan: `Laporan sudah ${lap.status}, tidak bisa dibatalkan`,
+      });
+    }
+
+    await client.query("UPDATE laporan SET status = 'dibatalkan' WHERE laporan_id = $1", [id]);
+    // Tugas yang sudah dijadwalkan (belum dikerjakan) dihapus supaya tidak jadi tugas aktif penjaga
+    await client.query("DELETE FROM pekerjaan WHERE laporan_id = $1 AND status = 'dijadwalkan'", [id]);
+    await catatRiwayat(client, id, 'dibatalkan', req.user.akun_id, alasan || null);
+    await kirimNotifikasi(
+      client, [...await idPemilik(client), lap.penjaga_id], 'Laporan dibatalkan pelapor',
+      `#${id} ${lap.judul}${alasan ? ` — ${alasan}` : ''}`, id
+    );
+
+    await client.query('COMMIT');
+    return res.json({ sukses: true, pesan: 'Laporan dibatalkan', data: await ambilSatu(pool, id) });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
+  } finally {
+    client.release();
+  }
+};
+
+// PATCH /api/v1/laporan/:id/kategori   (pemilik, penjaga)
+// body: { kategori, prioritas?, catatan? }  -> membetulkan tebakan AI.
+// Prediksi AI tetap tersimpan di riwayat_klasifikasi, jadi bisa dibandingkan untuk evaluasi model.
+const koreksiKategori = async (req, res) => {
+  const { id } = req.params;
+  const kategori = String(req.body.kategori || '').trim().toLowerCase();
+  const prioritas = req.body.prioritas ? String(req.body.prioritas).trim().toLowerCase() : null;
+  const catatan = typeof req.body.catatan === 'string' ? req.body.catatan.trim().slice(0, 300) : '';
+
+  if (!KATEGORI_VALID.includes(kategori)) {
+    return res.status(400).json({
+      sukses: false, pesan: `Kategori harus salah satu dari: ${KATEGORI_VALID.join(', ')}`,
+    });
+  }
+  if (prioritas && !PRIORITAS_VALID.includes(prioritas)) {
+    return res.status(400).json({
+      sukses: false, pesan: `Prioritas harus salah satu dari: ${PRIORITAS_VALID.join(', ')}`,
+    });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const lap = (await client.query(
+      'SELECT kategori, prioritas, status FROM laporan WHERE laporan_id = $1 FOR UPDATE', [id]
+    )).rows[0];
+    if (!lap) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
+    }
+    if (lap.status === 'dibatalkan') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ sukses: false, pesan: 'Laporan sudah dibatalkan' });
+    }
+
+    const prioritasBaru = prioritas || lap.prioritas;
+    if (kategori === lap.kategori && prioritasBaru === lap.prioritas) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ sukses: false, pesan: 'Kategori dan prioritas tidak berubah' });
+    }
+
+    await client.query(
+      'UPDATE laporan SET kategori = $2, prioritas = $3 WHERE laporan_id = $1', [id, kategori, prioritasBaru]
+    );
+    const perubahan = [
+      kategori !== lap.kategori ? `kategori ${lap.kategori || '-'} → ${kategori}` : null,
+      prioritasBaru !== lap.prioritas ? `prioritas ${lap.prioritas || '-'} → ${prioritasBaru}` : null,
+    ].filter(Boolean).join(', ');
+    await catatRiwayat(client, id, 'kategori_dikoreksi', req.user.akun_id,
+      catatan ? `${perubahan} (${catatan})` : perubahan);
+
+    await client.query('COMMIT');
+    return res.json({ sukses: true, pesan: `Dikoreksi: ${perubahan}`, data: await ambilSatu(pool, id) });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
+  } finally {
+    client.release();
+  }
+};
 
 // GET /api/v1/laporan/penjaga  (pemilik) -> daftar penjaga + jumlah tugas yang belum selesai
 const daftarPenjaga = async (req, res) => {
@@ -275,8 +636,7 @@ const daftarPenjaga = async (req, res) => {
     );
     return res.json({ sukses: true, pesan: 'Daftar penjaga berhasil dimuat', data: rows });
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+    return galatServer(res, err);
   }
 };
 
@@ -304,24 +664,34 @@ const tugaskanPenjaga = async (req, res) => {
     }
 
     const laporan = await client.query(
-      'SELECT laporan_id, judul, status FROM laporan WHERE laporan_id = $1 FOR UPDATE',
+      'SELECT laporan_id, judul, status, pelapor_id FROM laporan WHERE laporan_id = $1 FOR UPDATE',
       [id]
     );
-    if (!laporan.rows[0]) {
+    const lap = laporan.rows[0];
+    if (!lap) {
       await client.query('ROLLBACK');
       return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
     }
-    if (['selesai', 'ditolak'].includes(laporan.rows[0].status)) {
+    if (STATUS_TERKUNCI.includes(lap.status)) {
       await client.query('ROLLBACK');
       return res.status(400).json({
         sukses: false,
-        pesan: `Laporan sudah ${laporan.rows[0].status}, tidak bisa ditugaskan lagi`,
+        pesan: `Laporan sudah ${lap.status}, tidak bisa ditugaskan lagi`,
       });
     }
 
     // Belum ada pekerjaan -> buat baru (dijadwalkan). Sudah ada -> ganti penjaganya.
-    const ada = await client.query('SELECT pekerjaan_id FROM pekerjaan WHERE laporan_id = $1', [id]);
-    if (ada.rows[0]) {
+    const ada = await client.query(
+      `SELECT p.pekerjaan_id, p.penjaga_id, a.nama FROM pekerjaan p
+         JOIN akun a ON a.akun_id = p.penjaga_id WHERE p.laporan_id = $1`,
+      [id]
+    );
+    const lama = ada.rows[0];
+    if (lama && lama.penjaga_id === penjagaId) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ sukses: false, pesan: `Laporan sudah ditugaskan ke ${penjaga.rows[0].nama}` });
+    }
+    if (lama) {
       await client.query('UPDATE pekerjaan SET penjaga_id = $2 WHERE laporan_id = $1', [id, penjagaId]);
     } else {
       await client.query(
@@ -330,30 +700,33 @@ const tugaskanPenjaga = async (req, res) => {
       );
     }
 
-    // Beri tahu penjaga
-    await client.query(
-      `INSERT INTO notifikasi (akun_id, judul, pesan, tipe)
-       VALUES ($1, 'Tugas perbaikan baru', $2, 'pekerjaan')`,
-      [penjagaId, `Kamu ditugaskan menangani laporan #${id}: ${laporan.rows[0].judul}`]
-    );
+    const nama = penjaga.rows[0].nama;
+    await catatRiwayat(client, id, 'ditugaskan', req.user.akun_id,
+      lama ? `Dipindahkan dari ${lama.nama} ke ${nama}` : `Ditugaskan ke ${nama}`);
+
+    await kirimNotifikasi(client, [penjagaId], 'Tugas perbaikan baru',
+      `Kamu ditugaskan menangani laporan #${id}: ${lap.judul}`, id, 'pekerjaan');
+    if (lama) {
+      await kirimNotifikasi(client, [lama.penjaga_id], 'Tugas dipindahkan',
+        `Laporan #${id} ${lap.judul} dipindahkan ke ${nama}`, id, 'pekerjaan');
+    }
+    await kirimNotifikasi(client, [lap.pelapor_id], 'Laporan sudah ditugaskan',
+      `Laporan "${lap.judul}" akan ditangani oleh ${nama}.`, id);
 
     await client.query('COMMIT');
 
-    const hasil = await pool.query(`${SELECT_LAPORAN} WHERE l.laporan_id = $1`, [id]);
     return res.json({
       sukses: true,
-      pesan: `Laporan ditugaskan ke ${penjaga.rows[0].nama}`,
-      data: hasil.rows[0],
+      pesan: lama ? `Tugas dipindahkan ke ${nama}` : `Laporan ditugaskan ke ${nama}`,
+      data: await ambilSatu(pool, id),
     });
   } catch (err) {
-    await client.query('ROLLBACK');
-    console.error(err);
-    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
   } finally {
     client.release();
   }
 };
-
 
 // POST /api/v1/laporan/:id/foto  (multipart/form-data)
 // field "foto" = file gambar, field "jenis" = 'kerusakan' | 'hasil_perbaikan'
@@ -370,7 +743,7 @@ const unggahFoto = async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      `SELECT l.laporan_id, l.pelapor_id, l.status, p.pekerjaan_id
+      `SELECT l.laporan_id, l.pelapor_id, l.status, p.pekerjaan_id, p.penjaga_id
          FROM laporan l LEFT JOIN pekerjaan p ON p.laporan_id = l.laporan_id
         WHERE l.laporan_id = $1`,
       [id]
@@ -379,8 +752,8 @@ const unggahFoto = async (req, res) => {
     if (!laporan) {
       return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
     }
-    if (laporan.status === 'ditolak') {
-      return res.status(400).json({ sukses: false, pesan: 'Laporan sudah ditolak' });
+    if (['ditolak', 'dibatalkan'].includes(laporan.status)) {
+      return res.status(400).json({ sukses: false, pesan: `Laporan sudah ${laporan.status}` });
     }
 
     // Aturan akses
@@ -391,6 +764,10 @@ const unggahFoto = async (req, res) => {
       if (jenis !== 'kerusakan') {
         return res.status(403).json({ sukses: false, pesan: 'Foto hasil perbaikan hanya untuk penjaga' });
       }
+    }
+    if (req.user.role === 'penjaga' && jenis === 'hasil_perbaikan'
+        && laporan.penjaga_id && laporan.penjaga_id !== req.user.akun_id) {
+      return res.status(403).json({ sukses: false, pesan: 'Laporan ini ditugaskan ke penjaga lain' });
     }
     if (jenis === 'hasil_perbaikan' && !laporan.pekerjaan_id) {
       return res.status(400).json({
@@ -422,12 +799,19 @@ const unggahFoto = async (req, res) => {
 
     return res.status(201).json({ sukses: true, pesan: 'Foto berhasil diunggah', data: foto.rows[0] });
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+    return galatServer(res, err);
   }
+};
+
+// GET /api/v1/laporan/ai/status   (pemilik) -> apakah layanan AI tersambung
+const statusAI = async (req, res) => {
+  const hasil = await cekStatusAI();
+  return res.json({ sukses: true, pesan: hasil.pesan, data: hasil });
 };
 
 module.exports = {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
-  daftarPenjaga, tugaskanPenjaga, unggahFoto,
+  editLaporan, batalkanLaporan, koreksiKategori,
+  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI,
+  KATEGORI_VALID, STATUS_VALID,
 };

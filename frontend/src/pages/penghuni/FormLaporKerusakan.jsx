@@ -49,27 +49,32 @@ export const FormLaporKerusakan = () => {
     'Fasilitas Lainnya',
   ];
 
-  // Debounced AI classification saat pengguna mengetik deskripsi
+  // Klasifikasi AI dijalankan setelah penghuni berhenti mengetik ~1,2 detik
+  // (model AI dipanggil lewat backend, jadi jangan dipanggil setiap ketikan)
   useEffect(() => {
-    if (!deskripsi || deskripsi.trim().length < 5) {
+    if (!deskripsi || deskripsi.trim().length < 15) {
       setHasilAI(null);
-      return;
+      return undefined;
     }
 
+    let dibatalkan = false; // abaikan jawaban lama kalau teks sudah berubah lagi
     const timer = setTimeout(async () => {
       setSedangAnalisisAI(true);
       try {
-        const prediksi = await klasifikasiKerusakanAI(deskripsi, lokasiFasilitas);
-        setHasilAI(prediksi);
+        const prediksi = await klasifikasiKerusakanAI(deskripsi, lokasiFasilitas, judulMasalah);
+        if (!dibatalkan) setHasilAI(prediksi);
       } catch (err) {
         console.error('Gagal analisis AI:', err);
       } finally {
-        setSedangAnalisisAI(false);
+        if (!dibatalkan) setSedangAnalisisAI(false);
       }
-    }, 400);
+    }, 1200);
 
-    return () => clearTimeout(timer);
-  }, [deskripsi, lokasiFasilitas]);
+    return () => {
+      dibatalkan = true;
+      clearTimeout(timer);
+    };
+  }, [deskripsi, lokasiFasilitas, judulMasalah]);
 
   // Penanganan Unggah Foto & Pratinjau
   const tanganiPilihBerkas = (e) => {
@@ -134,10 +139,9 @@ export const FormLaporKerusakan = () => {
         kategori_ai: hasilAI?.kategori_ai,
         tingkat_urgensi: hasilAI?.tingkat_urgensi,
         skor_urgensi: hasilAI?.skor_urgensi,
-        alasan_ai: hasilAI?.alasan_ai,
       };
 
-      const tiketBaru = await buatTiketBaru(dataLaporan);
+      const tiketBaru = await buatTiketBaru(dataLaporan, pengguna);
       tampilkanToast(
         `Laporan berhasil diajukan dengan ID ${tiketBaru.id}. Penjaga kos telah diberi notifikasi!`,
         'sukses',
@@ -245,17 +249,26 @@ export const FormLaporKerusakan = () => {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-bold text-marun flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-kuning-mas fill-kuning-mas" />
-                  Hasil Klasifikasi Model AI:
+                  {hasilAI.sumber === 'ai' ? 'Hasil Klasifikasi Model AI:' : 'Perkiraan Otomatis:'}
                 </span>
                 <div className="flex items-center gap-2">
                   <LencanaKategori kategori={hasilAI.kategori_ai} />
                   <LencanaUrgensi urgensi={hasilAI.tingkat_urgensi} skor={hasilAI.skor_urgensi} />
                 </div>
               </div>
-              <p className="text-xs text-cokelat-tua/80 leading-relaxed bg-permukaan p-3 rounded-xl border border-garis">
-                <strong className="text-terakota">Alasan Penilaian AI: </strong>
-                {hasilAI.alasan_ai}
-              </p>
+              {hasilAI.alasan_ai && (
+                <p className="text-xs text-cokelat-tua/80 leading-relaxed bg-permukaan p-3 rounded-xl border border-garis">
+                  <strong className="text-terakota">
+                    {hasilAI.sumber === 'ai' ? 'Alasan Penilaian AI: ' : 'Keterangan: '}
+                  </strong>
+                  {hasilAI.alasan_ai}
+                </p>
+              )}
+              {hasilAI.sumber !== 'ai' && (
+                <p className="text-[11px] text-cokelat-tua/60">
+                  Model AI sedang tidak tersedia, jadi ini perkiraan dari kata kunci. Penjaga tetap akan memeriksa laporanmu.
+                </p>
+              )}
             </div>
           )}
 

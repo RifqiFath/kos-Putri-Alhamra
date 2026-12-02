@@ -30,6 +30,14 @@ const keTiket = (l) => ({
   skor_urgensi: angkaAtauNull(l.confidence),
   alasan_ai: null,
   status: l.status,
+  // Tebakan asli model AI (kategori di atas bisa sudah dikoreksi pemilik/penjaga)
+  kategori_prediksi_ai: l.kategori_ai || null,
+  prioritas_prediksi_ai: l.prioritas_ai || null,
+  versi_model: l.versi_model || null,
+  kategori_dikoreksi: Boolean(l.kategori_dikoreksi),
+  // Alasan ditolak (dari penjaga) atau dibatalkan (dari pelapor)
+  alasan_penutupan: l.alasan_penutupan || null,
+  riwayat: l.riwayat || null, // hanya ada di detail
   catatan_teknisi: l.catatan_teknisi || null,
   nama_penjaga: l.nama_penjaga || null,
   penjaga_id: l.penjaga_id || null,
@@ -40,17 +48,35 @@ const keTiket = (l) => ({
 });
 
 /**
- * Layanan Simulasi Klasifikasi AI (NLP Classifier Service)
- * Memprediksi kategori fasilitas dan tingkat urgensi berdasarkan deskripsi teks.
+ * Klasifikasi kerusakan oleh model AI (lewat backend: POST /laporan/prediksi).
+ * Kalau layanan AI sedang mati, otomatis memakai perkiraan kata kunci di browser.
  *
- * @param {string} deskripsi - Deskripsi teks masalah kerusakan
- * @param {string} lokasi - Lokasi fasilitas yang rusak
- * @returns {Promise<{kategori_ai: string, tingkat_urgensi: string, skor_urgensi: number, alasan_ai: string}>}
+ * @returns {Promise<{kategori_ai, tingkat_urgensi, skor_urgensi, alasan_ai, versi_model, sumber: 'ai'|'simulasi'}>}
  */
-export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '') => {
-  // Beri latensi halus simulasi jaringan / inferensi model AI (300ms)
-  await new Promise((resolve) => setTimeout(resolve, 350));
+export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '', judul = '') => {
+  try {
+    const hasil = await api.post('/laporan/prediksi', { judul, deskripsi }, { timeout: 15000 });
+    const d = hasil.data;
+    return {
+      kategori_ai: d.kategori,
+      tingkat_urgensi: d.prioritas,
+      skor_urgensi: d.confidence ?? undefined,
+      alasan_ai: d.alasan || null,
+      versi_model: d.versi_model,
+      sumber: 'ai',
+    };
+  } catch (galat) {
+    // 503 = layanan AI mati / belum disambung. Tetap beri perkiraan supaya form bisa dipakai.
+    console.warn('Model AI tidak tersedia, memakai perkiraan kata kunci:', galat.message);
+    return { ...klasifikasiSimulasi(deskripsi, lokasi), sumber: 'simulasi' };
+  }
+};
 
+/**
+ * Cadangan: perkiraan kategori & urgensi berdasarkan kata kunci (bukan model AI).
+ * Dipakai hanya kalau layanan AI tidak bisa dihubungi.
+ */
+export const klasifikasiSimulasi = (deskripsi = '', lokasi = '') => {
   const teks = (deskripsi + ' ' + lokasi).toLowerCase();
 
   // 1. Deteksi Kategori
@@ -105,7 +131,6 @@ export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '') => {
 
   // 2. Deteksi Urgensi & Skor
   let urgensi = 'rendah';
-  let skor = 0.35;
   let alasan = 'Kerusakan minor pada perabot atau fasilitas non-vital, dapat dijadwalkan secara berkala.';
 
   const kataBahayaKritis = [
@@ -124,17 +149,14 @@ export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '') => {
 
   if (mengandungKritis) {
     urgensi = 'tinggi';
-    skor = Number((0.85 + Math.random() * 0.14).toFixed(2));
     alasan =
       'Indikasi bahaya keselamatan atau kerusakan struktural parah (kebocoran meluap/kelistrikan berisiko). Membutuhkan tindakan secepatnya.';
   } else if (mengandungSedang) {
     urgensi = 'sedang';
-    skor = Number((0.55 + Math.random() * 0.2).toFixed(2));
     alasan =
       'Mengganggu kenyamanan aktivitas harian penghuni namun belum berisiko membahayakan keselamatan.';
   } else {
     urgensi = 'rendah';
-    skor = Number((0.25 + Math.random() * 0.18).toFixed(2));
     alasan =
       'Kerusakan kategori ringan. Dapat ditangani dalam jadwal pemeliharaan rutin penjaga kos.';
   }
@@ -142,9 +164,16 @@ export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '') => {
   return {
     kategori_ai: kategori,
     tingkat_urgensi: urgensi,
-    skor_urgensi: skor,
+    skor_urgensi: undefined, // bukan model, jadi tidak ada skor keyakinan
     alasan_ai: alasan,
+    versi_model: 'simulasi-frontend',
   };
+};
+
+/** (Pemilik) Status sambungan layanan AI -> { tersambung, pesan } */
+export const cekStatusAI = async () => {
+  const hasil = await api.get('/laporan/ai/status');
+  return hasil.data;
 };
 
 /**
@@ -168,11 +197,33 @@ export const ambilSemuaTiket = async (filter = {}) => {
 };
 
 /**
- * Mengambil satu laporan berdasarkan ID
+ * Mengambil satu laporan berdasarkan ID, lengkap dengan timeline (riwayat)
  */
 export const ambilTiketBerdasarkanId = async (id) => {
   const hasil = await api.get(`/laporan/${id}`);
   return hasil.data ? keTiket(hasil.data) : null;
+};
+
+/** (Penghuni) Ubah judul / deskripsi / lokasi selama laporan masih menunggu */
+export const editTiket = async (id, { judul_masalah, deskripsi, lokasi_fasilitas }) => {
+  const hasil = await api.patch(`/laporan/${id}`, {
+    judul: judul_masalah,
+    deskripsi,
+    lokasi_detail: lokasi_fasilitas,
+  }, { timeout: 20000 }); // bisa memanggil AI lagi
+  return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
+};
+
+/** (Penghuni) Batalkan laporan yang masih menunggu */
+export const batalkanTiket = async (id, alasan = '') => {
+  const hasil = await api.patch(`/laporan/${id}/batal`, { alasan });
+  return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
+};
+
+/** (Pemilik, Penjaga) Betulkan kategori / prioritas hasil tebakan AI */
+export const koreksiKategoriTiket = async (id, { kategori, prioritas, catatan }) => {
+  const hasil = await api.patch(`/laporan/${id}/kategori`, { kategori, prioritas, catatan });
+  return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
 };
 
 /**
@@ -206,21 +257,20 @@ export const unggahFotoLaporan = async (id, foto, jenis = 'kerusakan') => {
  * (foto kondisi awal diunggah ke Supabase Storage setelah laporan tersimpan)
  */
 export const buatTiketBaru = async (dataInput) => {
-  // Klasifikasi sementara memakai simulasi kata kunci, nanti diganti model AI dari backend
-  let hasilAI = null;
-  if (!dataInput.kategori_ai || !dataInput.tingkat_urgensi) {
-    hasilAI = await klasifikasiKerusakanAI(dataInput.deskripsi, dataInput.lokasi_fasilitas);
-  }
+  // Backend memanggil model AI sendiri saat menyimpan (hasil pratinjau sudah ada di cache-nya).
+  // Nilai di bawah hanya cadangan kalau layanan AI mati; backend mencatatnya sebagai simulasi.
+  const cadangan = dataInput.kategori_ai && dataInput.tingkat_urgensi
+    ? { kategori_ai: dataInput.kategori_ai, tingkat_urgensi: dataInput.tingkat_urgensi, skor_urgensi: dataInput.skor_urgensi }
+    : klasifikasiSimulasi(dataInput.deskripsi, dataInput.lokasi_fasilitas);
 
   const hasil = await api.post('/laporan', {
     judul: dataInput.judul_masalah,
     deskripsi: dataInput.deskripsi,
     lokasi_detail: dataInput.lokasi_fasilitas,
-    kategori: dataInput.kategori_ai || hasilAI?.kategori_ai,
-    prioritas: dataInput.tingkat_urgensi || hasilAI?.tingkat_urgensi,
-    confidence: hasilAI?.skor_urgensi ?? null,
-    versi_model: 'simulasi-frontend',
-  });
+    kategori: cadangan.kategori_ai,
+    prioritas: cadangan.tingkat_urgensi,
+    confidence: cadangan.skor_urgensi ?? null,
+  }, { timeout: 20000 });
   const tiket = keTiket(hasil.data);
 
   // Upload foto kondisi awal (kalau ada) setelah laporan tersimpan
@@ -245,6 +295,7 @@ export const perbaruiStatusTiket = async (id, statusBaru, pembaruanTambahan = {}
     status: statusBaru,
     catatan: pembaruanTambahan.catatan_teknisi || null,
     biaya_realisasi: pembaruanTambahan.biaya_realisasi || null,
+    alasan: pembaruanTambahan.alasan || undefined, // wajib kalau statusBaru = 'ditolak'
   });
   const tiket = keTiket(hasil.data);
 
@@ -291,7 +342,12 @@ export default {
   perbaruiStatusTiket,
   ambilDaftarPenjaga,
   tugaskanKePenjaga,
+  editTiket,
+  batalkanTiket,
+  koreksiKategoriTiket,
   unggahFotoLaporan,
   klasifikasiKerusakanAI,
+  klasifikasiSimulasi,
+  cekStatusAI,
   resetDataTiketKeAwal,
 };
