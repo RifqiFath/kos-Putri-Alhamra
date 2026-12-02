@@ -1,0 +1,127 @@
+{
+  "nodes": [
+    {
+      "id": "file:.env.example",
+      "type": "config",
+      "metadata": {
+        "label": ".env.example",
+        "summary": "Konfigurasi variabel lingkungan untuk API key GenAI, X-API-Key, URL layanan AI, dan path ChromaDB."
+      }
+    },
+    {
+      "id": "file:data/intent_dummy.csv",
+      "type": "data",
+      "metadata": {
+        "label": "data/intent_dummy.csv",
+        "summary": "Kumpulan data dummy untuk melatih dan menguji klasifikasi intent chatbot."
+      }
+    },
+    {
+      "id": "file:data/laporan_dummy.csv",
+      "type": "data",
+      "metadata": {
+        "label": "data/laporan_dummy.csv",
+        "summary": "Data dummy laporan kerusakan mencakup teks, kategori, dan tingkat urgensi."
+      }
+    },
+    {
+      "id": "file:docs/ai-architecture/.gitkeep",
+      "type": "code",
+      "metadata": {
+        "label": "docs/ai-architecture/.gitkeep",
+        "summary": "File penjaga direktori arsitektur AI agar tetap terlacak."
+      }
+    },
+    {
+      "id": "file:docs/api-contract.md",
+      "type": "docs",
+      "metadata": {
+        "label": "docs/api-contract.md",
+        "summary": "Spesifikasi kontrak REST API untuk microservice AI."
+      }
+    },
+    {
+      "id": "file:docs/express-integration.md",
+      "type": "docs",
+      "metadata": {
+        "label": "docs/express-integration.md",
+        "summary": "Panduan integrasi backend Express.js dengan microservice FastAPI."
+      }
+    },
+    {
+      "id": "file:fondasi/Flowcharts & ERD.drawio",
+      "type": "code",
+      "metadata": {
+        "label": "fondasi/Flowcharts & ERD.drawio",
+        "summary": "Diagram arsitektur sistem, Use Case Aktor, dan ERD."
+      }
+    },
+    {
+      "id": "file:requirements.txt",
+      "type": "docs",
+      "metadata": {
+        "label": "requirements.txt",
+        "summary": "Daftar dependensi Python untuk FastAPI, scikit-learn, dan Sastrawi."
+      }
+    },
+    {
+      "id": "file:src/preprocess.py",
+      "type": "python",
+      "metadata": {
+        "label": "src/preprocess.py",
+        "summary": "Modul Python untuk pembersihan teks, normalisasi slang, dan TF-IDF vectorization."
+      }
+    },
+    {
+      "id": "class:src/preprocess.py:Preprocessor",
+      "type": "class",
+      "metadata": {
+        "label": "Preprocessor",
+        "summary": "Kelas pembersihan teks bahasa Indonesia, normalisasi slang, stopword, dan stemming."
+      }
+    },
+    {
+      "id": "function:src/preprocess.py:get_tfidf_vectorizer",
+      "type": "function",
+      "metadata": {
+        "label": "get_tfidf_vectorizer",
+        "summary": "Fungsi pembuat TfidfVectorizer untuk teks bahasa Indonesia."
+      }
+    },
+    {
+      "id": "file:tests/test_preprocess.py",
+      "type": "python",
+      "metadata": {
+        "label": "tests/test_preprocess.py",
+        "summary": "File pengujian unit pytest untuk modul preprocess.py."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "file:tests/test_preprocess.py",
+      "to": "file:src/preprocess.py",
+      "type": "import"
+    },
+    {
+      "from": "file:tests/test_preprocess.py",
+      "to": "class:src/preprocess.py:Preprocessor",
+      "type": "use"
+    },
+    {
+      "from": "file:tests/test_preprocess.py",
+      "to": "function:src/preprocess.py:get_tfidf_vectorizer",
+      "type": "use"
+    },
+    {
+      "from": "file:src/preprocess.py",
+      "to": "file:requirements.txt",
+      "type": "dependency"
+    },
+    {
+      "from": "file:docs/express-integration.md",
+      "to": "file:docs/api-contract.md",
+      "type": "reference"
+    }
+  ]
+}
