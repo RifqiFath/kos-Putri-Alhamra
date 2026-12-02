@@ -133,11 +133,9 @@ export const FormLaporKerusakan = () => {
         nomor_kamar: pengguna?.nomor_kamar || 'Kamar A-05',
         kategori_ai: hasilAI?.kategori_ai,
         tingkat_urgensi: hasilAI?.tingkat_urgensi,
-        skor_urgensi: hasilAI?.skor_urgensi,
-        alasan_ai: hasilAI?.alasan_ai,
       };
 
-      const tiketBaru = await buatTiketBaru(dataLaporan);
+      const tiketBaru = await buatTiketBaru(dataLaporan, pengguna);
       tampilkanToast(
         `Laporan berhasil diajukan dengan ID ${tiketBaru.id}. Penjaga kos telah diberi notifikasi!`,
         'sukses',
