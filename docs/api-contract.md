@@ -1,7 +1,7 @@
 # Kontrak API Gen AI - Kos Putri Alhamra
 
 Base URL: `https://<deployed-url>`
-Auth: Header `X-API-Key`
+Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/intent`, `/api/v1/prediksi`, `/api/v1/chat`)
 
 ## 1. Klasifikasi Laporan
 `POST /api/v1/laporan`
@@ -57,11 +57,11 @@ Auth: Header `X-API-Key`
   ```json
   {
     "jawaban": "string",
-    "sumber": ["faq#X"],
-    "ditolak": bool
+    "sumber": ["faq_1"],
+    "ditolak": false
   }
   ```
-- **RAG Engine**: Menggunakan ChromaDB untuk pencarian dokumen FAQ dan generator API Gemini (fallback jika `google.generativeai` tidak tersedia).
+- **RAG Engine**: Menggunakan ChromaDB untuk pencarian dokumen `data/faq.json` dan generator API Gemini, meneruskan maksimal 4 pesan terakhir dari `riwayat` ke bagian `RIWAYAT PERCAKAPAN` di prompt, serta mengembalikan arahan ke WhatsApp Pak Yusuf (`https://wa.me/6281371958826?text=...`) bila di luar konteks (`min(distances) > RAG_MAX_DISTANCE` atau jawaban tidak tersedia).
 
 ## 5. Health Check
 `GET /health`
@@ -70,13 +70,29 @@ Auth: Header `X-API-Key`
 ## 6. Webhook Telegram (SQk)
 `POST /api/v1/webhook_telegram`
 - Request: Telegram Update object `{ "update_id": 123, "message": { "chat": { "id": 42 }, "text": "Halo" } }`
-- Response: `{ "ok": true, "balasan": "string" }`
-- **Catatan**: Balasan dikirim kembali via `sendMessage` API Telegram. Butuh `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` di env.
+- Response: `{ "ok": true, "intent": "string", "balasan": "string" }`
+- **Catatan**: Menggunakan router percakapan bersama (`src/channels/router.py`). Hanya membutuhkan `TELEGRAM_BOT_TOKEN` di env (`TELEGRAM_CHAT_ID` bersifat opsional sebagai fallback); `chat_id` diambil dinamis dari `message.chat.id` dan balasan dikirim kembali via `sendMessage` API Telegram. Intent non-`info_kos` tetap diproses meskipun `rag_engine` belum aktif.
+
+## 7. Webhook WhatsApp Cloud API (SQk)
+### Verifikasi Webhook Meta
+`GET /api/v1/webhook_whatsapp`
+- Query Params: `hub.mode=subscribe`, `hub.verify_token=<token>`, `hub.challenge=<challenge>`
+- Response:
+  - `200 text/plain`: mengembalikan nilai `hub.challenge` jika `WHATSAPP_VERIFY_TOKEN` cocok dan `hub.mode == "subscribe"`.
+  - `403`: `{ "error": { "kode": "VERIFIKASI_WEBHOOK_GAGAL", "pesan": "Verify token WhatsApp tidak valid." } }`
+
+### Penerima Pesan Masuk Meta
+`POST /api/v1/webhook_whatsapp`
+- Request: Payload webhook Meta Cloud API (`entry[0].changes[0].value.messages[0].text.body`).
+- Response:
+  - Jika pesan teks valid: `{ "ok": true, "intent": "string", "balasan": "string" }` — diproses melalui router percakapan bersama (`src/channels/router.py`) dan dikirim balik ke `https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages` apabila `WHATSAPP_ACCESS_TOKEN` dan `WHATSAPP_PHONE_NUMBER_ID` terisi.
+  - Jika event non-pesan (misalnya status delivery tanpa `messages`): `{ "ok": true, "diabaikan": true }`.
 
 ## Kode Error
 - `400`: `INPUT_TIDAK_VALID`
 - `401`: `KUNCI_TIDAK_VALID`
+- `403`: `VERIFIKASI_WEBHOOK_GAGAL`
 - `429`: `KUOTA_HABIS`
 - `502`: `LAYANAN_AI_GAGAL`
-- `503`: `TELEGRAM_TIDAK_KONFIGURASI` (webhook, jika token/chat id belum diset)
+- `503`: `TELEGRAM_TIDAK_KONFIGURASI` (webhook Telegram, jika `TELEGRAM_BOT_TOKEN` belum diset)
 - `503`: `LAYANAN_AI_GAGAL` (model belum dimuat / RAG belum aktif)
