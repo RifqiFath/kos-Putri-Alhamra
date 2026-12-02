@@ -1,22 +1,82 @@
 import os
 import time
-import google.generativeai as genai
+from urllib.parse import quote
+
 from dotenv import load_dotenv
-from src.rag.vectorstore import VectorStore
+
+try:
+    import google.generativeai as genai
+except ImportError:
+    genai = None
+
+try:
+    from src.rag.vectorstore import VectorStore
+except ImportError:
+    VectorStore = None
 
 load_dotenv()
 
 DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 RAG_MAX_DISTANCE = float(os.getenv("RAG_MAX_DISTANCE", "0.75"))
+WHATSAPP_NUMBER = "6281371958826"
+WHATSAPP_BASE_URL = f"https://wa.me/{WHATSAPP_NUMBER}"
+
+
+def build_whatsapp_fallback(user_query: str) -> str:
+    """Bangun pesan fallback sopan disertai tautan WhatsApp Pak Yusuf yang ter-encode."""
+    pesan_wa = f"Halo Pak Yusuf, saya ingin bertanya: {user_query}".strip()
+    tautan_wa = f"{WHATSAPP_BASE_URL}?text={quote(pesan_wa)}"
+    return (
+        "Maaf, saya tidak menemukan informasi yang sesuai di pengetahuan Kos Putri Alhamra. "
+        f"Silakan hubungi pengelola kos (Pak Yusuf) langsung melalui WhatsApp: {tautan_wa}"
+    )
+
+
+def _format_riwayat(riwayat: list | None) -> str:
+    """Format maksimal 4 pesan terakhir dari riwayat percakapan untuk prompt."""
+    if not riwayat:
+        return "(Belum ada riwayat percakapan sebelumnya)"
+
+    baris = []
+    for item in riwayat[-4:]:
+        if not isinstance(item, dict):
+            continue
+        peran = str(
+            item.get("peran")
+            or item.get("role")
+            or item.get("dari")
+            or item.get("pengirim")
+            or "pengguna"
+        ).strip()
+        teks = str(
+            item.get("teks")
+            or item.get("content")
+            or item.get("pesan")
+            or ""
+        ).strip()
+        if teks:
+            baris.append(f"- {peran}: {teks}")
+    return "\n".join(baris) if baris else "(Belum ada riwayat percakapan sebelumnya)"
 
 
 class RAGEngine:
-    def __init__(self):
-        self.vs = VectorStore()
-        genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
-        self.model = genai.GenerativeModel(DEFAULT_GEMINI_MODEL)
+    def __init__(self, vectorstore=None, model=None):
+        if vectorstore is not None:
+            self.vs = vectorstore
+        else:
+            if VectorStore is None:
+                raise RuntimeError("Modul VectorStore/chromadb belum terpasang.")
+            self.vs = VectorStore()
 
-    def generate_response(self, user_query: str):
+        if model is not None:
+            self.model = model
+        else:
+            if genai is None:
+                raise RuntimeError("Modul google-generativeai belum terpasang.")
+            genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
+            self.model = genai.GenerativeModel(DEFAULT_GEMINI_MODEL)
+
+    def generate_response(self, user_query: str, riwayat: list | None = None):
         # 1. Retrieval (top-k = 3)
         context_data = self.vs.query(user_query, n_results=3)
         distances = context_data.get("distances", [[]])[0]
@@ -26,19 +86,17 @@ class RAGEngine:
         # Ambang kemiripan: jika jarak cosine terbaik > threshold, tolak di luar konteks
         if not docs or (distances and min(distances) > RAG_MAX_DISTANCE):
             return {
-                "jawaban": (
-                    "Maaf, saya hanya dapat menjawab pertanyaan seputar Kos Putri Alhamra. "
-                    "Untuk pertanyaan lain, silakan hubungi pengelola kos (Pak Yusuf)."
-                ),
+                "jawaban": build_whatsapp_fallback(user_query),
                 "sumber": [],
                 "ditolak": True,
             }
 
         context_text = "\n---\n".join(docs)
+        riwayat_text = _format_riwayat(riwayat)
 
-        # 2. Prompt Engineering dengan 3 contoh few-shot (SQg)
+        # 2. Prompt Engineering dengan 3 contoh few-shot (SQg) + riwayat percakapan
         prompt = f"""Kamu adalah asisten virtual "Alhamra AI" yang sopan dan membantu untuk Kos Putri Alhamra.
-Tugasmu adalah menjawab pertanyaan calon penghuni atau penghuni kos hanya berdasarkan KONTEKS yang diberikan.
+Tugasmu adalah menjawab pertanyaan calon penghuni atau penghuni kos hanya berdasarkan KONTEKS yang diberikan, dengan tetap memperhatikan RIWAYAT PERCAKAPAN bila ada pertanyaan lanjutan.
 
 CONTOH GAYA JAWABAN:
 Pertanyaan: Apakah boleh bawa kucing?
@@ -49,6 +107,9 @@ Jawaban: Pintu dikunci pada jam 22.00 WIB untuk hari biasa dan jam 22.30 WIB unt
 
 Pertanyaan: Siapa presiden Indonesia saat ini?
 Jawaban: Maaf, saya tidak tahu informasi tersebut karena hanya melayani pertanyaan seputar Kos Putri Alhamra. Silakan hubungi pemilik kos (Pak Yusuf) bila ada kebutuhan lain.
+
+RIWAYAT PERCAKAPAN:
+{riwayat_text}
 
 KONTEKS:
 {context_text}
@@ -70,11 +131,30 @@ JAWABAN:"""
             try:
                 response = self.model.generate_content(prompt)
                 text = response.text.strip()
+                lower_text = text.lower()
+                ditolak = any(
+                    marker in lower_text
+                    for marker in (
+                        "tidak tahu",
+                        "di luar konteks",
+                        "tidak tersedia di konteks",
+                        "tidak ada di konteks",
+                    )
+                )
+                if ditolak:
+                    if WHATSAPP_BASE_URL not in text:
+                        text = build_whatsapp_fallback(user_query)
+                    return {
+                        "jawaban": text,
+                        "sumber": [],
+                        "ditolak": True,
+                    }
+
                 sumber = [m["id"] for m in metas]
                 return {
                     "jawaban": text,
                     "sumber": sumber,
-                    "ditolak": "tidak tahu" in text.lower() or "di luar konteks" in text.lower(),
+                    "ditolak": False,
                 }
             except Exception as exc:
                 last_err = exc

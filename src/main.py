@@ -329,7 +329,7 @@ def chat_rag(body: ChatRequest):
             detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "Modul RAG belum diinisialisasi."},
         )
     try:
-        res = rag_engine.generate_response(body.pesan)
+        res = rag_engine.generate_response(body.pesan, riwayat=body.riwayat)
         return ChatResponse(
             jawaban=res["jawaban"],
             sumber=res["sumber"],

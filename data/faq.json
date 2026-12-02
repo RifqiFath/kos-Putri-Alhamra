@@ -3,120 +3,144 @@
     "id": "faq_1",
     "topik": "harga_kamar",
     "pertanyaan": "Berapa harga sewa kamar di Kos Putri Alhamra?",
-    "jawaban": "Harga sewa kamar adalah Rp 700.000 per bulan untuk kamar satu orang, dan Rp 900.000 per bulan untuk kamar berdua. Pembayaran dilakukan per bulan setiap tanggal 1 via transfer."
+    "jawaban": "Harga sewa kamar di Kos Putri Alhamra adalah Rp700.000 per bulan untuk tipe sendiri dan Rp900.000 per bulan untuk tipe berdua, sudah termasuk air bersih. Pembayaran dilakukan per bulan setiap tanggal 1 via transfer."
   },
   {
     "id": "faq_2",
     "topik": "kamar",
     "pertanyaan": "Berapa total kamar dan ada berapa tipe kamar?",
-    "jawaban": "Kos Putri Alhamra memiliki total 20 kamar, dengan 4 kamar khusus untuk dua orang. Saat ini jumlah kamar kosong masih satu."
+    "jawaban": "Kos Putri Alhamra memiliki total 20 kamar: 16 kamar tipe sendiri (Rp700.000 per bulan) dan 4 kamar tipe berdua (Rp900.000 per bulan). Semua kamar sudah full furnished (kasur, bantal, lemari), lantai granit, dan memiliki kamar mandi dalam."
   },
   {
     "id": "faq_3",
     "topik": "fasilitas",
     "pertanyaan": "Apakah biaya sewa sudah termasuk listrik dan air?",
-    "jawaban": "Biaya sewa belum termasuk listrik. Setiap kamar menggunakan token listrik (PLN Prabayar) sehingga penghuni mengatur penggunaan energinya sendiri."
+    "jawaban": "Biaya sewa sudah termasuk air bersih. Listrik belum termasuk dalam sewa; setiap kamar menggunakan token listrik PLN prabayar yang dibeli sendiri oleh penghuni."
   },
   {
     "id": "faq_4",
     "topik": "fasilitas",
-    "pertanyaan": "Bagaimana kapasitas parkir di kos ini?",
-    "jawaban": "Parkir motor tersedia dengan kapasitas kurang lebih 10 motor Honda. Untuk parkir mobil tidak tersedia."
+    "pertanyaan": "Bagaimana kapasitas parkir di kos ini? Apakah ada parkir mobil?",
+    "jawaban": "Tersedia parkiran motor beratap gratis dengan kapasitas sekitar 10 motor. Parkir mobil tidak tersedia di Kos Putri Alhamra."
   },
   {
     "id": "faq_5",
     "topik": "fasilitas",
     "pertanyaan": "Apakah ada foto atau video tur kamar?",
-    "jawaban": "Saat ini belum tersedia foto maupun video tur. Untuk melihat kondisi kamar secara langsung, calon penghuni dapat melakukan survei langsung ke lokasi kapan saja."
+    "jawaban": "Foto kamar dan area kos dapat dilihat di halaman landing page dan katalog kamar pada website Kos Putri Alhamra. Calon penghuni juga dapat menjadwalkan survei langsung ke lokasi bersama penjaga kos atau Pak Yusuf."
   },
   {
     "id": "faq_6",
     "topik": "peraturan",
     "pertanyaan": "Apakah ada jam malam di kos?",
-    "jawaban": "Pintu dikunci pada jam 22.00 WIB untuk hari biasa, dan jam 22.30 WIB untuk malam minggu. Penghuni mendapatkan kunci sendiri, namun untuk gembok pagar batas kos tutup tidak dimiliki oleh penghuni."
+    "jawaban": "Ya, pintu dikunci pada pukul 22.00 WIB untuk hari biasa dan pukul 22.30 WIB untuk malam Minggu. Setiap penghuni mendapat kunci sendiri, sedangkan gembok pagar batas kos saat jam malam tidak dipegang oleh penghuni."
   },
   {
     "id": "faq_7",
     "topik": "peraturan",
-    "pertanyaan": "Apakah boleh membawa teman menginap?",
-    "jawaban": "Tamu boleh berkunjung dengan ketentuan jam bebas. Untuk menginap, diberikan jatah maksimal 2x dalam sebulan."
+    "pertanyaan": "Apakah boleh membawa teman berkunjung atau menginap?",
+    "jawaban": "Tamu boleh berkunjung dengan jam kunjungan bebas. Untuk menginap, diberikan jatah maksimal 2 kali dalam sebulan (keluarga maksimal 1 minggu, teman maksimal 2 hari)."
   },
   {
     "id": "faq_8",
     "topik": "peraturan",
     "pertanyaan": "Apa saja yang dilarang di kos ini?",
-    "jawaban": "Dilarang membawa hewan peliharaan, dan dilarang merokok di area sekitaran kos."
+    "jawaban": "Penghuni dilarang membawa hewan peliharaan dan dilarang merokok di area sekitar kos."
   },
   {
     "id": "faq_9",
     "topik": "peraturan",
-    "pertanyaan": "Apakah ada aturan kebersihan dan kebisingan?",
-    "jawaban": "Tidak ada aturan tertulis khusus. Kebersihan, kebisingan, dan area bersama lebih mengandalkan kesadaran masing-masing penghuni kos."
+    "pertanyaan": "Bagaimana aturan kebersihan, kebisingan, dan pengelolaan sampah?",
+    "jawaban": "Kebersihan, kebisingan, dan area bersama dijaga atas kesadaran masing-masing penghuni demi kenyamanan bersama. Pengelolaan sampah sudah ditangani oleh pihak kos."
   },
   {
     "id": "faq_10",
     "topik": "fasilitas",
     "pertanyaan": "Boleh bawa barang elektronik tambahan seperti kulkas, kompor, atau setrika?",
-    "jawaban": "Boleh membawa barang elektronik tambahan (kulkas, kompor, setrika) dan tidak dikenakan biaya tambahan."
+    "jawaban": "Boleh membawa barang elektronik tambahan (kulkas, kompor, setrika, dll.) dan tidak dikenakan biaya tambahan."
   },
   {
     "id": "faq_11",
     "topik": "peraturan",
     "pertanyaan": "Apakah ada sanksi kalau melanggar peraturan kos?",
-    "jawaban": "Ya, ada sanksi bagi penghuni yang melanggar peraturan kos. Detail sanksi dapat ditanyakan langsung kepada pengelola."
+    "jawaban": "Ya, pelanggaran aturan kos dapat dikenakan sanksi. Detail sanksi dapat ditanyakan langsung kepada pengelola (Pak Yusuf)."
   },
   {
     "id": "faq_12",
     "topik": "pembayaran",
     "pertanyaan": "Bagaimana sistem pembayaran sewa?",
-    "jawaban": "Pembayaran sewa dilakukan per bulan setiap tanggal 1. Metode pembayaran melalui transfer."
+    "jawaban": "Sistem pembayaran dilakukan per bulan, jatuh tempo setiap tanggal 1, dengan metode pembayaran melalui transfer."
   },
   {
     "id": "faq_13",
     "topik": "pembayaran",
-    "pertanyaan": "Berapa minimal durasi sewa?",
-    "jawaban": "Minimal durasi sewa fleksibel, bisa sewa per hari."
+    "pertanyaan": "Apakah bisa sewa harian atau berapa minimal durasi sewa?",
+    "jawaban": "Kos Putri Alhamra menggunakan sistem sewa bulanan dan tidak melayani sewa harian."
   },
   {
     "id": "faq_14",
     "topik": "pembayaran",
     "pertanyaan": "Apakah ada biaya tambahan untuk tamu menginap?",
-    "jawaban": "Tidak ada biaya tambahan untuk tamu menginap. Keluarga boleh menginap hingga seminggu, sedangkan teman boleh menginap maksimal 2 hari."
+    "jawaban": "Tidak ada biaya tambahan untuk tamu menginap. Jatah tamu menginap maksimal 2 kali dalam sebulan: keluarga maksimal 1 minggu, teman maksimal 2 hari."
   },
   {
     "id": "faq_15",
     "topik": "pembayaran",
-    "pertanyaan": "Kalau mau pindah, apa prosedurnya?",
-    "jawaban": "Sebaiknya beri tahu pengelola seminggu sebelum pindah. Informasi lebih lanjut mengenai pengembalian uang sewa dapat ditanyakan langsung kepada pengelola."
+    "pertanyaan": "Kalau mau pindah atau keluar kos, apa prosedurnya?",
+    "jawaban": "Jika ingin pindah atau keluar kos, mohon memberi tahu pengelola (Pak Yusuf) 1 minggu sebelumnya."
   },
   {
     "id": "faq_16",
     "topik": "kamar",
     "pertanyaan": "Boleh dihuni berdua? Berapa biayanya?",
-    "jawaban": "Boleh dihuni berdua, dengan biaya khusus kamar berdua sebesar Rp 900.000 per bulan."
+    "jawaban": "Boleh, tersedia 4 kamar tipe berdua dengan biaya sewa Rp900.000 per bulan (sudah termasuk air bersih)."
   },
   {
     "id": "faq_17",
     "topik": "pemesanan",
-    "pertanyaan": "Dokumen apa saja yang diminta untuk sewa?",
-    "jawaban": "Informasi mengenai dokumen yang diminta (seperti KTP atau kartu mahasiswa) belum ditentukan. Silakan hubungi pengelola untuk informasi lebih lanjut."
+    "pertanyaan": "Dokumen apa saja yang diminta untuk sewa kamar?",
+    "jawaban": "Informasi mengenai dokumen yang diperlukan saat memesan kamar dapat ditanyakan langsung kepada pengelola (Pak Yusuf) melalui WhatsApp di +62 813-7195-8826."
   },
   {
     "id": "faq_18",
     "topik": "pemesanan",
     "pertanyaan": "Apakah perlu tanda tangan perjanjian sewa?",
-    "jawaban": "Informasi mengenai perjanjian sewa belum ditentukan. Silakan hubungi pengelola untuk informasi lebih lanjut."
+    "jawaban": "Informasi mengenai perjanjian sewa dapat ditanyakan langsung kepada pengelola (Pak Yusuf) melalui WhatsApp atau saat survei lokasi."
   },
   {
     "id": "faq_19",
     "topik": "pemesanan",
-    "pertanyaan": "Kapan bisa survei kamar?",
-    "jawaban": "Survei kamar bisa dilakukan kapan saja sesuai kesepakatan dengan pengelola."
+    "pertanyaan": "Bagaimana cara memesan kamar dan kapan bisa survei lokasi?",
+    "jawaban": "Calon penghuni dapat menghubungi Pak Yusuf via WhatsApp (+62 813-7195-8826), melakukan survei lokasi sesuai kesepakatan dengan penjaga (biasanya di jam kerja normal, atau datang langsung ke kos), memilih kamar, lalu melanjutkan pemesanan melalui WhatsApp."
   },
   {
     "id": "faq_20",
     "topik": "kontak",
-    "pertanyaan": "Bagaimana cara menghubungi pengelola kos?",
-    "jawaban": "Pengelola kos adalah Pak Yusuf. Informasi kontak (WhatsApp, media sosial, email) belum ditentukan. Silakan hubungi langsung untuk pertanyaan lebih lanjut."
+    "pertanyaan": "Bagaimana cara menghubungi pengelola kos dan di mana alamat lengkapnya?",
+    "jawaban": "Pengelola Kos Putri Alhamra adalah Pak Yusuf. Hubungi via WhatsApp di +62 813-7195-8826 (https://wa.me/6281371958826). Alamat lengkap: Jl. Buraq, Simpang Baru, Binawidya, Kota Pekanbaru, Riau 28292 (Google Maps: https://maps.app.goo.gl/PycGPbLDyoL2gSMo7). Email dan media sosial belum tersedia, sehingga WhatsApp adalah jalur kontak utama."
+  },
+  {
+    "id": "faq_21",
+    "topik": "fasilitas",
+    "pertanyaan": "Apa saja fasilitas di dalam kamar?",
+    "jawaban": "Setiap kamar sudah full furnished dengan kasur, bantal, dan lemari, menggunakan lantai granit, serta dilengkapi kamar mandi dalam."
+  },
+  {
+    "id": "faq_22",
+    "topik": "fasilitas",
+    "pertanyaan": "Apa saja fasilitas bersama, keamanan, laundry, dan katering di kos ini?",
+    "jawaban": "Fasilitas bersama meliputi WiFi gratis, CCTV 24 jam, penjaga kos siaga, dapur bersama, ruang TV, ruang tamu, parkiran motor beratap gratis (~10 motor), dan pengelolaan sampah oleh pihak kos. Layanan laundry dan katering belum tersedia."
+  },
+  {
+    "id": "faq_23",
+    "topik": "lokasi",
+    "pertanyaan": "Di mana lokasi Kos Putri Alhamra dan dekat kampus apa saja?",
+    "jawaban": "Kos Putri Alhamra beralamat di Jl. Buraq, Simpang Baru, Binawidya, Kota Pekanbaru, Riau 28292 (https://maps.app.goo.gl/PycGPbLDyoL2gSMo7). Lokasinya strategis di kawasan Panam, dekat kampus UNRI, STIFAR, dan UIN, serta dekat rumah sakit, pusat perbelanjaan, dan tempat makan."
+  },
+  {
+    "id": "faq_24",
+    "topik": "kamar",
+    "pertanyaan": "Apakah Kos Putri Alhamra khusus putri dan bagaimana keamanannya?",
+    "jawaban": "Ya, Kos Putri Alhamra khusus untuk penghuni putri. Keamanan dijaga dengan CCTV 24 jam, ada penjaga kos siaga, setiap penghuni mendapat kunci sendiri, serta berlaku jam malam."
   }
 ]

@@ -130,6 +130,12 @@ def test_chat_rag_success_quota_generic_and_unavailable(client, monkeypatch):
         "sumber": ["faq.json"],
         "ditolak": False,
     }
+    mock_rag.generate_response.assert_called_with("Jam malam kos pukul berapa?", riwayat=[])
+
+    history = [{"peran": "pengguna", "teks": "Harga kamar sendiri berapa?"}]
+    res_hist = client.post("/api/v1/chat", json={"pesan": "Sudah termasuk air?", "riwayat": history})
+    assert res_hist.status_code == 200
+    mock_rag.generate_response.assert_called_with("Sudah termasuk air?", riwayat=history)
 
     class ResourceExhausted(Exception):
         pass
