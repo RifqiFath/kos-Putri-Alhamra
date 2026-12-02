@@ -24,11 +24,13 @@ import {
 } from '../../services/keuanganService';
 import SkeletonLoader from '../../components/feedback/SkeletonLoader';
 import { useToast } from '../../context/ToastContext';
+import { useKonfirmasi } from '../../context/ConfirmContext';
 import formatMataUang from '../../utils/formatMataUang';
 import formatTanggal from '../../utils/formatTanggal';
 
 export const ManajemenKeuangan = () => {
   const { tampilkanToast } = useToast();
+  const konfirmasi = useKonfirmasi();
 
   const [ringkasan, setRingkasan] = useState(null);
   const [daftarTransaksi, setDaftarTransaksi] = useState([]);
@@ -110,12 +112,18 @@ export const ManajemenKeuangan = () => {
   };
 
   // Reset Data Keuangan ke Awal
-  const tanganiResetData = () => {
-    if (window.confirm('Reset data keuangan ke kondisi pengujian awal?')) {
-      resetDataKeuanganKeAwal();
-      tampilkanToast('Data keuangan dan transaksi kas berhasil direset.', 'info');
-      muatDataKeuangan();
-    }
+  const tanganiResetData = async () => {
+    const yakin = await konfirmasi({
+      judul: 'Reset data keuangan?',
+      pesan: 'Data keuangan dikembalikan ke kondisi pengujian awal. Tindakan ini tidak bisa dibatalkan.',
+      tombolYa: 'Ya, reset data',
+      tombolBatal: 'Batal',
+      nada: 'bahaya',
+    });
+    if (!yakin) return;
+    resetDataKeuanganKeAwal();
+    tampilkanToast('Data keuangan dan transaksi kas berhasil direset.', 'info');
+    muatDataKeuangan();
   };
 
   // Filter Transaksi

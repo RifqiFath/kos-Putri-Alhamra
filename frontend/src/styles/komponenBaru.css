@@ -1,0 +1,12 @@
+/* Animasi kecil untuk lonceng notifikasi dan pop-up konfirmasi.
+   Dipisah dari index.css supaya tidak bentrok saat merge. */
+@keyframes alhamra-muncul {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes alhamra-pudar {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.alhamra-muncul { animation: alhamra-muncul 160ms ease-out both; }
+.alhamra-pudar { animation: alhamra-pudar 140ms ease-out both; }

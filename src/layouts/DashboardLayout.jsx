@@ -1,5 +1,10 @@
+<<<<<<< Updated upstream:src/layouts/DashboardLayout.jsx
 import React, { useState } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
+=======
+import React, { useEffect, useState } from "react";
+import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
+>>>>>>> Stashed changes:frontend/src/layouts/DashboardLayout.jsx
 import {
   LayoutDashboard,
   Wallet,
@@ -14,10 +19,35 @@ import {
   X,
   User,
   ShieldCheck,
+<<<<<<< Updated upstream:src/layouts/DashboardLayout.jsx
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import logoAlhamra from '../assets/logos/logo-alhamra.svg';
+=======
+  Users,
+  KeyRound,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
+import logoAlhamra from "../assets/logos/logo-alhamra.svg";
+import NotifikasiBell from "../components/layout/NotifikasiBell";
+
+// Layar lebar (md ke atas) atau tidak. Dipakai supaya lonceng notifikasi hanya dirender satu kali.
+const useLayarLebar = () => {
+  const kueri = "(min-width: 768px)";
+  const [lebar, setLebar] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(kueri).matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia(kueri);
+    const ubah = (e) => setLebar(e.matches);
+    media.addEventListener("change", ubah);
+    return () => media.removeEventListener("change", ubah);
+  }, []);
+  return lebar;
+};
+>>>>>>> Stashed changes:frontend/src/layouts/DashboardLayout.jsx
 
 export const DashboardLayout = () => {
   const { pengguna, logout } = useAuth();
@@ -25,6 +55,7 @@ export const DashboardLayout = () => {
   const navigate = useNavigate();
   const lokasi = useLocation();
   const [bukaSidebarMobile, setBukaSidebarMobile] = useState(false);
+  const layarLebar = useLayarLebar();
 
   const tanganiLogout = () => {
     logout();
@@ -123,6 +154,7 @@ export const DashboardLayout = () => {
             className="h-14 w-auto object-contain"
           />
         </Link>
+<<<<<<< Updated upstream:src/layouts/DashboardLayout.jsx
         <button
           type="button"
           onClick={() => setBukaSidebarMobile(!bukaSidebarMobile)}
@@ -131,6 +163,23 @@ export const DashboardLayout = () => {
         >
           {bukaSidebarMobile ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
+=======
+        <div className="flex items-center gap-2">
+          {!layarLebar && <NotifikasiBell mode="mobile" />}
+          <button
+            type="button"
+            onClick={() => setBukaSidebarMobile(!bukaSidebarMobile)}
+            className="p-2 rounded-lg text-cokelat-tua hover:bg-latar"
+            aria-label="Buka menu navigasi dasbor"
+          >
+            {bukaSidebarMobile ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
+          </button>
+        </div>
+>>>>>>> Stashed changes:frontend/src/layouts/DashboardLayout.jsx
       </div>
 
       {/* Menu Mobile Dropdown */}
@@ -168,6 +217,11 @@ export const DashboardLayout = () => {
       {/* Area Konten Utama */}
       <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
         <div className="max-w-6xl mx-auto">
+          {layarLebar && (
+            <div className="flex justify-end mb-4">
+              <NotifikasiBell mode="desktop" />
+            </div>
+          )}
           <Outlet />
         </div>
       </main>

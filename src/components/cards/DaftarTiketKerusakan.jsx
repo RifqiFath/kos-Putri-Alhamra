@@ -22,6 +22,7 @@ import {
   resetDataTiketKeAwal,
 } from '../../services/kerusakanService';
 import { useToast } from '../../context/ToastContext';
+import { useKonfirmasi } from '../../context/ConfirmContext';
 
 export const DaftarTiketKerusakan = ({
   peranPengguna = 'tenant',
@@ -30,6 +31,7 @@ export const DaftarTiketKerusakan = ({
   judulBagian = 'Daftar Tiket Perbaikan Fasilitas',
 }) => {
   const { tampilkanToast } = useToast();
+  const konfirmasi = useKonfirmasi();
 
   const [daftarTiket, setDaftarTiket] = useState([]);
   const [sedangMemuat, setSedangMemuat] = useState(true);
@@ -135,12 +137,18 @@ export const DaftarTiketKerusakan = ({
   };
 
   // Reset data ke awal
-  const tanganiResetData = () => {
-    if (window.confirm('Reset data tiket ke kondisi pengujian awal (5 tiket standar)?')) {
-      resetDataTiketKeAwal();
-      tampilkanToast('Data tiket berhasil direset ke data sampel awal.', 'info');
-      muatData();
-    }
+  const tanganiResetData = async () => {
+    const yakin = await konfirmasi({
+      judul: 'Reset data tiket?',
+      pesan: 'Data tiket dikembalikan ke kondisi pengujian awal (5 tiket standar). Tindakan ini tidak bisa dibatalkan.',
+      tombolYa: 'Ya, reset data',
+      tombolBatal: 'Batal',
+      nada: 'bahaya',
+    });
+    if (!yakin) return;
+    resetDataTiketKeAwal();
+    tampilkanToast('Data tiket berhasil direset ke data sampel awal.', 'info');
+    muatData();
   };
 
   // Filter Tiket

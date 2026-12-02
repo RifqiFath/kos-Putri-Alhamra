@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { ConfirmProvider } from './context/ConfirmContext';
 import AppRouter from './router/AppRouter';
 
 export const App = () => {
@@ -9,7 +10,9 @@ export const App = () => {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
-          <AppRouter />
+          <ConfirmProvider>
+            <AppRouter />
+          </ConfirmProvider>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

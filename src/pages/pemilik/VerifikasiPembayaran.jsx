@@ -23,11 +23,13 @@ import {
 } from '../../components/cards/LencanaStatusTagihan';
 import SkeletonLoader from '../../components/feedback/SkeletonLoader';
 import { useToast } from '../../context/ToastContext';
+import { useKonfirmasi } from '../../context/ConfirmContext';
 import formatMataUang from '../../utils/formatMataUang';
 import formatTanggal from '../../utils/formatTanggal';
 
 export const VerifikasiPembayaran = () => {
   const { tampilkanToast } = useToast();
+  const konfirmasi = useKonfirmasi();
 
   const [daftarTagihan, setDaftarTagihan] = useState([]);
   const [sedangMemuat, setSedangMemuat] = useState(true);
@@ -62,15 +64,19 @@ export const VerifikasiPembayaran = () => {
 
   // Setujui Pembayaran
   const tanganiSetujui = async (tagihan) => {
-    if (
-      !window.confirm(
-        `Konfirmasi setujui pembayaran sewa ${tagihan.nomor_kamar} (${tagihan.nama_penghuni}) sebesar ${formatMataUang(
-          tagihan.nominal
-        )}?`
-      )
-    ) {
-      return;
-    }
+    const yakin = await konfirmasi({
+      judul: 'Setujui pembayaran sewa ini?',
+      pesan: 'Pembayaran akan dicatat sebagai pemasukan kas dan tagihan menjadi lunas. Penghuni akan menerima pemberitahuan.',
+      ringkasan: [
+        { label: 'Kamar', nilai: tagihan.nomor_kamar },
+        { label: 'Penghuni', nilai: tagihan.nama_penghuni },
+        { label: 'Nominal', nilai: formatMataUang(tagihan.nominal) },
+      ],
+      tombolYa: 'Ya, setujui',
+      tombolBatal: 'Periksa lagi',
+      nada: 'sukses',
+    });
+    if (!yakin) return;
 
     setSedangProses(true);
     try {
