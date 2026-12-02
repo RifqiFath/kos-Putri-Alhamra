@@ -23,6 +23,7 @@ import { useSearchParams } from 'react-router-dom';
 import KartuTiketKerusakan from './KartuTiketKerusakan';
 import BarisTiketKerusakan from './BarisTiketKerusakan';
 import TimelineLaporan from './TimelineLaporan';
+import PenangkapGalat from '../feedback/PenangkapGalat';
 import SkeletonLoader from '../feedback/SkeletonLoader';
 import {
   ambilSemuaTiket,
@@ -574,11 +575,14 @@ export const DaftarTiketKerusakan = ({
           role="dialog"
           aria-modal="true"
           aria-label={`Detail laporan ${tiketDetail.judul_masalah}`}
-          className="fixed inset-0 z-40 bg-black/50 flex items-start sm:items-center justify-center p-4 backdrop-blur-sm animate-fadeIn overflow-y-auto"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm animate-fadeIn overflow-y-auto"
           onClick={() => setTiketDetail(null)}
         >
+          {/* min-h-full + centering di wadah dalam: isi pendek tetap di tengah,
+              isi panjang bisa di-scroll sampai ke tombol Tutup di atas */}
+          <div className="min-h-full flex items-start sm:items-center justify-center p-4">
           <div
-            className="relative max-w-3xl w-full my-8"
+            className="relative max-w-3xl w-full my-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-end mb-2">
@@ -592,6 +596,7 @@ export const DaftarTiketKerusakan = ({
                 <span>Tutup</span>
               </button>
             </div>
+            <PenangkapGalat nama="kartu laporan" onTutup={() => setTiketDetail(null)}>
             <KartuTiketKerusakan
               tiket={tiketDetail}
               peranPengguna={peranPengguna}
@@ -601,12 +606,16 @@ export const DaftarTiketKerusakan = ({
               onAksiEdit={peranPengguna === 'tenant' ? bukaEdit : undefined}
               onAksiBatal={peranPengguna === 'tenant' ? setTiketBatal : undefined}
             />
+            </PenangkapGalat>
+            <PenangkapGalat nama="riwayat laporan" onTutup={() => setTiketDetail(null)}>
             <section className="mt-3 kartu-bento p-5 sm:p-6 bg-permukaan border-garis space-y-4">
               <h4 className="text-sm font-bold text-marun flex items-center gap-2">
                 <History className="w-4 h-4" /> Riwayat Laporan
               </h4>
               <TimelineLaporan riwayat={tiketDetail.riwayat} />
             </section>
+            </PenangkapGalat>
+          </div>
           </div>
         </div>
       )}

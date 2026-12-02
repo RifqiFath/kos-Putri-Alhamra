@@ -1,3 +1,15 @@
+// Penghubung ke layanan AI klasifikasi laporan (FastAPI milik tim AI, berbasis Gemini).
+//
+// Kontrak:  POST {AI_SERVICE_URL}/predict/laporan   header X-API-Key
+//           body { teks }  ->  { kategori, prioritas, confidence, versi_model, alasan? }
+//           GET  {AI_SERVICE_URL}/health
+// Nama lain yang juga diterima (sesuai spec lama): urgensi -> prioritas, skor -> confidence.
+//
+// .env backend:
+//   AI_SERVICE_URL=http://localhost:8000
+//   AI_SERVICE_KEY=<sama dengan di ai-service/.env>
+//   AI_SERVICE_TIMEOUT_MS=10000   (opsional, Gemini kadang butuh > 5 detik)
+
 const PRIORITAS_VALID = ['rendah', 'sedang', 'tinggi', 'darurat'];
 const BATAS_TIMEOUT = Number(process.env.AI_SERVICE_TIMEOUT_MS) || 10000;
 
@@ -91,7 +103,7 @@ const prediksiLaporan = async (teks) => {
   }
 };
 
-//debugging layanan AI: cek status & versi model
+/** Cek kesehatan layanan AI (untuk halaman pemilik / debugging) */
 const cekStatusAI = async () => {
   const { url, apiKey } = konfigurasi();
   if (!url) return { tersambung: false, pesan: 'AI_SERVICE_URL belum diisi di .env backend' };
