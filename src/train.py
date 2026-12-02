@@ -1,13 +1,19 @@
+"""Pelatihan & evaluasi bebas data-leakage untuk model klasifikasi Laporan & Intent."""
+
+from collections import Counter
 import csv
+from datetime import datetime
 import json
 import os
-from datetime import datetime
 
 from joblib import dump
-from sklearn.svm import LinearSVC
 from sklearn.calibration import CalibratedClassifierCV
-from sklearn.model_selection import StratifiedKFold, cross_val_score
-import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, f1_score
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_score, train_test_split
+from sklearn.naive_bayes import ComplementNB
+from sklearn.pipeline import Pipeline
+from sklearn.svm import LinearSVC
 
 from src.preprocess import Preprocessor, get_tfidf_vectorizer
 
@@ -16,7 +22,48 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 LAPORAN_VERSION = "laporan-v2-svc"
 
+EXTRA_LAPORAN = [
+    {"teks": "kamar sebelah berisik banget malam malam teriak", "kategori": "lainnya", "urgensi": "sedang"},
+    {"teks": "ada keributan dan adu mulut di lorong kos", "kategori": "lainnya", "urgensi": "tinggi"},
+    {"teks": "dapur bersama kotor dan sampah menumpuk", "kategori": "kebersihan", "urgensi": "tinggi"},
+    {"teks": "lemari es dapur bersama bau dan tidak higienis", "kategori": "kebersihan", "urgensi": "tinggi"},
+    {"teks": "area memasak bersama kotor dari minyak goreng", "kategori": "kebersihan", "urgensi": "sedang"},
+    {"teks": "kamar mandi umum bau dan lantai licin", "kategori": "kebersihan", "urgensi": "sedang"},
+    {"teks": "sampah di lorong kos tidak dibuang dua hari", "kategori": "kebersihan", "urgensi": "tinggi"},
+    {"teks": "kran air kamar mandi patah dan air membanjiri lantai", "kategori": "air", "urgensi": "tinggi"},
+    {"teks": "stop kontak meleleh dan mengeluarkan bau gosong", "kategori": "listrik", "urgensi": "tinggi"},
+    {"teks": "kasur bau apek dan ada kutu busuk", "kategori": "furnitur", "urgensi": "tinggi"},
+]
+
+INTENT_SYNONYMS = {
+    "info_kos": [
+        "tanya harga kamar", "fasilitasnya apa aja", "kos harian ada?", "peraturan kos gimana",
+        "lokasi kos dimana", "boleh bawa kucing?", "ada parkir mobil?", "jam malam jam berapa",
+        "kos khusus putri?", "luas kamar berapa",
+    ],
+    "laporan": [
+        "ada kerusakan", "mau lapor masalah", "fasilitas rusak", "tidak berfungsi",
+        "tolong perbaiki", "bocor", "mati lampu", "air tidak jalan", "kunci macet", "kran patah",
+    ],
+    "tagihan": [
+        "cara bayar kos", "kapan jatuh tempo", "info rekening", "bayar lewat apa",
+        "sudah transfer ya", "telat bayar denda berapa", "struk pembayaran", "cek tagihan bulan ini",
+        "total bayar berapa", "bukti bayar",
+    ],
+    "hubungi_pemilik": [
+        "nomor wa ibu kos", "panggil pengelola", "mau bicara sama yang jaga", "nomor darurat",
+        "admin kos", "hubungi pemilik", "telepon pengelola", "tanya pengelola", "kontak admin",
+        "bicara sama bos",
+    ],
+    "luar_konteks": [
+        "hari ini cuaca gimana", "rekomendasi makan siang", "siapa presiden kita", "beli pulsa dimana",
+        "berita hari ini", "main game yuk", "halo selamat pagi", "apa kabar", "kamu siapa", "lagi apa",
+    ],
+}
+
+
 def read_laporan(path):
+    """Baca dataset laporan dari CSV."""
     rows = []
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -28,7 +75,9 @@ def read_laporan(path):
             })
     return rows
 
+
 def read_intent(path):
+    """Baca dataset intent dari CSV."""
     rows = []
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -39,91 +88,275 @@ def read_intent(path):
             })
     return rows
 
-def train_and_evaluate(X, y, cv):
-    base_clf = LinearSVC(random_state=42, class_weight='balanced', max_iter=2000)
-    clf = CalibratedClassifierCV(base_clf, cv=3, method='sigmoid')
-    scores = cross_val_score(clf, X, y, cv=cv, scoring='f1_macro')
-    clf.fit(X, y)
-    return clf, scores.mean(), scores.std()
+
+def get_extra_intent():
+    """Bangun daftar augmentasi intent dari INTENT_SYNONYMS."""
+    extra = []
+    for label, items in INTENT_SYNONYMS.items():
+        for teks in items:
+            extra.append({"teks": teks, "intent": label})
+    return extra
+
+
+def make_candidate_models():
+    """Kembalikan 3 model kandidat klasifikasi teks untuk perbandingan CV."""
+    return {
+        "LogisticRegression": LogisticRegression(
+            max_iter=1000, class_weight="balanced", random_state=42
+        ),
+        "CalibratedLinearSVC": CalibratedClassifierCV(
+            LinearSVC(random_state=42, class_weight="balanced", max_iter=2000),
+            cv=3,
+            method="sigmoid",
+        ),
+        "ComplementNB": ComplementNB(),
+    }
+
+
+def _make_calibrated_svc(c_value=1.0):
+    return CalibratedClassifierCV(
+        LinearSVC(C=c_value, random_state=42, class_weight="balanced", max_iter=2000),
+        cv=3,
+        method="sigmoid",
+    )
+
+
+def _format_params(params):
+    return {
+        "ngram_range": list(params["tfidf__ngram_range"]),
+        "sublinear_tf": bool(params["tfidf__sublinear_tf"]),
+        "C": float(params["clf__estimator__C"]),
+    }
+
+
+def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=None):
+    """Evaluasi target teks secara bebas data leakage (split -> augment train only -> Pipeline CV/GridSearch -> holdout)."""
+    extra_texts = extra_texts or []
+    extra_labels = extra_labels or []
+
+    distribusi_asli = dict(sorted(Counter(labels).items()))
+
+    # 1. Split stratified SEBELUM TF-IDF dan SEBELUM augmentasi
+    X_train_raw, X_test_raw, y_train_raw, y_test = train_test_split(
+        texts, labels, test_size=0.2, stratify=labels, random_state=42
+    )
+
+    # 2. Augmentasi HANYA masuk ke data train; filter teks yang identik dengan data test agar test murni
+    test_text_set = set(X_test_raw)
+    aug_pairs = [
+        (t, lbl) for t, lbl in zip(extra_texts, extra_labels) if t and t not in test_text_set
+    ]
+    X_train_aug = list(X_train_raw) + [t for t, _ in aug_pairs]
+    y_train_aug = list(y_train_raw) + [lbl for _, lbl in aug_pairs]
+    distribusi_train_aug = dict(sorted(Counter(y_train_aug).items()))
+
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+    # 3. Perbandingan 3 model pada Stratified 5-Fold CV di data train (Pipeline bebas leakage)
+    perbandingan_cv = {}
+    for model_name, est in make_candidate_models().items():
+        pipe = Pipeline([
+            ("tfidf", get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 1))),
+            ("clf", est),
+        ])
+        scores = cross_val_score(pipe, X_train_aug, y_train_aug, cv=cv, scoring="f1_macro")
+        perbandingan_cv[model_name] = {
+            "f1_macro_mean": round(float(scores.mean()), 4),
+            "f1_macro_std": round(float(scores.std()), 4),
+            "ringkasan": f"{scores.mean():.4f} (+/- {scores.std():.4f})",
+        }
+
+    # 4. Eksperimen Before vs After (SQb) pada holdout test yang sama
+    # Before (Baseline): tanpa augmentasi, ngram_range=(1,1), sublinear_tf=False, C=1.0
+    baseline_pipe = Pipeline([
+        ("tfidf", get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 1))),
+        ("clf", _make_calibrated_svc(c_value=1.0)),
+    ])
+    baseline_pipe.fit(X_train_raw, y_train_raw)
+    y_pred_before = baseline_pipe.predict(X_test_raw)
+    f1_before = float(f1_score(y_test, y_pred_before, average="macro"))
+
+    # After (Tuned + Augmentasi): GridSearchCV di X_train_aug
+    tuned_pipe = Pipeline([
+        ("tfidf", get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 1))),
+        ("clf", _make_calibrated_svc(c_value=1.0)),
+    ])
+    param_grid = {
+        "tfidf__ngram_range": [(1, 1), (1, 2)],
+        "tfidf__sublinear_tf": [False, True],
+        "clf__estimator__C": [0.5, 1.0, 2.0],
+    }
+    gs = GridSearchCV(tuned_pipe, param_grid=param_grid, cv=cv, scoring="f1_macro", n_jobs=-1)
+    gs.fit(X_train_aug, y_train_aug)
+
+    y_pred_after = gs.best_estimator_.predict(X_test_raw)
+    f1_after = float(f1_score(y_test, y_pred_after, average="macro"))
+    report_after = classification_report(y_test, y_pred_after, output_dict=True, zero_division=0)
+
+    # Ringkas skor CV per (ngram_range, sublinear_tf) agar bisa memilih konfigurasi TF-IDF bersama untuk Laporan
+    tfidf_grid_summary = {}
+    for params, mean_score in zip(gs.cv_results_["params"], gs.cv_results_["mean_test_score"]):
+        key = (tuple(params["tfidf__ngram_range"]), bool(params["tfidf__sublinear_tf"]))
+        c_val = float(params["clf__estimator__C"])
+        score_f = float(mean_score)
+        if key not in tfidf_grid_summary or score_f > tfidf_grid_summary[key]["cv_f1_macro"]:
+            tfidf_grid_summary[key] = {"cv_f1_macro": score_f, "best_C": c_val}
+
+    summary = {
+        "target": name,
+        "distribusi_kelas_asli": distribusi_asli,
+        "distribusi_kelas_train_aug": distribusi_train_aug,
+        "split_info": {
+            "total_asli": len(texts),
+            "train_asli": len(X_train_raw),
+            "augmentasi_ditambahkan": len(aug_pairs),
+            "augmentasi_dilewati_overlap_test": len(extra_texts) - len(aug_pairs),
+            "train_final": len(X_train_aug),
+            "test_holdout": len(X_test_raw),
+        },
+        "perbandingan_model_cv5": perbandingan_cv,
+        "before_vs_after_holdout": {
+            "before_baseline_f1_macro": round(f1_before, 4),
+            "after_tuned_aug_f1_macro": round(f1_after, 4),
+            "delta_f1_macro": round(f1_after - f1_before, 4),
+        },
+        "best_params": _format_params(gs.best_params_),
+        "best_cv_f1_macro": round(float(gs.best_score_), 4),
+        "holdout_test_f1_macro": round(f1_after, 4),
+        "holdout_classification_report": report_after,
+    }
+
+    return {
+        "summary": summary,
+        "split": (X_train_raw, X_test_raw, y_train_raw, y_test, X_train_aug, y_train_aug),
+        "tfidf_grid_summary": tfidf_grid_summary,
+        "y_pred_after": y_pred_after,
+    }
+
+
+def _select_shared_laporan_tfidf(kat_grid, urg_grid):
+    """Pilih konfigurasi TF-IDF bersama terbaik untuk laporan_kategori & laporan_urgensi."""
+    best_key = None
+    best_avg = -1.0
+    for key in kat_grid:
+        if key in urg_grid:
+            avg = (kat_grid[key]["cv_f1_macro"] + urg_grid[key]["cv_f1_macro"]) / 2.0
+            if avg > best_avg:
+                best_avg = avg
+                best_key = key
+    ngram_range, sublinear_tf = best_key
+    return {
+        "ngram_range": ngram_range,
+        "sublinear_tf": sublinear_tf,
+        "kat_C": kat_grid[best_key]["best_C"],
+        "urg_C": urg_grid[best_key]["best_C"],
+        "avg_cv_f1_macro": round(best_avg, 4),
+    }
+
 
 def main():
     os.makedirs(MODEL_DIR, exist_ok=True)
     preprocessor = Preprocessor(use_stemmer=False, remove_stopwords=False)
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
-    # --- Laporan classification (baca dari data/laporan.csv hasil konsolidasi) ---
+    # --- 1. Evaluasi Laporan Kategori & Urgensi ---
     laporan = read_laporan(os.path.join(DATA_DIR, "laporan.csv"))
+    lap_texts = [preprocessor.clean(r["teks"]) for r in laporan]
+    lap_kat = [r["kategori"] for r in laporan]
+    lap_urg = [r["urgensi"] for r in laporan]
 
-    extra_laporan = [
-        {"teks": "kamar sebelah berisik banget malam malam teriak", "kategori": "lainnya", "urgensi": "sedang"},
-        {"teks": "ada keributan dan adu mulut di lorong kos", "kategori": "lainnya", "urgensi": "tinggi"},
-        {"teks": "dapur bersama kotor dan sampah menumpuk", "kategori": "kebersihan", "urgensi": "tinggi"},
-        {"teks": "lemari es dapur bersama bau dan tidak higienis", "kategori": "kebersihan", "urgensi": "tinggi"},
-        {"teks": "area memasak bersama kotor dari minyak goreng", "kategori": "kebersihan", "urgensi": "sedang"},
-        {"teks": "kamar mandi umum bau dan lantai licin", "kategori": "kebersihan", "urgensi": "sedang"},
-        {"teks": "sampah di lorong kos tidak dibuang dua hari", "kategori": "kebersihan", "urgensi": "tinggi"},
-        {"teks": "kran air kamar mandi patah dan air membanjiri lantai", "kategori": "air", "urgensi": "tinggi"},
-        {"teks": "stop kontak meleleh dan mengeluarkan bau gosong", "kategori": "listrik", "urgensi": "tinggi"},
-        {"teks": "kasur bau apek dan ada kutu busuk", "kategori": "furnitur", "urgensi": "tinggi"},
-    ]
-    for ex in extra_laporan:
-        laporan.append(ex)
+    ex_lap_texts = [preprocessor.clean(r["teks"]) for r in EXTRA_LAPORAN]
+    ex_lap_kat = [r["kategori"] for r in EXTRA_LAPORAN]
+    ex_lap_urg = [r["urgensi"] for r in EXTRA_LAPORAN]
 
-    texts = [preprocessor.clean(r["teks"]) for r in laporan]
-    kategori = [r["kategori"] for r in laporan]
-    urgensi = [r["urgensi"] for r in laporan]
+    res_kat = evaluate_text_target("laporan_kategori", lap_texts, lap_kat, ex_lap_texts, ex_lap_kat)
+    res_urg = evaluate_text_target("laporan_urgensi", lap_texts, lap_urg, ex_lap_texts, ex_lap_urg)
 
-    vec = get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 1))
-    X_laporan = vec.fit_transform(texts)
+    shared_cfg = _select_shared_laporan_tfidf(res_kat["tfidf_grid_summary"], res_urg["tfidf_grid_summary"])
 
-    clf_kat, f1_kat_mean, f1_kat_std = train_and_evaluate(X_laporan, kategori, cv)
-    clf_urg, f1_urg_mean, f1_urg_std = train_and_evaluate(X_laporan, urgensi, cv)
+    # Latih pipeline final Laporan dengan 1 vectorizer bersama agar 100% kompatibel dengan src/main.py
+    all_lap_texts = lap_texts + ex_lap_texts
+    all_lap_kat = lap_kat + ex_lap_kat
+    all_lap_urg = lap_urg + ex_lap_urg
 
-    # --- Intent classification (baca dari data/intent.csv hasil konsolidasi) ---
+    final_lap_vec = get_tfidf_vectorizer(max_features=5000, ngram_range=shared_cfg["ngram_range"])
+    final_lap_vec.set_params(sublinear_tf=shared_cfg["sublinear_tf"])
+    kat_pipe = Pipeline([
+        ("tfidf", final_lap_vec),
+        ("clf", _make_calibrated_svc(c_value=shared_cfg["kat_C"])),
+    ])
+    kat_pipe.fit(all_lap_texts, all_lap_kat)
+
+    extracted_lap_vec = kat_pipe.named_steps["tfidf"]
+    extracted_kat_clf = kat_pipe.named_steps["clf"]
+
+    extracted_urg_clf = _make_calibrated_svc(c_value=shared_cfg["urg_C"])
+    extracted_urg_clf.fit(extracted_lap_vec.transform(all_lap_texts), all_lap_urg)
+
+    # --- 2. Evaluasi Intent Chatbot ---
     intent_rows = read_intent(os.path.join(DATA_DIR, "intent.csv"))
+    int_texts = [preprocessor.clean(r["teks"]) for r in intent_rows]
+    int_labels = [r["intent"] for r in intent_rows]
 
-    intent_extra = []
-    synonyms = {
-        "info_kos": ["tanya harga kamar", "fasilitasnya apa aja", "kos harian ada?", "peraturan kos gimana", "lokasi kos dimana", "boleh bawa kucing?", "ada parkir mobil?", "jam malam jam berapa", "kos khusus putri?", "luas kamar berapa"],
-        "laporan": ["ada kerusakan", "mau lapor masalah", "fasilitas rusak", "tidak berfungsi", "tolong perbaiki", "bocor", "mati lampu", "air tidak jalan", "kunci macet", "kran patah"],
-        "tagihan": ["cara bayar kos", "kapan jatuh tempo", "info rekening", "bayar lewat apa", "sudah transfer ya", "telat bayar denda berapa", "struk pembayaran", "cek tagihan bulan ini", "total bayar berapa", "bukti bayar"],
-        "hubungi_pemilik": ["nomor wa ibu kos", "panggil pengelola", "mau bicara sama yang jaga", "nomor darurat", "admin kos", "hubungi pemilik", "telepon pengelola", "tanya pengelola", "kontak admin", "bicara sama bos"],
-        "luar_konteks": ["hari ini cuaca gimana", "rekomendasi makan siang", "siapa presiden kita", "beli pulsa dimana", "berita hari ini", "main game yuk", "halo selamat pagi", "apa kabar", "kamu siapa", "lagi apa"],
-    }
-    for label, items in synonyms.items():
-        for t in items:
-            intent_extra.append({"teks": t, "intent": label})
+    extra_intent = get_extra_intent()
+    ex_int_texts = [preprocessor.clean(r["teks"]) for r in extra_intent]
+    ex_int_labels = [r["intent"] for r in extra_intent]
 
-    intent_rows.extend(intent_extra)
+    res_int = evaluate_text_target("intent", int_texts, int_labels, ex_int_texts, ex_int_labels)
 
-    intent_texts = [preprocessor.clean(r["teks"]) for r in intent_rows]
-    intent_labels = [r["intent"] for r in intent_rows]
+    best_int_params = res_int["summary"]["best_params"]
+    final_int_vec = get_tfidf_vectorizer(
+        max_features=5000,
+        ngram_range=tuple(best_int_params["ngram_range"]),
+    )
+    final_int_vec.set_params(sublinear_tf=best_int_params["sublinear_tf"])
+    int_pipe = Pipeline([
+        ("tfidf", final_int_vec),
+        ("clf", _make_calibrated_svc(c_value=best_int_params["C"])),
+    ])
+    int_pipe.fit(int_texts + ex_int_texts, int_labels + ex_int_labels)
 
-    intent_vec = get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 2))
-    X_intent = intent_vec.fit_transform(intent_texts)
-    clf_intent, f1_int_mean, f1_int_std = train_and_evaluate(X_intent, intent_labels, cv)
+    extracted_int_vec = int_pipe.named_steps["tfidf"]
+    extracted_int_clf = int_pipe.named_steps["clf"]
 
-    # Save artifacts
-    dump(vec, os.path.join(MODEL_DIR, "vectorizer.joblib"))
-    dump(clf_kat, os.path.join(MODEL_DIR, "laporan_kategori.joblib"))
-    dump(clf_urg, os.path.join(MODEL_DIR, "laporan_urgensi.joblib"))
-    dump(intent_vec, os.path.join(MODEL_DIR, "intent_vectorizer.joblib"))
-    dump(clf_intent, os.path.join(MODEL_DIR, "intent.joblib"))
+    # --- 3. Simpan artefak kompatibel dengan src/main.py ---
+    dump(extracted_lap_vec, os.path.join(MODEL_DIR, "vectorizer.joblib"))
+    dump(extracted_kat_clf, os.path.join(MODEL_DIR, "laporan_kategori.joblib"))
+    dump(extracted_urg_clf, os.path.join(MODEL_DIR, "laporan_urgensi.joblib"))
+    dump(extracted_int_vec, os.path.join(MODEL_DIR, "intent_vectorizer.joblib"))
+    dump(extracted_int_clf, os.path.join(MODEL_DIR, "intent.joblib"))
+
+    # --- 4. Simpan metadata lengkap ---
+    kat_cv = res_kat["summary"]["perbandingan_model_cv5"]["CalibratedLinearSVC"]["ringkasan"]
+    urg_cv = res_urg["summary"]["perbandingan_model_cv5"]["CalibratedLinearSVC"]["ringkasan"]
+    int_cv = res_int["summary"]["perbandingan_model_cv5"]["CalibratedLinearSVC"]["ringkasan"]
 
     metadata = {
         "version": LAPORAN_VERSION,
         "date": datetime.now().isoformat(),
         "metrics_cv_5fold": {
-            "laporan_kategori_f1_macro": f"{f1_kat_mean:.4f} (+/- {f1_kat_std:.4f})",
-            "laporan_urgensi_f1_macro": f"{f1_urg_mean:.4f} (+/- {f1_urg_std:.4f})",
-            "intent_f1_macro": f"{f1_int_mean:.4f} (+/- {f1_int_std:.4f})"
+            "laporan_kategori_f1_macro": kat_cv,
+            "laporan_urgensi_f1_macro": urg_cv,
+            "intent_f1_macro": int_cv,
         },
         "model_type": "LinearSVC_Calibrated",
         "model_dir": MODEL_DIR,
+        "shared_laporan_tfidf": {
+            "ngram_range": list(shared_cfg["ngram_range"]),
+            "sublinear_tf": shared_cfg["sublinear_tf"],
+            "kat_C": shared_cfg["kat_C"],
+            "urg_C": shared_cfg["urg_C"],
+            "avg_cv_f1_macro": shared_cfg["avg_cv_f1_macro"],
+        },
+        "targets": {
+            "laporan_kategori": res_kat["summary"],
+            "laporan_urgensi": res_urg["summary"],
+            "intent": res_int["summary"],
+        },
     }
     with open(os.path.join(MODEL_DIR, "metadata.json"), "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
     print(json.dumps(metadata, indent=2))
+
 
 if __name__ == "__main__":
     main()

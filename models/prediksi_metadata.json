@@ -1,9 +1,12 @@
 {
-  "version": "prediksi-v1",
-  "date": "2026-12-01T15:13:46.994045",
+  "version": "prediksi-v2",
+  "date": "2026-12-02T20:05:36.501391",
+  "selected_model": "CalibratedLinearSVC",
   "metrics": {
-    "f1_macro": 0.8243005811596162,
-    "recall_macro": 0.8289473684210527
+    "f1_macro": 0.8075,
+    "recall_macro": 0.83,
+    "recall_tidak_perpanjang": 0.8684,
+    "roc_auc": 0.9441
   },
   "features": [
     "durasi_hunian_bulan",
@@ -15,5 +18,138 @@
     "harga_sewa",
     "jumlah_perpanjangan_sebelumnya",
     "tipe_kamar"
-  ]
+  ],
+  "engineered_features": [
+    "rasio_telat_per_bulan",
+    "rasio_keluhan_per_bulan",
+    "rasio_telat_per_perpanjangan"
+  ],
+  "distribusi_kelas": {
+    "label_perpanjangan": {
+      "tidak": 379,
+      "ya": 121
+    },
+    "biner": {
+      "0_tidak_perpanjang": 379,
+      "1_ya_perpanjang": 121
+    }
+  },
+  "split_info": {
+    "total": 500,
+    "train": 400,
+    "test_holdout": 100
+  },
+  "perbandingan_model_cv5_after_fe": {
+    "LogisticRegression": {
+      "f1_macro_mean": 0.8117,
+      "f1_macro_std": 0.029,
+      "recall_macro_mean": 0.8556,
+      "recall_tidak_perpanjang_mean": 0.8348
+    },
+    "CalibratedLinearSVC": {
+      "f1_macro_mean": 0.8594,
+      "f1_macro_std": 0.0504,
+      "recall_macro_mean": 0.8533,
+      "recall_tidak_perpanjang_mean": 0.9439
+    },
+    "RandomForest": {
+      "f1_macro_mean": 0.8453,
+      "f1_macro_std": 0.019,
+      "recall_macro_mean": 0.8592,
+      "recall_tidak_perpanjang_mean": 0.9043
+    },
+    "GradientBoosting": {
+      "f1_macro_mean": 0.844,
+      "f1_macro_std": 0.0286,
+      "recall_macro_mean": 0.8447,
+      "recall_tidak_perpanjang_mean": 0.9273
+    }
+  },
+  "perbandingan_model_holdout_after_fe": {
+    "LogisticRegression": {
+      "f1_macro": 0.8095,
+      "recall_macro": 0.8662,
+      "recall_tidak_perpanjang": 0.8158,
+      "roc_auc": 0.9331
+    },
+    "CalibratedLinearSVC": {
+      "f1_macro": 0.8075,
+      "recall_macro": 0.83,
+      "recall_tidak_perpanjang": 0.8684,
+      "roc_auc": 0.9441
+    },
+    "RandomForest": {
+      "f1_macro": 0.837,
+      "recall_macro": 0.8717,
+      "recall_tidak_perpanjang": 0.8684,
+      "roc_auc": 0.9638
+    },
+    "GradientBoosting": {
+      "f1_macro": 0.847,
+      "recall_macro": 0.8421,
+      "recall_tidak_perpanjang": 0.9342,
+      "roc_auc": 0.9518
+    }
+  },
+  "before_vs_after_fe": {
+    "LogisticRegression": {
+      "before_f1_macro": 0.8333,
+      "after_f1_macro": 0.8095,
+      "delta_f1_macro": -0.0238,
+      "before_recall_tidak_perpanjang": 0.8289,
+      "after_recall_tidak_perpanjang": 0.8158,
+      "delta_recall_tidak_perpanjang": -0.0131
+    },
+    "CalibratedLinearSVC": {
+      "before_f1_macro": 0.8243,
+      "after_f1_macro": 0.8075,
+      "delta_f1_macro": -0.0168,
+      "before_recall_tidak_perpanjang": 0.9079,
+      "after_recall_tidak_perpanjang": 0.8684,
+      "delta_recall_tidak_perpanjang": -0.0395
+    },
+    "RandomForest": {
+      "before_f1_macro": 0.8621,
+      "after_f1_macro": 0.837,
+      "delta_f1_macro": -0.0251,
+      "before_recall_tidak_perpanjang": 0.8816,
+      "after_recall_tidak_perpanjang": 0.8684,
+      "delta_recall_tidak_perpanjang": -0.0132
+    },
+    "GradientBoosting": {
+      "before_f1_macro": 0.8289,
+      "after_f1_macro": 0.847,
+      "delta_f1_macro": 0.0181,
+      "before_recall_tidak_perpanjang": 0.8947,
+      "after_recall_tidak_perpanjang": 0.9342,
+      "delta_recall_tidak_perpanjang": 0.0395
+    }
+  },
+  "holdout_classification_report": {
+    "tidak_perpanjang (0)": {
+      "precision": 0.9295774647887324,
+      "recall": 0.868421052631579,
+      "f1-score": 0.8979591836734694,
+      "support": 76.0
+    },
+    "ya_perpanjang (1)": {
+      "precision": 0.6551724137931034,
+      "recall": 0.7916666666666666,
+      "f1-score": 0.7169811320754716,
+      "support": 24.0
+    },
+    "accuracy": 0.85,
+    "macro avg": {
+      "precision": 0.7923749392909178,
+      "recall": 0.8300438596491229,
+      "f1-score": 0.8074701578744705,
+      "support": 100.0
+    },
+    "weighted avg": {
+      "precision": 0.8637202525497814,
+      "recall": 0.85,
+      "f1-score": 0.8545244512899499,
+      "support": 100.0
+    }
+  }
 }
