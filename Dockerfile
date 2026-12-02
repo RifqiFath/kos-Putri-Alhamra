@@ -22,7 +22,8 @@ ENV GOOGLE_API_KEY=""
 ENV ALLOWED_ORIGINS="*"
 
 # Train model & pre-index ChromaDB during build (so runtime stays fast & offline-ready)
-RUN python -m src.train && \
+RUN rm -rf /app/data/chroma_db && \
+    python -m src.train && \
     python -m src.train_prediksi && \
     python -c "from src.rag.vectorstore import VectorStore; vs=VectorStore(); vs.add_documents_from_json('data/faq.json')"
 

@@ -12,7 +12,7 @@ Dokumen ini mencatat bukti pemenuhan kriteria kompetensi Capstone Jalur AI.
 | MQ4 | Sumber item dicantumkan | ✅ | `README.md` Bagian 8. Sumber library, dataset dummy, dan model pretrained (Gemini, SentenceTransformers). |
 | MQ5 | Fitur Generative AI (RAG) | ✅ | `src/rag/engine.py` menggunakan Google Gemini API untuk menjawab dari konteks `faq.json`. |
 | MQ6 | Perbandingan Model (min 2) | ✅ | `src/train.py` membandingkan LogisticRegression dan LinearSVC. Alasan pemilihan SVC ada di `README.md` Bagian 5. |
-| MQ7 | REST API FastAPI Online | ✅ | `src/main.py` mengimplementasikan 5 endpoint utama. `Dockerfile` siap untuk deployment. |
+| MQ7 | REST API FastAPI Online | ✅ | Deployed to Azure Container Apps (`alhamra-ai.thankfulriver-6acc05f6.indonesiacentral.azurecontainerapps.io`), `/health` returns 200, Swagger UI at `/docs` |
 
 ## 2. Side Quest (Nilai Tambah)
 
@@ -28,9 +28,9 @@ Dokumen ini mencatat bukti pemenuhan kriteria kompetensi Capstone Jalur AI.
 | SQh | Penolakan Luar Konteks | ✅ | Logic penolakan di `src/rag/engine.py` (baris 32) dan tabel uji di `README.md`. |
 | SQi | Kontrak API di Awal | ✅ | `docs/api-contract.md` dibuat sebelum pengembangan fitur serving model. |
 | SQj | Penanganan Kegagalan | ✅ | Global Exception Handler di `src/main.py` memberikan respons JSON error yang seragam. |
-| SQk | Kanal WA / Telegram | ❌ | Tidak dikerjakan (Prioritas rendah sesuai PRD). |
+| SQk | Kanal WA / Telegram | ✅ | Webhook Telegram di `src/main.py` (`POST /api/v1/webhook_telegram`); `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` di env; endpoint siap dipasang via `setWebhook`. |
 | SQl | Dokumentasi API (Swagger) | ✅ | Tersedia otomatis via FastAPI di `/docs`. |
 
 ---
-**Status Akhir: 18/19 Kriteria Terpenuhi.**
+**Status Akhir: 19/19 Kriteria Terpenuhi.**
 Audit dilakukan pada: 28 November 2026.
