@@ -1,0 +1,19 @@
+{
+  "version": "prediksi-v1",
+  "date": "2026-12-01T15:13:46.994045",
+  "metrics": {
+    "f1_macro": 0.8243005811596162,
+    "recall_macro": 0.8289473684210527
+  },
+  "features": [
+    "durasi_hunian_bulan",
+    "telat_bayar",
+    "rata_hari_telat",
+    "jumlah_laporan",
+    "rata_hari_penyelesaian",
+    "sisa_hari_kontrak",
+    "harga_sewa",
+    "jumlah_perpanjangan_sebelumnya",
+    "tipe_kamar"
+  ]
+}

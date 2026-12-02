@@ -10,21 +10,29 @@ const prediksiLaporan = async (teks) => {
   }
 
   try {
-    const res = await fetch(`${url}/predict/laporan`, {
+    const res = await fetch(`${url.replace(/\/$/, '')}/api/v1/laporan`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-API-Key': apiKey,
       },
       body: JSON.stringify({ teks }),
-      signal: AbortSignal.timeout(5000), // maksimal 5 detik
+      signal: AbortSignal.timeout(60000), // cold start bisa > 30 detik
     });
     if (res.status === 401 || res.status === 403) {
       throw new Error('API key ditolak layanan AI (cek AI_SERVICE_KEY di kedua sisi)');
     }
     if (!res.ok) throw new Error(`Layanan AI membalas status ${res.status}`);
 
-    const hasil = await res.json(); // { kategori, prioritas, confidence, versi_model }
+    const raw = await res.json();
+    // Map response dari AI format ke format yang diharapkan Backend FS
+    const hasil = {
+      kategori: raw.kategori,
+      prioritas: raw.urgensi, // AI: urgensi -> Backend: prioritas
+      confidence: raw.keyakinan, // AI: keyakinan -> Backend: confidence
+      versi_model: raw.versi_model,
+    };
+
     if (!hasil.kategori || !hasil.prioritas) throw new Error('Format jawaban layanan AI tidak sesuai');
     return hasil;
   } catch (err) {

@@ -75,9 +75,31 @@ Tersedia tombol satu klik di halaman `/login` dengan kredensial bawaan:
 
 ---
 
-## 4. Cara Instalasi & Menjalankan di Komputer Lokal
+## 5. Layanan AI (Microservice)
+Proyek ini terintegrasi dengan layanan AI mandiri yang menyediakan:
+- **Klasifikasi Laporan Otomatis**: Menentukan kategori dan urgensi kerusakan.
+- **Asisten Virtual (Chatbot RAG)**: Menjawab pertanyaan FAQ berbasis pengetahuan kos.
+- **Prediksi Risiko Retensi**: Menganalisis kemungkinan penghuni memperpanjang sewa.
 
-### Prasyarat
+Panduan lengkap mengenai model AI, endpoint, dan integrasi dapat dilihat di:
+👉 **[Dokumentasi Layanan AI (docs/ai-service.md)](docs/ai-service.md)**
+
+---
+
+## 6. Prasyarat & Cara Instalasi (Lokal)
+### Backend FS (Express)
+1. Masuk ke folder `backend`: `cd backend`
+2. Install dependensi: `npm install`
+3. Salin `.env.example` ke `.env` dan isi variabel (termasuk `AI_SERVICE_URL`).
+4. Jalankan server: `npm start`
+
+### Frontend FS (React)
+1. Masuk ke folder `frontend`: `cd frontend`
+2. Install dependensi: `npm install`
+3. Jalankan development server: `npm run dev`
+
+### AI Service (Python)
+Lihat **[docs/ai-service.md](docs/ai-service.md)** untuk instruksi instalasi lingkungan Python.
 - **Node.js:** Versi 18 ke atas (Direkomendasikan v20 / v22)
 - **NPM:** Versi 9 ke atas
 

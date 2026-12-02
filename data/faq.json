@@ -1,0 +1,122 @@
+[
+  {
+    "id": "faq_1",
+    "topik": "harga_kamar",
+    "pertanyaan": "Berapa harga sewa kamar di Kos Putri Alhamra?",
+    "jawaban": "Harga sewa kamar adalah Rp 700.000 per bulan untuk kamar satu orang, dan Rp 900.000 per bulan untuk kamar berdua. Pembayaran dilakukan per bulan setiap tanggal 1 via transfer."
+  },
+  {
+    "id": "faq_2",
+    "topik": "kamar",
+    "pertanyaan": "Berapa total kamar dan ada berapa tipe kamar?",
+    "jawaban": "Kos Putri Alhamra memiliki total 20 kamar, dengan 4 kamar khusus untuk dua orang. Saat ini jumlah kamar kosong masih satu."
+  },
+  {
+    "id": "faq_3",
+    "topik": "fasilitas",
+    "pertanyaan": "Apakah biaya sewa sudah termasuk listrik dan air?",
+    "jawaban": "Biaya sewa belum termasuk listrik. Setiap kamar menggunakan token listrik (PLN Prabayar) sehingga penghuni mengatur penggunaan energinya sendiri."
+  },
+  {
+    "id": "faq_4",
+    "topik": "fasilitas",
+    "pertanyaan": "Bagaimana kapasitas parkir di kos ini?",
+    "jawaban": "Parkir motor tersedia dengan kapasitas kurang lebih 10 motor Honda. Untuk parkir mobil tidak tersedia."
+  },
+  {
+    "id": "faq_5",
+    "topik": "fasilitas",
+    "pertanyaan": "Apakah ada foto atau video tur kamar?",
+    "jawaban": "Saat ini belum tersedia foto maupun video tur. Untuk melihat kondisi kamar secara langsung, calon penghuni dapat melakukan survei langsung ke lokasi kapan saja."
+  },
+  {
+    "id": "faq_6",
+    "topik": "peraturan",
+    "pertanyaan": "Apakah ada jam malam di kos?",
+    "jawaban": "Pintu dikunci pada jam 22.00 WIB untuk hari biasa, dan jam 22.30 WIB untuk malam minggu. Penghuni mendapatkan kunci sendiri, namun untuk gembok pagar batas kos tutup tidak dimiliki oleh penghuni."
+  },
+  {
+    "id": "faq_7",
+    "topik": "peraturan",
+    "pertanyaan": "Apakah boleh membawa teman menginap?",
+    "jawaban": "Tamu boleh berkunjung dengan ketentuan jam bebas. Untuk menginap, diberikan jatah maksimal 2x dalam sebulan."
+  },
+  {
+    "id": "faq_8",
+    "topik": "peraturan",
+    "pertanyaan": "Apa saja yang dilarang di kos ini?",
+    "jawaban": "Dilarang membawa hewan peliharaan, dan dilarang merokok di area sekitaran kos."
+  },
+  {
+    "id": "faq_9",
+    "topik": "peraturan",
+    "pertanyaan": "Apakah ada aturan kebersihan dan kebisingan?",
+    "jawaban": "Tidak ada aturan tertulis khusus. Kebersihan, kebisingan, dan area bersama lebih mengandalkan kesadaran masing-masing penghuni kos."
+  },
+  {
+    "id": "faq_10",
+    "topik": "fasilitas",
+    "pertanyaan": "Boleh bawa barang elektronik tambahan seperti kulkas, kompor, atau setrika?",
+    "jawaban": "Boleh membawa barang elektronik tambahan (kulkas, kompor, setrika) dan tidak dikenakan biaya tambahan."
+  },
+  {
+    "id": "faq_11",
+    "topik": "peraturan",
+    "pertanyaan": "Apakah ada sanksi kalau melanggar peraturan kos?",
+    "jawaban": "Ya, ada sanksi bagi penghuni yang melanggar peraturan kos. Detail sanksi dapat ditanyakan langsung kepada pengelola."
+  },
+  {
+    "id": "faq_12",
+    "topik": "pembayaran",
+    "pertanyaan": "Bagaimana sistem pembayaran sewa?",
+    "jawaban": "Pembayaran sewa dilakukan per bulan setiap tanggal 1. Metode pembayaran melalui transfer."
+  },
+  {
+    "id": "faq_13",
+    "topik": "pembayaran",
+    "pertanyaan": "Berapa minimal durasi sewa?",
+    "jawaban": "Minimal durasi sewa fleksibel, bisa sewa per hari."
+  },
+  {
+    "id": "faq_14",
+    "topik": "pembayaran",
+    "pertanyaan": "Apakah ada biaya tambahan untuk tamu menginap?",
+    "jawaban": "Tidak ada biaya tambahan untuk tamu menginap. Keluarga boleh menginap hingga seminggu, sedangkan teman boleh menginap maksimal 2 hari."
+  },
+  {
+    "id": "faq_15",
+    "topik": "pembayaran",
+    "pertanyaan": "Kalau mau pindah, apa prosedurnya?",
+    "jawaban": "Sebaiknya beri tahu pengelola seminggu sebelum pindah. Informasi lebih lanjut mengenai pengembalian uang sewa dapat ditanyakan langsung kepada pengelola."
+  },
+  {
+    "id": "faq_16",
+    "topik": "kamar",
+    "pertanyaan": "Boleh dihuni berdua? Berapa biayanya?",
+    "jawaban": "Boleh dihuni berdua, dengan biaya khusus kamar berdua sebesar Rp 900.000 per bulan."
+  },
+  {
+    "id": "faq_17",
+    "topik": "pemesanan",
+    "pertanyaan": "Dokumen apa saja yang diminta untuk sewa?",
+    "jawaban": "Informasi mengenai dokumen yang diminta (seperti KTP atau kartu mahasiswa) belum ditentukan. Silakan hubungi pengelola untuk informasi lebih lanjut."
+  },
+  {
+    "id": "faq_18",
+    "topik": "pemesanan",
+    "pertanyaan": "Apakah perlu tanda tangan perjanjian sewa?",
+    "jawaban": "Informasi mengenai perjanjian sewa belum ditentukan. Silakan hubungi pengelola untuk informasi lebih lanjut."
+  },
+  {
+    "id": "faq_19",
+    "topik": "pemesanan",
+    "pertanyaan": "Kapan bisa survei kamar?",
+    "jawaban": "Survei kamar bisa dilakukan kapan saja sesuai kesepakatan dengan pengelola."
+  },
+  {
+    "id": "faq_20",
+    "topik": "kontak",
+    "pertanyaan": "Bagaimana cara menghubungi pengelola kos?",
+    "jawaban": "Pengelola kos adalah Pak Yusuf. Informasi kontak (WhatsApp, media sosial, email) belum ditentukan. Silakan hubungi langsung untuk pertanyaan lebih lanjut."
+  }
+]

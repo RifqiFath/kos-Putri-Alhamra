@@ -1,0 +1,11 @@
+{
+  "version": "laporan-v2-svc",
+  "date": "2026-12-01T15:13:38.814170",
+  "metrics_cv_5fold": {
+    "laporan_kategori_f1_macro": "0.9113 (+/- 0.0185)",
+    "laporan_urgensi_f1_macro": "0.8453 (+/- 0.0385)",
+    "intent_f1_macro": "0.8691 (+/- 0.0199)"
+  },
+  "model_type": "LinearSVC_Calibrated",
+  "model_dir": "C:\\Users\\ASUS\\Documents\\capstone-asah\\models"
+}
