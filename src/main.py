@@ -4,7 +4,6 @@ import json
 import logging
 import os
 import time
-import requests
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -16,6 +15,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from joblib import load
+
+load_dotenv()
 
 # ---------- Logging ----------
 logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
@@ -51,8 +52,6 @@ async def _rate_limit_middleware(request: Request, call_next):
     response.headers["x-ratelimit-remaining"] = str(max(RATE_LIMIT_COUNT - _rate_limit.get(ip, {}).get("count", 0), 0))
     return response
 
-load_dotenv()
-
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
 API_KEY = os.getenv("AI_API_KEY", "")
 AMBANG_KEYAKINAN = float(os.getenv("AI_AMBANG_KEYAKINAN", "0.7"))
@@ -70,8 +69,18 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# ---------- Rate limit middleware ----------
+# ---------- Rate limit & CORS middleware ----------
 app.middleware("http")(_rate_limit_middleware)
+
+raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
+allowed_origins = [o.strip() for o in raw_origins.split(",") if o.strip()] or ["*"]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 from src.preprocess import Preprocessor
 from src.schemas import (
@@ -140,7 +149,7 @@ async def validation_error_handler(request: Request, exc):
     return _error(
         status.HTTP_400_BAD_REQUEST,
         "INPUT_TIDAK_VALID",
-        "Format request tidak sesuai. Pastikan field 'teks' berisi teks yang valid.",
+        "Format request tidak sesuai. Periksa kembali field dan tipe data yang dikirim.",
     )
 
 
@@ -327,6 +336,16 @@ def chat_rag(body: ChatRequest):
             ditolak=res["ditolak"],
         )
     except Exception as exc:
+        err_name = type(exc).__name__.lower()
+        err_msg = str(exc).lower()
+        if any(k in err_name or k in err_msg for k in ("resourceexhausted", "429", "quota")):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail={
+                    "kode": "KUOTA_HABIS",
+                    "pesan": "Kuota layanan AI Gemini sedang habis. Silakan coba lagi beberapa saat nanti.",
+                },
+            )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail={"kode": "LAYANAN_AI_GAGAL", "pesan": f"Gagal menghasilkan respons: {exc}"},
