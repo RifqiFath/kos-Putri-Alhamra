@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 16,
+  "totalBatches": 3,
+  "exportsByPath": {
+    "docs/ai-architecture/.gitkeep": [],
+    "fondasi/Flowcharts & ERD.drawio": [],
+    "src/preprocess.py": [
+      "Preprocessor",
+      "get_tfidf_vectorizer"
+    ],
+    "tests/test_preprocess.py": [
+      "test_clean_basic",
+      "test_clean_symbols",
+      "test_stemmer_and_stopwords",
+      "test_tfidf"
+    ]
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": "docs/management/agents.md",
+          "language": "markdown",
+          "sizeLines": 17,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/management/changelog.md",
+          "language": "markdown",
+          "sizeLines": 32,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/management/plan.md",
+          "language": "markdown",
+          "sizeLines": 24,
+          "fileCategory": "docs"
+        }
+      ],
+      "batchImportData": {
+        "docs/management/agents.md": [],
+        "docs/management/changelog.md": [],
+        "docs/management/plan.md": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "fondasi/PRD_Checklist_Next_Gen_AI_Engineer_3_Model_A26-CS136.md",
+          "language": "markdown",
+          "sizeLines": 452,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "fondasi/[ASAH 2026] Project Plan - A26-CS136.md",
+          "language": "markdown",
+          "sizeLines": 209,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "fondasi/[Asah 2026] Checklist Tech Stack.md",
+          "language": "markdown",
+          "sizeLines": 32,
+          "fileCategory": "docs"
+        }
+      ],
+      "batchImportData": {
+        "fondasi/PRD_Checklist_Next_Gen_AI_Engineer_3_Model_A26-CS136.md": [],
+        "fondasi/[ASAH 2026] Project Plan - A26-CS136.md": [],
+        "fondasi/[Asah 2026] Checklist Tech Stack.md": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": ".env.example",
+          "language": "config",
+          "sizeLines": 11,
+          "fileCategory": "config"
+        },
+        {
+          "path": "data/intent_dummy.csv",
+          "language": "csv",
+          "sizeLines": 76,
+          "fileCategory": "data"
+        },
+        {
+          "path": "data/laporan_dummy.csv",
+          "language": "csv",
+          "sizeLines": 101,
+          "fileCategory": "data"
+        },
+        {
+          "path": "docs/ai-architecture/.gitkeep",
+          "language": "unknown",
+          "sizeLines": 0,
+          "fileCategory": "code"
+        },
+        {
+          "path": "docs/api-contract.md",
+          "language": "markdown",
+          "sizeLines": 71,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/express-integration.md",
+          "language": "markdown",
+          "sizeLines": 38,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "fondasi/Flowcharts & ERD.drawio",
+          "language": "drawio",
+          "sizeLines": 4084,
+          "fileCategory": "code"
+        },
+        {
+          "path": "requirements.txt",
+          "language": "txt",
+          "sizeLines": 12,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "src/preprocess.py",
+          "language": "python",
+          "sizeLines": 95,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/test_preprocess.py",
+          "language": "python",
+          "sizeLines": 29,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        ".env.example": [],
+        "data/intent_dummy.csv": [],
+        "data/laporan_dummy.csv": [],
+        "docs/ai-architecture/.gitkeep": [],
+        "docs/api-contract.md": [],
+        "docs/express-integration.md": [],
+        "fondasi/Flowcharts & ERD.drawio": [],
+        "requirements.txt": [],
+        "src/preprocess.py": [],
+        "tests/test_preprocess.py": []
+      },
+      "neighborMap": {}
+    }
+  ]
+}
