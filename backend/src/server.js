@@ -5,7 +5,7 @@ const pool = require('./config/db');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '8mb' })); // bukti transfer dikirim sebagai base64 (maks 5 MB gambar)
 
 // Route utama: supaya localhost:3000 tidak "Cannot GET /"
 app.get('/', (req, res) => {
@@ -28,6 +28,16 @@ app.use('/api/v1/laporan', require('./modules/laporan/laporanRoutes'));
 app.use('/api/v1/notifikasi', require('./modules/notifikasi/notifikasiRoutes'));
 app.use('/api/v1/kamar', require('./modules/kamar/kamarRoutes'));
 app.use('/api/v1/penghuni', require('./modules/penghuni/penghuniRoutes'));
+// Keuangan: tagihan, pembayaran, pengeluaran, pengingat, tarif
+app.use('/api/v1/tagihan', require('./modules/tagihan/tagihanRoutes'));
+app.use('/api/v1/pembayaran', require('./modules/pembayaran/pembayaranRoutes'));
+app.use('/api/v1/keuangan/pengeluaran', require('./modules/pengeluaran/pengeluaranRoutes')); // harus sebelum /keuangan
+app.use('/api/v1/keuangan', require('./modules/keuangan/keuanganRoutes'));
+app.use('/api/v1/pengingat', require('./modules/pengingat/pengingatRoutes'));
+app.use('/api/v1/tarif', require('./modules/tarif/tarifRoutes'));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Backend jalan di http://localhost:${PORT}`));
+
+// Penjadwal: terbitkan tagihan, tandai terlambat, kirim pengingat. Isi JALANKAN_JOB=false di .env laptop.
+require('./jobs/pengingatJob').mulai();
