@@ -2,12 +2,20 @@
 
 from typing import List, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 # ---------- Laporan ----------
 
 class LaporanRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"teks": "Keran air di kamar mandi kamar A-05 bocor deras sejak pagi"}
+            ]
+        }
+    )
+
     teks: str = Field(..., min_length=1, max_length=5000, description="Teks laporan kerusakan")
 
     @field_validator("teks")
@@ -29,6 +37,14 @@ class LaporanResponse(BaseModel):
 # ---------- Intent ----------
 
 class IntentRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"teks": "Berapa harga sewa kamar sendiri per bulan?"}
+            ]
+        }
+    )
+
     teks: str = Field(..., min_length=1, max_length=5000, description="Teks pesan pengguna")
 
     @field_validator("teks")
@@ -48,6 +64,20 @@ class IntentResponse(BaseModel):
 # ---------- Chat ----------
 
 class ChatRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "pesan": "Apakah harga sewa kamar sudah termasuk air dan listrik?",
+                    "riwayat": [
+                        {"peran": "pengguna", "teks": "Berapa harga kamar sendiri?"},
+                        {"peran": "asisten", "teks": "Harga kamar tipe sendiri Rp700.000 per bulan."},
+                    ],
+                }
+            ]
+        }
+    )
+
     pesan: str = Field(..., min_length=1, max_length=2000)
     riwayat: List[dict] = Field(default_factory=list)
 
@@ -74,6 +104,29 @@ class PenghuniPrediksi(BaseModel):
 
 
 class PrediksiRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "penghuni": [
+                        {
+                            "id": "P-001",
+                            "durasi_hunian": 10,
+                            "telat_bayar": 2,
+                            "total_keluhan": 3,
+                            "sisa_hari_kontrak": 21,
+                            "rata_hari_telat": 3.5,
+                            "rata_hari_penyelesaian": 2.0,
+                            "tipe_kamar": "AC",
+                            "harga_sewa": 1300000,
+                            "jumlah_perpanjangan_sebelumnya": 1,
+                        }
+                    ]
+                }
+            ]
+        }
+    )
+
     penghuni: List[PenghuniPrediksi] = Field(..., min_length=1, max_length=100)
 
 

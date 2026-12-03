@@ -34,7 +34,6 @@ venv/
 __pycache__/
 *.py[cod]
 *$py.class
-tests/
 scripts/
 merge_data.py
 .ipynb_checkpoints
