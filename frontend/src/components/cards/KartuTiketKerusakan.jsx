@@ -39,7 +39,9 @@ export const KartuTiketKerusakan = ({
   // Laporan selesai / ditolak / dibatalkan = riwayat, tidak bisa diubah lagi
   const sudahTerkunci = ['selesai', 'ditolak', 'dibatalkan'].includes(tiket?.status);
   const bisaDiubahPelapor = tiket?.status === 'menunggu';
-  const NAMA_KATEGORI = { plumbing: 'Plumbing', listrik: 'Kelistrikan', furnitur: 'Furnitur', kebersihan: 'Kebersihan' };
+  const NAMA_KATEGORI = {
+    plumbing: 'Plumbing', listrik: 'Kelistrikan', furnitur: 'Furnitur', kebersihan: 'Kebersihan', lainnya: 'Lain-lain',
+  };
 
   if (!tiket) return null;
 

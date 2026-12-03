@@ -158,6 +158,15 @@ export const LencanaKategori = ({ kategori }) => {
     );
   }
 
+  if (k === 'lainnya') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+        <Info className="w-3.5 h-3.5 text-slate-500" />
+        <span>Lain-lain</span>
+      </span>
+    );
+  }
+
   // Kategori lain dari model AI (contoh: 'ac', 'atap') ditampilkan apa adanya
   if (k && k !== 'furnitur') {
     return (

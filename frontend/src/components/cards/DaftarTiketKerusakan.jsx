@@ -49,6 +49,7 @@ const PILIHAN_KATEGORI = [
     label: "Furnitur (termasuk atap, plafon, dinding, pintu)",
   },
   { nilai: "kebersihan", label: "Kebersihan" },
+  { nilai: "lainnya", label: "Lain-lain (wifi, kunci, hama, dll.)" },
 ];
 const PILIHAN_URGENSI = ["rendah", "sedang", "tinggi", "darurat"];
 
@@ -605,6 +606,7 @@ export const DaftarTiketKerusakan = ({
             <option value="listrik">Kelistrikan</option>
             <option value="furnitur">Furnitur</option>
             <option value="kebersihan">Kebersihan</option>
+            <option value="lainnya">Lain-lain</option>
             {peranPengguna !== "tenant" && (
               <option value="perlu_ditinjau">⚠ Perlu Ditinjau</option>
             )}

@@ -2,7 +2,7 @@ import api from './api';
 
 /*
  * Layanan laporan kerusakan.
- * Data diambil dari backend (/api/v1/laporan)
+ * Data sekarang diambil dari backend (/api/v1/laporan), bukan localStorage.
  * Bentuk data dari backend diubah ke bentuk "tiket" yang sudah dipakai
  * komponen KartuTiketKerusakan & DaftarTiketKerusakan, jadi komponen tidak perlu diubah.
  */
@@ -30,7 +30,7 @@ const keTiket = (l) => ({
   skor_urgensi: angkaAtauNull(l.confidence),
   alasan_ai: null,
   status: l.status,
-  // Tebakan asli model AI (kategori bisa dikoreksi pemilik/penjaga)
+  // Tebakan asli model AI (kategori di atas bisa sudah dikoreksi pemilik/penjaga)
   kategori_prediksi_ai: l.kategori_ai || null,
   prioritas_prediksi_ai: l.prioritas_ai || null,
   versi_model: l.versi_model || null,
@@ -82,8 +82,8 @@ export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '', judul 
 export const klasifikasiSimulasi = (deskripsi = '', lokasi = '') => {
   const teks = (deskripsi + ' ' + lokasi).toLowerCase();
 
-  // 1. Deteksi Kategori
-  let kategori = 'furnitur';
+  // 1. Deteksi Kategori (tidak ada kata kunci yang cocok -> Lain-lain)
+  let kategori = 'lainnya';
   let bobotKategori = {
     plumbing: 0,
     listrik: 0,

@@ -15,9 +15,13 @@
 //   AI_CHAT_TIMEOUT_MS=30000             (opsional, chatbot RAG lebih lama)
 
 const PRIORITAS_VALID = ['rendah', 'sedang', 'tinggi', 'darurat'];
-const KATEGORI_SISTEM = ['plumbing', 'listrik', 'furnitur', 'kebersihan'];
-// Nama kategori dari model AI -> nama kategori di sistem kita. 'lainnya' sengaja tidak dipetakan.
-const PETA_KATEGORI = { air: 'plumbing', plumbing: 'plumbing', listrik: 'listrik', furnitur: 'furnitur', kebersihan: 'kebersihan' };
+const KATEGORI_SISTEM = ['plumbing', 'listrik', 'furnitur', 'kebersihan', 'lainnya'];
+// Nama kategori dari model AI -> nama kategori di sistem kita (model memakai 'air', sistem memakai 'plumbing').
+// Kategori di luar daftar ini menjadi null dan laporan wajib ditinjau.
+const PETA_KATEGORI = {
+  air: 'plumbing', plumbing: 'plumbing', listrik: 'listrik', furnitur: 'furnitur',
+  kebersihan: 'kebersihan', lainnya: 'lainnya',
+};
 const BATAS_TIMEOUT = Number(process.env.AI_SERVICE_TIMEOUT_MS) || 10000;
 
 // Cache singkat: teks yang sama (pratinjau saat mengetik lalu disimpan) tidak memanggil Gemini dua kali
@@ -44,7 +48,7 @@ const simpanCache = (teks, hasil) => {
 };
 
 // Rapikan jawaban layanan AI supaya selalu cocok dengan kolom & CHECK di database.
-// Kategori yang tidak dikenal (mis. 'lainnya') menjadi null dan laporan wajib ditinjau manusia.
+// Kategori yang tidak dikenal menjadi null dan laporan wajib ditinjau manusia.
 const rapikanHasil = (mentah) => {
   if (!mentah || typeof mentah !== 'object') return null;
 

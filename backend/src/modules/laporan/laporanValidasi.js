@@ -6,7 +6,7 @@ const { Joi, id, teksOpsional } = require('../../middlewares/validasi');
 
 const STATUS = ['menunggu', 'diproses', 'selesai', 'ditolak', 'dibatalkan'];
 const STATUS_UBAH = ['diproses', 'selesai', 'ditolak'];
-const KATEGORI = ['plumbing', 'listrik', 'furnitur', 'kebersihan'];
+const KATEGORI = ['plumbing', 'listrik', 'furnitur', 'kebersihan', 'lainnya'];
 const PRIORITAS = ['rendah', 'sedang', 'tinggi', 'darurat'];
 
 // Pilihan dari daftar, huruf besar/kecil diabaikan (controller yang menyeragamkan ke huruf kecil).

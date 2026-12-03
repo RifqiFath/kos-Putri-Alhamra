@@ -6,7 +6,7 @@ const STATUS_VALID = ['menunggu', 'diproses', 'selesai', 'ditolak', 'dibatalkan'
 const STATUS_TERKUNCI = ['selesai', 'ditolak', 'dibatalkan']; // sudah masuk riwayat
 const PRIORITAS_VALID = ['rendah', 'sedang', 'tinggi', 'darurat'];
 // Kategori yang disepakati tim (atap, plafon, dinding termasuk furnitur)
-const KATEGORI_VALID = ['plumbing', 'listrik', 'furnitur', 'kebersihan'];
+const KATEGORI_VALID = ['plumbing', 'listrik', 'furnitur', 'kebersihan', 'lainnya']; // 'lainnya' = Lain-lain (wifi, kunci, hama, dst.)
 
 // Perubahan status yang boleh dilakukan penjaga
 const TRANSISI_STATUS = {
