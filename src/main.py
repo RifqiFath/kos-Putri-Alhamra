@@ -14,6 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.security import APIKeyHeader
 from joblib import load
 
 load_dotenv()
@@ -84,6 +85,7 @@ app.add_middleware(
 
 from src.channels.router import proses_pesan_kanal
 from src.preprocess import Preprocessor
+from src.rag.engine import build_whatsapp_fallback
 from src.schemas import (
     ChatRequest,
     ChatResponse,
@@ -109,10 +111,11 @@ intent_clf = None
 prediksi_clf = None
 rag_engine = None
 metadata: dict = {}
+prediksi_metadata: dict = {}
 
 
 def load_models():
-    global laporan_vec, laporan_kat_clf, laporan_urg_clf, intent_vec, intent_clf, prediksi_clf, rag_engine, metadata
+    global laporan_vec, laporan_kat_clf, laporan_urg_clf, intent_vec, intent_clf, prediksi_clf, rag_engine, metadata, prediksi_metadata
     try:
         laporan_vec = load(os.path.join(MODEL_DIR, "vectorizer.joblib"))
         laporan_kat_clf = load(os.path.join(MODEL_DIR, "laporan_kategori.joblib"))
@@ -132,6 +135,10 @@ def load_models():
 
         with open(os.path.join(MODEL_DIR, "metadata.json"), "r", encoding="utf-8") as f:
             metadata = json.load(f)
+        prediksi_meta_path = os.path.join(MODEL_DIR, "prediksi_metadata.json")
+        if os.path.exists(prediksi_meta_path):
+            with open(prediksi_meta_path, "r", encoding="utf-8") as f:
+                prediksi_metadata = json.load(f)
     except Exception as exc:
         raise RuntimeError(f"Gagal memuat model: {exc}") from exc
 
@@ -164,11 +171,13 @@ async def http_error_handler(request: Request, exc: HTTPException):
 
 # ---------- Auth ----------
 
-def verify_api_key(request: Request):
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def verify_api_key(key: str | None = Depends(api_key_header)):
     """Cek header X-API-Key. Lewati bila AI_API_KEY belum diset (mode dev)."""
     if not API_KEY:
         return
-    key = request.headers.get("X-API-Key")
     if key != API_KEY:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -312,7 +321,7 @@ def predict_perpanjangan(body: PrediksiRequest):
 
     return PrediksiResponse(
         hasil=sorted_results,
-        versi_model="prediksi-v1",
+        versi_model=prediksi_metadata.get("version", "prediksi-v2"),
     )
 
 
@@ -324,6 +333,20 @@ def predict_perpanjangan(body: PrediksiRequest):
     summary="Chatbot Tanya Jawab Berbasis RAG",
 )
 def chat_rag(body: ChatRequest):
+    # Lapisan 1 pertahanan luar konteks (WP8.1): blokir cepat memakai intent classifier sebelum memanggil RAG/Gemini
+    if intent_vec is not None and intent_clf is not None:
+        cleaned_msg = preprocessor.clean(body.pesan)
+        if cleaned_msg:
+            X_int = intent_vec.transform([cleaned_msg])
+            pred_intent = intent_clf.predict(X_int)[0]
+            pred_conf = float(intent_clf.predict_proba(X_int)[0].max())
+            if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN:
+                return ChatResponse(
+                    jawaban=build_whatsapp_fallback(body.pesan),
+                    sumber=[],
+                    ditolak=True,
+                )
+
     if not rag_engine:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -339,6 +362,14 @@ def chat_rag(body: ChatRequest):
     except Exception as exc:
         err_name = type(exc).__name__.lower()
         err_msg = str(exc).lower()
+        if isinstance(exc, TimeoutError) or any(k in err_name or k in err_msg for k in ("timeout", "deadlineexceeded")):
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail={
+                    "kode": "LAYANAN_AI_LAMBAT",
+                    "pesan": "Layanan AI membutuhkan waktu terlalu lama untuk merespons. Silakan coba lagi beberapa saat nanti.",
+                },
+            )
         if any(k in err_name or k in err_msg for k in ("resourceexhausted", "429", "quota")):
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,

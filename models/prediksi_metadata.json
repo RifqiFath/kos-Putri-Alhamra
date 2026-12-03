@@ -1,6 +1,6 @@
 {
   "version": "prediksi-v2",
-  "date": "2026-12-02T20:05:36.501391",
+  "date": "2026-12-03T13:08:37.978322",
   "selected_model": "CalibratedLinearSVC",
   "metrics": {
     "f1_macro": 0.8075,

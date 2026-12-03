@@ -18,6 +18,7 @@ load_dotenv()
 
 DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 RAG_MAX_DISTANCE = float(os.getenv("RAG_MAX_DISTANCE", "0.75"))
+GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "15"))
 WHATSAPP_NUMBER = "6281371958826"
 WHATSAPP_BASE_URL = f"https://wa.me/{WHATSAPP_NUMBER}"
 
@@ -129,7 +130,10 @@ JAWABAN:"""
         last_err = None
         for attempt in range(3):
             try:
-                response = self.model.generate_content(prompt)
+                response = self.model.generate_content(
+                    prompt,
+                    request_options={"timeout": GEMINI_TIMEOUT},
+                )
                 text = response.text.strip()
                 lower_text = text.lower()
                 ditolak = any(

@@ -44,7 +44,7 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
         "data_lengkap": true
       }
     ],
-    "versi_model": "prediksi-v1"
+    "versi_model": "prediksi-v2"
   }
   ```
 - **Catatan**: Field wajib (`durasi_hunian`, `telat_bayar`, `total_keluhan`, `sisa_hari_kontrak`) jika `null` → item dikembalikan dengan `risiko: "data_kurang"`, `skor_risiko: null`, `data_lengkap: false`. Maksimal 100 penghuni per request.
@@ -61,7 +61,10 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
     "ditolak": false
   }
   ```
-- **RAG Engine**: Menggunakan ChromaDB untuk pencarian dokumen `data/faq.json` dan generator API Gemini, meneruskan maksimal 4 pesan terakhir dari `riwayat` ke bagian `RIWAYAT PERCAKAPAN` di prompt, serta mengembalikan arahan ke WhatsApp Pak Yusuf (`https://wa.me/6281371958826?text=...`) bila di luar konteks (`min(distances) > RAG_MAX_DISTANCE` atau jawaban tidak tersedia).
+- **RAG Engine (Pertahanan 3 Lapis — WP8.1)**:
+  1. **Lapisan 1 (Intent Filter)**: Jika `intent_vec` & `intent_clf` memprediksi `luar_konteks` dengan `keyakinan >= AI_AMBANG_KEYAKINAN`, permintaan langsung ditolak sopan dengan tautan WhatsApp Pak Yusuf tanpa memanggil ChromaDB/Gemini.
+  2. **Lapisan 2 (Threshold Jarak Cosine RAG)**: Pencarian ChromaDB (`data/faq.json`); jika `min(distances) > RAG_MAX_DISTANCE`, permintaan ditolak sebelum memanggil Gemini.
+  3. **Lapisan 3 (Prompt Grounding + Fallback)**: Prompt Gemini meneruskan maksimal 4 pesan terakhir dari `riwayat` dan menolak pertanyaan yang tidak ditemukan di konteks dengan tautan WhatsApp Pak Yusuf (`https://wa.me/6281371958826?text=...`). Memakai timeout `GEMINI_TIMEOUT` detik.
 
 ## 5. Health Check
 `GET /health`
@@ -96,3 +99,4 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
 - `502`: `LAYANAN_AI_GAGAL`
 - `503`: `TELEGRAM_TIDAK_KONFIGURASI` (webhook Telegram, jika `TELEGRAM_BOT_TOKEN` belum diset)
 - `503`: `LAYANAN_AI_GAGAL` (model belum dimuat / RAG belum aktif)
+- `504`: `LAYANAN_AI_LAMBAT` (timeout saat memanggil layanan AI Gemini melebihi `GEMINI_TIMEOUT`)

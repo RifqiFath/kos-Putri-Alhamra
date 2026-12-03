@@ -113,8 +113,12 @@ def test_prediksi_mixed_batch_preserves_order(client):
     assert kurang["perlu_ditinjau"] is False
 
 
-def test_chat_rag_success_quota_generic_and_unavailable(client, monkeypatch):
-    """POST /api/v1/chat handles success (200), quota error (429), other error (502), and None (503)."""
+    assert body["versi_model"] == main.prediksi_metadata.get("version", "prediksi-v2")
+    assert body["versi_model"] == "prediksi-v2"
+
+
+def test_chat_rag_success_quota_timeout_generic_and_unavailable(client, monkeypatch):
+    """POST /api/v1/chat handles success (200), layer-1 OOC rejection, quota (429), timeout (504), 502, and 503."""
     mock_rag = MagicMock()
     mock_rag.generate_response.return_value = {
         "jawaban": "Jam malam kos pukul 22.00 WIB.",
@@ -137,6 +141,16 @@ def test_chat_rag_success_quota_generic_and_unavailable(client, monkeypatch):
     assert res_hist.status_code == 200
     mock_rag.generate_response.assert_called_with("Sudah termasuk air?", riwayat=history)
 
+    # Layer 1 defense: luar_konteks blocked before invoking RAG/Gemini
+    mock_rag.generate_response.reset_mock()
+    res_l1 = client.post("/api/v1/chat", json={"pesan": "Siapa presiden Indonesia sekarang?"})
+    assert res_l1.status_code == 200
+    l1_body = res_l1.json()
+    assert l1_body["ditolak"] is True
+    assert l1_body["sumber"] == []
+    assert "https://wa.me/6281371958826" in l1_body["jawaban"]
+    mock_rag.generate_response.assert_not_called()
+
     class ResourceExhausted(Exception):
         pass
 
@@ -145,15 +159,46 @@ def test_chat_rag_success_quota_generic_and_unavailable(client, monkeypatch):
     assert res_quota.status_code == 429
     assert res_quota.json()["error"]["kode"] == "KUOTA_HABIS"
 
-    mock_rag.generate_response.side_effect = RuntimeError("Upstream timeout")
+    mock_rag.generate_response.side_effect = TimeoutError("Gemini request timed out")
+    res_timeout = client.post("/api/v1/chat", json={"pesan": "Ada wifi?"})
+    assert res_timeout.status_code == 504
+    assert res_timeout.json()["error"]["kode"] == "LAYANAN_AI_LAMBAT"
+
+    class DeadlineExceeded(Exception):
+        pass
+
+    mock_rag.generate_response.side_effect = DeadlineExceeded("504 Deadline exceeded")
+    res_deadline = client.post("/api/v1/chat", json={"pesan": "Ada wifi?"})
+    assert res_deadline.status_code == 504
+    assert res_deadline.json()["error"]["kode"] == "LAYANAN_AI_LAMBAT"
+
+    mock_rag.generate_response.side_effect = RuntimeError("Upstream internal error")
     res_err = client.post("/api/v1/chat", json={"pesan": "Ada wifi?"})
     assert res_err.status_code == 502
     assert res_err.json()["error"]["kode"] == "LAYANAN_AI_GAGAL"
 
     monkeypatch.setattr(main, "rag_engine", None)
-    res_unavail = client.post("/api/v1/chat", json={"pesan": "Halo"})
+    res_unavail = client.post("/api/v1/chat", json={"pesan": "Berapa harga sewa kamar?"})
     assert res_unavail.status_code == 503
     assert res_unavail.json()["error"]["kode"] == "LAYANAN_AI_GAGAL"
+
+
+def test_openapi_has_api_key_scheme_and_examples(client):
+    """GET /openapi.json includes X-API-Key APIKeyHeader security scheme and request examples."""
+    res = client.get("/openapi.json")
+    assert res.status_code == 200
+    spec = res.json()
+
+    sec_schemes = spec.get("components", {}).get("securitySchemes", {})
+    assert "APIKeyHeader" in sec_schemes
+    assert sec_schemes["APIKeyHeader"]["type"] == "apiKey"
+    assert sec_schemes["APIKeyHeader"]["in"] == "header"
+    assert sec_schemes["APIKeyHeader"]["name"] == "X-API-Key"
+
+    schemas = spec.get("components", {}).get("schemas", {})
+    for schema_name in ("LaporanRequest", "IntentRequest", "ChatRequest", "PrediksiRequest"):
+        assert "examples" in schemas[schema_name]
+        assert len(schemas[schema_name]["examples"]) >= 1
 
 
 def test_api_key_authentication(client, monkeypatch):

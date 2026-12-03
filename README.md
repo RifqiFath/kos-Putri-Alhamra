@@ -75,7 +75,7 @@ Tersedia tombol satu klik di halaman `/login` dengan kredensial bawaan:
 
 ---
 
-## 5. Layanan AI (Microservice)
+## 4. Layanan AI (Microservice)
 Proyek ini terintegrasi dengan layanan AI mandiri yang menyediakan:
 - **Klasifikasi Laporan Otomatis**: Menentukan kategori dan urgensi kerusakan.
 - **Asisten Virtual (Chatbot RAG)**: Menjawab pertanyaan FAQ berbasis pengetahuan kos.
@@ -86,7 +86,7 @@ Panduan lengkap mengenai model AI, endpoint, dan integrasi dapat dilihat di:
 
 ---
 
-## 6. Prasyarat & Cara Instalasi (Lokal)
+## 5. Prasyarat & Cara Instalasi (Lokal)
 ### Backend FS (Express)
 1. Masuk ke folder `backend`: `cd backend`
 2. Install dependensi: `npm install`
@@ -130,7 +130,7 @@ npm run preview
 
 ---
 
-## 5. Panduan Menguji Modul Keuangan & Pembayaran (Tahap 3)
+## 6. Panduan Menguji Modul Keuangan & Pembayaran (Tahap 3)
 
 ### Skenario 1: Penghuni Mengunggah Bukti Bayar Sewa
 1. Masuk via Quick Login **Penghuni (Tenant)** di `/login`.
@@ -157,7 +157,7 @@ npm run preview
 
 ---
 
-## 6. Panduan Mengamati Fitur Landing Page & Dasbor Peran (Tahap 4)
+## 7. Panduan Mengamati Fitur Landing Page & Dasbor Peran (Tahap 4)
 
 ### Skenario 1: Menjelajahi Tampilan Editorial Anti-Slop Landing Page
 1. Buka halaman utama (*landing page*) di `/`.
@@ -173,7 +173,7 @@ npm run preview
 
 ---
 
-## 7. Bukti Tangkapan Layar Pengujian Antarmuka
+## 8. Bukti Tangkapan Layar Pengujian Antarmuka
 
 ### Berkas Tangkapan Layar Tahap 4 (`docs/tangkapan_layar/tahap_04/`):
 - `01_landing_page_anti_slop.png` — Landing page editorial dengan elevasi hero dan tombol WhatsApp mengambang
@@ -192,36 +192,50 @@ npm run preview
 
 ---
 
-## 8. Layanan AI, Data Science & Evaluasi Model (Bebas Data Leakage)
+## 9. Layanan AI, Data Science & Evaluasi Model (Bebas Data Leakage)
 
-### 8.1 Masalah & Arsitektur Layanan AI (MQ1, MQ5, SQf)
+### 9.1 Masalah & Arsitektur Layanan AI (MQ1, MQ5, SQf)
 Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masalah operasional utama Kos Putri Alhamra:
 1. **Klasifikasi Laporan Kerusakan Otomatis (`POST /api/v1/laporan`)**: Memetakan teks keluhan penghuni ke kategori (`air`, `listrik`, `furnitur`, `kebersihan`, `lainnya`) dan tingkat urgensi (`rendah`, `sedang`, `tinggi`), disertai flag `perlu_ditinjau` jika keyakinan `< AI_AMBANG_KEYAKINAN` (`0.7`).
-2. **Klasifikasi Intent & Chatbot RAG (`POST /api/v1/intent`, `POST /api/v1/chat`)**: Mengklasifikasikan 5 intent (`info_kos`, `laporan`, `tagihan`, `hubungi_pemilik`, `luar_konteks`) dan menjawab pertanyaan seputar kos menggunakan **Retrieval-Augmented Generation (RAG)** berbasis `data/faq.json`, termasuk konteks hingga 4 pesan terakhir (`riwayat`) dan tautan fallback WhatsApp Pak Yusuf bila pertanyaan berada di luar konteks.
+2. **Klasifikasi Intent & Chatbot RAG (`POST /api/v1/intent`, `POST /api/v1/chat`)**: Mengklasifikasikan 5 intent (`info_kos`, `laporan`, `tagihan`, `hubungi_pemilik`, `luar_konteks`) dan menjawab pertanyaan seputar kos menggunakan **Retrieval-Augmented Generation (RAG)** dengan pertahanan 3 lapis (Filter Intent Lapisan 1 → Threshold Jarak Cosine ChromaDB → Prompt Grounding Gemini + konteks hingga 4 pesan `riwayat` + tautan fallback WhatsApp Pak Yusuf).
 3. **Prediksi Risiko Tidak Memperpanjang Sewa (`POST /api/v1/prediksi`)**: Memprediksi peluang penghuni tidak memperpanjang sewa dari 9 fitur pra-kontrak + 3 fitur rasio turunan agar pemilik dapat melakukan tindak lanjut retensi lebih awal.
 
 ---
 
-### 8.2 Sumber Data, Library, Model Pretrained & API (MQ4)
+### 9.2 Sumber Data, Library, Model Pretrained & API (MQ4) + Data Dictionary
 
 | Komponen | Nama / File | Sumber & Keterangan |
 |---|---|---|
 | Dataset Laporan | `data/laporan.csv` (765 baris) | Dataset gabungan internal tim Data Science (data sintetis/dummy operasional kos). Digunakan untuk klasifikasi `kategori` & `urgensi`. |
-| Dataset Intent | `data/intent.csv` (250 baris) | Dataset internal 5 kelas seimbang (50 sampel per intent) hasil kurasi frasa tanya penghuni/calon penghuni. |
+| Dataset Intent | `data/intent.csv` (400 baris) | Dataset internal 5 kelas seimbang (80 sampel per intent; campuran formal, singkat, bahasa sehari-hari, typo ringan, topik dekat di luar kos, dan prompt injection). |
 | Dataset Hunian | `data/hunian.csv` (500 baris) | Data historis dummy kontrak penghuni untuk prediksi perpanjangan sewa (`label_perpanjangan`: `ya`/`tidak`). |
 | Knowledge Base FAQ | `data/faq.json` (24 entri) | Disinkronkan langsung dengan dokumen resmi `docs/data landing page kos putri alhamra.md`. |
 | Embedding Model | `paraphrase-multilingual-MiniLM-L12-v2` | Model pretrained Sentence-Transformers (Hugging Face) yang dijalankan melalui ChromaDB (`src/rag/vectorstore.py`). |
-| LLM Generator | Google Gemini API (`gemini-2.5-flash`) | Layanan Generative AI via SDK `google-generativeai` (`src/rag/engine.py`) untuk menyusun jawaban berbasis konteks FAQ. |
+| LLM Generator | Google Gemini API (`gemini-2.5-flash`) | Layanan Generative AI via SDK `google-generativeai` (`src/rag/engine.py`) dengan batas waktu `GEMINI_TIMEOUT` (default 15 detik). |
 | Library ML & NLP | `scikit-learn`, `pandas`, `joblib`, `PySastrawi` | Preprocessing teks Indonesia (`src/preprocess.py`), TF-IDF, Pipeline, training, dan evaluasi model. |
 | API & Vector DB | `FastAPI`, `uvicorn`, `ChromaDB`, `requests` | Penyajian REST API (`src/main.py`), penyimpanan vektor lokal, dan integrasi webhook Telegram & WhatsApp Cloud API. |
 
 > **Catatan Keterbatasan Data Dummy:** Dataset `laporan.csv`, `intent.csv`, dan `hunian.csv` merupakan data dummy/simulasi internal untuk pengembangan dan validasi alur AI sebelum data produksi penuh terkumpul. Khusus `laporan.csv` memiliki pengulangan teks template operasional, dan `hunian.csv` berjumlah 500 baris simulasi sehingga metrik terutama memvalidasi pipeline tanpa kebocoran data.
 
+#### Data Dictionary Singkat
+- **`data/laporan.csv`**: `id` (string), `teks` (string — deskripsi keluhan), `kategori` (string label: `air`/`listrik`/`furnitur`/`kebersihan`/`lainnya`), `urgensi` (string label: `rendah`/`sedang`/`tinggi`), `penghuni_id`, `kamar_id`, `tanggal_lapor`, `tanggal_selesai`, `status` *(hanya `teks`, `kategori`, `urgensi` dipakai model)*.
+- **`data/intent.csv`**: `id` (string `I00001`–`I00400`), `teks` (string — pesan pengguna), `intent` (string label: `info_kos`/`laporan`/`tagihan`/`hubungi_pemilik`/`luar_konteks`).
+- **`data/hunian.csv`**: `durasi_hunian_bulan` (int), `telat_bayar` (int), `rata_hari_telat` (float), `jumlah_laporan` (int), `rata_hari_penyelesaian` (float), `sisa_hari_kontrak` (int), `tipe_kamar` (string), `harga_sewa` (float), `jumlah_perpanjangan_sebelumnya` (int), serta target `label_perpanjangan` (`ya`/`tidak`). Kolom tanggal pasca-kontrak (`tanggal_masuk`, `tanggal_evaluasi`, `tanggal_kontrak_berakhir`) dan `label` tidak dipakai untuk mencegah kebocoran data.
+
 ---
 
-### 8.3 Preprocessing & Feature Engineering (MQ3)
+### 9.3 Preprocessing, Feature Engineering & Eksperimen PySastrawi (MQ3, WP3.3)
 - **Teks (`src/preprocess.py`)**: `Preprocessor.clean()` melakukan *lowercasing*, penghapusan URL (`http`/`www`), penghapusan simbol/emoji, serta normalisasi kata slang Indonesia (`NORM_MAP`, misalnya `gk` → `tidak`, `sdh` → `sudah`, `blm` → `belum`), diikuti `TfidfVectorizer` di dalam `sklearn.pipeline.Pipeline` agar `fit` hanya terjadi pada data latih.
-- **Tabular (`src/features.py` & `src/train_prediksi.py`)**: Hanya memakai **9 fitur pra-kontrak** (bebas fitur tanggal evaluasi/pasca-kontrak), lalu menambahkan 3 fitur rasio turunan melalui `FunctionTransformer(tambah_fitur_turunan)`:
+- **Eksperimen Stemming & Stopword PySastrawi (Stratified 5-Fold CV di Data Train, bebas leakage):**
+
+| Target | Tanpa Stemming & Stopword | Hapus Stopword | Stemming PySastrawi |
+|---|---|---|---|
+| Laporan Kategori | `0.9101 (±0.0154)` | `0.9119 (±0.0144)` | `0.9223 (±0.0156)` |
+| Laporan Urgensi | `0.8207 (±0.0190)` | `0.8206 (±0.0241)` | `0.8260 (±0.0170)` |
+| Intent Chatbot | `0.8465 (±0.0208)` | `0.8452 (±0.0205)` | `0.8599 (±0.0278)` |
+
+*Alasan pemilihan konfigurasi produksi (`use_stemmer=False, remove_stopwords=False`):* Walaupun stemming PySastrawi menaikkan CV +0,005 s/d +0,013, inferensi produksi tanpa stemmer menjaga latensi API tetap rendah (`< 30 ms`) dan mempertahankan kata tanya kunci (`di`, `berapa`, `apa`) untuk klasifikasi intent.
+- **Tabular (`src/features.py` & `src/train_prediksi.py`)**: Hanya memakai **9 fitur pra-kontrak**, lalu menambahkan 3 fitur rasio turunan melalui `FunctionTransformer(tambah_fitur_turunan)`:
   1. `rasio_telat_per_bulan = telat_bayar / durasi_hunian_bulan.clip(lower=1)`
   2. `rasio_keluhan_per_bulan = jumlah_laporan / durasi_hunian_bulan.clip(lower=1)`
   3. `rasio_telat_per_perpanjangan = telat_bayar / (jumlah_perpanjangan_sebelumnya + 1)`
@@ -229,25 +243,25 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 
 ---
 
-### 8.4 Distribusi Kelas & Penanganan Ketidakseimbangan (SQa)
+### 9.4 Distribusi Kelas & Penanganan Ketidakseimbangan (SQa)
 
 | Dataset / Target | Distribusi Kelas Asli | Split (80% Train / 20% Holdout Test) | Strategi Penanganan |
 |---|---|---|---|
 | `laporan.csv` — Kategori | `listrik`: 212, `furnitur`: 143, `air`: 138, `kebersihan`: 137, `lainnya`: 135 (Total: 765) | Train: 612 (+10 aug = 622) / Test: 153 | `train_test_split(..., stratify=y, random_state=42)`, `class_weight="balanced"`, augmentasi khusus train (`EXTRA_LAPORAN`, difilter agar tidak overlap dengan test). |
 | `laporan.csv` — Urgensi | `sedang`: 288, `rendah`: 267, `tinggi`: 210 (Total: 765) | Train: 612 (+9 aug = 621; 1 dilewati karena overlap test) / Test: 153 | Sama seperti di atas. |
-| `intent.csv` — Intent | `hubungi_pemilik`: 50, `info_kos`: 50, `laporan`: 50, `luar_konteks`: 50, `tagihan`: 50 (Total: 250) | Train: 200 (+50 aug = 250) / Test: 50 | Seimbang; tetap memakai split stratified + `class_weight="balanced"` + augmentasi sinonim (`INTENT_SYNONYMS`) khusus train. |
+| `intent.csv` — Intent | `hubungi_pemilik`: 80, `info_kos`: 80, `laporan`: 80, `luar_konteks`: 80, `tagihan`: 80 (Total: 400) | Train: 320 (+49 aug = 369; 1 dilewati karena overlap test) / Test: 80 | Seimbang (80 per kelas); memakai split stratified + `class_weight="balanced"` + augmentasi sinonim (`INTENT_SYNONYMS`) khusus train. |
 | `hunian.csv` — Perpanjangan | `tidak` (`0`): 379 (75,8%), `ya` (`1`): 121 (24,2%) (Total: 500) | Train: 400 / Test: 100 | Timpang ~3:1; ditangani dengan split stratified dan `class_weight="balanced"` pada `LogisticRegression`, `LinearSVC`, dan `RandomForest`. |
 
 ---
 
-### 8.5 Perbandingan Model (MQ6)
+### 9.5 Perbandingan Model (MQ6)
 
 #### A. Klasifikasi Teks — Stratified 5-Fold CV di Data Train (`f1_macro` mean ± std)
 | Target | LogisticRegression | CalibratedLinearSVC | ComplementNB |
 |---|---|---|---|
 | Laporan Kategori | `0.9175 (+/- 0.0303)` | `0.9102 (+/- 0.0343)` | `0.9029 (+/- 0.0302)` |
 | Laporan Urgensi | `0.8135 (+/- 0.0144)` | `0.8146 (+/- 0.0302)` | `0.8049 (+/- 0.0060)` |
-| Intent Chatbot | `0.8463 (+/- 0.0367)` | `0.8401 (+/- 0.0248)` | `0.8538 (+/- 0.0126)` |
+| Intent Chatbot | `0.8643 (+/- 0.0318)` | `0.8771 (+/- 0.0391)` | `0.8423 (+/- 0.0267)` |
 
 #### B. Prediksi Perpanjangan Sewa (`hunian.csv` After Feature Engineering)
 | Model | CV F1-Macro | CV Recall Kelas 0 | Holdout F1-Macro | Holdout Recall Macro | Holdout Recall Kelas 0 (FR2 ≥ 0.70) | Holdout ROC-AUC |
@@ -258,21 +272,21 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 | GradientBoosting | `0.8440 (±0.0286)` | `0.9273` | `0.8470` | `0.8421` | `0.9342` | `0.9518` |
 
 **Alasan Pemilihan & Trade-off:**
-- **Teks (`CalibratedLinearSVC`)**: Memiliki performa kompetitif dengan `LogisticRegression` dan `ComplementNB` di CV 5-Fold sekaligus menghasilkan probabilitas terkalibrasi (`CalibratedClassifierCV` metode sigmoid) untuk ambang keyakinan (`perlu_ditinjau` / `perlu_klarifikasi`). Artefak Laporan memakai 1 vectorizer bersama (`ngram_range=[1, 2]`, `sublinear_tf=True`, `C=0.5`) agar kompatibel dengan `src/main.py`.
+- **Teks (`CalibratedLinearSVC`)**: Memenangkan CV tertinggi pada Laporan Urgensi (`0.8146`) dan Intent (`0.8771`, serta `0.8800` setelah tuning) dan menghasilkan probabilitas terkalibrasi (`CalibratedClassifierCV` metode sigmoid) untuk ambang keyakinan (`perlu_ditinjau` / `perlu_klarifikasi`). Artefak Laporan memakai 1 vectorizer bersama (`ngram_range=[1, 2]`, `sublinear_tf=True`, `C=0.5`) agar kompatibel dengan `src/main.py`.
 - **Tabular (`CalibratedLinearSVC + FE`)**: Dipilih otomatis oleh `select_best_model_name()` berdasarkan **CV 5-Fold di train** tanpa mengintip data holdout (`CV F1-Macro 0.8594` dan `CV Recall Kelas 0 0.9439` tertinggi). Secara jujur dicatat bahwa pada satu set holdout test (`100` baris), `GradientBoosting + FE` memperoleh skor holdout lebih tinggi (`F1-Macro 0.8470`, `Recall Kelas 0 0.9342`) dibanding `CalibratedLinearSVC + FE` (`F1-Macro 0.8075`, `Recall Kelas 0 0.8684`), namun `CalibratedLinearSVC` tetap memenuhi seluruh target FR2 (`Recall Kelas 0 ≥ 0.70` dan `F1-Macro ≥ 0.75`) serta menghasilkan probabilitas terkalibrasi untuk `skor_risiko`.
 
 ---
 
-### 8.6 Eksperimen Before vs After (SQb) & Hasil Uji Holdout (SQc)
+### 9.6 Eksperimen Before vs After (SQb) & Hasil Uji Holdout (SQc)
 
 #### A. Klasifikasi Teks (Holdout Test Bebas Leakage, `CalibratedLinearSVC`)
 | Target | Before (Baseline) F1 | After (Tuned + Aug) F1 | Delta F1 | Best Params (`GridSearchCV`) |
 |---|---|---|---|---|
 | Laporan Kategori (`n=153`) | `0.8653` | `0.8800` | `+0.0146` | `ngram=(1,1)`, `sublinear_tf=False`, `C=0.5` |
 | Laporan Urgensi (`n=153`) | `0.8530` | `0.8652` | `+0.0121` | `ngram=(1,2)`, `sublinear_tf=True`, `C=0.5` |
-| Intent Chatbot (`n=50`) | `0.7720` | `0.7529` | `-0.0191` | `ngram=(1,1)`, `sublinear_tf=True`, `C=0.5` |
+| Intent Chatbot (`n=80`) | `0.8990` | `0.8866` | `-0.0125` | `ngram=(1,1)`, `sublinear_tf=False`, `C=0.5` |
 
-*Catatan jujur:* Pada Intent (`test=50` baris, 10 sampel per kelas), tuning + augmentasi menaikkan skor CV menjadi `0.8619`, namun turun `-0.0191` pada 50 sampel holdout (`1` perbedaan klasifikasi di kelas kecil berdampak `0.02` pada akurasi) karena distribusi frasa sinonim augmentasi tidak muncul di set uji murni yang kecil.
+*Catatan:* Dengan perluasan `data/intent.csv` menjadi 400 baris (80/kelas), model Intent mencapai Holdout F1-Macro **`0.8866`** (Baseline **`0.8990`**) dan **memenuhi target FR5 (≥ 0.85)** dengan recall kelas `luar_konteks` **`1.000`** (`16/16`), sedangkan CV naik menjadi `0.8800`.
 
 #### B. Prediksi Perpanjangan Sewa — Before vs After Feature Engineering (Holdout `n=100`)
 | Model | Before FE F1 | After FE F1 | Delta F1 | Before FE Recall 0 | After FE Recall 0 | Delta Recall 0 |
@@ -286,7 +300,43 @@ Detail confusion matrix dan classification report tiap target tersedia di [noteb
 
 ---
 
-### 8.7 Ringkasan Basis Pengetahuan FAQ (`data/faq.json` — 24 Item)
+### 9.7 Penanganan Kegagalan (SQj) & Benchmark Latensi 20 Request (WP16.2)
+
+#### A. Tabel Skenario Penanganan Kegagalan (`SQj`)
+| Kondisi / Skenario | HTTP Status | Kode Error / Respons | Penanganan |
+|---|---|---|---|
+| Input kosong, spasi saja, atau schema salah | `400` | `INPUT_TIDAK_VALID` | Global `RequestValidationError` handler & validator Pydantic. |
+| Header `X-API-Key` salah atau tidak ada (saat `AI_API_KEY` diset) | `401` | `KUNCI_TIDAK_VALID` | `APIKeyHeader` dependency `verify_api_key`. |
+| Verify token WhatsApp Cloud API tidak cocok | `403` | `VERIFIKASI_WEBHOOK_GAGAL` | Validasi `hub.mode` & `hub.verify_token` pada `GET /api/v1/webhook_whatsapp`. |
+| Rate limit per IP terlampaui (`RATE_LIMIT_COUNT`/`RATE_LIMIT_WINDOW`) | `429` | `KUOTA_HABIS` | Middleware `_rate_limit_middleware` + header `x-ratelimit-remaining`. |
+| Kuota API Gemini habis (`ResourceExhausted` / `429` / `quota`) | `429` | `KUOTA_HABIS` | Penangkapan error kuota spesifik di `POST /api/v1/chat`. |
+| Error upstream LLM atau dependensi RAG tidak terinisialisasi | `502` / `503` | `LAYANAN_AI_GAGAL` | Pesan terstruktur seragam (atau `503 TELEGRAM_TIDAK_KONFIGURASI` jika token Telegram kosong). |
+| Timeout panggilan Gemini (`TimeoutError` / `DeadlineExceeded`) | `504` | `LAYANAN_AI_LAMBAT` | Batas `GEMINI_TIMEOUT` detik + handler `504` pada `POST /api/v1/chat`. |
+| Fitur wajib prediksi penghuni tidak lengkap (`None`) | `200` | `risiko: "data_kurang"` | Item dikembalikan dengan `skor_risiko: null`, `data_lengkap: false` tanpa menggagalkan batch lain. |
+
+#### B. Benchmark Latensi 20 Request Beruntun (`tests/eval_latency.py`, NFR < 2000 ms)
+| Endpoint | N | Min (ms) | Rata-rata (ms) | P95 (ms) | Maks (ms) | Status (<2000 ms) |
+|---|---:|---:|---:|---:|---:|:---:|
+| `GET /health` | 20 | 2.03 | 4.35 | 10.63 | 10.63 | LULUS |
+| `POST /api/v1/laporan` | 20 | 13.56 | 18.82 | 44.34 | 44.34 | LULUS |
+| `POST /api/v1/intent` | 20 | 9.15 | 12.87 | 18.31 | 18.31 | LULUS |
+| `POST /api/v1/prediksi` | 20 | 11.08 | 14.98 | 27.23 | 27.23 | LULUS |
+
+---
+
+### 9.8 Daftar Variabel Environment & Dokumentasi Swagger `/docs` (MQ7, SQl)
+- **Swagger UI Publik**: `https://alhamra-ai.thankfulriver-6acc05f6.indonesiacentral.azurecontainerapps.io/docs`
+- **Swagger UI Lokal**: `http://localhost:8000/docs` (dilengkapi tombol **Authorize** `X-API-Key` dan contoh payload pada setiap endpoint).
+- **Variabel Environment AI Service** (lihat template `.env.example`, tanpa menampilkan nilai rahasia):
+  - `GOOGLE_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT`, `RAG_MAX_DISTANCE`, `CHROMA_DB_PATH`
+  - `AI_API_KEY`, `ALLOWED_ORIGINS`, `AI_SERVICE_URL`, `AI_AMBANG_KEYAKINAN`
+  - `RATE_LIMIT_COUNT`, `RATE_LIMIT_WINDOW`, `WEB_APP_URL`
+  - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` *(opsional)*
+  - `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`
+
+---
+
+### 9.9 Ringkasan Basis Pengetahuan FAQ (`data/faq.json` — 24 Item)
 - **Tipe & Harga**: 20 kamar total — 16 kamar tipe sendiri (`Rp700.000/bln`) dan 4 kamar tipe berdua (`Rp900.000/bln`), semua full furnished (kasur, bantal, lemari), lantai granit, dan kamar mandi dalam.
 - **Sistem Sewa & Pembayaran**: Sistem sewa **bulanan** (**tidak melayani sewa harian**), jatuh tempo setiap tanggal 1 via transfer; pemberitahuan pindah 1 minggu sebelumnya.
 - **Listrik & Air**: Air bersih **sudah termasuk** sewa; listrik memakai **token PLN prabayar** masing-masing kamar.
@@ -296,7 +346,7 @@ Detail confusion matrix dan classification report tiap target tersedia di [noteb
 
 ---
 
-### 8.8 Integrasi Kanal Telegram & WhatsApp Cloud API (SQk) + Uji Live Chatbot
+### 9.10 Integrasi Kanal Telegram & WhatsApp Cloud API (SQk) + Uji Live Chatbot
 Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`proses_pesan_kanal`):
 1. **Telegram Bot (`POST /api/v1/webhook_telegram`)**:
    - Isi `TELEGRAM_BOT_TOKEN` di `.env` (`TELEGRAM_CHAT_ID` bersifat opsional; `chat_id` diambil dinamis dari `message.chat.id`).
@@ -313,9 +363,9 @@ Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`pr
      ```powershell
      .\.venv\Scripts\python.exe tests/eval_chatbot.py
      ```
-   - Target Project Plan: **≥ 24/30** pertanyaan FAQ tepat & **≥ 9/10** pertanyaan luar konteks ditolak. Laporan otomatis tersimpan ke `docs/management/hasil-uji-chatbot.md`.
+   - Target Project Plan: **≥ 24/30** pertanyaan FAQ tepat & **≥ 9/10** pertanyaan luar konteks ditolak (mencakup umum, politik, coding, topik dekat di luar kos, dan prompt injection). Laporan otomatis tersimpan ke `docs/management/hasil-uji-chatbot.md`.
 
 ---
 
-## 9. Lisensi & Tim Pengembang
+## 10. Lisensi & Tim Pengembang
 Dikembangkan oleh Tim Capstone **A26-CS136** ASAH 2026 untuk Kos Putri Alhamra.

@@ -204,6 +204,7 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
 
     summary = {
         "target": name,
+        "selected_model": "CalibratedLinearSVC",
         "distribusi_kelas_asli": distribusi_asli,
         "distribusi_kelas_train_aug": distribusi_train_aug,
         "split_info": {

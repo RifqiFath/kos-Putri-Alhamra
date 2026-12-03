@@ -42,6 +42,9 @@ def test_rag_in_context_with_riwayat():
     assert res["sumber"] == ["faq_1", "faq_3"]
     assert "700.000" in res["jawaban"]
     mock_model.generate_content.assert_called_once()
+    assert mock_model.generate_content.call_args.kwargs.get("request_options") == {
+        "timeout": rag_mod.GEMINI_TIMEOUT
+    }
 
     sent_prompt = mock_model.generate_content.call_args[0][0]
     assert "RIWAYAT PERCAKAPAN:" in sent_prompt
