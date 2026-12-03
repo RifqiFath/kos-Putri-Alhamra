@@ -1,29 +1,33 @@
 const express = require('express');
 const {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
-  editLaporan, batalkanLaporan, koreksiKategori,
+  editLaporan, batalkanLaporan, koreksiKategori, konfirmasiKategori,
   daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI,
 } = require('./laporanController');
 const { verifikasiToken, cekRole } = require('../../middlewares/auth');
 const { uploadSatuFoto } = require('../../middlewares/uploadFoto');
+const { validasi } = require('../../middlewares/validasi');
+const S = require('./laporanValidasi');
 
 const router = express.Router();
 
 router.use(verifikasiToken); // semua endpoint laporan wajib login
+// Urutan: login -> role -> (multer untuk foto) -> validasi Joi -> controller
 
 // Route tanpa :id ditaruh di atas supaya tidak dianggap sebagai id
-router.get('/', daftarLaporan);
+router.get('/', validasi(S.daftar), daftarLaporan);
 router.get('/penjaga', cekRole('pemilik'), daftarPenjaga);
 router.get('/ai/status', cekRole('pemilik'), statusAI);
-router.post('/prediksi', cekRole('penghuni', 'penjaga'), prediksiKategori);
-router.post('/', cekRole('penghuni', 'penjaga'), buatLaporan);
+router.post('/prediksi', cekRole('penghuni', 'penjaga'), validasi(S.prediksi), prediksiKategori);
+router.post('/', cekRole('penghuni', 'penjaga'), validasi(S.buat), buatLaporan);
 
-router.get('/:id', detailLaporan);
-router.patch('/:id', cekRole('penghuni'), editLaporan);                          // pelapor: edit (masih menunggu)
-router.patch('/:id/batal', cekRole('penghuni'), batalkanLaporan);                // pelapor: batalkan (masih menunggu)
-router.post('/:id/foto', cekRole('penghuni', 'penjaga'), uploadSatuFoto('foto'), unggahFoto);
-router.patch('/:id/tugaskan', cekRole('pemilik'), tugaskanPenjaga);              // pemilik: tugaskan / pindahkan
-router.patch('/:id/status', cekRole('penjaga'), ubahStatusLaporan);              // penjaga: kerjakan / tolak
-router.patch('/:id/kategori', cekRole('pemilik', 'penjaga'), koreksiKategori);   // koreksi tebakan AI
+router.get('/:id', validasi(S.detail), detailLaporan);
+router.patch('/:id', cekRole('penghuni'), validasi(S.edit), editLaporan);                        // pelapor: edit (masih menunggu)
+router.patch('/:id/batal', cekRole('penghuni'), validasi(S.batal), batalkanLaporan);                // pelapor: batalkan (masih menunggu)
+router.post('/:id/foto', cekRole('penghuni', 'penjaga'), uploadSatuFoto('foto'), validasi(S.foto), unggahFoto);
+router.patch('/:id/tugaskan', cekRole('pemilik'), validasi(S.tugaskan), tugaskanPenjaga);              // pemilik: tugaskan / pindahkan
+router.patch('/:id/status', cekRole('penjaga'), validasi(S.status), ubahStatusLaporan);              // penjaga: kerjakan / tolak
+router.patch('/:id/kategori', cekRole('pemilik', 'penjaga'), validasi(S.kategori), koreksiKategori);   // koreksi tebakan AI
+router.patch('/:id/tinjau', cekRole('pemilik', 'penjaga'), validasi(S.tinjau), konfirmasiKategori);   // tebakan AI sudah benar
 
 module.exports = router;

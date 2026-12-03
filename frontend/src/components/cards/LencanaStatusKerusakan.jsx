@@ -121,6 +121,16 @@ export const LencanaUrgensi = ({ urgensi, skor: skorMentah }) => {
 export const LencanaKategori = ({ kategori }) => {
   const k = (kategori || '').toLowerCase();
 
+  // AI tidak yakin (kategori 'lainnya') -> belum ada kategori, pemilik yang memilih
+  if (!k) {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-700 bg-gray-50 px-2 py-0.5 rounded border border-gray-200">
+        <Info className="w-3.5 h-3.5 text-gray-500" />
+        <span>Belum Dikategorikan</span>
+      </span>
+    );
+  }
+
   if (k === 'plumbing') {
     return (
       <span className="inline-flex items-center gap-1 text-xs font-semibold text-sky-800 bg-sky-50 px-2 py-0.5 rounded border border-sky-200">
@@ -167,8 +177,23 @@ export const LencanaKategori = ({ kategori }) => {
   );
 };
 
+/**
+ * Lencana "Perlu Ditinjau": tebakan AI kurang yakin atau berasal dari simulasi.
+ * Hilang setelah pemilik/penjaga mengonfirmasi atau mengoreksi kategori.
+ */
+export const LencanaPerluDitinjau = () => (
+  <span
+    className="inline-flex items-center gap-1 text-xs font-bold text-orange-900 bg-orange-50 px-2 py-0.5 rounded border border-orange-300"
+    title="Tebakan AI kurang yakin. Konfirmasi atau koreksi kategorinya."
+  >
+    <AlertTriangle className="w-3.5 h-3.5 text-orange-600" />
+    <span>Perlu Ditinjau</span>
+  </span>
+);
+
 export default {
   LencanaStatus,
   LencanaUrgensi,
   LencanaKategori,
+  LencanaPerluDitinjau,
 };

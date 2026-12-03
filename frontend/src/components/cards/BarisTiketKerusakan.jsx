@@ -1,13 +1,15 @@
 import React from 'react';
 import { ChevronRight, MapPin, Calendar, User, UserCheck } from 'lucide-react';
-import { LencanaStatus, LencanaUrgensi, LencanaKategori } from './LencanaStatusKerusakan';
+import {
+  LencanaStatus, LencanaUrgensi, LencanaKategori, LencanaPerluDitinjau,
+} from './LencanaStatusKerusakan';
 import formatTanggal from '../../utils/formatTanggal';
 
 /**
  * Tampilan ringkas satu laporan dalam bentuk baris daftar.
  * Diklik untuk membuka detail lengkap (KartuTiketKerusakan).
  */
-export const BarisTiketKerusakan = ({ tiket, onKlik }) => {
+export const BarisTiketKerusakan = ({ tiket, onKlik, tampilkanTinjau = true }) => {
   if (!tiket) return null;
 
   return (
@@ -47,8 +49,9 @@ export const BarisTiketKerusakan = ({ tiket, onKlik }) => {
               {tiket.nama_penjaga}
             </span>
           )}
-          {tiket.kategori_ai && <LencanaKategori kategori={tiket.kategori_ai} />}
+          <LencanaKategori kategori={tiket.kategori_ai} />
           {tiket.tingkat_urgensi && <LencanaUrgensi urgensi={tiket.tingkat_urgensi} />}
+          {tampilkanTinjau && tiket.perlu_ditinjau && tiket.status !== 'dibatalkan' && <LencanaPerluDitinjau />}
         </div>
       </div>
 

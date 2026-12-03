@@ -1,16 +1,23 @@
-// Penghubung ke layanan AI klasifikasi laporan (FastAPI milik tim AI, berbasis Gemini).
+// Penghubung ke layanan AI milik tim AI (FastAPI: klasifikasi LinearSVC + chatbot RAG Gemini).
 //
-// Kontrak:  POST {AI_SERVICE_URL}/predict/laporan   header X-API-Key
-//           body { teks }  ->  { kategori, prioritas, confidence, versi_model, alasan? }
-//           GET  {AI_SERVICE_URL}/health
-// Nama lain yang juga diterima (sesuai spec lama): urgensi -> prioritas, skor -> confidence.
+// Kontrak (lihat docs/ai-service.md di branch model-production):
+//   POST {AI_SERVICE_URL}/api/v1/laporan   header X-API-Key
+//        body { teks } -> { kategori, urgensi, keyakinan, perlu_ditinjau, versi_model }
+//        kategori: air | listrik | furnitur | kebersihan | lainnya
+//   POST {AI_SERVICE_URL}/api/v1/chat      body { pesan, riwayat } -> { jawaban, sumber, ditolak }
+//   GET  {AI_SERVICE_URL}/health
+// Nama lama juga tetap diterima: prioritas, confidence, skor.
 //
 // .env backend:
-//   AI_SERVICE_URL=http://localhost:8000
-//   AI_SERVICE_KEY=<sama dengan di ai-service/.env>
-//   AI_SERVICE_TIMEOUT_MS=10000   (opsional, Gemini kadang butuh > 5 detik)
+//   AI_SERVICE_URL=https://...           (tanpa garis miring di akhir)
+//   AI_SERVICE_KEY=<sama dengan di layanan AI>
+//   AI_SERVICE_TIMEOUT_MS=10000          (opsional, klasifikasi)
+//   AI_CHAT_TIMEOUT_MS=30000             (opsional, chatbot RAG lebih lama)
 
 const PRIORITAS_VALID = ['rendah', 'sedang', 'tinggi', 'darurat'];
+const KATEGORI_SISTEM = ['plumbing', 'listrik', 'furnitur', 'kebersihan'];
+// Nama kategori dari model AI -> nama kategori di sistem kita. 'lainnya' sengaja tidak dipetakan.
+const PETA_KATEGORI = { air: 'plumbing', plumbing: 'plumbing', listrik: 'listrik', furnitur: 'furnitur', kebersihan: 'kebersihan' };
 const BATAS_TIMEOUT = Number(process.env.AI_SERVICE_TIMEOUT_MS) || 10000;
 
 // Cache singkat: teks yang sama (pratinjau saat mengetik lalu disimpan) tidak memanggil Gemini dua kali
@@ -36,15 +43,17 @@ const simpanCache = (teks, hasil) => {
   cache.set(kunciCache(teks), { hasil, waktu: Date.now() });
 };
 
-// Rapikan jawaban layanan AI supaya selalu cocok dengan kolom & CHECK di database
+// Rapikan jawaban layanan AI supaya selalu cocok dengan kolom & CHECK di database.
+// Kategori yang tidak dikenal (mis. 'lainnya') menjadi null dan laporan wajib ditinjau manusia.
 const rapikanHasil = (mentah) => {
   if (!mentah || typeof mentah !== 'object') return null;
 
-  const kategori = String(mentah.kategori || '').trim().toLowerCase().slice(0, 50);
+  const kategoriAsli = String(mentah.kategori || '').trim().toLowerCase();
+  const kategori = PETA_KATEGORI[kategoriAsli] || null;
   const prioritas = String(mentah.prioritas || mentah.urgensi || '').trim().toLowerCase();
-  if (!kategori || !PRIORITAS_VALID.includes(prioritas)) return null;
+  if (!kategoriAsli || !PRIORITAS_VALID.includes(prioritas)) return null;
 
-  let confidence = Number(mentah.confidence ?? mentah.skor);
+  let confidence = Number(mentah.keyakinan ?? mentah.confidence ?? mentah.skor);
   if (!Number.isFinite(confidence)) confidence = null;
   else if (confidence > 1 && confidence <= 100) confidence /= 100; // dikirim dalam persen
   if (confidence !== null) confidence = Math.min(Math.max(confidence, 0), 1);
@@ -53,6 +62,7 @@ const rapikanHasil = (mentah) => {
     kategori,
     prioritas,
     confidence: confidence === null ? null : Number(confidence.toFixed(3)),
+    perlu_ditinjau: mentah.perlu_ditinjau === true || kategori === null,
     versi_model: String(mentah.versi_model || 'ai-service').slice(0, 20),
     alasan: typeof mentah.alasan === 'string' ? mentah.alasan.slice(0, 500) : null,
   };
@@ -80,7 +90,7 @@ const prediksiLaporan = async (teks) => {
   if (tersimpan) return tersimpan;
 
   try {
-    const res = await fetch(`${url}/predict/laporan`, {
+    const res = await fetch(`${url}/api/v1/laporan`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
       body: JSON.stringify({ teks }),
@@ -122,4 +132,39 @@ const cekStatusAI = async () => {
   }
 };
 
-module.exports = { prediksiLaporan, cekStatusAI, rapikanHasil, PRIORITAS_VALID };
+const BATAS_TIMEOUT_CHAT = Number(process.env.AI_CHAT_TIMEOUT_MS) || 30000;
+
+/**
+ * Tanya chatbot RAG. riwayat: [{ peran: 'user'|'bot', pesan }] (pesan-pesan sebelumnya di sesi ini).
+ * Mengembalikan { jawaban, sumber, ditolak } atau null kalau layanan AI tidak bisa dipakai.
+ */
+const tanyaAsisten = async (pesan, riwayat = []) => {
+  const { url, apiKey } = konfigurasi();
+  if (!url || !apiKey) return null;
+
+  try {
+    const res = await fetch(`${url}/api/v1/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
+      body: JSON.stringify({ pesan, riwayat }),
+      signal: AbortSignal.timeout(BATAS_TIMEOUT_CHAT),
+    });
+    if (!res.ok) throw new Error(`Layanan AI membalas status ${res.status}`);
+    const isi = await res.json();
+    const jawaban = typeof isi?.jawaban === 'string' ? isi.jawaban.trim() : '';
+    if (!jawaban) throw new Error('Jawaban chat kosong');
+    return {
+      jawaban: jawaban.slice(0, 4000),
+      sumber: Array.isArray(isi.sumber) ? isi.sumber.map(String).slice(0, 5) : [],
+      ditolak: isi.ditolak === true,
+    };
+  } catch (err) {
+    const alasan = err.name === 'TimeoutError' ? `tidak menjawab dalam ${BATAS_TIMEOUT_CHAT} ms` : err.message;
+    console.warn('Layanan chat AI tidak tersedia:', alasan);
+    return null;
+  }
+};
+
+module.exports = {
+  prediksiLaporan, cekStatusAI, tanyaAsisten, rapikanHasil, PRIORITAS_VALID, KATEGORI_SISTEM,
+};

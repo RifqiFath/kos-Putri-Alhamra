@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const pool = require('../../config/db');
+const { buatToken } = require('../../middlewares/auth');
 
 const PESAN_GAGAL = 'Username atau password salah';
 
@@ -37,11 +37,7 @@ const login = async (req, res) => {
       return res.status(401).json({ sukses: false, pesan: PESAN_GAGAL });
     }
 
-    const token = jwt.sign(
-      { akun_id: akun.akun_id, role: akun.role },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '1d' }
-    );
+    const token = buatToken(akun);
 
     return res.json({
       sukses: true,
@@ -75,6 +71,8 @@ const me = async (req, res) => {
 
 // PATCH /api/v1/auth/password   body: { password_lama, password_baru }
 // Semua role bisa mengganti password sendiri.
+// Setelah berhasil, semua token lama akun ini tidak berlaku (trigger 008), jadi
+// perangkat ini diberi token baru supaya tetap login. Perangkat lain harus login ulang.
 const gantiPassword = async (req, res) => {
   const body = req.body || {};
   const lama = typeof body.password_lama === 'string' ? body.password_lama : '';
@@ -91,15 +89,24 @@ const gantiPassword = async (req, res) => {
   }
 
   try {
-    const { rows } = await pool.query('SELECT password FROM akun WHERE akun_id = $1', [req.user.akun_id]);
+    const { rows } = await pool.query('SELECT password, role FROM akun WHERE akun_id = $1', [req.user.akun_id]);
     const hashLama = rows[0]?.password;
     if (!hashLama || !(await bcrypt.compare(lama, hashLama))) {
       return res.status(400).json({ sukses: false, pesan: 'Password lama salah' });
     }
 
     const hashBaru = await bcrypt.hash(baru, 10);
-    await pool.query('UPDATE akun SET password = $2 WHERE akun_id = $1', [req.user.akun_id, hashBaru]);
-    return res.json({ sukses: true, pesan: 'Password berhasil diganti' });
+    const hasil = await pool.query(
+      `UPDATE akun a SET password = $2 WHERE a.akun_id = $1
+       RETURNING FLOOR(EXTRACT(EPOCH FROM (to_jsonb(a) ->> 'password_diganti_pada')::timestamptz))::bigint AS diganti_detik`,
+      [req.user.akun_id, hashBaru]
+    );
+    const iat = hasil.rows[0]?.diganti_detik ? Number(hasil.rows[0].diganti_detik) : null;
+    return res.json({
+      sukses: true,
+      pesan: 'Password berhasil diganti. Perangkat lain yang memakai akun ini harus login ulang.',
+      data: { token: buatToken({ akun_id: req.user.akun_id, role: rows[0].role }, iat) },
+    });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });

@@ -4,10 +4,7 @@ const { supabase, BUCKET_FOTO } = require('../../config/supabase');
 // Area yang dibersihkan setiap hari (jam 9 pagi sampai selesai).
 // Untuk menambah / mengganti area cukup ubah daftar ini.
 const DAFTAR_AREA = [
-  { kode: 'dapur', nama: 'Dapur Bersama & Tempat Cuci Piring' },
-  { kode: 'jemuran', nama: 'Area Jemuran Lantai 2' },
-  { kode: 'parkir', nama: 'Parkiran Motor & Lorong Masuk' },
-  { kode: 'gerbang', nama: 'Ruang TV & Pagar Gerbang Utama' },
+   { kode: 'lorong', nama: 'Area Tengah & Lorong' },
 ];
 const KODE_AREA = DAFTAR_AREA.map((a) => a.kode);
 

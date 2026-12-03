@@ -19,7 +19,9 @@ import {
   Ban,
   XCircle,
 } from 'lucide-react';
-import { LencanaStatus, LencanaUrgensi, LencanaKategori } from './LencanaStatusKerusakan';
+import {
+  LencanaStatus, LencanaUrgensi, LencanaKategori, LencanaPerluDitinjau,
+} from './LencanaStatusKerusakan';
 import formatTanggal from '../../utils/formatTanggal';
 import formatMataUang from '../../utils/formatMataUang';
 
@@ -29,6 +31,7 @@ export const KartuTiketKerusakan = ({
   onAksiPerbarui, // penjaga: ubah status & catatan
   onAksiTugaskan, // pemilik: tugaskan ke penjaga
   onAksiKoreksi, // pemilik & penjaga: koreksi kategori tebakan AI
+  onAksiKonfirmasi, // pemilik & penjaga: tebakan AI sudah benar (hapus tanda perlu ditinjau)
   onAksiEdit, // penghuni: ubah laporan (masih menunggu)
   onAksiBatal, // penghuni: batalkan laporan (masih menunggu)
 }) => {
@@ -51,6 +54,7 @@ export const KartuTiketKerusakan = ({
             </span>
             <LencanaKategori kategori={tiket.kategori_ai} />
             <LencanaUrgensi urgensi={tiket.tingkat_urgensi} skor={tiket.skor_urgensi} />
+            {peranPengguna !== 'tenant' && tiket.perlu_ditinjau && tiket.status !== 'dibatalkan' && <LencanaPerluDitinjau />}
           </div>
           <LencanaStatus status={tiket.status} />
         </div>
@@ -242,6 +246,18 @@ export const KartuTiketKerusakan = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 text-rose-700 font-semibold text-xs hover:bg-rose-50 transition-colors cursor-pointer"
             >
               <Ban className="w-3.5 h-3.5" /> Batalkan
+            </button>
+          )}
+
+          {/* Pemilik & penjaga: tebakan AI sudah benar */}
+          {(peranPengguna === 'owner' || peranPengguna === 'staff') && onAksiKonfirmasi
+            && tiket.perlu_ditinjau && tiket.kategori_ai && tiket.status !== 'dibatalkan' && (
+            <button
+              type="button"
+              onClick={() => onAksiKonfirmasi(tiket)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-orange-300 bg-orange-50 text-orange-900 font-semibold text-xs hover:bg-orange-100 transition-colors cursor-pointer"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" /> Kategori Sudah Benar
             </button>
           )}
 

@@ -2,7 +2,7 @@ import api from './api';
 
 /*
  * Layanan laporan kerusakan.
- * Data sekarang diambil dari backend (/api/v1/laporan), bukan localStorage.
+ * Data diambil dari backend (/api/v1/laporan)
  * Bentuk data dari backend diubah ke bentuk "tiket" yang sudah dipakai
  * komponen KartuTiketKerusakan & DaftarTiketKerusakan, jadi komponen tidak perlu diubah.
  */
@@ -30,11 +30,13 @@ const keTiket = (l) => ({
   skor_urgensi: angkaAtauNull(l.confidence),
   alasan_ai: null,
   status: l.status,
-  // Tebakan asli model AI (kategori di atas bisa sudah dikoreksi pemilik/penjaga)
+  // Tebakan asli model AI (kategori bisa dikoreksi pemilik/penjaga)
   kategori_prediksi_ai: l.kategori_ai || null,
   prioritas_prediksi_ai: l.prioritas_ai || null,
   versi_model: l.versi_model || null,
   kategori_dikoreksi: Boolean(l.kategori_dikoreksi),
+  // Tebakan AI kurang yakin / hasil simulasi: pemilik atau penjaga perlu mengonfirmasi
+  perlu_ditinjau: Boolean(l.perlu_ditinjau),
   // Alasan ditolak (dari penjaga) atau dibatalkan (dari pelapor)
   alasan_penutupan: l.alasan_penutupan || null,
   riwayat: l.riwayat || null, // hanya ada di detail
@@ -58,8 +60,9 @@ export const klasifikasiKerusakanAI = async (deskripsi = '', lokasi = '', judul 
     const hasil = await api.post('/laporan/prediksi', { judul, deskripsi }, { timeout: 15000 });
     const d = hasil.data;
     return {
-      kategori_ai: d.kategori,
+      kategori_ai: d.kategori, // null = AI belum bisa menentukan (dipilih pemilik nanti)
       tingkat_urgensi: d.prioritas,
+      perlu_ditinjau: Boolean(d.perlu_ditinjau),
       skor_urgensi: d.confidence ?? undefined,
       alasan_ai: d.alasan || null,
       versi_model: d.versi_model,
@@ -223,6 +226,12 @@ export const batalkanTiket = async (id, alasan = '') => {
 /** (Pemilik, Penjaga) Betulkan kategori / prioritas hasil tebakan AI */
 export const koreksiKategoriTiket = async (id, { kategori, prioritas, catatan }) => {
   const hasil = await api.patch(`/laporan/${id}/kategori`, { kategori, prioritas, catatan });
+  return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
+};
+
+/** (Pemilik, Penjaga) Tebakan AI sudah benar: hapus tanda "perlu ditinjau" */
+export const konfirmasiKategoriTiket = async (id, catatan = '') => {
+  const hasil = await api.patch(`/laporan/${id}/tinjau`, { catatan });
   return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
 };
 

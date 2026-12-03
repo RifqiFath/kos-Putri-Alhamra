@@ -30,6 +30,7 @@ import {
   editTiket,
   batalkanTiket,
   koreksiKategoriTiket,
+  konfirmasiKategoriTiket,
   perbaruiStatusTiket,
   ambilDaftarPenjaga,
   tugaskanKePenjaga,
@@ -264,6 +265,20 @@ export const DaftarTiketKerusakan = ({
     }
   };
 
+  // ---------- Konfirmasi tebakan AI (hapus tanda perlu ditinjau)
+  const konfirmasiKategori = async (tiket) => {
+    setSedangAksi(true);
+    try {
+      const { pesan } = await konfirmasiKategoriTiket(tiket.id);
+      tampilkanToast(pesan, "sukses");
+      await segarkanSetelahAksi(tiket.id);
+    } catch (galat) {
+      tampilkanToast(galat.message || "Gagal mengonfirmasi kategori.", "galat");
+    } finally {
+      setSedangAksi(false);
+    }
+  };
+
   // ---------- Ubah laporan (penghuni)
   const bukaEdit = (tiket) => {
     setTiketEdit(tiket);
@@ -441,7 +456,9 @@ export const DaftarTiketKerusakan = ({
       return false;
 
     // Filter Kategori
-    if (
+    if (filterKategori === "perlu_ditinjau") {
+      if (!t.perlu_ditinjau || statusTiket === "dibatalkan") return false;
+    } else if (
       filterKategori !== "semua" &&
       (t.kategori_ai || "").toLowerCase() !== filterKategori.toLowerCase()
     ) {
@@ -588,6 +605,9 @@ export const DaftarTiketKerusakan = ({
             <option value="listrik">Kelistrikan</option>
             <option value="furnitur">Furnitur</option>
             <option value="kebersihan">Kebersihan</option>
+            {peranPengguna !== "tenant" && (
+              <option value="perlu_ditinjau">⚠ Perlu Ditinjau</option>
+            )}
           </select>
         </div>
 
@@ -637,6 +657,7 @@ export const DaftarTiketKerusakan = ({
               key={tiket.id}
               tiket={tiket}
               onKlik={bukaDetail}
+              tampilkanTinjau={peranPengguna !== "tenant"}
             />
           ))}
         </div>
@@ -683,6 +704,11 @@ export const DaftarTiketKerusakan = ({
                 onAksiKoreksi={
                   peranPengguna === "owner" || peranPengguna === "staff"
                     ? bukaKoreksi
+                    : undefined
+                }
+                onAksiKonfirmasi={
+                  peranPengguna === "owner" || peranPengguna === "staff"
+                    ? konfirmasiKategori
                     : undefined
                 }
                 onAksiEdit={peranPengguna === "tenant" ? bukaEdit : undefined}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Send, X, MessageCircle } from 'lucide-react';
+import { Bot, Send, X, MessageCircle, RotateCcw } from 'lucide-react';
+import api from '../../services/api';
 
 const NOMOR_WHATSAPP = '6281371958826';
 const PESAN_WHATSAPP =
@@ -19,8 +20,8 @@ const SARAN_PERTANYAAN = [
   'Apa saja peraturannya?',
 ];
 
-// Basis pengetahuan sementara (dummy) yang diambil dari informasi di landing page.
-// Nantinya diganti dengan panggilan ke POST /api/v1/ai/tanya-asisten.
+// Jawaban utama datang dari asisten AI (POST /api/v1/chat -> chatbot RAG tim AI).
+// Basis pengetahuan di bawah hanya CADANGAN kalau layanan AI sedang tidak bisa dihubungi.
 const BASIS_PENGETAHUAN = [
   {
     kunci: ['harga', 'sewa', 'tarif', 'biaya', 'bayar', 'pembayaran', 'transfer'],
@@ -104,14 +105,57 @@ const cariJawaban = (pertanyaan) => {
   return terbaik ? terbaik.jawab : JAWABAN_CADANGAN;
 };
 
+// Satu browser = satu sesi chat, supaya riwayat tetap ada setelah halaman dimuat ulang.
+const KUNCI_SESI = 'sesi_chat_alhamra';
+const buatIdSesi = () => (
+  window.crypto?.randomUUID
+    ? window.crypto.randomUUID().replace(/-/g, '')
+    : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`
+);
+const ambilIdSesi = (baru = false) => {
+  try {
+    let id = baru ? null : localStorage.getItem(KUNCI_SESI);
+    if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
+      id = buatIdSesi();
+      localStorage.setItem(KUNCI_SESI, id);
+    }
+    return id;
+  } catch {
+    return buatIdSesi(); // penyimpanan diblokir browser: sesi hanya berlaku selama jendela terbuka
+  }
+};
+
+const PESAN_SAPAAN = { id: 1, dari: 'bot', teks: SAPAAN };
+
 export const JendelaChatbot = ({ onTutup }) => {
-  const [daftarPesan, setDaftarPesan] = useState([{ id: 1, dari: 'bot', teks: SAPAAN }]);
+  const [daftarPesan, setDaftarPesan] = useState([PESAN_SAPAAN]);
   const [isian, setIsian] = useState('');
   const [sedangMengetik, setSedangMengetik] = useState(false);
   const akhirPesanRef = useRef(null);
   const isianRef = useRef(null);
   const penghitungIdRef = useRef(2);
   const pewaktuRef = useRef(null);
+  const sesiRef = useRef(null);
+  if (sesiRef.current === null) sesiRef.current = ambilIdSesi();
+
+  // Muat riwayat sesi ini dari backend (kalau ada)
+  useEffect(() => {
+    let batal = false;
+    api.get(`/chat/${sesiRef.current}`)
+      .then((hasil) => {
+        if (batal || !hasil.data?.length) return;
+        setDaftarPesan([
+          PESAN_SAPAAN,
+          ...hasil.data.map((r) => ({
+            id: penghitungIdRef.current++,
+            dari: r.sender === 'user' ? 'pengguna' : 'bot',
+            teks: r.pesan,
+          })),
+        ]);
+      })
+      .catch(() => {}); // riwayat gagal dimuat: mulai dari sapaan saja
+    return () => { batal = true; };
+  }, []);
 
   // Fokus ke kolom ketik saat dibuka, tutup dengan tombol Escape, dan bersihkan pewaktu saat ditutup.
   useEffect(() => {
@@ -130,7 +174,11 @@ export const JendelaChatbot = ({ onTutup }) => {
     akhirPesanRef.current?.scrollIntoView({ block: 'end' });
   }, [daftarPesan, sedangMengetik]);
 
-  const kirimPertanyaan = (teks) => {
+  const tambahPesanBot = (teks, cadangan = false) => {
+    setDaftarPesan((lama) => [...lama, { id: penghitungIdRef.current++, dari: 'bot', teks, cadangan }]);
+  };
+
+  const kirimPertanyaan = async (teks) => {
     const bersih = teks.trim();
     if (!bersih || sedangMengetik) return;
 
@@ -138,13 +186,31 @@ export const JendelaChatbot = ({ onTutup }) => {
     setIsian('');
     setSedangMengetik(true);
 
-    pewaktuRef.current = setTimeout(() => {
-      setDaftarPesan((lama) => [
-        ...lama,
-        { id: penghitungIdRef.current++, dari: 'bot', teks: cariJawaban(bersih) },
-      ]);
+    try {
+      const hasil = await api.post(
+        '/chat',
+        { pesan: bersih, session_id: sesiRef.current },
+        { timeout: 35000 }, // chatbot RAG bisa butuh beberapa detik
+      );
+      tambahPesanBot(hasil.data.jawaban);
+    } catch (galat) {
+      const pesan = galat.message || '';
+      if (/terlalu banyak|batas pertanyaan/i.test(pesan)) {
+        tambahPesanBot(pesan); // kena pembatasan: jangan jawab pakai cadangan supaya tidak membingungkan
+      } else {
+        // Layanan AI / server tidak bisa dihubungi: pakai jawaban dari informasi website
+        tambahPesanBot(cariJawaban(bersih), true);
+      }
+    } finally {
       setSedangMengetik(false);
-    }, 600);
+    }
+  };
+
+  const mulaiChatBaru = () => {
+    if (sedangMengetik) return;
+    sesiRef.current = ambilIdSesi(true);
+    setDaftarPesan([PESAN_SAPAAN]);
+    isianRef.current?.focus();
   };
 
   const tanganiKirim = (kejadian) => {
@@ -169,6 +235,17 @@ export const JendelaChatbot = ({ onTutup }) => {
             <p className="text-xs text-permukaan/80">Tanya info kos, aku bantu jawab</p>
           </div>
         </div>
+        <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={mulaiChatBaru}
+          disabled={sedangMengetik}
+          aria-label="Mulai percakapan baru"
+          title="Mulai percakapan baru"
+          className="p-2.5 rounded-xl hover:bg-permukaan/10 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-kuning-mas transition-colors"
+        >
+          <RotateCcw className="w-4 h-4" />
+        </button>
         <button
           type="button"
           onClick={onTutup}
@@ -177,6 +254,7 @@ export const JendelaChatbot = ({ onTutup }) => {
         >
           <X className="w-5 h-5" />
         </button>
+        </div>
       </header>
 
       {/* Daftar Pesan */}
@@ -188,13 +266,18 @@ export const JendelaChatbot = ({ onTutup }) => {
         {daftarPesan.map((pesan) => (
           <div key={pesan.id} className={`flex ${pesan.dari === 'pengguna' ? 'justify-end' : 'justify-start'}`}>
             <p
-              className={`max-w-[85%] px-4 py-2.5 text-sm leading-relaxed ${
+              className={`max-w-[85%] whitespace-pre-line px-4 py-2.5 text-sm leading-relaxed ${
                 pesan.dari === 'pengguna'
                   ? 'bg-marun text-permukaan rounded-2xl rounded-br-md'
                   : 'bg-permukaan text-cokelat-tua border border-garis rounded-2xl rounded-bl-md'
               }`}
             >
               {pesan.teks}
+              {pesan.cadangan && (
+                <span className="block mt-1.5 text-[11px] text-cokelat-tua/55">
+                  Asisten AI sedang tidak tersedia, jawaban diambil dari informasi website.
+                </span>
+              )}
             </p>
           </div>
         ))}
@@ -234,7 +317,7 @@ export const JendelaChatbot = ({ onTutup }) => {
             type="text"
             value={isian}
             onChange={(kejadian) => setIsian(kejadian.target.value)}
-            maxLength={200}
+            maxLength={500}
             placeholder="Tulis pertanyaanmu..."
             aria-label="Tulis pertanyaan untuk asisten"
             className="flex-1 min-h-[48px] px-4 rounded-xl border border-garis bg-latar text-sm text-cokelat-tua placeholder:text-cokelat-tua/50 focus:outline-none focus:ring-2 focus:ring-kuning-mas"
@@ -260,7 +343,7 @@ export const JendelaChatbot = ({ onTutup }) => {
         </a>
 
         <p className="text-xs text-cokelat-tua/60 leading-snug">
-          Jawaban otomatis dari informasi di website ini. Untuk kepastian, hubungi pemilik.
+          Jawaban dibuat AI dari informasi kos dan bisa keliru. Untuk kepastian, hubungi pemilik.
         </p>
       </div>
     </section>

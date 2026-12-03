@@ -67,7 +67,7 @@ const idPenjagaAktif = async (client) =>
 // Kolom yang dikirim ke frontend untuk daftar & detail laporan
 const SELECT_LAPORAN = `
   SELECT l.laporan_id, l.pelapor_id, l.kamar_id, l.judul, l.deskripsi, l.lokasi_detail,
-         l.kategori, l.prioritas, l.status, l.created_at, l.updated_at,
+         l.kategori, l.prioritas, l.status, l.created_at, l.updated_at, l.perlu_ditinjau,
          a.nama AS nama_pelapor, k.nomor_kamar,
          (SELECT f.url FROM foto f
            WHERE f.laporan_id = l.laporan_id AND f.jenis = 'kerusakan'
@@ -202,8 +202,11 @@ const buatLaporan = async (req, res) => {
 
   // Klasifikasi oleh model AI. Kalau layanan AI mati, pakai nilai dari frontend (simulasi)
   const hasilAI = await prediksiLaporan(teksLaporan(judul, deskripsi));
-  const kategoriFinal = hasilAI?.kategori || kategori || null;
-  const prioritasFinal = hasilAI?.prioritas || prioritas || null;
+  // Kalau AI menjawab tetapi kategorinya 'lainnya' (null), kategori dibiarkan kosong untuk dipilih pemilik.
+  const kategoriFinal = hasilAI ? hasilAI.kategori : (kategori ? String(kategori).toLowerCase() : null);
+  const prioritasFinal = hasilAI?.prioritas || (prioritas ? String(prioritas).toLowerCase() : null);
+  // Hasil simulasi selalu perlu ditinjau; hasil AI mengikuti penilaian model.
+  const perluDitinjau = hasilAI ? hasilAI.perlu_ditinjau : true;
   // Skor & label model hanya dipercaya dari layanan AI; kiriman browser selalu dicatat sebagai simulasi
   const confidenceFinal = hasilAI ? hasilAI.confidence : null;
   const versiFinal = hasilAI ? hasilAI.versi_model : 'simulasi-frontend';
@@ -225,16 +228,16 @@ const buatLaporan = async (req, res) => {
     await client.query('BEGIN');
 
     const { rows } = await client.query(
-      `INSERT INTO laporan (pelapor_id, kamar_id, judul, deskripsi, lokasi_detail, kategori, prioritas)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO laporan (pelapor_id, kamar_id, judul, deskripsi, lokasi_detail, kategori, prioritas, perlu_ditinjau)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING laporan_id`,
       [req.user.akun_id, kamar_id, judul.trim(), deskripsi || null, lokasi_detail || null,
-        kategoriFinal, prioritasFinal]
+        kategoriFinal, prioritasFinal, perluDitinjau]
     );
     const laporanId = rows[0].laporan_id;
 
     // Simpan hasil klasifikasi (versi_model menandai asalnya: model AI atau simulasi)
-    if (kategoriFinal || prioritasFinal) {
+    if (hasilAI || kategoriFinal || prioritasFinal) {
       await client.query(
         `INSERT INTO riwayat_klasifikasi
            (laporan_id, kategori_prediksi, prioritas_prediksi, confidence, versi_model)
@@ -252,7 +255,8 @@ const buatLaporan = async (req, res) => {
       client,
       penerima.filter((id) => id !== req.user.akun_id),
       darurat ? 'Laporan DARURAT baru' : 'Laporan kerusakan baru',
-      `#${laporanId} ${judul.trim()}${kategoriFinal ? ` (${kategoriFinal}, ${prioritasFinal || '-'})` : ''}`,
+      `#${laporanId} ${judul.trim()} (${kategoriFinal || 'kategori belum jelas'}, ${prioritasFinal || '-'})`
+        + (perluDitinjau ? ' · perlu ditinjau' : ''),
       laporanId
     );
 
@@ -472,6 +476,7 @@ const editLaporan = async (req, res) => {
     }
 
     let { kategori, prioritas } = lama;
+    let perluDitinjau = lama.perlu_ditinjau;
     const teksBerubah = berubah.includes('judul') || berubah.includes('deskripsi');
     const sudahDikoreksi = (await client.query(
       "SELECT 1 FROM riwayat_laporan WHERE laporan_id = $1 AND aksi = 'kategori_dikoreksi' LIMIT 1", [id]
@@ -480,6 +485,7 @@ const editLaporan = async (req, res) => {
       const hasilAI = await prediksiLaporan(teksLaporan(baru.judul, baru.deskripsi));
       if (hasilAI) {
         ({ kategori, prioritas } = hasilAI);
+        perluDitinjau = hasilAI.perlu_ditinjau;
         await client.query(
           `INSERT INTO riwayat_klasifikasi (laporan_id, kategori_prediksi, prioritas_prediksi, confidence, versi_model)
            VALUES ($1, $2, $3, $4, $5)`,
@@ -489,9 +495,10 @@ const editLaporan = async (req, res) => {
     }
 
     await client.query(
-      `UPDATE laporan SET judul = $2, deskripsi = $3, lokasi_detail = $4, kategori = $5, prioritas = $6
+      `UPDATE laporan SET judul = $2, deskripsi = $3, lokasi_detail = $4, kategori = $5, prioritas = $6,
+              perlu_ditinjau = $7
         WHERE laporan_id = $1`,
-      [id, baru.judul, baru.deskripsi, baru.lokasi_detail, kategori, prioritas]
+      [id, baru.judul, baru.deskripsi, baru.lokasi_detail, kategori, prioritas, perluDitinjau]
     );
     const namaKolom = { judul: 'judul', deskripsi: 'deskripsi', lokasi_detail: 'lokasi' };
     await catatRiwayat(client, id, 'diedit', req.user.akun_id,
@@ -603,7 +610,8 @@ const koreksiKategori = async (req, res) => {
     }
 
     await client.query(
-      'UPDATE laporan SET kategori = $2, prioritas = $3 WHERE laporan_id = $1', [id, kategori, prioritasBaru]
+      'UPDATE laporan SET kategori = $2, prioritas = $3, perlu_ditinjau = FALSE WHERE laporan_id = $1',
+      [id, kategori, prioritasBaru]
     );
     const perubahan = [
       kategori !== lap.kategori ? `kategori ${lap.kategori || '-'} → ${kategori}` : null,
@@ -614,6 +622,48 @@ const koreksiKategori = async (req, res) => {
 
     await client.query('COMMIT');
     return res.json({ sukses: true, pesan: `Dikoreksi: ${perubahan}`, data: await ambilSatu(pool, id) });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
+  } finally {
+    client.release();
+  }
+};
+
+// PATCH /api/v1/laporan/:id/tinjau  (pemilik, penjaga)  body: { catatan? }
+// Menyatakan tebakan AI sudah benar, jadi tanda "perlu ditinjau" dihapus.
+// Kalau tebakannya salah, pakai PATCH /:id/kategori (koreksi) yang juga menghapus tanda ini.
+const konfirmasiKategori = async (req, res) => {
+  const { id } = req.params;
+  const catatan = typeof req.body.catatan === 'string' ? req.body.catatan.trim().slice(0, 300) : '';
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const lap = (await client.query(
+      'SELECT kategori, prioritas, status, perlu_ditinjau FROM laporan WHERE laporan_id = $1 FOR UPDATE', [id]
+    )).rows[0];
+    if (!lap) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
+    }
+    if (!lap.perlu_ditinjau) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ sukses: false, pesan: 'Laporan ini tidak sedang menunggu tinjauan' });
+    }
+    if (!lap.kategori || !lap.prioritas) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({
+        sukses: false, pesan: 'Kategori atau prioritas masih kosong. Pilih lewat tombol Koreksi Kategori.',
+      });
+    }
+
+    await client.query('UPDATE laporan SET perlu_ditinjau = FALSE WHERE laporan_id = $1', [id]);
+    const isi = `Tebakan AI dikonfirmasi: ${lap.kategori}, ${lap.prioritas}`;
+    await catatRiwayat(client, id, 'ditinjau', req.user.akun_id, catatan ? `${isi} (${catatan})` : isi);
+
+    await client.query('COMMIT');
+    return res.json({ sukses: true, pesan: 'Kategori dikonfirmasi', data: await ambilSatu(pool, id) });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     return galatServer(res, err);
@@ -811,7 +861,7 @@ const statusAI = async (req, res) => {
 
 module.exports = {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
-  editLaporan, batalkanLaporan, koreksiKategori,
+  editLaporan, batalkanLaporan, koreksiKategori, konfirmasiKategori,
   daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI,
   KATEGORI_VALID, STATUS_VALID,
 };
