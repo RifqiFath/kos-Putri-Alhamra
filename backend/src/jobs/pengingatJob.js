@@ -25,7 +25,6 @@ const jalankanSiklus = async (sekarang = new Date()) => {
 };
 
 // Dipanggil sekali dari server.js. Mati kalau JALANKAN_JOB=false di .env
-// (disarankan di laptop pengembang; nyalakan hanya di server/VM yang memang harus mengirim pengingat).
 const mulai = ({ intervalMs = INTERVAL_MS, tundaAwalMs = 10000 } = {}) => {
   if (process.env.JALANKAN_JOB === 'false') {
     console.log('[job pengingat] dimatikan (JALANKAN_JOB=false)');

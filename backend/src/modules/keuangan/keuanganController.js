@@ -2,7 +2,6 @@ const pool = require('../../config/db');
 const { statusUI } = require('../../services/tagihanService');
 const { hariIniWIB, labelPeriode } = require('../../utils/tanggal');
 
-// Buku kas tidak punya tabel sendiri: pemasukan = pembayaran yang diterima, pengeluaran = tabel pengeluaran.
 const ambilBukuKas = async () => {
   const { rows } = await pool.query(
     `SELECT * FROM (
@@ -39,7 +38,6 @@ const ambilBukuKas = async () => {
 };
 
 // GET /keuangan/transaksi?jenis_kas=pemasukan&kategori=sewa_kamar
-// Penjaga hanya boleh melihat pengeluaran.
 const daftarTransaksi = async (req, res) => {
   try {
     const { jenis_kas: jenis, kategori } = req.query;
@@ -58,7 +56,6 @@ const daftarTransaksi = async (req, res) => {
 };
 
 // GET /keuangan/ringkasan  (pemilik)
-// Hitungan kamar memakai tagihan yang masa sewanya mencakup bulan ini ditambah semua tagihan yang belum lunas.
 const ringkasan = async (req, res) => {
   try {
     const periodeIni = hariIniWIB().slice(0, 7);

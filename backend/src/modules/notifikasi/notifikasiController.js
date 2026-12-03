@@ -1,7 +1,6 @@
 const pool = require('../../config/db');
 
 // GET /api/v1/notifikasi?belum_dibaca=1   (semua role, hanya milik sendiri)
-// -> { notifikasi: [...30 terbaru], jumlah_belum_dibaca }
 const daftarNotifikasi = async (req, res) => {
   const hanyaBelumDibaca = ['1', 'true'].includes(String(req.query.belum_dibaca));
   try {
@@ -48,7 +47,6 @@ const tandaiDibaca = async (req, res) => {
   }
 };
 
-// PATCH /api/v1/notifikasi/baca-semua
 const tandaiSemuaDibaca = async (req, res) => {
   try {
     const { rowCount } = await pool.query(
