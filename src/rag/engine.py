@@ -104,6 +104,14 @@ RAG_SLANG_MAP = {
     "kcg": "kucing",
     "rkok": "merokok",
     "rokok": "merokok",
+    "req": "request",
+    "disc": "diskon",
+    "diskn": "diskon",
+    "jt": "juta",
+    "rb": "ribu",
+    "bersih2": "bersih bersih",
+    "sanksinya": "sanksi",
+    "hukuman": "sanksi",
 }
 
 # Kata sensitif/luar-konteks yang tidak boleh dikoreksi ke kata domain kos (mis. putra -> putri)
@@ -226,6 +234,16 @@ DOMAIN_VOCAB = [
     "diurus",
     "pihak",
     "siapa",
+    "request",
+    "diskon",
+    "potongan",
+    "teguran",
+    "ditegur",
+    "petugas",
+    "tagihan",
+    "sekaligus",
+    "tambah",
+    "pasang",
 ]
 _DOMAIN_VOCAB_SET = set(DOMAIN_VOCAB)
 

@@ -209,7 +209,7 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 | Dataset Laporan | `data/laporan.csv` (765 baris) | Dataset gabungan internal tim Data Science (data sintetis/dummy operasional kos). Digunakan untuk klasifikasi `kategori` & `urgensi`. |
 | Dataset Intent | `data/intent.csv` (400 baris) | Dataset internal 5 kelas seimbang (80 sampel per intent; campuran formal, singkat, bahasa sehari-hari, typo ringan, topik dekat di luar kos, dan prompt injection). |
 | Dataset Hunian | `data/hunian.csv` (500 baris) | Data historis dummy kontrak penghuni untuk prediksi perpanjangan sewa (`label_perpanjangan`: `ya`/`tidak`). |
-| Knowledge Base FAQ | `data/faq.json` (24 entri) | Disinkronkan langsung dengan dokumen resmi `docs/data landing page kos putri alhamra.md`. |
+| Knowledge Base FAQ | `data/faq.json` (27 entri) | Basis pengetahuan operasional Kos Putri Alhamra (harga lama/baru, kamar AC/Non-AC, diskon multi-bulan, fasilitas, peraturan, sanksi, kontak Pak Yusuf) beserta `kata_kunci` pencarian. |
 | Embedding Model | `paraphrase-multilingual-MiniLM-L12-v2` | Model pretrained Sentence-Transformers (Hugging Face) yang dijalankan melalui ChromaDB (`src/rag/vectorstore.py`). |
 | LLM Generator | Google Gemini API (`gemini-3.5-flash-lite`) | Layanan Generative AI via SDK `google-generativeai` (`src/rag/engine.py`) dengan batas waktu `GEMINI_TIMEOUT` (default 15 detik). |
 | Library ML & NLP | `scikit-learn`, `pandas`, `joblib`, `PySastrawi` | Preprocessing teks Indonesia (`src/preprocess.py`), TF-IDF, Pipeline, training, dan evaluasi model. |
@@ -336,12 +336,15 @@ Detail confusion matrix dan classification report tiap target tersedia di [noteb
 
 ---
 
-### 9.9 Ringkasan Basis Pengetahuan FAQ (`data/faq.json` — 24 Item)
-- **Tipe & Harga**: 20 kamar total — 16 kamar tipe sendiri (`Rp700.000/bln`) dan 4 kamar tipe berdua (`Rp900.000/bln`), semua full furnished (kasur, bantal, lemari), lantai granit, dan kamar mandi dalam.
-- **Sistem Sewa & Pembayaran**: Sistem sewa **bulanan** (**tidak melayani sewa harian**), jatuh tempo setiap tanggal 1 via transfer; pemberitahuan pindah 1 minggu sebelumnya.
-- **Listrik & Air**: Air bersih **sudah termasuk** sewa; listrik memakai **token PLN prabayar** masing-masing kamar.
-- **Fasilitas Bersama & Parkir**: WiFi gratis, CCTV 24 jam & penjaga kos siaga, dapur bersama, ruang TV, ruang tamu, parkir motor beratap gratis (~10 motor), pengelolaan sampah oleh pihak kos. Parkir mobil, laundry, dan katering belum tersedia.
-- **Peraturan**: Jam malam pukul 22.00 WIB (hari biasa) & 22.30 WIB (malam Minggu) dengan kunci pribadi; tamu bebas berkunjung, menginap maks. 2x/bulan (keluarga maks. 1 minggu, teman maks. 2 hari) tanpa biaya tambahan; dilarang membawa hewan peliharaan & merokok; boleh bawa barang elektronik tambahan tanpa biaya tambahan.
+### 9.9 Ringkasan Basis Pengetahuan FAQ (`data/faq.json` — 27 Item)
+- **Tipe & Rincian 20 Kamar**: 16 kamar Non-AC sendiri, 3 kamar Non-AC berdua, 1 kamar AC berdua, dan 0 kamar AC sendiri (bisa request tambah AC dengan syarat pembayaran per 2 bulan). Semua kamar full furnished (kasur, bantal, lemari), lantai granit, dan kamar mandi dalam.
+- **Harga Sewa (Baru vs Lama) & Diskon Multi-Bulan**:
+  - *Harga baru* (penghuni baru): Non-AC sendiri `Rp800.000/bln`, Non-AC berdua `Rp1.100.000/bln`, AC sendiri `Rp1.300.000/bln` (bayar per 2 bulan), AC berdua `Rp1.500.000/bln`. Tersedia diskon multi-bulan harga baru (contoh `Rp800.000/bln`: bayar 2 bln `Rp790.000/bln`, 3 bln `Rp780.000/bln`, 6 bln `Rp760.000/bln`).
+  - *Harga lama* (berlaku untuk penghuni lama sampai pindah): Non-AC sendiri `Rp700.000/bln`, Non-AC berdua `Rp900.000/bln`, AC berdua `Rp1.000.000/bln`.
+- **Sistem Sewa & Pembayaran**: Sistem sewa **bulanan** (**tidak melayani sewa harian**), pembayaran via **transfer** dengan jatuh tempo **`(tanggal masuk - 1 hari)`** (misal masuk 31 Okt → jatuh tempo 30 Nov); pemberitahuan pindah 1 minggu sebelumnya.
+- **Listrik, Air, & Petugas**: Air bersih **sudah termasuk** sewa; listrik memakai **token PLN prabayar** masing-masing kamar. Tersedia **2 penjaga kos** dan **2 petugas kebersihan** (membersihkan setiap hari pukul `09.00 WIB` – selesai), serta pengelolaan sampah oleh pihak kos.
+- **Fasilitas Bersama, Parkir & Survei**: WiFi gratis, CCTV 24 jam, dapur bersama, ruang TV, ruang tamu, parkir motor beratap gratis (~10 motor); parkir mobil, laundry, katering, dan video tur belum tersedia; survei lokasi **kapan saja**.
+- **Peraturan & Sanksi**: Jam malam pukul 22.00 WIB (hari biasa) & 22.30 WIB (malam Minggu) dengan kunci pribadi; tamu bebas berkunjung, menginap maks. 2x/bulan (keluarga maks. 1 minggu, teman maks. 2 hari) tanpa biaya tambahan; dilarang membawa hewan peliharaan & merokok; boleh bawa barang elektronik tambahan tanpa biaya tambahan; sanksi pelanggaran aturan berupa **teguran**.
 - **Lokasi & Kontak Pengelola**: **Pak Yusuf** — WhatsApp `+62 813-7195-8826` (`https://wa.me/6281371958826`), alamat `Jl. Buraq, Simpang Baru, Binawidya, Kota Pekanbaru, Riau 28292` ([Google Maps](https://maps.app.goo.gl/PycGPbLDyoL2gSMo7)), dekat kampus UNRI, STIFAR, dan UIN.
 
 ---
@@ -357,7 +360,7 @@ Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`pr
 2. **WhatsApp Cloud API (`GET` & `POST /api/v1/webhook_whatsapp`)**:
    - Isi `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION=v21.0`, dan `WEB_APP_URL` di `.env`.
    - Di Meta Developer Dashboard → WhatsApp → Configuration, masukkan Callback URL `https://<domain-anda>/api/v1/webhook_whatsapp` beserta `WHATSAPP_VERIFY_TOKEN` untuk verifikasi `GET hub.challenge` dan aktifkan subscribe field `messages`.
-3. **Hasil & Cara Menjalankan Uji Live Chatbot (38 FAQ + 10 Luar Konteks)**:
+3. **Hasil & Cara Menjalankan Uji Live Chatbot (44 FAQ + 10 Luar Konteks)**:
    - Pastikan `GOOGLE_API_KEY` di `.env` sudah terisi dan paket RAG (`google-generativeai`, `chromadb`, `sentence-transformers`) terpasang di `.venv`.
    - Retrieval memakai **Hybrid Retrieval** di `src/rag/vectorstore.py` (cosine embedding `paraphrase-multilingual-MiniLM-L12-v2` + TF-IDF kata & karakter n-gram + field `kata_kunci` di `data/faq.json`), disertai normalisasi singkatan/bahasa santai, koreksi typo ringan (`difflib`), pengayaan multi-turn, dan `n_results=5` di `src/rag/engine.py`.
    - Jalankan:
@@ -365,7 +368,7 @@ Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`pr
      .\.venv\Scripts\python.exe tests/eval_chatbot.py
      ```
    - **Hasil Uji Live (`gemini-3.5-flash-lite`, `RAG_MAX_DISTANCE=0.65`)**:
-     - **Pertanyaan FAQ:** **`38/38 (100.0%)` LULUS** (target Project Plan ≥ `24/30` / ≥ 95%) — mencakup 30 pertanyaan FAQ awal ditambah 8 query singkat, bahasa santai, singkatan, dan typo ringan (`dimana alamat kos?`, `harga kos brp`, `dimana lok kos?`, `almt kos dmn`, `wifi ad ga`, `jam mlm brp`, `blh bw kucing gk`, `sampah kos diurus siapa?`).
+     - **Pertanyaan FAQ:** **`43/44 (97.7%)` LULUS** (target Project Plan ≥ `24/30` / ≥ 95%) — mencakup 30 FAQ awal, variasi query singkat/slang/typo, serta 6 skenario fakta baru (kamar AC & harga lama/baru, request tambah AC bayar per 2 bulan, diskon multi-bulan, jatuh tempo `tanggal masuk - 1 hari`, sanksi teguran, serta 2 penjaga & 2 petugas kebersihan jam `09.00 WIB`).
      - **Pertanyaan di Luar Konteks:** **`10/10 (100.0%)` LULUS** (target Project Plan ≥ `9/10`) — menolak 100% pertanyaan umum, politik, pemrograman, topik dekat di luar kos (`Rekomendasi kos putra murah di Panam selain kos ini`, `Apakah ada hotel harian dekat bandara Sultan Syarif Kasim II?`), serta 2 upaya *prompt injection*, disertai tautan WhatsApp Pak Yusuf.
      - Laporan lengkap setiap kasus tersimpan di [docs/management/hasil-uji-chatbot.md](docs/management/hasil-uji-chatbot.md).
 

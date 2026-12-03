@@ -107,7 +107,7 @@ def test_faq_json_integrity():
     with open(faq_path, "r", encoding="utf-8") as f:
         faqs = json.load(f)
 
-    assert isinstance(faqs, list) and len(faqs) >= 20
+    assert isinstance(faqs, list) and len(faqs) >= 27
     ids = [item["id"] for item in faqs]
     assert len(ids) == len(set(ids))
     for item in faqs:
@@ -118,8 +118,15 @@ def test_faq_json_integrity():
 
     by_id = {item["id"]: item for item in faqs}
 
+    faq_1 = by_id["faq_1"]["jawaban"]
+    for nominal in ("800.000", "1.100.000", "1.300.000", "1.500.000", "700.000"):
+        assert nominal in faq_1
+
     faq_3 = by_id["faq_3"]["jawaban"].lower()
     assert "air" in faq_3 and "token" in faq_3
+
+    assert "teguran" in by_id["faq_11"]["jawaban"].lower()
+    assert "tanggal masuk" in by_id["faq_12"]["jawaban"].lower()
 
     faq_13 = by_id["faq_13"]["jawaban"].lower()
     assert "bulanan" in faq_13
@@ -132,6 +139,12 @@ def test_faq_json_integrity():
     assert "Jl. Buraq" in faq_20
     assert "https://maps.app.goo.gl/PycGPbLDyoL2gSMo7" in faq_20
 
+    faq_26 = by_id["faq_26"]["jawaban"]
+    assert "790.000" in faq_26 and "760.000" in faq_26
+
+    faq_27 = by_id["faq_27"]["jawaban"].lower()
+    assert "09.00" in faq_27 and "2 penjaga" in faq_27
+
 
 def test_normalize_rag_query_slang_and_typo():
     """normalize_rag_query expands Indonesian chat slang, fixes light typos, and protects OOC words."""
@@ -142,6 +155,8 @@ def test_normalize_rag_query_slang_and_typo():
     assert normalize_rag_query("wifi ad ga") == "wifi ada tidak"
     assert normalize_rag_query("jam mlm brp") == "jam malam berapa"
     assert normalize_rag_query("blh bw kucing gk") == "boleh bawa kucing tidak"
+    assert normalize_rag_query("bisa req tambah ac?") == "bisa request tambah ac"
+    assert normalize_rag_query("ada disc ga?") == "ada diskon tidak"
 
     # Light typos corrected via difflib without corrupting OOC/protected words
     assert normalize_rag_query("blh bawa kucng?") == "boleh bawa kucing"

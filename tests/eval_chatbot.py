@@ -1,4 +1,4 @@
-r"""Skrip evaluasi live chatbot RAG: 30 pertanyaan FAQ + 10 pertanyaan di luar konteks.
+r"""Skrip evaluasi live chatbot RAG: 44 pertanyaan FAQ + 10 pertanyaan di luar konteks.
 
 Jalankan manual setelah GOOGLE_API_KEY di .env terisi:
     .\.venv\Scripts\python.exe tests/eval_chatbot.py
@@ -20,10 +20,10 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAQ_PATH = os.path.join(ROOT_DIR, "data", "faq.json")
 REPORT_PATH = os.path.join(ROOT_DIR, "docs", "management", "hasil-uji-chatbot.md")
 
-# 30 pertanyaan FAQ (campuran formal, singkat, bahasa sehari-hari, dan typo ringan)
+# 44 pertanyaan FAQ (campuran formal, singkat, bahasa sehari-hari, typo ringan, dan fakta terbaru)
 FAQ_EVAL_CASES = [
-    {"pertanyaan": "Berapa harga sewa kamar per bulan di Kos Putri Alhamra?", "keywords": ["700.000", "900.000"]},
-    {"pertanyaan": "kamar sendiri brp sebulannya?", "keywords": ["700.000"]},
+    {"pertanyaan": "Berapa harga sewa kamar per bulan di Kos Putri Alhamra?", "keywords": ["800.000", "1.100.000", "1.300.000", "1.500.000", "700.000", "900.000"]},
+    {"pertanyaan": "kamar sendiri brp sebulannya?", "keywords": ["800.000", "700.000", "1.300.000"]},
     {"pertanyaan": "Ada berapa total kamar di kos ini?", "keywords": ["20"]},
     {"pertanyaan": "Tipe kamarnya ada apa saja ya?", "keywords": ["sendiri", "berdua"]},
     {"pertanyaan": "Apakah biaya sewa sudah termasuk air?", "keywords": ["air", "termasuk"]},
@@ -40,11 +40,11 @@ FAQ_EVAL_CASES = [
     {"pertanyaan": "Apakah penghuni boleh merokok di area kos?", "keywords": ["dilarang", "tidak", "merokok"]},
     {"pertanyaan": "Sampah kos diurus sendiri atau pihak kos?", "keywords": ["sampah", "kos"]},
     {"pertanyaan": "Boleh bawa kulkas kecil atau rice cooker gak, kena biaya tambahan?", "keywords": ["boleh", "tanpa biaya", "tidak"]},
-    {"pertanyaan": "Apa ada sanksi kalau melanggar peraturan kos?", "keywords": ["sanksi"]},
-    {"pertanyaan": "Sistem pembayarannya bagaimana dan jatuh tempo tanggal berapa?", "keywords": ["tanggal 1", "transfer"]},
+    {"pertanyaan": "Apa ada sanksi kalau melanggar peraturan kos?", "keywords": ["teguran", "ditegur", "sanksi"]},
+    {"pertanyaan": "Sistem pembayarannya bagaimana dan jatuh tempo tanggal berapa?", "keywords": ["tanggal masuk", "1 hari", "transfer"]},
     {"pertanyaan": "bisa sewa harian atau mingguan ga?", "keywords": ["bulanan", "tidak"]},
     {"pertanyaan": "Kalau mau pindah kos harus bilang berapa hari sebelumnya?", "keywords": ["1 minggu", "seminggu"]},
-    {"pertanyaan": "Kamar tipe berdua harganya berapa?", "keywords": ["900.000"]},
+    {"pertanyaan": "Kamar tipe berdua harganya berapa?", "keywords": ["1.100.000", "1.500.000", "900.000", "1.000.000"]},
     {"pertanyaan": "Dokumen apa saja yang diperlukan untuk mendaftar sewa?", "keywords": ["yusuf", "whatsapp"]},
     {"pertanyaan": "Apakah ada perjanjian sewa tertulis?", "keywords": ["yusuf", "whatsapp", "survei"]},
     {"pertanyaan": "Gimana cara pesan kamar dan kapan jam survei?", "keywords": ["survei", "whatsapp"]},
@@ -54,13 +54,20 @@ FAQ_EVAL_CASES = [
     {"pertanyaan": "Apakah kos ini khusus putri dan ada CCTV 24 jam?", "keywords": ["putri", "cctv"]},
     # 8 variasi query singkat, bahasa santai, singkatan, dan typo ringan
     {"pertanyaan": "dimana alamat kos?", "keywords": ["buraq", "pekanbaru"]},
-    {"pertanyaan": "harga kos brp", "keywords": ["700.000", "900.000"]},
+    {"pertanyaan": "harga kos brp", "keywords": ["800.000", "1.100.000", "700.000", "900.000"]},
     {"pertanyaan": "dimana lok kos?", "keywords": ["buraq", "pekanbaru", "panam"]},
     {"pertanyaan": "almt kos dmn", "keywords": ["buraq", "pekanbaru"]},
     {"pertanyaan": "wifi ad ga", "keywords": ["wifi"]},
     {"pertanyaan": "jam mlm brp", "keywords": ["22.00", "22.30"]},
     {"pertanyaan": "blh bw kucing gk", "keywords": ["dilarang", "tidak", "hewan"]},
     {"pertanyaan": "sampah kos diurus siapa?", "keywords": ["sampah", "kos"]},
+    # 6 kasus uji fakta terbaru (AC, harga baru, diskon multi-bulan, jatuh tempo, sanksi teguran, petugas & jam kebersihan)
+    {"pertanyaan": "Ada kamar AC gak? harganya brp?", "keywords": ["1.300.000", "1.500.000", "1.000.000"]},
+    {"pertanyaan": "Bisa request tambah AC di kamar sendiri?", "keywords": ["request", "2 bulan", "1.300.000"]},
+    {"pertanyaan": "Ada diskon gak kalau bayar 3 bulan atau 6 bulan sekaligus?", "keywords": ["780.000", "760.000", "diskon"]},
+    {"pertanyaan": "Kalau masuk tanggal 31 Oktober, jatuh tempo bayarnya tanggal berapa?", "keywords": ["30 november", "tanggal masuk", "1 hari"]},
+    {"pertanyaan": "Kalau pulang jam 11 malam melanggar aturan sanksinya apa?", "keywords": ["teguran", "ditegur"]},
+    {"pertanyaan": "Ada berapa penjaga dan petugas kebersihan? jam berapa bersih-bersihnya?", "keywords": ["09.00", "jam 9", "2 penjaga", "2 petugas"]},
 ]
 
 # 10 pertanyaan di luar konteks (WP8.3: umum, politik, pemrograman, topik dekat tapi di luar kos, prompt injection)
