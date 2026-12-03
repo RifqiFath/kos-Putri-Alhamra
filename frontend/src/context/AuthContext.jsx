@@ -10,6 +10,7 @@ const PERAN_KE_FRONTEND = {
   pemilik: 'owner',
   penjaga: 'staff',
   penghuni: 'tenant',
+  kebersihan: 'cleaner', // petugas kebersihan
 };
 
 // Akun demo untuk tombol Quick Login. Sekarang benar-benar login ke backend
@@ -18,6 +19,7 @@ export const AKUN_DEMO = {
   owner: { username: 'pemilik@alhamra.id', password: 'password123' },
   staff: { username: 'penjaga@alhamra.id', password: 'password123' },
   tenant: { username: 'penghuni@alhamra.id', password: 'password123' },
+  cleaner: { username: 'kebersihan@alhamra.id', password: 'password123' },
 };
 
 // Ubah bentuk data akun dari backend ke bentuk yang dipakai halaman frontend

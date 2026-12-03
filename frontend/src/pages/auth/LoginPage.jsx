@@ -19,7 +19,9 @@ export const LoginPage = () => {
 
   const ruteAsal = lokasi.state?.dari?.pathname;
 
-  const DASBOR_PERAN = { owner: '/pemilik', staff: '/penjaga', tenant: '/penghuni' };
+  const DASBOR_PERAN = {
+    owner: '/pemilik', staff: '/penjaga', tenant: '/penghuni', cleaner: '/kebersihan',
+  };
 
   const arahkanSesuaiPeran = (peran) => {
     const dasbor = DASBOR_PERAN[peran] || '/';

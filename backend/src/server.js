@@ -22,12 +22,13 @@ app.get('/api/v1/health', async (req, res) => {
   }
 });
 
-// Route auth
+// Pelaporan: Laporan kerusakan, kebersihan, dll. (pemilik, penjaga, penghuni)
 app.use('/api/v1/auth', require('./modules/auth/authRoutes'));
 app.use('/api/v1/laporan', require('./modules/laporan/laporanRoutes'));
 app.use('/api/v1/notifikasi', require('./modules/notifikasi/notifikasiRoutes'));
 app.use('/api/v1/kamar', require('./modules/kamar/kamarRoutes'));
 app.use('/api/v1/penghuni', require('./modules/penghuni/penghuniRoutes'));
+app.use('/api/v1/kebersihan', require('./modules/kebersihan/kebersihanRoutes'));
 // Keuangan: tagihan, pembayaran, pengeluaran, pengingat, tarif
 app.use('/api/v1/tagihan', require('./modules/tagihan/tagihanRoutes'));
 app.use('/api/v1/pembayaran', require('./modules/pembayaran/pembayaranRoutes'));

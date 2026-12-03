@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   Users,
   KeyRound,
+  Sparkles,
+  CalendarCheck,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -56,6 +58,7 @@ export const DashboardLayout = () => {
           ikon: Wrench,
         },
         { label: "Kelola Penghuni", path: "/pemilik/penghuni", ikon: Users },
+        { label: "Laporan Kebersihan", path: "/pemilik/kebersihan", ikon: Sparkles },
         {
           label: "Prediksi Retensi AI",
           path: "/pemilik/prediksi-churn",
@@ -79,6 +82,13 @@ export const DashboardLayout = () => {
         },
         { label: "Data Kamar", path: "/penjaga/kamar", ikon: Home },
         { label: "Ganti Password", path: "/penjaga/password", ikon: KeyRound },
+      ];
+    }
+    if (pengguna?.role === "cleaner") {
+      return [
+        { label: "Checklist Hari Ini", path: "/kebersihan", ikon: Sparkles },
+        { label: "Riwayat Kebersihan", path: "/kebersihan/riwayat", ikon: CalendarCheck },
+        { label: "Ganti Password", path: "/kebersihan/password", ikon: KeyRound },
       ];
     }
     // Default: tenant
@@ -108,7 +118,9 @@ export const DashboardLayout = () => {
       ? "Pemilik Kos"
       : pengguna?.role === "staff"
         ? "Penjaga Kos"
-        : "Penghuni Kos";
+        : pengguna?.role === "cleaner"
+          ? "Petugas Kebersihan"
+          : "Penghuni Kos";
 
   return (
     <div className="min-h-screen bg-latar flex flex-col md:flex-row text-cokelat-tua">
