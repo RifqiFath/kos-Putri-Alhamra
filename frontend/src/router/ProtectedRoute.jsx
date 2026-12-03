@@ -32,6 +32,7 @@ export const ProtectedRoute = ({ peranDiizinkan, children }) => {
     if (pengguna?.role === 'owner') ruteTujuan = '/pemilik';
     else if (pengguna?.role === 'staff') ruteTujuan = '/penjaga';
     else if (pengguna?.role === 'tenant') ruteTujuan = '/penghuni';
+    else if (pengguna?.role === 'cleaner') ruteTujuan = '/kebersihan';
 
     return <Navigate to={ruteTujuan} replace />;
   }

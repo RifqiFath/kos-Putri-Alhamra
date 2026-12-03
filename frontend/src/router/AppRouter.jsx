@@ -32,6 +32,11 @@ import ManajemenKeuangan from "../pages/pemilik/ManajemenKeuangan";
 import VerifikasiPembayaran from "../pages/pemilik/VerifikasiPembayaran";
 
 import AnalitikPrediksiChurn from "../pages/pemilik/AnalitikPrediksiChurn";
+import LaporanKebersihan from "../pages/pemilik/LaporanKebersihan";
+
+// Halaman Petugas Kebersihan
+import ChecklistKebersihan from "../pages/kebersihan/ChecklistKebersihan";
+import RiwayatKebersihanPetugas from "../pages/kebersihan/RiwayatKebersihanPetugas";
 
 export const AppRouter = () => {
   return (
@@ -94,6 +99,21 @@ export const AppRouter = () => {
         <Route path="penghuni" element={<KelolaPenghuni />} />
         <Route path="password" element={<GantiPassword />} />
         <Route path="prediksi-churn" element={<AnalitikPrediksiChurn />} />
+        <Route path="kebersihan" element={<LaporanKebersihan />} />
+      </Route>
+
+      {/* Rute Terproteksi: Petugas Kebersihan */}
+      <Route
+        path="/kebersihan"
+        element={
+          <ProtectedRoute peranDiizinkan={["cleaner"]}>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<ChecklistKebersihan />} />
+        <Route path="riwayat" element={<RiwayatKebersihanPetugas />} />
+        <Route path="password" element={<GantiPassword />} />
       </Route>
 
       {/* Fallback ke beranda */}
