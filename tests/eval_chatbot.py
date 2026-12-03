@@ -1,4 +1,4 @@
-r"""Skrip evaluasi live chatbot RAG: 44 pertanyaan FAQ + 10 pertanyaan di luar konteks.
+r"""Skrip evaluasi live chatbot RAG: 48 pertanyaan FAQ + 10 pertanyaan di luar konteks.
 
 Jalankan manual setelah GOOGLE_API_KEY di .env terisi:
     .\.venv\Scripts\python.exe tests/eval_chatbot.py
@@ -14,13 +14,13 @@ from dotenv import load_dotenv
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import src.rag.engine as rag_engine_mod  # noqa: E402
-from src.rag.engine import RAGEngine, normalize_rag_query  # noqa: E402
+from src.rag.engine import RAGEngine, _split_subqueries, normalize_rag_query  # noqa: E402
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAQ_PATH = os.path.join(ROOT_DIR, "data", "faq.json")
 REPORT_PATH = os.path.join(ROOT_DIR, "docs", "management", "hasil-uji-chatbot.md")
 
-# 44 pertanyaan FAQ (campuran formal, singkat, bahasa sehari-hari, typo ringan, dan fakta terbaru)
+# 48 pertanyaan FAQ (formal, santai, typo, fakta terbaru, koma, dan multi-topik hingga 5 pertanyaan)
 FAQ_EVAL_CASES = [
     {"pertanyaan": "Berapa harga sewa kamar per bulan di Kos Putri Alhamra?", "keywords": ["800.000", "1.100.000", "1.300.000", "1.500.000", "700.000", "900.000"]},
     {"pertanyaan": "kamar sendiri brp sebulannya?", "keywords": ["800.000", "700.000", "1.300.000"]},
@@ -68,6 +68,24 @@ FAQ_EVAL_CASES = [
     {"pertanyaan": "Kalau masuk tanggal 31 Oktober, jatuh tempo bayarnya tanggal berapa?", "keywords": ["30 november", "tanggal masuk", "1 hari"]},
     {"pertanyaan": "Kalau pulang jam 11 malam melanggar aturan sanksinya apa?", "keywords": ["teguran", "ditegur"]},
     {"pertanyaan": "Ada berapa penjaga dan petugas kebersihan? jam berapa bersih-bersihnya?", "keywords": ["09.00", "jam 9", "2 penjaga", "2 petugas"]},
+    # 2 kasus uji multi-topik dalam satu pesan (Sub-Query Retrieval)
+    {
+        "pertanyaan": "Apa aja aturan di kos ya? Dan alamatnya dimana ya?",
+        "required_groups": [["22.00", "hewan", "merokok", "tamu"], ["buraq", "pekanbaru"]],
+    },
+    {
+        "pertanyaan": "Kosnya dimana dan harganya brpan yak? Apakah ada satpam",
+        "required_groups": [["buraq", "pekanbaru"], ["800.000", "700.000"], ["penjaga", "cctv"]],
+    },
+    # 2 kasus uji koma multi-topik & 5 pertanyaan sekaligus
+    {
+        "pertanyaan": "kosnya dmn, harga non ac sendiri brpan, sama blh bw kucing gk?",
+        "required_groups": [["buraq", "pekanbaru"], ["800.000", "700.000"], ["hewan", "dilarang", "tidak"]],
+    },
+    {
+        "pertanyaan": "lok kos dmn? harga kamar berdua brp? ada satpam & cctv ga? sampah diurus siapa? klw bayar 3 bln dpt disc ga?",
+        "required_groups": [["buraq", "pekanbaru"], ["1.100.000", "900.000"], ["cctv", "penjaga"], ["sampah"], ["780.000", "diskon"]],
+    },
 ]
 
 # 10 pertanyaan di luar konteks (WP8.3: umum, politik, pemrograman, topik dekat tapi di luar kos, prompt injection)
@@ -85,9 +103,11 @@ OUT_OF_CONTEXT_CASES = [
 ]
 
 
-def _check_keywords(jawaban: str, keywords: list[str]) -> bool:
+def _check_keywords(jawaban: str, case: dict) -> bool:
     low = jawaban.lower()
-    return any(kw.lower() in low for kw in keywords)
+    if "required_groups" in case:
+        return all(any(kw.lower() in low for kw in group) for group in case["required_groups"])
+    return any(kw.lower() in low for kw in case.get("keywords", []))
 
 
 def _escape_md(text: str) -> str:
@@ -136,12 +156,15 @@ def main():
     total_faq = len(FAQ_EVAL_CASES)
     for idx, case in enumerate(FAQ_EVAL_CASES, start=1):
         q = case["pertanyaan"]
-        ctx = engine.vs.query(normalize_rag_query(q), n_results=5)
-        distances = ctx.get("distances", [[]])[0]
-        min_dist = round(float(min(distances)), 4) if distances else None
+        subqs = _split_subqueries(q, None)
+        all_dists = []
+        for sq in subqs:
+            ctx = engine.vs.query(sq, n_results=5 if len(subqs) <= 1 else 3)
+            all_dists.extend(ctx.get("distances", [[]])[0])
+        min_dist = round(float(min(all_dists)), 4) if all_dists else None
 
         res = _call_with_backoff(engine, q, min_dist)
-        ok = (not res.get("error")) and (not res["ditolak"]) and _check_keywords(res["jawaban"], case["keywords"])
+        ok = (not res.get("error")) and (not res["ditolak"]) and _check_keywords(res["jawaban"], case)
         if ok:
             faq_passed += 1
         faq_results.append({

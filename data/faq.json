@@ -39,21 +39,21 @@
     "topik": "peraturan",
     "pertanyaan": "Apakah ada jam malam di kos?",
     "jawaban": "Ya, pintu dikunci pada pukul 22.00 WIB untuk hari biasa dan pukul 22.30 WIB untuk malam Minggu. Setiap penghuni mendapat kunci sendiri, sedangkan gembok pagar batas kos saat jam malam tidak dipegang oleh penghuni.",
-    "kata_kunci": "jam malam, tutup pagar, pintu dikunci, jam tutup kos, kunci kamar, gembok pagar"
+    "kata_kunci": "jam malam, tutup pagar, pintu dikunci, jam tutup kos, kunci kamar, gembok pagar, aturan kos, peraturan kos, tata tertib"
   },
   {
     "id": "faq_7",
     "topik": "peraturan",
     "pertanyaan": "Apakah boleh membawa teman berkunjung atau menginap?",
     "jawaban": "Tamu boleh berkunjung dengan jam kunjungan bebas. Untuk menginap, diberikan jatah maksimal 2 kali dalam sebulan (keluarga maksimal 1 minggu, teman maksimal 2 hari).",
-    "kata_kunci": "tamu berkunjung, teman menginap, keluarga menginap, bawa teman, jatah menginap"
+    "kata_kunci": "tamu berkunjung, teman menginap, keluarga menginap, bawa teman, jatah menginap, aturan kos, peraturan kos, tata tertib"
   },
   {
     "id": "faq_8",
     "topik": "peraturan",
     "pertanyaan": "Apa saja yang dilarang di kos ini?",
     "jawaban": "Penghuni dilarang membawa hewan peliharaan dan dilarang merokok di area sekitar kos.",
-    "kata_kunci": "larangan kos, hewan peliharaan, bawa kucing, pelihara kucing, merokok, dilarang"
+    "kata_kunci": "larangan kos, hewan peliharaan, bawa kucing, pelihara kucing, merokok, dilarang, aturan kos, peraturan kos, tata tertib"
   },
   {
     "id": "faq_9",
@@ -74,7 +74,7 @@
     "topik": "peraturan",
     "pertanyaan": "Apakah ada sanksi kalau melanggar peraturan kos, misalnya pulang melewati jam malam?",
     "jawaban": "Jika penghuni melanggar aturan kos (misalnya pulang melewati jam malam seperti jam 23.00 atau jam 11 malam), sanksinya berupa teguran dari pengelola atau penjaga kos.",
-    "kata_kunci": "sanksi, hukuman, denda, teguran, ditegur, melanggar peraturan kos, aturan kos, pulang jam 11, lewat jam malam"
+    "kata_kunci": "sanksi, hukuman, denda, teguran, ditegur, melanggar peraturan kos, aturan kos, peraturan kos, tata tertib, pulang jam 11, lewat jam malam"
   },
   {
     "id": "faq_12",
@@ -137,7 +137,7 @@
     "topik": "kontak",
     "pertanyaan": "Bagaimana cara menghubungi pengelola kos dan di mana alamat lengkapnya?",
     "jawaban": "Pengelola Kos Putri Alhamra adalah Pak Yusuf. Hubungi via WhatsApp di +62 813-7195-8826 (https://wa.me/6281371958826). Alamat lengkap: Jl. Buraq, Simpang Baru, Binawidya, Kota Pekanbaru, Riau 28292 (Google Maps: https://maps.app.goo.gl/PycGPbLDyoL2gSMo7). Email dan media sosial belum tersedia, sehingga WhatsApp adalah jalur kontak utama.",
-    "kata_kunci": "kontak pengelola, nomor whatsapp pak yusuf, hubungi pemilik, nomor wa kos, alamat lengkap kos, lokasi kos, google maps"
+    "kata_kunci": "kontak pengelola, nomor whatsapp pak yusuf, hubungi pemilik, nomor wa kos, alamat lengkap kos, lokasi kos, dimana kos, kos dimana, google maps"
   },
   {
     "id": "faq_21",
@@ -151,21 +151,21 @@
     "topik": "fasilitas",
     "pertanyaan": "Apa saja fasilitas bersama, keamanan, petugas, laundry, dan katering di kos ini?",
     "jawaban": "Fasilitas bersama meliputi WiFi gratis, CCTV 24 jam, 2 penjaga kos siaga, 2 petugas kebersihan (setiap hari jam 09.00 WIB hingga selesai), dapur bersama, ruang TV, ruang tamu, parkiran motor beratap gratis (~10 motor), dan pengelolaan sampah oleh pihak kos. Layanan laundry dan katering belum tersedia.",
-    "kata_kunci": "fasilitas bersama, wifi gratis, cctv 24 jam, penjaga kos, petugas kebersihan, jam 09.00, dapur bersama, ruang tv, ruang tamu, laundry, katering, sampah"
+    "kata_kunci": "fasilitas bersama, wifi gratis, cctv 24 jam, penjaga kos, satpam, security, keamanan, petugas kebersihan, jam 09.00, dapur bersama, ruang tv, ruang tamu, laundry, katering, sampah"
   },
   {
     "id": "faq_23",
     "topik": "lokasi",
     "pertanyaan": "Di mana lokasi Kos Putri Alhamra dan dekat kampus apa saja?",
     "jawaban": "Kos Putri Alhamra beralamat di Jl. Buraq, Simpang Baru, Binawidya, Kota Pekanbaru, Riau 28292 (https://maps.app.goo.gl/PycGPbLDyoL2gSMo7). Lokasinya strategis di kawasan Panam, dekat kampus UNRI, STIFAR, dan UIN, serta dekat rumah sakit, pusat perbelanjaan, dan tempat makan.",
-    "kata_kunci": "alamat kos, lokasi kos, letak kos, posisi kos, patokan kos, jalan buraq, simpang baru, binawidya, panam, pekanbaru, dekat kampus unri stifar uin"
+    "kata_kunci": "alamat kos, lokasi kos, dimana kos, kos dimana, letak kos, posisi kos, patokan kos, jalan buraq, simpang baru, binawidya, panam, pekanbaru, dekat kampus unri stifar uin"
   },
   {
     "id": "faq_24",
     "topik": "kamar",
     "pertanyaan": "Apakah Kos Putri Alhamra khusus putri dan bagaimana keamanannya?",
     "jawaban": "Ya, Kos Putri Alhamra khusus untuk penghuni putri. Keamanan dijaga dengan CCTV 24 jam, ada penjaga kos siaga, setiap penghuni mendapat kunci sendiri, serta berlaku jam malam.",
-    "kata_kunci": "khusus putri, kos putri, khusus perempuan, keamanan kos, cctv 24 jam, penjaga kos, kunci sendiri"
+    "kata_kunci": "khusus putri, kos putri, khusus perempuan, keamanan kos, satpam, security, cctv 24 jam, penjaga kos, kunci sendiri"
   },
   {
     "id": "faq_25",
@@ -186,6 +186,20 @@
     "topik": "fasilitas",
     "pertanyaan": "Ada berapa penjaga kos dan petugas kebersihan? Jam berapa jadwal bersih-bersihnya?",
     "jawaban": "Kos Putri Alhamra memiliki 2 penjaga kos dan 2 petugas kebersihan. Petugas kebersihan membersihkan area kos setiap hari mulai pukul 09.00 WIB hingga selesai, dan pengelolaan sampah sudah ditangani oleh pihak kos.",
-    "kata_kunci": "penjaga kos, petugas kebersihan, jadwal bersih bersih, jam berapa bersih, jam 9, 09.00, 2 penjaga, 2 petugas"
+    "kata_kunci": "penjaga kos, satpam, security, keamanan, petugas kebersihan, jadwal bersih bersih, jam berapa bersih, jam 9, 09.00, 2 penjaga, 2 petugas"
+  },
+  {
+    "id": "faq_28",
+    "topik": "peraturan",
+    "pertanyaan": "Bagaimana pengelolaan sampah di kos? Sampah kos diurus siapa?",
+    "jawaban": "Pengelolaan sampah di Kos Putri Alhamra sudah ditangani langsung oleh pihak kos. Selain itu terdapat 2 petugas kebersihan yang membersihkan area kos setiap hari mulai pukul 09.00 WIB hingga selesai.",
+    "kata_kunci": "sampah kos, sampah diurus siapa, buang sampah, pengurusan sampah, pengelolaan sampah, petugas kebersihan"
+  },
+  {
+    "id": "faq_29",
+    "topik": "peraturan",
+    "pertanyaan": "Apa saja aturan dan tata tertib utama di Kos Putri Alhamra?",
+    "jawaban": "Aturan utama Kos Putri Alhamra: (1) Jam malam pukul 22.00 WIB hari biasa dan 22.30 WIB malam Minggu, masing-masing penghuni mendapat kunci pribadi; (2) Tamu boleh berkunjung bebas dan boleh menginap maks 2x/bulan (keluarga maks 1 minggu, teman maks 2 hari) tanpa biaya tambahan; (3) Dilarang membawa hewan peliharaan dan dilarang merokok di area sekitar kos; (4) Kebersihan dan ketenangan dijaga atas kesadaran masing-masing penghuni; (5) Boleh membawa barang elektronik tambahan tanpa biaya tambahan; (6) Sanksi pelanggaran aturan berupa teguran.",
+    "kata_kunci": "aturan kos, peraturan kos, tata tertib, apa saja aturan, larangan kos, jam malam, tamu, sanksi, teguran"
   }
 ]

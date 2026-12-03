@@ -17,8 +17,6 @@ COPY src/ /app/src/
 COPY data/ /app/data/
 
 # Environment
-ENV AI_API_KEY=""
-ENV GOOGLE_API_KEY=""
 ENV ALLOWED_ORIGINS="*"
 
 # Train model & pre-index ChromaDB during build (so runtime stays fast & offline-ready)
