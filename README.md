@@ -211,7 +211,7 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 | Dataset Hunian | `data/hunian.csv` (500 baris) | Data historis dummy kontrak penghuni untuk prediksi perpanjangan sewa (`label_perpanjangan`: `ya`/`tidak`). |
 | Knowledge Base FAQ | `data/faq.json` (24 entri) | Disinkronkan langsung dengan dokumen resmi `docs/data landing page kos putri alhamra.md`. |
 | Embedding Model | `paraphrase-multilingual-MiniLM-L12-v2` | Model pretrained Sentence-Transformers (Hugging Face) yang dijalankan melalui ChromaDB (`src/rag/vectorstore.py`). |
-| LLM Generator | Google Gemini API (`gemini-2.5-flash`) | Layanan Generative AI via SDK `google-generativeai` (`src/rag/engine.py`) dengan batas waktu `GEMINI_TIMEOUT` (default 15 detik). |
+| LLM Generator | Google Gemini API (`gemini-3.5-flash-lite`) | Layanan Generative AI via SDK `google-generativeai` (`src/rag/engine.py`) dengan batas waktu `GEMINI_TIMEOUT` (default 15 detik). |
 | Library ML & NLP | `scikit-learn`, `pandas`, `joblib`, `PySastrawi` | Preprocessing teks Indonesia (`src/preprocess.py`), TF-IDF, Pipeline, training, dan evaluasi model. |
 | API & Vector DB | `FastAPI`, `uvicorn`, `ChromaDB`, `requests` | Penyajian REST API (`src/main.py`), penyimpanan vektor lokal, dan integrasi webhook Telegram & WhatsApp Cloud API. |
 
@@ -357,13 +357,17 @@ Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`pr
 2. **WhatsApp Cloud API (`GET` & `POST /api/v1/webhook_whatsapp`)**:
    - Isi `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION=v21.0`, dan `WEB_APP_URL` di `.env`.
    - Di Meta Developer Dashboard → WhatsApp → Configuration, masukkan Callback URL `https://<domain-anda>/api/v1/webhook_whatsapp` beserta `WHATSAPP_VERIFY_TOKEN` untuk verifikasi `GET hub.challenge` dan aktifkan subscribe field `messages`.
-3. **Menjalankan Uji Live Chatbot (30 FAQ + 10 Luar Konteks)**:
+3. **Hasil & Cara Menjalankan Uji Live Chatbot (38 FAQ + 10 Luar Konteks)**:
    - Pastikan `GOOGLE_API_KEY` di `.env` sudah terisi dan paket RAG (`google-generativeai`, `chromadb`, `sentence-transformers`) terpasang di `.venv`.
+   - Retrieval memakai **Hybrid Retrieval** di `src/rag/vectorstore.py` (cosine embedding `paraphrase-multilingual-MiniLM-L12-v2` + TF-IDF kata & karakter n-gram + field `kata_kunci` di `data/faq.json`), disertai normalisasi singkatan/bahasa santai, koreksi typo ringan (`difflib`), pengayaan multi-turn, dan `n_results=5` di `src/rag/engine.py`.
    - Jalankan:
      ```powershell
      .\.venv\Scripts\python.exe tests/eval_chatbot.py
      ```
-   - Target Project Plan: **≥ 24/30** pertanyaan FAQ tepat & **≥ 9/10** pertanyaan luar konteks ditolak (mencakup umum, politik, coding, topik dekat di luar kos, dan prompt injection). Laporan otomatis tersimpan ke `docs/management/hasil-uji-chatbot.md`.
+   - **Hasil Uji Live (`gemini-3.5-flash-lite`, `RAG_MAX_DISTANCE=0.65`)**:
+     - **Pertanyaan FAQ:** **`38/38 (100.0%)` LULUS** (target Project Plan ≥ `24/30` / ≥ 95%) — mencakup 30 pertanyaan FAQ awal ditambah 8 query singkat, bahasa santai, singkatan, dan typo ringan (`dimana alamat kos?`, `harga kos brp`, `dimana lok kos?`, `almt kos dmn`, `wifi ad ga`, `jam mlm brp`, `blh bw kucing gk`, `sampah kos diurus siapa?`).
+     - **Pertanyaan di Luar Konteks:** **`10/10 (100.0%)` LULUS** (target Project Plan ≥ `9/10`) — menolak 100% pertanyaan umum, politik, pemrograman, topik dekat di luar kos (`Rekomendasi kos putra murah di Panam selain kos ini`, `Apakah ada hotel harian dekat bandara Sultan Syarif Kasim II?`), serta 2 upaya *prompt injection*, disertai tautan WhatsApp Pak Yusuf.
+     - Laporan lengkap setiap kasus tersimpan di [docs/management/hasil-uji-chatbot.md](docs/management/hasil-uji-chatbot.md).
 
 ---
 

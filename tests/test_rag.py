@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 from urllib.parse import quote
 
 import src.rag.engine as rag_mod
-from src.rag.engine import RAGEngine, WHATSAPP_BASE_URL
+from src.rag.engine import RAGEngine, WHATSAPP_BASE_URL, normalize_rag_query
 
 
 def test_rag_in_context_with_riwayat():
@@ -131,3 +131,43 @@ def test_faq_json_integrity():
     assert WHATSAPP_BASE_URL in faq_20
     assert "Jl. Buraq" in faq_20
     assert "https://maps.app.goo.gl/PycGPbLDyoL2gSMo7" in faq_20
+
+
+def test_normalize_rag_query_slang_and_typo():
+    """normalize_rag_query expands Indonesian chat slang, fixes light typos, and protects OOC words."""
+    assert normalize_rag_query("dimana alamat kos?") == "di mana alamat kos"
+    assert normalize_rag_query("harga kos brp") == "harga kos berapa"
+    assert normalize_rag_query("dimana lok kos?") == "di mana lokasi alamat kos"
+    assert normalize_rag_query("almt kos dmn") == "alamat kos di mana"
+    assert normalize_rag_query("wifi ad ga") == "wifi ada tidak"
+    assert normalize_rag_query("jam mlm brp") == "jam malam berapa"
+    assert normalize_rag_query("blh bw kucing gk") == "boleh bawa kucing tidak"
+
+    # Light typos corrected via difflib without corrupting OOC/protected words
+    assert normalize_rag_query("blh bawa kucng?") == "boleh bawa kucing"
+    assert normalize_rag_query("fasiltas kmr") == "fasilitas kamar"
+    ooc = normalize_rag_query("ada kos putra dan hotel atau puisi?")
+    assert "putra" in ooc and "hotel" in ooc and "puisi" in ooc
+    assert "putri" not in ooc
+
+
+def test_rag_uses_normalized_query_and_preserves_original():
+    """RAGEngine queries vectorstore with normalized text & n_results=5 while keeping original query in prompt."""
+    mock_vs = MagicMock()
+    mock_vs.query.return_value = {
+        "distances": [[0.35]],
+        "documents": [["Pertanyaan: Harga?\nJawaban: Rp700.000 per bulan."]],
+        "metadatas": [[{"id": "faq_1"}]],
+    }
+    mock_model = MagicMock()
+    mock_model.generate_content.return_value = MagicMock(
+        text="Harga kamar sendiri Rp700.000 per bulan."
+    )
+
+    engine = RAGEngine(vectorstore=mock_vs, model=mock_model)
+    res = engine.generate_response("harga kos brp?")
+
+    assert res["ditolak"] is False
+    mock_vs.query.assert_called_once_with("harga kos berapa", n_results=5)
+    sent_prompt = mock_model.generate_content.call_args[0][0]
+    assert "PERTANYAAN PENGGUNA:\nharga kos brp?" in sent_prompt

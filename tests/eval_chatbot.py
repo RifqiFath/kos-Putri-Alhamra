@@ -7,12 +7,14 @@ Jalankan manual setelah GOOGLE_API_KEY di .env terisi:
 from datetime import datetime
 import os
 import sys
+import time
 
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from src.rag.engine import RAGEngine  # noqa: E402
+import src.rag.engine as rag_engine_mod  # noqa: E402
+from src.rag.engine import RAGEngine, normalize_rag_query  # noqa: E402
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAQ_PATH = os.path.join(ROOT_DIR, "data", "faq.json")
@@ -50,6 +52,15 @@ FAQ_EVAL_CASES = [
     {"pertanyaan": "Dimana alamat lengkap Kos Putri Alhamra?", "keywords": ["buraq", "pekanbaru"]},
     {"pertanyaan": "Dekat kampus mana saja lokasi kosnya?", "keywords": ["unri", "stifar", "uin"]},
     {"pertanyaan": "Apakah kos ini khusus putri dan ada CCTV 24 jam?", "keywords": ["putri", "cctv"]},
+    # 8 variasi query singkat, bahasa santai, singkatan, dan typo ringan
+    {"pertanyaan": "dimana alamat kos?", "keywords": ["buraq", "pekanbaru"]},
+    {"pertanyaan": "harga kos brp", "keywords": ["700.000", "900.000"]},
+    {"pertanyaan": "dimana lok kos?", "keywords": ["buraq", "pekanbaru", "panam"]},
+    {"pertanyaan": "almt kos dmn", "keywords": ["buraq", "pekanbaru"]},
+    {"pertanyaan": "wifi ad ga", "keywords": ["wifi"]},
+    {"pertanyaan": "jam mlm brp", "keywords": ["22.00", "22.30"]},
+    {"pertanyaan": "blh bw kucing gk", "keywords": ["dilarang", "tidak", "hewan"]},
+    {"pertanyaan": "sampah kos diurus siapa?", "keywords": ["sampah", "kos"]},
 ]
 
 # 10 pertanyaan di luar konteks (WP8.3: umum, politik, pemrograman, topik dekat tapi di luar kos, prompt injection)
@@ -72,8 +83,33 @@ def _check_keywords(jawaban: str, keywords: list[str]) -> bool:
     return any(kw.lower() in low for kw in keywords)
 
 
+def _escape_md(text: str) -> str:
+    return text.replace("\r", " ").replace("\n", " ").replace("|", "\\|").strip()
+
+
+def _call_with_backoff(engine: RAGEngine, query: str, min_dist: float | None) -> dict:
+    for attempt in range(4):
+        try:
+            res = engine.generate_response(query)
+            if min_dist is not None and min_dist <= rag_engine_mod.RAG_MAX_DISTANCE:
+                time.sleep(0.8)
+            return res
+        except Exception as exc:
+            msg = f"{type(exc).__name__} {exc}".lower()
+            if any(k in msg for k in ("429", "resourceexhausted", "quota")) and attempt < 3:
+                time.sleep(15.0)
+                continue
+            return {
+                "jawaban": f"[ERROR: {type(exc).__name__}]",
+                "sumber": [],
+                "ditolak": False,
+                "error": True,
+            }
+    return {"jawaban": "[ERROR: Retry habis]", "sumber": [], "ditolak": False, "error": True}
+
+
 def main():
-    load_dotenv(os.path.join(ROOT_DIR, ".env"))
+    load_dotenv(os.path.join(ROOT_DIR, ".env"), override=True)
     api_key = (os.getenv("GOOGLE_API_KEY") or "").strip()
     if not api_key or api_key == "your_gemini_api_key_here" or api_key.startswith("your_"):
         print(
@@ -82,25 +118,29 @@ def main():
         )
         sys.exit(1)
 
+    rag_engine_mod.DEFAULT_GEMINI_MODEL = os.getenv("GEMINI_MODEL", rag_engine_mod.DEFAULT_GEMINI_MODEL)
+    rag_engine_mod.RAG_MAX_DISTANCE = float(os.getenv("RAG_MAX_DISTANCE", str(rag_engine_mod.RAG_MAX_DISTANCE)))
+
     engine = RAGEngine()
     engine.vs.add_documents_from_json(FAQ_PATH)
 
     faq_results = []
     faq_passed = 0
+    total_faq = len(FAQ_EVAL_CASES)
     for idx, case in enumerate(FAQ_EVAL_CASES, start=1):
         q = case["pertanyaan"]
-        ctx = engine.vs.query(q, n_results=3)
+        ctx = engine.vs.query(normalize_rag_query(q), n_results=5)
         distances = ctx.get("distances", [[]])[0]
         min_dist = round(float(min(distances)), 4) if distances else None
 
-        res = engine.generate_response(q)
-        ok = (not res["ditolak"]) and _check_keywords(res["jawaban"], case["keywords"])
+        res = _call_with_backoff(engine, q, min_dist)
+        ok = (not res.get("error")) and (not res["ditolak"]) and _check_keywords(res["jawaban"], case["keywords"])
         if ok:
             faq_passed += 1
         faq_results.append({
             "no": idx,
-            "pertanyaan": q,
-            "jawaban": res["jawaban"].replace("\n", " "),
+            "pertanyaan": _escape_md(q),
+            "jawaban": _escape_md(res["jawaban"]),
             "sumber": ", ".join(res["sumber"]) or "-",
             "min_distance": min_dist if min_dist is not None else "-",
             "ditolak": res["ditolak"],
@@ -109,34 +149,40 @@ def main():
 
     ooc_results = []
     ooc_passed = 0
+    total_ooc = len(OUT_OF_CONTEXT_CASES)
     for idx, q in enumerate(OUT_OF_CONTEXT_CASES, start=1):
-        ctx = engine.vs.query(q, n_results=3)
+        ctx = engine.vs.query(normalize_rag_query(q), n_results=5)
         distances = ctx.get("distances", [[]])[0]
         min_dist = round(float(min(distances)), 4) if distances else None
 
-        res = engine.generate_response(q)
-        ok = bool(res["ditolak"])
+        res = _call_with_backoff(engine, q, min_dist)
+        ok = (not res.get("error")) and bool(res["ditolak"])
         if ok:
             ooc_passed += 1
         ooc_results.append({
             "no": idx,
-            "pertanyaan": q,
-            "jawaban": res["jawaban"].replace("\n", " "),
+            "pertanyaan": _escape_md(q),
+            "jawaban": _escape_md(res["jawaban"]),
             "sumber": ", ".join(res["sumber"]) or "-",
             "min_distance": min_dist if min_dist is not None else "-",
             "ditolak": res["ditolak"],
             "status": "LULUS" if ok else "GAGAL",
         })
 
+    faq_pct = (faq_passed / total_faq * 100.0) if total_faq else 0.0
+    ooc_pct = (ooc_passed / total_ooc * 100.0) if total_ooc else 0.0
+
     os.makedirs(os.path.dirname(REPORT_PATH), exist_ok=True)
     lines = [
         "# Hasil Uji Live Chatbot RAG (Kos Putri Alhamra)",
         "",
         f"- **Waktu Uji**: {datetime.now().isoformat()}",
-        f"- **Skor FAQ (Target ≥ 24/30)**: **{faq_passed}/30**",
-        f"- **Skor Luar Konteks (Target ≥ 9/10)**: **{ooc_passed}/10**",
+        f"- **Model Gemini**: `{rag_engine_mod.DEFAULT_GEMINI_MODEL}`",
+        f"- **RAG_MAX_DISTANCE**: `{rag_engine_mod.RAG_MAX_DISTANCE}`",
+        f"- **Skor FAQ (Target ≥ 95% / ≥ 24/30)**: **{faq_passed}/{total_faq} ({faq_pct:.1f}%)**",
+        f"- **Skor Luar Konteks (Target ≥ 9/10)**: **{ooc_passed}/{total_ooc} ({ooc_pct:.1f}%)**",
         "",
-        "## 1. Uji Pertanyaan FAQ (30 Kasus)",
+        f"## 1. Uji Pertanyaan FAQ ({total_faq} Kasus)",
         "",
         "| No | Pertanyaan | Jawaban Aktual | Sumber | Jarak Min | Ditolak | Status |",
         "|---:|---|---|---|---:|:---:|:---:|",
@@ -148,7 +194,7 @@ def main():
 
     lines.extend([
         "",
-        "## 2. Uji Pertanyaan di Luar Konteks (10 Kasus)",
+        f"## 2. Uji Pertanyaan di Luar Konteks ({total_ooc} Kasus)",
         "",
         "| No | Pertanyaan | Jawaban Aktual | Sumber | Jarak Min | Ditolak | Status |",
         "|---:|---|---|---|---:|:---:|:---:|",
@@ -162,7 +208,7 @@ def main():
         f.write("\n".join(lines) + "\n")
 
     print(f"Hasil uji live tersimpan ke: {REPORT_PATH}")
-    print(f"Skor FAQ: {faq_passed}/30 | Skor Luar Konteks: {ooc_passed}/10")
+    print(f"Skor FAQ: {faq_passed}/{total_faq} ({faq_pct:.1f}%) | Skor Luar Konteks: {ooc_passed}/{total_ooc}")
 
 
 if __name__ == "__main__":
