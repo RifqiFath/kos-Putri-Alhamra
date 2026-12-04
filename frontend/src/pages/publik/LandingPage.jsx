@@ -38,6 +38,7 @@ export const LandingPage = () => {
       deskripsi:
         'Kamar privat yang tenang dan nyaman, dirancang bagi mahasiswi yang membutuhkan ruang istirahat dan fokus belajar mandiri.',
       harga: 700000,
+      hargaBaru: 800000,
       fasilitas: [
         'Kamar mandi dalam privat',
         'Kasur empuk, bantal, dan lemari pakaian (Full Furnished)',
@@ -48,7 +49,7 @@ export const LandingPage = () => {
       ],
       labelTombol: 'Pesan Kamar Tipe Sendiri',
       pesanWa:
-        'Halo Pak Yusuf, saya berminat memesan Kamar Tipe Sendiri (Rp700.000/bln) di Kos Putri Alhamra.',
+        'Halo Pak Yusuf, saya berminat memesan Kamar Tipe Sendiri di Kos Putri Alhamra.',
     },
     {
       id: 'berdua',
@@ -57,6 +58,7 @@ export const LandingPage = () => {
       deskripsi:
         'Dirancang untuk dihuni 2 orang mahasiswi (teman kuliah atau saudara) agar biaya sewa bulanan terasa lebih hemat.',
       harga: 900000,
+      hargaBaru: 1100000,
       fasilitas: [
         'Kamar mandi dalam privat',
         'Kapasitas 2 orang dengan kasur, bantal, dan lemari lengkap',
@@ -67,7 +69,7 @@ export const LandingPage = () => {
       ],
       labelTombol: 'Tanya Kamar Tipe Berdua',
       pesanWa:
-        'Halo Pak Yusuf, saya ingin menanyakan ketersediaan Kamar Tipe Berdua (Rp900.000/bln) di Kos Putri Alhamra.',
+        'Halo Pak Yusuf, saya ingin menanyakan ketersediaan Kamar Tipe Berdua di Kos Putri Alhamra.',
     },
   ];
 
@@ -140,7 +142,7 @@ export const LandingPage = () => {
     {
       tanya: 'Berapa biaya sewa per bulan dan sistem pembayarannya?',
       jawab:
-        'Biaya sewa Rp700.000 per bulan untuk Tipe Sendiri dan Rp900.000 per bulan untuk Tipe Berdua. Pembayaran dilakukan bulanan via transfer bank, jatuh tempo setiap tanggal 1.',
+        'Untuk masuk sampai 31 Desember 2026: Rp700.000 per bulan (Tipe Sendiri) dan Rp900.000 per bulan (Tipe Berdua). Mulai 1 Januari 2027: Rp800.000 dan Rp1.100.000 per bulan. Kamar ber-AC tarifnya berbeda, silakan tanyakan ke pengelola. Pembayaran di muka via transfer bank, jatuh tempo bulan berikutnya sehari sebelum tanggal masuk.',
     },
     {
       tanya: 'Apakah biaya sewa sudah termasuk listrik dan air?',
@@ -278,7 +280,7 @@ export const LandingPage = () => {
                   </div>
                   <div className="flex items-center justify-between py-2 border-b border-garis/60">
                     <span className="text-cokelat-tua/70">Jatuh Tempo</span>
-                    <span className="font-semibold text-marun">Setiap Tanggal 1</span>
+                    <span className="font-semibold text-marun">Sehari sebelum tgl masuk</span>
                   </div>
                   <div className="flex items-center justify-between py-2 border-b border-garis/60">
                     <span className="text-cokelat-tua/70">Jarak ke UNRI</span>
@@ -363,6 +365,9 @@ export const LandingPage = () => {
                         / bulan (termasuk air)
                       </span>
                     </div>
+                    <p className="text-[11px] text-cokelat-tua/65 mt-1">
+                      Masuk mulai 1 Januari 2027: {formatMataUang(kamar.hargaBaru)} / bulan
+                    </p>
                   </div>
 
                   <div className="space-y-3">
@@ -679,7 +684,7 @@ export const LandingPage = () => {
             <div>
               <h4 className="font-bold text-marun uppercase tracking-wider text-xs">Jatuh Tempo Sewa</h4>
               <p className="text-cokelat-tua/75 mt-1.5 leading-relaxed">
-                Pembayaran sewa jatuh tempo setiap <strong>tanggal 1</strong> setiap bulan via transfer bank.
+                Pembayaran sewa dilakukan di muka. Jatuh tempo bulan berikutnya adalah <strong>sehari sebelum tanggal masuk</strong>, via transfer bank.
               </p>
             </div>
             <div>

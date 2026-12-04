@@ -10,6 +10,7 @@ export const HalamanKatalogKamar = () => {
       id: 'kamar-sendiri',
       nama: 'Kamar Tipe Sendiri',
       harga: 700000,
+      hargaBaru: 800000,
       kapasitas: '1 Orang (Privat)',
       total: '16 Kamar',
       status: 'Tersedia (Sisa 1 Kamar)',
@@ -30,6 +31,7 @@ export const HalamanKatalogKamar = () => {
       id: 'kamar-berdua',
       nama: 'Kamar Tipe Berdua',
       harga: 900000,
+      hargaBaru: 1100000,
       kapasitas: '2 Orang (Berbagi)',
       total: '4 Kamar',
       status: 'Hubungi Pengelola',
@@ -97,6 +99,9 @@ export const HalamanKatalogKamar = () => {
                   </span>
                   <span className="text-xs text-cokelat-tua/60">/ bulan (termasuk air)</span>
                 </div>
+                <p className="text-[11px] text-cokelat-tua/65 mt-1">
+                  Masuk mulai 1 Januari 2027: {formatMataUang(kamar.hargaBaru)} / bulan
+                </p>
               </div>
 
               <div className="space-y-2.5">

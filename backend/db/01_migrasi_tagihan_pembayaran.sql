@@ -1,9 +1,3 @@
--- ============================================================================
--- Migrasi Paket 1 (Tagihan & Pembayaran)
--- Jalankan SEKALI di Supabase SQL Editor SEBELUM memasang kode Paket 1.
--- Tips: deselect teks dulu (klik area kosong) supaya seluruh script ikut berjalan.
--- Aman untuk data lama: hanya melebarkan tipe kolom dan menambah satu indeks.
--- ============================================================================
 
 -- 1) Bukti transfer dikirim frontend sebagai gambar base64 (bisa beberapa MB), jadi kolom harus text.
 --    Mengubah varchar -> text tidak menghilangkan data. Kalau sudah text, perintah ini tidak berefek.
