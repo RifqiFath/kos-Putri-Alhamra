@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import {
   ambilDaftarTagihan,
+  pilihTagihanAktif,
   unggahBuktiPembayaran,
   ambilRekeningPengelola,
 } from '../../services/keuanganService';
@@ -30,6 +31,13 @@ import {
 import SkeletonLoader from '../../components/feedback/SkeletonLoader';
 import formatMataUang from '../../utils/formatMataUang';
 import formatTanggal from '../../utils/formatTanggal';
+
+// Jatuh tempo berupa tanggal murni (YYYY-MM-DD): diformat manual agar tidak bergeser hari karena zona waktu.
+const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const formatTanggalSaja = (iso) => {
+  const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+  return y && m && d ? `${d} ${NAMA_BULAN[m - 1]} ${y}` : '-';
+};
 
 export const RiwayatTagihan = () => {
   const { pengguna } = useAuth();
@@ -63,7 +71,7 @@ export const RiwayatTagihan = () => {
       setDaftarTagihan(data);
 
       if (data.length > 0) {
-        setTagihanAktif(data[0]); // Tagihan periode berjalan
+        setTagihanAktif(pilihTagihanAktif(data)); // Tagihan berjalan: yang belum lunas dan paling mendesak
       }
     } catch (error) {
       console.error('Gagal mengambil tagihan:', error);
@@ -160,7 +168,11 @@ export const RiwayatTagihan = () => {
         </div>
         <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-latar border border-garis text-xs text-cokelat-tua font-semibold">
           <Calendar className="w-4 h-4 text-terakota" />
-          <span>Jatuh Tempo: Setiap Tanggal 1</span>
+          <span>
+            {tagihanAktif && tagihanAktif.status !== 'lunas'
+              ? `Jatuh Tempo: ${formatTanggalSaja(tagihanAktif.jatuh_tempo)}`
+              : 'Jatuh Tempo: sehari sebelum tanggal masuk'}
+          </span>
         </div>
       </div>
 
@@ -359,7 +371,7 @@ export const RiwayatTagihan = () => {
                   Belum ada tagihan berjalan
                 </h3>
                 <p className="text-xs text-cokelat-tua/65 max-w-sm mx-auto leading-relaxed">
-                  Tagihan sewa bulanan akan muncul di sini saat diterbitkan oleh pengelola kos setiap tanggal 1.
+                  Tagihan sewa akan muncul di sini paling cepat 7 hari sebelum jatuh tempo.
                 </p>
               </div>
             )}
@@ -460,7 +472,7 @@ export const RiwayatTagihan = () => {
                   <AlertCircle className="w-3.5 h-3.5 text-amber-700" /> Pengingat Sewa:
                 </p>
                 <p>
-                  Jatuh tempo setiap <strong>tanggal 1</strong> setiap bulan. Harap simpan dan unggah struk transfer agar dapat diverifikasi tepat waktu.
+                  Jatuh tempo tiap bulan adalah <strong>sehari sebelum tanggal masuk</strong> kamu. Harap simpan dan unggah struk transfer agar dapat diverifikasi tepat waktu.
                 </p>
               </div>
             </div>

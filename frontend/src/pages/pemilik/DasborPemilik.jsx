@@ -201,7 +201,7 @@ export const DasborPemilik = () => {
               </h2>
             </div>
             <p className="text-xs text-cokelat-tua/70 mt-0.5">
-              16 Kamar Tipe Sendiri (Rp700rb) & 4 Kamar Tipe Berdua (Rp900rb)
+              16 Kamar Tipe Sendiri & 4 Kamar Tipe Berdua
             </p>
           </div>
           {/* Legenda Warna */}

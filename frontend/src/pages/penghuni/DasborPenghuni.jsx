@@ -10,7 +10,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import formatMataUang from '../../utils/formatMataUang';
 import DaftarTiketKerusakan from '../../components/cards/DaftarTiketKerusakan';
-import { ambilDaftarTagihan } from '../../services/keuanganService';
+import { ambilDaftarTagihan, pilihTagihanAktif } from '../../services/keuanganService';
 import { ambilSemuaTiket } from '../../services/kerusakanService';
 import {
   LencanaStatusTagihan,
@@ -26,7 +26,7 @@ export const DasborPenghuni = () => {
     const tenantId = pengguna?.id || 'usr-tenant-003';
     ambilDaftarTagihan({ tenant_id: tenantId }).then((data) => {
       if (data && data.length > 0) {
-        setTagihanAktif(data[0]);
+        setTagihanAktif(pilihTagihanAktif(data));
       } else {
         setTagihanAktif(null);
       }

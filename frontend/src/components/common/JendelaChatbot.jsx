@@ -25,7 +25,7 @@ const BASIS_PENGETAHUAN = [
   {
     kunci: ['harga', 'sewa', 'tarif', 'biaya', 'bayar', 'pembayaran', 'transfer'],
     jawab:
-      'Tipe Sendiri Rp700.000 per bulan dan Tipe Berdua Rp900.000 per bulan, sudah termasuk air bersih. Pembayaran bulanan via transfer bank, jatuh tempo setiap tanggal 1.',
+      'Untuk masuk sampai 31 Desember 2026: Tipe Sendiri Rp700.000 dan Tipe Berdua Rp900.000 per bulan. Mulai 1 Januari 2027: Tipe Sendiri Rp800.000 dan Tipe Berdua Rp1.100.000 per bulan. Sudah termasuk air bersih. Kamar ber-AC tarifnya berbeda, silakan tanyakan ke pengelola. Pembayaran di muka via transfer bank, jatuh tempo bulan berikutnya sehari sebelum tanggal masuk. Bayar beberapa bulan sekaligus bisa lebih hemat.',
   },
   {
     kunci: ['fasilitas', 'wifi', 'kamar mandi', 'kasur', 'lemari', 'dapur', 'parkir', 'cctv', 'lantai'],
@@ -69,7 +69,7 @@ const BASIS_PENGETAHUAN = [
   {
     kunci: ['tipe', 'sendiri', 'berdua', 'sharing', 'dua orang'],
     jawab:
-      'Tipe Sendiri untuk 1 orang (Rp700.000 per bulan) dan Tipe Berdua untuk 2 orang (Rp900.000 per bulan). Keduanya punya kamar mandi dalam dan perabot lengkap.',
+      'Tipe Sendiri untuk 1 orang dan Tipe Berdua untuk 2 orang. Keduanya punya kamar mandi dalam dan perabot lengkap. Untuk harga, tanyakan "berapa harga sewa".',
   },
   {
     kunci: ['survei', 'survey', 'janji', 'lihat kamar'],
