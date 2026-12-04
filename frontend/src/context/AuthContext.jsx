@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../services/api';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import api from "../services/api";
 
 const AuthContext = createContext(null);
 
@@ -7,19 +7,10 @@ const AuthContext = createContext(null);
 // dipakai seluruh halaman frontend (owner/staff/tenant), jadi halaman lain
 // tidak perlu diubah.
 const PERAN_KE_FRONTEND = {
-  pemilik: 'owner',
-  penjaga: 'staff',
-  penghuni: 'tenant',
-  kebersihan: 'cleaner', // petugas kebersihan
-};
-
-// Akun demo untuk tombol Quick Login. Sekarang benar-benar login ke backend
-// memakai akun dari data dummy Supabase.
-export const AKUN_DEMO = {
-  owner: { username: 'pemilik@alhamra.id', password: 'password123' },
-  staff: { username: 'penjaga@alhamra.id', password: 'password123' },
-  tenant: { username: 'penghuni@alhamra.id', password: 'password123' },
-  cleaner: { username: 'kebersihan@alhamra.id', password: 'password123' },
+  pemilik: "owner",
+  penjaga: "staff",
+  penghuni: "tenant",
+  kebersihan: "cleaner", // petugas kebersihan
 };
 
 // Ubah bentuk data akun dari backend ke bentuk yang dipakai halaman frontend
@@ -39,15 +30,15 @@ export const AuthProvider = ({ children }) => {
   const [sedangMemuat, setSedangMemuat] = useState(true);
 
   const simpanSesi = (tokenBaru, dataPengguna) => {
-    localStorage.setItem('token_alhamra', tokenBaru);
-    localStorage.setItem('pengguna_alhamra', JSON.stringify(dataPengguna));
+    localStorage.setItem("token_alhamra", tokenBaru);
+    localStorage.setItem("pengguna_alhamra", JSON.stringify(dataPengguna));
     setToken(tokenBaru);
     setPengguna(dataPengguna);
   };
 
   const hapusSesi = () => {
-    localStorage.removeItem('token_alhamra');
-    localStorage.removeItem('pengguna_alhamra');
+    localStorage.removeItem("token_alhamra");
+    localStorage.removeItem("pengguna_alhamra");
     setToken(null);
     setPengguna(null);
   };
@@ -55,19 +46,19 @@ export const AuthProvider = ({ children }) => {
   // Saat aplikasi dibuka: kalau ada token tersimpan, cek ke backend apakah masih berlaku
   useEffect(() => {
     const cekSesi = async () => {
-      const tokenTersimpan = localStorage.getItem('token_alhamra');
+      const tokenTersimpan = localStorage.getItem("token_alhamra");
       if (!tokenTersimpan) {
         setSedangMemuat(false);
         return;
       }
       try {
         // api.js otomatis menyelipkan token dari localStorage
-        const hasil = await api.get('/auth/me');
+        const hasil = await api.get("/auth/me");
         const dataPengguna = ubahKeFormatFrontend(hasil.data);
         simpanSesi(tokenTersimpan, dataPengguna);
       } catch (galat) {
         // Token kedaluwarsa / tidak valid -> keluar
-        console.warn('Sesi tidak berlaku lagi:', galat.message);
+        console.warn("Sesi tidak berlaku lagi:", galat.message);
         hapusSesi();
       } finally {
         setSedangMemuat(false);
@@ -80,25 +71,16 @@ export const AuthProvider = ({ children }) => {
   const login = async (username, password) => {
     setSedangMemuat(true);
     try {
-      const hasil = await api.post('/auth/login', { username, password });
+      const hasil = await api.post("/auth/login", { username, password });
       const dataPengguna = ubahKeFormatFrontend(hasil.data.akun);
       simpanSesi(hasil.data.token, dataPengguna);
       return { sukses: true, data: dataPengguna };
     } catch (galat) {
       // api.js sudah mengambil pesan error dari backend (field "pesan")
-      return { sukses: false, pesan: galat.message || 'Login gagal' };
+      return { sukses: false, pesan: galat.message || "Login gagal" };
     } finally {
       setSedangMemuat(false);
     }
-  };
-
-  // Tombol Quick Login di halaman login: login sungguhan memakai akun demo
-  const quickLogin = async (peran) => {
-    const akun = AKUN_DEMO[peran];
-    if (!akun) {
-      return { sukses: false, pesan: `Peran '${peran}' tidak ditemukan dalam akun demo.` };
-    }
-    return login(akun.username, akun.password);
   };
 
   const logout = () => {
@@ -119,7 +101,6 @@ export const AuthProvider = ({ children }) => {
     sedangMemuat,
     sudahLogin: Boolean(token && pengguna),
     login,
-    quickLogin,
     logout,
     apakahPeran,
   };
@@ -130,7 +111,7 @@ export const AuthProvider = ({ children }) => {
 export const useAuth = () => {
   const konteks = useContext(AuthContext);
   if (!konteks) {
-    throw new Error('useAuth harus digunakan di dalam AuthProvider');
+    throw new Error("useAuth harus digunakan di dalam AuthProvider");
   }
   return konteks;
 };

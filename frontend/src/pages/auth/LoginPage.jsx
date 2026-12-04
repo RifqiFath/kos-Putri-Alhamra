@@ -98,7 +98,7 @@ export const LoginPage = () => {
                   id="email"
                   type="email"
                   autoComplete="username"
-                  placeholder="nama@alhamra.id"
+                  placeholder="nama@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={sedangMemproses}

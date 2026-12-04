@@ -6,7 +6,7 @@
 --   1. Kategori laporan 'air' (nama dari tim AI) -> 'plumbing' (nama di aplikasi)
 --   2. hunian.harga_sewa diisi dari harga kamar (semua kontrak dummy memakai harga lama)
 --   3. Semua password diisi 'password123' (seed berisi teks GANTI_DENGAN_HASH_DARI_BACKEND)
---   4. Akun demo tombol login cepat: pemilik@ / penjaga@ / penghuni@ / kebersihan@alhamra.id
+--   4. Akun demo tombol login cepat: pemilik@ / penjaga@ / penghuni@ / kebersihan@alhamra.test
 --   5. Nomor HP pemilik & penjaga yang kembar dengan penghuni dibedakan
 --   6. Timeline (riwayat_laporan) untuk laporan dari seed
 --   7. Kategori pengeluaran disamakan dengan modul keuangan
@@ -31,29 +31,29 @@ UPDATE akun
  WHERE password = 'GANTI_DENGAN_HASH_DARI_BACKEND';
 
 -- 4. Akun demo (dipakai tombol "Masuk sebagai ..." di halaman login)
-UPDATE akun SET username = 'pemilik@alhamra.id', nama = 'Hj. Siti Rahmah'
+UPDATE akun SET username = 'pemilik@alhamra.test', nama = 'Hj. Siti Rahmah'
  WHERE username = 'pemilik@example.com';
-UPDATE akun SET username = 'penjaga@alhamra.id', nama = 'Pak Darman'
+UPDATE akun SET username = 'penjaga@alhamra.test', nama = 'Pak Darman'
  WHERE username = 'penjaga1@example.com';
 
 -- Penghuni demo: penghuni aktif di kamar bernomor terkecil
-UPDATE akun SET username = 'penghuni@alhamra.id', nama = 'Ayu Lestari'
+UPDATE akun SET username = 'penghuni@alhamra.test', nama = 'Ayu Lestari'
  WHERE akun_id = (
    SELECT p.akun_id FROM hunian h
      JOIN penghuni p ON p.penghuni_id = h.penghuni_id
      JOIN kamar k ON k.kamar_id = h.kamar_id
     WHERE h.status = 'aktif'
     ORDER BY k.nomor_kamar LIMIT 1)
-   AND NOT EXISTS (SELECT 1 FROM akun WHERE username = 'penghuni@alhamra.id');
+   AND NOT EXISTS (SELECT 1 FROM akun WHERE username = 'penghuni@alhamra.test');
 
 INSERT INTO akun (username, password, nama, no_hp, role, is_active)
-VALUES ('kebersihan@alhamra.id', extensions.crypt('password123', extensions.gen_salt('bf', 10)),
+VALUES ('kebersihan@alhamra.test', extensions.crypt('password123', extensions.gen_salt('bf', 10)),
         'Siti Aminah', '081200000201', 'kebersihan', TRUE)
 ON CONFLICT (username) DO NOTHING;
 
 -- 5. Nomor HP
-UPDATE akun SET no_hp = '081200000001' WHERE username = 'pemilik@alhamra.id';
-UPDATE akun SET no_hp = '081200000101' WHERE username = 'penjaga@alhamra.id';
+UPDATE akun SET no_hp = '081200000001' WHERE username = 'pemilik@alhamra.test';
+UPDATE akun SET no_hp = '081200000101' WHERE username = 'penjaga@alhamra.test';
 UPDATE akun SET no_hp = '081200000102' WHERE username = 'penjaga2@example.com';
 
 -- 6. Timeline laporan (sama dengan isian di 009, hanya untuk laporan yang belum punya riwayat)
@@ -97,7 +97,7 @@ COMMIT;
 -- Cek hasil
 SELECT
   (SELECT COUNT(*) FROM akun)                                            AS akun,
-  (SELECT COUNT(*) FROM akun WHERE username LIKE '%@alhamra.id')         AS akun_demo,
+  (SELECT COUNT(*) FROM akun WHERE username LIKE '%@alhamra.test')       AS akun_demo,
   (SELECT COUNT(*) FROM hunian WHERE status = 'aktif')                   AS hunian_aktif,
   (SELECT COUNT(*) FROM laporan WHERE kategori = 'air')                  AS kategori_air_tersisa,
   (SELECT COUNT(*) FROM laporan WHERE kategori = 'lainnya')              AS laporan_lain_lain,
