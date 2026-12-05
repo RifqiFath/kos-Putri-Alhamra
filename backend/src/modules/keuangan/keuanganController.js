@@ -1,6 +1,7 @@
 const pool = require('../../config/db');
 const { statusUI } = require('../../services/tagihanService');
 const { hariIniWIB, labelPeriode } = require('../../utils/tanggal');
+const { rekapBulanan, bandingkanBulan } = require('../../services/rekapBulananService');
 
 const ambilBukuKas = async () => {
   const { rows } = await pool.query(
@@ -92,6 +93,8 @@ const ringkasan = async (req, res) => {
         kamar_menunggak: menunggak.length,
         nominal_menunggak: tagihan.filter((t) => t.status !== 'lunas').reduce((a, t) => a + t.nominal, 0),
         persentase_pelunasan: tagihan.length ? Math.round((kamarLunas / tagihan.length) * 100) : 0,
+        // Perbandingan bulan ini dengan bulan lalu (dasar: tanggal kas, lihat rekapBulananService)
+        ...bandingkanBulan(kas, hariIniWIB()),
       },
     });
   } catch (err) {
@@ -100,4 +103,21 @@ const ringkasan = async (req, res) => {
   }
 };
 
-module.exports = { daftarTransaksi, ringkasan };
+// GET /keuangan/tren?bulan=12  (pemilik) -> pemasukan & pengeluaran per bulan untuk grafik
+const tren = async (req, res) => {
+  try {
+    const jumlahBulan = req.valid?.query?.bulan ?? 12;
+    const periodeIni = hariIniWIB().slice(0, 7);
+    const kas = await ambilBukuKas();
+    return res.json({
+      sukses: true,
+      pesan: 'Tren keuangan berhasil dimuat',
+      data: { periode_ini: periodeIni, jumlah_bulan: jumlahBulan, bulan: rekapBulanan(kas, periodeIni, jumlahBulan) },
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });
+  }
+};
+
+module.exports = { daftarTransaksi, ringkasan, tren };
