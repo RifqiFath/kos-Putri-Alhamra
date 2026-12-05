@@ -31,6 +31,11 @@ module.exports = {
     query: Joi.object({ status: Joi.string().valid(...STATUS).label('Status') }),
   },
 
+  // GET /laporan/ringkasan?bulan=3|6|12  (tanpa bulan = semua data)
+  ringkasan: {
+    query: Joi.object({ bulan: Joi.number().integer().valid(3, 6, 12).label('Periode') }),
+  },
+
   // GET /laporan/:id
   detail: { params: paramsId },
 

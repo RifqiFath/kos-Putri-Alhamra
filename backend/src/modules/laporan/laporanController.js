@@ -672,6 +672,55 @@ const konfirmasiKategori = async (req, res) => {
   }
 };
 
+// GET /api/v1/laporan/ringkasan?bulan=3|6|12  (pemilik, penjaga)
+// Jumlah laporan per kategori, dipecah per status, untuk grafik. Tanpa ?bulan = seluruh data.
+const URUTAN_KATEGORI = ['plumbing', 'listrik', 'furnitur', 'kebersihan', 'lainnya'];
+const ringkasanLaporan = async (req, res) => {
+  const bulan = req.query.bulan ? Number(req.query.bulan) : null;
+  try {
+    const { rows } = await pool.query(
+      `SELECT COALESCE(l.kategori, 'belum') AS kategori,
+              COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE l.status = 'selesai')::int AS selesai,
+              COUNT(*) FILTER (WHERE l.status IN ('menunggu', 'diproses'))::int AS berjalan,
+              COUNT(*) FILTER (WHERE l.status IN ('ditolak', 'dibatalkan'))::int AS ditutup,
+              COUNT(*) FILTER (WHERE l.perlu_ditinjau AND l.status <> 'dibatalkan')::int AS perlu_ditinjau,
+              ROUND((AVG(EXTRACT(EPOCH FROM (s.waktu - l.created_at)) / 86400)
+                     FILTER (WHERE l.status = 'selesai' AND s.waktu IS NOT NULL))::numeric, 1) AS rata_hari_selesai
+         FROM laporan l
+         LEFT JOIN LATERAL (
+           SELECT MIN(r.created_at) AS waktu FROM riwayat_laporan r
+            WHERE r.laporan_id = l.laporan_id AND r.aksi = 'selesai'
+         ) s ON TRUE
+        WHERE $1::int IS NULL OR l.created_at >= now() - make_interval(months => $1::int)
+        GROUP BY 1`,
+      [bulan]
+    );
+
+    const urut = (k) => { const i = URUTAN_KATEGORI.indexOf(k); return i === -1 ? 99 : i; };
+    const perKategori = rows
+      .map((r) => ({ ...r, rata_hari_selesai: r.rata_hari_selesai === null ? null : Number(r.rata_hari_selesai) }))
+      .sort((a, b) => urut(a.kategori) - urut(b.kategori));
+    const jumlah = (kunci) => perKategori.reduce((a, r) => a + r[kunci], 0);
+
+    return res.json({
+      sukses: true,
+      pesan: 'Ringkasan laporan berhasil dimuat',
+      data: {
+        periode_bulan: bulan,
+        total: jumlah('total'),
+        selesai: jumlah('selesai'),
+        berjalan: jumlah('berjalan'),
+        ditutup: jumlah('ditutup'),
+        perlu_ditinjau: jumlah('perlu_ditinjau'),
+        per_kategori: perKategori,
+      },
+    });
+  } catch (err) {
+    return galatServer(res, err);
+  }
+};
+
 // GET /api/v1/laporan/penjaga  (pemilik) -> daftar penjaga + jumlah tugas yang belum selesai
 const daftarPenjaga = async (req, res) => {
   try {
@@ -862,6 +911,6 @@ const statusAI = async (req, res) => {
 module.exports = {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
   editLaporan, batalkanLaporan, koreksiKategori, konfirmasiKategori,
-  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI,
+  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI, ringkasanLaporan,
   KATEGORI_VALID, STATUS_VALID,
 };

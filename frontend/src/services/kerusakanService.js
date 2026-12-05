@@ -342,6 +342,12 @@ export const tugaskanKePenjaga = async (id, penjagaId) => {
  * Dulu dipakai untuk mengosongkan data localStorage.
  * Sekarang data ada di database, jadi fungsi ini tidak melakukan apa-apa.
  */
+/** (Pemilik, Penjaga) Data grafik laporan per kategori. bulan: 3 | 6 | 12 | null (semua) */
+export const ambilRingkasanLaporan = async (bulan = null) => {
+  const hasil = await api.get('/laporan/ringkasan', { params: bulan ? { bulan } : {} });
+  return hasil.data;
+};
+
 export const resetDataTiketKeAwal = () => [];
 
 export default {

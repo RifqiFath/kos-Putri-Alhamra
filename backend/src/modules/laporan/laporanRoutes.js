@@ -2,7 +2,7 @@ const express = require('express');
 const {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
   editLaporan, batalkanLaporan, koreksiKategori, konfirmasiKategori,
-  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI,
+  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI, ringkasanLaporan,
 } = require('./laporanController');
 const { verifikasiToken, cekRole } = require('../../middlewares/auth');
 const { uploadSatuFoto } = require('../../middlewares/uploadFoto');
@@ -18,6 +18,7 @@ router.use(verifikasiToken); // semua endpoint laporan wajib login
 router.get('/', validasi(S.daftar), daftarLaporan);
 router.get('/penjaga', cekRole('pemilik'), daftarPenjaga);
 router.get('/ai/status', cekRole('pemilik'), statusAI);
+router.get('/ringkasan', cekRole('pemilik', 'penjaga'), validasi(S.ringkasan), ringkasanLaporan); // data grafik
 router.post('/prediksi', cekRole('penghuni', 'penjaga'), validasi(S.prediksi), prediksiKategori);
 router.post('/', cekRole('penghuni', 'penjaga'), validasi(S.buat), buatLaporan);
 
