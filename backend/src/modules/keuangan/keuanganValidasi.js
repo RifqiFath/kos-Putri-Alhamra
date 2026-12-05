@@ -9,4 +9,5 @@ module.exports = {
     }),
   },
   ringkasan: { query: Joi.object({}) },
+  tren: { query: Joi.object({ bulan: Joi.number().integer().min(2).max(36).default(12).label('Jumlah bulan') }) },
 };

@@ -1,12 +1,3 @@
-// Layanan keuangan: memanggil backend (/tagihan, /pembayaran, /keuangan), bukan lagi localStorage.
-// Nama fungsi dan bentuk hasilnya sama dengan versi mock lama, jadi halaman tidak perlu diubah.
-//
-// Catatan:
-// - Bukti transfer pada daftar tagihan hanya ikut untuk tagihan berstatus menunggu_verifikasi.
-//   Untuk tagihan lain gunakan ambilTagihanBerdasarkanId (detail) kalau fotonya perlu ditampilkan.
-// - Daftar tagihan mengikuti peran di token login: penghuni hanya melihat tagihan kamarnya.
-// - Field baru dari tarif/paket bayar: jumlah_bulan, harga_per_bulan, potongan_per_bulan,
-//   dan periode_bulan berbentuk rentang ("Januari - Maret 2027") bila paket lebih dari 1 bulan.
 import api from './api';
 import dataAwal from '../data/test_data_keuangan.json';
 
@@ -92,6 +83,12 @@ export const ambilRingkasanLabaRugi = async () => {
   return res.data;
 };
 
+// Pemasukan & pengeluaran per bulan (untuk grafik). bulan = jumlah bulan terakhir, 2-36.
+export const ambilTrenKeuangan = async (bulan = 12) => {
+  const res = await api.get('/keuangan/tren', { params: { bulan } });
+  return res.data.bulan;
+};
+
 export const ambilRekeningPengelola = () => dataAwal.rekening_pengelola;
 
 // Data kini ada di database, jadi tombol "reset" tidak lagi menghapus apa pun.
@@ -107,6 +104,7 @@ export default {
   catatPengeluaranOperasional,
   ambilSemuaTransaksi,
   ambilRingkasanLabaRugi,
+  ambilTrenKeuangan,
   ambilRekeningPengelola,
   resetDataKeuanganKeAwal,
 };

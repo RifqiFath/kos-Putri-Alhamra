@@ -16,13 +16,16 @@ import {
   Info,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { ambilRingkasanLabaRugi } from '../../services/keuanganService';
+import { ambilRingkasanLabaRugi, ambilTrenKeuangan } from '../../services/keuanganService';
+import LencanaPerubahan from '../../components/keuangan/LencanaPerubahan';
+import { GrafikTren } from '../../components/keuangan/GrafikKeuangan';
 import formatMataUang from '../../utils/formatMataUang';
 import SkeletonLoader from '../../components/feedback/SkeletonLoader';
 
 export const DasborPemilik = () => {
   const { pengguna } = useAuth();
   const [ringkasan, setRingkasan] = useState(null);
+  const [tren, setTren] = useState([]);
   const [sedangMemuat, setSedangMemuat] = useState(true);
 
   // Data 20 Kamar Kos Putri Alhamra (16 Sendiri, 4 Berdua. 19 Terisi, 1 Tersedia di Kamar 08)
@@ -54,6 +57,9 @@ export const DasborPemilik = () => {
       .then((data) => setRingkasan(data))
       .catch((err) => console.error('Gagal mengambil ringkasan:', err))
       .finally(() => setSedangMemuat(false));
+    ambilTrenKeuangan(12)
+      .then((data) => setTren(data))
+      .catch((err) => console.error('Gagal mengambil tren:', err));
   }, []);
 
   return (
@@ -127,10 +133,13 @@ export const DasborPemilik = () => {
               </div>
             </div>
             <p className="text-2xl font-extrabold text-emerald-800">
-              {formatMataUang(ringkasan.total_pemasukan)}
+              {formatMataUang(ringkasan.bulan_ini ? ringkasan.bulan_ini.pemasukan : ringkasan.total_pemasukan)}
             </p>
-            <p className="text-xs text-emerald-700 font-semibold flex items-center gap-1">
-              <span>{ringkasan.kamar_lunas} sewa kamar lunas ({ringkasan.persentase_pelunasan}%)</span>
+            {ringkasan.perubahan_sebanding && (
+              <LencanaPerubahan persen={ringkasan.perubahan_sebanding.pemasukan_persen} bagusKalauNaik keterangan="vs periode sama bulan lalu" />
+            )}
+            <p className="text-xs text-cokelat-tua/70">
+              Keseluruhan: {formatMataUang(ringkasan.total_pemasukan)} · {ringkasan.kamar_lunas} sewa lunas ({ringkasan.persentase_pelunasan}%)
             </p>
           </div>
 
@@ -138,23 +147,26 @@ export const DasborPemilik = () => {
           <div className="kartu-bento p-5 space-y-2 border-rose-200">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-rose-800">
-                Pengeluaran Operasional
+                Pengeluaran Bulan Ini
               </span>
               <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
                 <ArrowDownRight className="w-4 h-4" />
               </div>
             </div>
             <p className="text-2xl font-extrabold text-rose-800">
-              {formatMataUang(ringkasan.total_pengeluaran)}
+              {formatMataUang(ringkasan.bulan_ini ? ringkasan.bulan_ini.pengeluaran : ringkasan.total_pengeluaran)}
             </p>
-            <p className="text-xs text-cokelat-tua/70">Utilitas, staf & perbaikan</p>
+            {ringkasan.perubahan_sebanding && (
+              <LencanaPerubahan persen={ringkasan.perubahan_sebanding.pengeluaran_persen} bagusKalauNaik={false} keterangan="vs periode sama bulan lalu" />
+            )}
+            <p className="text-xs text-cokelat-tua/70">Keseluruhan: {formatMataUang(ringkasan.total_pengeluaran)}</p>
           </div>
 
           {/* Saldo Bersih */}
           <div className="kartu-bento p-5 space-y-2 border-marun/20 bg-gradient-to-br from-permukaan to-kuning-mas/10">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-marun">
-                Saldo Kas Bersih
+                Saldo Kas Bersih (Keseluruhan)
               </span>
               <div className="w-7 h-7 rounded-lg bg-marun text-kuning-mas flex items-center justify-center font-bold">
                 <Wallet className="w-4 h-4" />
@@ -189,6 +201,17 @@ export const DasborPemilik = () => {
           </div>
         </div>
       ) : null}
+
+      {/* Tren kas 12 bulan */}
+      {tren.length > 0 && (
+        <section aria-labelledby="judul-tren-dasbor" className="kartu-bento p-5 bg-permukaan space-y-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h2 id="judul-tren-dasbor" className="text-sm font-bold text-marun">Tren Kas 12 Bulan Terakhir</h2>
+            <Link to="/pemilik/keuangan" className="text-xs font-semibold text-terakota hover:underline">Lihat rincian keuangan</Link>
+          </div>
+          <GrafikTren bulan={tren} tinggi={240} />
+        </section>
+      )}
 
       {/* Visualisasi Denah Okupansi 20 Kamar (Soft Bento Grid) */}
       <section aria-labelledby="judul-okupansi-kamar" className="space-y-4">

@@ -18,11 +18,14 @@ import {
 } from 'lucide-react';
 import {
   ambilRingkasanLabaRugi,
+  ambilTrenKeuangan,
   ambilSemuaTransaksi,
   catatPengeluaranOperasional,
   resetDataKeuanganKeAwal,
 } from '../../services/keuanganService';
 import SkeletonLoader from '../../components/feedback/SkeletonLoader';
+import KartuBulanan from '../../components/keuangan/KartuBulanan';
+import { GrafikTren, GrafikKategori } from '../../components/keuangan/GrafikKeuangan';
 import { useToast } from '../../context/ToastContext';
 import formatMataUang from '../../utils/formatMataUang';
 import formatTanggal from '../../utils/formatTanggal';
@@ -32,6 +35,7 @@ export const ManajemenKeuangan = () => {
 
   const [ringkasan, setRingkasan] = useState(null);
   const [daftarTransaksi, setDaftarTransaksi] = useState([]);
+  const [tren, setTren] = useState([]);
   const [sedangMemuat, setSedangMemuat] = useState(true);
 
   // Filter Mutasi Kas
@@ -52,12 +56,14 @@ export const ManajemenKeuangan = () => {
   const muatDataKeuangan = async () => {
     setSedangMemuat(true);
     try {
-      const [dataRingkasan, dataTransaksi] = await Promise.all([
+      const [dataRingkasan, dataTransaksi, dataTren] = await Promise.all([
         ambilRingkasanLabaRugi(),
         ambilSemuaTransaksi(),
+        ambilTrenKeuangan(12).catch(() => []), // grafik gagal dimuat tidak boleh merusak halaman
       ]);
       setRingkasan(dataRingkasan);
       setDaftarTransaksi(dataTransaksi);
+      setTren(dataTren);
     } catch (err) {
       console.error('Gagal memuat keuangan:', err);
       tampilkanToast('Gagal memuat data keuangan.', 'galat');
@@ -168,7 +174,25 @@ export const ManajemenKeuangan = () => {
         </div>
       </div>
 
-      {/* Ringkasan Keuangan Bento Cards */}
+      {/* Bulan ini vs bulan lalu, dan keseluruhan */}
+      {!sedangMemuat && ringkasan ? <KartuBulanan ringkasan={ringkasan} /> : null}
+
+      {/* Grafik tren */}
+      {!sedangMemuat && tren.length > 0 ? (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <section className="kartu-bento p-5 bg-permukaan space-y-3" aria-labelledby="judul-tren-kas">
+            <h2 id="judul-tren-kas" className="text-sm font-bold text-marun">Pemasukan vs Pengeluaran (12 bulan terakhir)</h2>
+            <GrafikTren bulan={tren} />
+            <p className="text-[11px] text-cokelat-tua/60">Dihitung dari tanggal uang diterima/keluar. Bulan berjalan belum penuh.</p>
+          </section>
+          <section className="kartu-bento p-5 bg-permukaan space-y-3" aria-labelledby="judul-kategori-kas">
+            <h2 id="judul-kategori-kas" className="text-sm font-bold text-marun">Pengeluaran per Kategori</h2>
+            <GrafikKategori bulan={tren} />
+          </section>
+        </div>
+      ) : null}
+
+      {/* Ringkasan keseluruhan (sejak data pertama) + tunggakan */}
       {sedangMemuat ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <SkeletonLoader varian="kartu" />
@@ -177,41 +201,7 @@ export const ManajemenKeuangan = () => {
           <SkeletonLoader varian="kartu" />
         </div>
       ) : ringkasan ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Total Pemasukan */}
-          <div className="kartu-bento p-5 space-y-2 border-emerald-200">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                Total Pemasukan Kas
-              </span>
-              <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-                <ArrowUpRight className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl font-extrabold text-emerald-800">
-              {formatMataUang(ringkasan.total_pemasukan)}
-            </p>
-            <p className="text-[11px] text-cokelat-tua/70">
-              Dari {ringkasan.kamar_lunas} kamar lunas ({ringkasan.persentase_pelunasan}%)
-            </p>
-          </div>
-
-          {/* Total Pengeluaran */}
-          <div className="kartu-bento p-5 space-y-2 border-rose-200">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-rose-800">
-                Total Pengeluaran
-              </span>
-              <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold">
-                <ArrowDownRight className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl font-extrabold text-rose-800">
-              {formatMataUang(ringkasan.total_pengeluaran)}
-            </p>
-            <p className="text-[11px] text-cokelat-tua/70">Gaji staf, utilitas & perbaikan</p>
-          </div>
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {/* Saldo Bersih */}
           <div className="kartu-bento p-5 space-y-2 border-marun/20 bg-gradient-to-br from-permukaan to-kuning-mas/10">
             <div className="flex items-center justify-between">
