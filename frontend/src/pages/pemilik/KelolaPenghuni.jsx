@@ -349,7 +349,7 @@ export const KelolaPenghuni = () => {
                   </option>
                   {pilihanKamar.map((k) => (
                     <option key={k.id} value={k.id}>
-                      Kamar {k.nomor} ({k.tipe}{k.tipe === 'berdua' ? `, sisa ${k.sisa} tempat` : ''})
+                      Kamar {k.nomor} ({k.tipe_asli || k.tipe}{k.tipe === 'berdua' ? `, sisa ${k.sisa} tempat` : ''})
                     </option>
                   ))}
                 </select>
