@@ -10,7 +10,7 @@ import {
   HelpCircle,
   LogIn,
 } from "lucide-react";
-import logoAlhamra from "../../assets/logos/logo-alhamra.svg";
+import logoAlhamra from "../../assets/logos/logo-alhamra.png";
 
 export const NavbarUtama = () => {
   const [bukaMenuMobile, setBukaMenuMobile] = useState(false);

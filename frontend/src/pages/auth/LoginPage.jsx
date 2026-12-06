@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { ArrowLeft, Mail, Lock, Eye, EyeOff, LogIn, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import logoAlhamra from '../../assets/logos/logo-alhamra.svg';
+import logoAlhamra from '../../assets/logos/logo-alhamra.png';
 
 export const LoginPage = () => {
   const [email, setEmail] = useState('');

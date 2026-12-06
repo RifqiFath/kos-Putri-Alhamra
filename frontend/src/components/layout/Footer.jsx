@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Phone, ShieldCheck, Heart } from 'lucide-react';
-import logoAlhamra from '../../assets/logos/logo-alhamra.svg';
+import logoAlhamra from '../../assets/logos/logo-alhamra.png';
 
 export const Footer = () => {
   return (
