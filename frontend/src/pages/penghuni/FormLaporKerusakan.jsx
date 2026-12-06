@@ -15,6 +15,8 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { ambilDaftarKamar } from '../../services/kamarService';
+import { BATAS_FOTO_ASLI } from '../../utils/kompresFoto';
 import { useToast } from '../../context/ToastContext';
 import { buatTiketBaru, klasifikasiKerusakanAI } from '../../services/kerusakanService';
 import { LencanaKategori, LencanaUrgensi } from '../../components/cards/LencanaStatusKerusakan';
@@ -30,6 +32,15 @@ export const FormLaporKerusakan = () => {
   const [deskripsi, setDeskripsi] = useState('');
   const [fotoSebelumUrl, setFotoSebelumUrl] = useState(null);
   const [namaBerkas, setNamaBerkas] = useState('');
+  // Penjaga melapor atas nama kos: boleh memilih kamar (kosong = area bersama)
+  const apakahPenjaga = pengguna?.role === 'staff';
+  const [daftarKamar, setDaftarKamar] = useState([]);
+  const [kamarId, setKamarId] = useState('');
+
+  useEffect(() => {
+    if (!apakahPenjaga) return;
+    ambilDaftarKamar().then(setDaftarKamar).catch(() => setDaftarKamar([]));
+  }, [apakahPenjaga]);
 
   // State Klasifikasi AI
   const [hasilAI, setHasilAI] = useState(null);
@@ -87,10 +98,9 @@ export const FormLaporKerusakan = () => {
       return;
     }
 
-    // Validasi Ukuran Berkas (Maksimal 5 MB)
-    const batasUkuranBytes = 5 * 1024 * 1024;
-    if (berkas.size > batasUkuranBytes) {
-      tampilkanToast('Ukuran gambar terlalu besar. Batas maksimal adalah 5 MB.', 'galat');
+    // Foto dikompres otomatis sebelum diunggah, jadi foto kamera HP sampai 15 MB masih bisa
+    if (berkas.size > BATAS_FOTO_ASLI) {
+      tampilkanToast('Ukuran gambar terlalu besar. Batas maksimal adalah 15 MB.', 'galat');
       return;
     }
 
@@ -135,7 +145,7 @@ export const FormLaporKerusakan = () => {
         judul_masalah: judulMasalah,
         deskripsi: deskripsi,
         foto_sebelum_url: fotoSebelumUrl,
-        nomor_kamar: pengguna?.nomor_kamar || 'Kamar A-05',
+        kamar_id: apakahPenjaga && kamarId ? kamarId : undefined,
         kategori_ai: hasilAI?.kategori_ai,
         tingkat_urgensi: hasilAI?.tingkat_urgensi,
         skor_urgensi: hasilAI?.skor_urgensi,
@@ -197,6 +207,32 @@ export const FormLaporKerusakan = () => {
               ))}
             </select>
           </div>
+
+          {/* 1b. Kamar (khusus penjaga) */}
+          {apakahPenjaga && (
+            <div>
+              <label
+                htmlFor="kamarLaporan"
+                className="block text-xs font-bold uppercase tracking-wider text-cokelat-tua mb-2"
+              >
+                Kamar (opsional)
+              </label>
+              <select
+                id="kamarLaporan"
+                value={kamarId}
+                onChange={(e) => setKamarId(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-garis bg-latar text-sm text-cokelat-tua focus:outline-none focus:ring-2 focus:ring-marun focus:bg-permukaan transition-all"
+              >
+                <option value="">Area bersama / bukan kamar tertentu</option>
+                {daftarKamar.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    Kamar {String(k.nomor).replace(/^K/i, '')}
+                    {k.penghuni.length ? ` · ${k.penghuni.map((p) => p.nama).join(' & ')}` : ' · kosong'}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* 2. Judul Masalah */}
           <div>
@@ -318,7 +354,7 @@ export const FormLaporKerusakan = () => {
                 </div>
                 <p className="text-sm font-bold text-marun">Klik untuk memilih foto kondisi kerusakan</p>
                 <p className="text-xs text-cokelat-tua/60 mt-1">
-                  Mendukung format JPG, PNG, atau WEBP (Maksimal 5 MB)
+                  Mendukung format JPG, PNG, atau WEBP (maksimal 15 MB, dikompres otomatis)
                 </p>
               </label>
             )}

@@ -23,6 +23,19 @@ const judulWajib = Joi.string().custom((v, h) => {
   return v;
 }).required().label('Judul');
 
+// Deskripsi wajib, minimal 10 karakter (setelah spasi dibuang), maksimal 2000
+const deskripsiWajib = Joi.string().custom((v, h) => {
+  const t = v.trim();
+  if (t === '') return h.error('string.empty');
+  if (t.length < 10) return h.error('string.min', { limit: 10 });
+  if (t.length > 2000) return h.error('string.max', { limit: 2000 });
+  return v;
+}).required().label('Deskripsi').messages({
+  'string.empty': 'Deskripsi kerusakan wajib diisi',
+  'string.min': 'Deskripsi minimal 10 karakter supaya penjaga mudah memahami masalahnya',
+  'any.required': 'Deskripsi kerusakan wajib diisi',
+});
+
 const paramsId = Joi.object({ id: id('ID laporan') });
 
 module.exports = {
@@ -51,7 +64,7 @@ module.exports = {
   buat: {
     body: Joi.object({
       judul: judulWajib,
-      deskripsi: teksOpsional('Deskripsi', 2000),
+      deskripsi: deskripsiWajib,
       lokasi_detail: teksOpsional('Lokasi', 100),
       kamar_id: Joi.number().integer().positive().allow(null).label('Kamar'),
       // Cadangan dari browser kalau layanan AI mati
@@ -66,7 +79,7 @@ module.exports = {
     params: paramsId,
     body: Joi.object({
       judul: judulWajib.optional(),
-      deskripsi: teksOpsional('Deskripsi', 2000),
+      deskripsi: deskripsiWajib.optional(),
       lokasi_detail: teksOpsional('Lokasi', 100),
     }),
   },
@@ -106,6 +119,20 @@ module.exports = {
     }).custom((b, h) => (
       b.status === 'ditolak' && String(b.alasan || '').trim().length < 5
         ? h.message('Alasan penolakan wajib diisi (minimal 5 karakter) supaya penghuni tahu alasannya')
+        : b
+    )),
+  },
+
+  // PATCH /laporan/:id/hasil  (pemilik: periksa hasil perbaikan yang sudah selesai)
+  hasil: {
+    params: paramsId,
+    body: Joi.object({
+      keputusan: Joi.string().valid('terima', 'ulang').required().label('Keputusan')
+        .messages({ 'any.only': "Keputusan harus 'terima' atau 'ulang'" }),
+      catatan: teksOpsional('Catatan', 500),
+    }).custom((b, h) => (
+      b.keputusan === 'ulang' && String(b.catatan || '').trim().length < 5
+        ? h.message('Jelaskan apa yang perlu diperbaiki ulang (minimal 5 karakter)')
         : b
     )),
   },

@@ -30,6 +30,7 @@ import {
   editTiket,
   batalkanTiket,
   koreksiKategoriTiket,
+  periksaHasilTiket,
   konfirmasiKategoriTiket,
   perbaruiStatusTiket,
   ambilDaftarPenjaga,
@@ -37,6 +38,7 @@ import {
   resetDataTiketKeAwal,
 } from "../../services/kerusakanService";
 import { useToast } from "../../context/ToastContext";
+import { BATAS_FOTO_ASLI } from "../../utils/kompresFoto";
 
 const STATUS_AKTIF = ["menunggu", "diproses"];
 const STATUS_RIWAYAT = ["selesai", "ditolak", "dibatalkan"];
@@ -105,6 +107,8 @@ export const DaftarTiketKerusakan = ({
     lokasi_fasilitas: "",
   });
   const [tiketBatal, setTiketBatal] = useState(null);
+  const [tiketUlang, setTiketUlang] = useState(null); // pemilik: minta perbaikan ulang
+  const [catatanUlang, setCatatanUlang] = useState("");
   const [alasanBatal, setAlasanBatal] = useState("");
   const [sedangAksi, setSedangAksi] = useState(false);
 
@@ -133,7 +137,8 @@ export const DaftarTiketKerusakan = ({
     const tanganiTombol = (e) => {
       if (e.key === "Escape") {
         // tutup modal paling atas dulu
-        if (tiketKoreksi) setTiketKoreksi(null);
+        if (tiketUlang) setTiketUlang(null);
+        else if (tiketKoreksi) setTiketKoreksi(null);
         else if (tiketEdit) setTiketEdit(null);
         else if (tiketBatal) setTiketBatal(null);
         else setTiketDetail(null);
@@ -141,7 +146,7 @@ export const DaftarTiketKerusakan = ({
     };
     window.addEventListener("keydown", tanganiTombol);
     return () => window.removeEventListener("keydown", tanganiTombol);
-  }, [tiketDetail, tiketKoreksi, tiketEdit, tiketBatal]);
+  }, [tiketDetail, tiketKoreksi, tiketEdit, tiketBatal, tiketUlang]);
 
   // Modal State Penugasan (khusus Pemilik)
   const [tiketDitugaskan, setTiketDitugaskan] = useState(null);
@@ -266,6 +271,44 @@ export const DaftarTiketKerusakan = ({
     }
   };
 
+  // ---------- Pemilik memeriksa hasil perbaikan
+  const periksaHasil = async (tiket, keputusan) => {
+    if (keputusan === "ulang") {
+      setCatatanUlang("");
+      setTiketUlang(tiket);
+      return;
+    }
+    setSedangAksi(true);
+    try {
+      const { pesan } = await periksaHasilTiket(tiket.id, "terima");
+      tampilkanToast(pesan, "sukses");
+      await segarkanSetelahAksi(tiket.id);
+    } catch (galat) {
+      tampilkanToast(galat.message || "Gagal menerima hasil perbaikan.", "galat");
+    } finally {
+      setSedangAksi(false);
+    }
+  };
+
+  const simpanUlang = async () => {
+    if (catatanUlang.trim().length < 5) {
+      tampilkanToast("Jelaskan apa yang perlu diperbaiki ulang (minimal 5 karakter).", "galat");
+      return;
+    }
+    setSedangAksi(true);
+    try {
+      const { pesan } = await periksaHasilTiket(tiketUlang.id, "ulang", catatanUlang.trim());
+      tampilkanToast(pesan, "sukses");
+      const id = tiketUlang.id;
+      setTiketUlang(null);
+      await segarkanSetelahAksi(id);
+    } catch (galat) {
+      tampilkanToast(galat.message || "Gagal mengembalikan laporan ke penjaga.", "galat");
+    } finally {
+      setSedangAksi(false);
+    }
+  };
+
   // ---------- Konfirmasi tebakan AI (hapus tanda perlu ditinjau)
   const konfirmasiKategori = async (tiket) => {
     setSedangAksi(true);
@@ -360,8 +403,8 @@ export const DaftarTiketKerusakan = ({
       return;
     }
 
-    if (berkas.size > 5 * 1024 * 1024) {
-      tampilkanToast("Ukuran foto melebihi batas 5 MB.", "galat");
+    if (berkas.size > BATAS_FOTO_ASLI) {
+      tampilkanToast("Ukuran foto melebihi batas 15 MB.", "galat");
       return;
     }
 
@@ -708,6 +751,9 @@ export const DaftarTiketKerusakan = ({
                   peranPengguna === "owner" || peranPengguna === "staff"
                     ? konfirmasiKategori
                     : undefined
+                }
+                onAksiPeriksaHasil={
+                  peranPengguna === "owner" ? periksaHasil : undefined
                 }
                 onAksiEdit={peranPengguna === "tenant" ? bukaEdit : undefined}
                 onAksiBatal={
@@ -1063,6 +1109,65 @@ export const DaftarTiketKerusakan = ({
         </div>
       )}
 
+      {/* Modal Minta Perbaikan Ulang (pemilik) */}
+      {tiketUlang && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-ulang"
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn"
+          onClick={() => setTiketUlang(null)}
+        >
+          <div
+            className="relative max-w-md w-full bg-permukaan rounded-2xl p-6 space-y-4 shadow-2xl border border-garis"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="judul-ulang" className="text-lg font-bold text-amber-900 flex items-center gap-2">
+              <Wrench className="w-5 h-5" /> Minta Perbaikan Ulang?
+            </h3>
+            <p className="text-sm text-cokelat-tua/80">
+              Laporan{" "}
+              <span className="font-semibold">
+                #{tiketUlang.id} {tiketUlang.judul_masalah}
+              </span>{" "}
+              akan kembali ke status <strong>Diproses</strong> dan penjaga
+              {tiketUlang.nama_penjaga ? ` (${tiketUlang.nama_penjaga})` : ""} diberi tahu catatanmu.
+            </p>
+            <div>
+              <label htmlFor="catatan-ulang" className={kelasLabel}>
+                Apa yang belum sesuai? (wajib)
+              </label>
+              <textarea
+                id="catatan-ulang"
+                rows={3}
+                maxLength={500}
+                placeholder="Contoh: Keran masih menetes sedikit saat ditutup"
+                value={catatanUlang}
+                onChange={(e) => setCatatanUlang(e.target.value)}
+                className={kelasInput}
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setTiketUlang(null)}
+                className="px-4 py-2 rounded-xl border border-garis text-xs font-semibold text-cokelat-tua hover:bg-latar cursor-pointer"
+              >
+                Kembali
+              </button>
+              <button
+                type="button"
+                onClick={simpanUlang}
+                disabled={sedangAksi}
+                className="px-4 py-2 rounded-xl bg-amber-700 text-white text-xs font-bold hover:bg-amber-800 disabled:opacity-60 cursor-pointer"
+              >
+                {sedangAksi ? "Mengirim..." : "Kembalikan ke Penjaga"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Modal Pembaruan Penanganan (Khusus Staff & Owner) */}
       {tiketDipilih && (
         <div
@@ -1225,7 +1330,7 @@ export const DaftarTiketKerusakan = ({
                             : "Klik untuk unggah foto saat mulai dikerjakan"}
                         </span>
                         <span className="text-[10px] text-cokelat-tua/60">
-                          JPG/PNG maksimal 5 MB
+                          JPG/PNG maksimal 15 MB, dikompres otomatis
                         </span>
                       </label>
                     )}

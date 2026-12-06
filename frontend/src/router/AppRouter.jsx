@@ -78,6 +78,7 @@ export const AppRouter = () => {
       >
         <Route index element={<DasborPenjaga />} />
         <Route path="perbaikan" element={<DaftarPerbaikanFasilitas />} />
+        <Route path="lapor-kerusakan" element={<FormLaporKerusakan />} />
         <Route path="pengeluaran" element={<CatatPengeluaranPenjaga />} />
         <Route path="kamar" element={<DataKamarPenjaga />} />
         <Route path="password" element={<GantiPassword />} />

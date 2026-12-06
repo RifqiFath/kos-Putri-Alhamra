@@ -20,6 +20,7 @@ const waktuRelatif = (iso) => {
 /**
  * Lonceng notifikasi. varian 'sidebar' = baris di sidebar desktop (panel muncul di kanan),
  * varian 'ikon' = tombol ikon di header mobile (panel muncul di bawah).
+ * varian 'header' = tombol ikon di pojok kanan atas dasbor desktop (panel turun di bawah ikon).
  */
 export const LoncengNotifikasi = ({ varian = 'sidebar' }) => {
   const navigate = useNavigate();
@@ -122,9 +123,10 @@ export const LoncengNotifikasi = ({ varian = 'sidebar' }) => {
       {buka && (
         <div
           className={`z-50 bg-permukaan border border-garis rounded-2xl shadow-2xl overflow-hidden ${
-            varian === 'sidebar'
-              ? 'absolute left-full top-0 ml-3 w-96'
-              : 'fixed left-2 right-2 top-16 sm:left-auto sm:w-96'
+            {
+              sidebar: 'absolute left-full top-0 ml-3 w-96',
+              header: 'absolute right-0 top-full mt-2 w-96',
+            }[varian] || 'fixed left-2 right-2 top-16 sm:left-auto sm:w-96'
           }`}
           role="dialog"
           aria-label="Daftar notifikasi"

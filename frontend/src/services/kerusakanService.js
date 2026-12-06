@@ -1,4 +1,5 @@
 import api from './api';
+import { kompresFoto } from '../utils/kompresFoto';
 
 /*
  * Layanan laporan kerusakan.
@@ -36,6 +37,8 @@ const keTiket = (l) => ({
   prioritas_prediksi_ai: l.prioritas_ai || null,
   versi_model: l.versi_model || null,
   kategori_dikoreksi: Boolean(l.kategori_dikoreksi),
+  // Pemilik sudah memeriksa & menerima hasil perbaikan (null = belum)
+  hasil_diterima_pada: l.hasil_diterima_pada || null,
   // Tebakan AI kurang yakin / hasil simulasi: pemilik atau penjaga perlu mengonfirmasi
   perlu_ditinjau: Boolean(l.perlu_ditinjau),
   // Alasan ditolak (dari penjaga) atau dibatalkan (dari pelapor)
@@ -224,6 +227,12 @@ export const batalkanTiket = async (id, alasan = '') => {
   return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
 };
 
+/** (Pemilik) Periksa hasil perbaikan: keputusan 'terima' atau 'ulang' (catatan wajib untuk 'ulang') */
+export const periksaHasilTiket = async (id, keputusan, catatan = '') => {
+  const hasil = await api.patch(`/laporan/${id}/hasil`, { keputusan, catatan });
+  return { tiket: keTiket(hasil.data), pesan: hasil.pesan };
+};
+
 /** (Pemilik, Penjaga) Betulkan kategori / prioritas hasil tebakan AI */
 export const koreksiKategoriTiket = async (id, { kategori, prioritas, catatan }) => {
   const hasil = await api.patch(`/laporan/${id}/kategori`, { kategori, prioritas, catatan });
@@ -248,6 +257,7 @@ export const unggahFotoLaporan = async (id, foto, jenis = 'kerusakan') => {
     // data URL -> Blob (form di frontend menyimpan foto sebagai data URL untuk pratinjau)
     berkas = await (await fetch(foto)).blob();
   }
+  berkas = await kompresFoto(berkas); // maks 1600 px, JPEG
   const ekstensi = (berkas.type || 'image/jpeg').split('/')[1] || 'jpg';
 
   const formData = new FormData();
@@ -277,6 +287,7 @@ export const buatTiketBaru = async (dataInput) => {
     judul: dataInput.judul_masalah,
     deskripsi: dataInput.deskripsi,
     lokasi_detail: dataInput.lokasi_fasilitas,
+    ...(dataInput.kamar_id ? { kamar_id: Number(dataInput.kamar_id) } : {}), // penjaga memilih kamar
     kategori: cadangan.kategori_ai,
     prioritas: cadangan.tingkat_urgensi,
     confidence: cadangan.skor_urgensi ?? null,

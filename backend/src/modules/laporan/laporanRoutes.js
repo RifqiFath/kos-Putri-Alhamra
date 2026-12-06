@@ -2,7 +2,7 @@ const express = require('express');
 const {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
   editLaporan, batalkanLaporan, koreksiKategori, konfirmasiKategori,
-  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI, ringkasanLaporan,
+  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI, ringkasanLaporan, periksaHasil,
 } = require('./laporanController');
 const { verifikasiToken, cekRole } = require('../../middlewares/auth');
 const { uploadSatuFoto } = require('../../middlewares/uploadFoto');
@@ -28,6 +28,7 @@ router.patch('/:id/batal', cekRole('penghuni'), validasi(S.batal), batalkanLapor
 router.post('/:id/foto', cekRole('penghuni', 'penjaga'), uploadSatuFoto('foto'), validasi(S.foto), unggahFoto);
 router.patch('/:id/tugaskan', cekRole('pemilik'), validasi(S.tugaskan), tugaskanPenjaga);              // pemilik: tugaskan / pindahkan
 router.patch('/:id/status', cekRole('penjaga'), validasi(S.status), ubahStatusLaporan);              // penjaga: kerjakan / tolak
+router.patch('/:id/hasil', cekRole('pemilik'), validasi(S.hasil), periksaHasil);                    // pemilik: terima / minta ulang
 router.patch('/:id/kategori', cekRole('pemilik', 'penjaga'), validasi(S.kategori), koreksiKategori);   // koreksi tebakan AI
 router.patch('/:id/tinjau', cekRole('pemilik', 'penjaga'), validasi(S.tinjau), konfirmasiKategori);   // tebakan AI sudah benar
 

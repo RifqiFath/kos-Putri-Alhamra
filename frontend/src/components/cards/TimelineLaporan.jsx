@@ -15,6 +15,8 @@ const AKSI = {
   dibatalkan: { label: 'Dibatalkan pelapor', ikon: Ban, warna: 'bg-gray-100 text-gray-600 border-gray-300' },
   kategori_dikoreksi: { label: 'Kategori AI dikoreksi', ikon: Tags, warna: 'bg-purple-50 text-purple-700 border-purple-200' },
   ditinjau: { label: 'Tebakan AI dikonfirmasi', ikon: CheckCircle2, warna: 'bg-orange-50 text-orange-700 border-orange-200' },
+  hasil_diterima: { label: 'Hasil diterima pemilik', ikon: CheckCircle2, warna: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+  perbaikan_ulang: { label: 'Diminta perbaikan ulang', ikon: Wrench, warna: 'bg-amber-50 text-amber-800 border-amber-300' },
 };
 
 const NAMA_PERAN = { pemilik: 'Pemilik', penjaga: 'Penjaga', penghuni: 'Penghuni' };

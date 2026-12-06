@@ -68,6 +68,7 @@ const idPenjagaAktif = async (client) =>
 const SELECT_LAPORAN = `
   SELECT l.laporan_id, l.pelapor_id, l.kamar_id, l.judul, l.deskripsi, l.lokasi_detail,
          l.kategori, l.prioritas, l.status, l.created_at, l.updated_at, l.perlu_ditinjau,
+         l.hasil_diterima_pada,
          a.nama AS nama_pelapor, k.nomor_kamar,
          (SELECT f.url FROM foto f
            WHERE f.laporan_id = l.laporan_id AND f.jenis = 'kerusakan'
@@ -685,6 +686,72 @@ const konfirmasiKategori = async (req, res) => {
   }
 };
 
+// PATCH /api/v1/laporan/:id/hasil  (pemilik)  body: { keputusan: 'terima' | 'ulang', catatan? }
+// Pemilik memeriksa hasil perbaikan yang sudah ditandai selesai oleh penjaga.
+//   terima : hasil diterima, tercatat waktunya (laporan tetap 'selesai')
+//   ulang  : hasil belum sesuai, laporan kembali 'diproses' dan penjaga diberi tahu alasannya
+const periksaHasil = async (req, res) => {
+  const { id } = req.params;
+  const { keputusan } = req.body;
+  const catatan = typeof req.body.catatan === 'string' ? req.body.catatan.trim() : '';
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const lap = (await client.query(
+      `SELECT l.judul, l.status, l.pelapor_id, l.hasil_diterima_pada, p.penjaga_id
+         FROM laporan l LEFT JOIN pekerjaan p ON p.laporan_id = l.laporan_id
+        WHERE l.laporan_id = $1 FOR UPDATE OF l`, [id]
+    )).rows[0];
+    if (!lap) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
+    }
+    if (lap.status !== 'selesai') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ sukses: false, pesan: 'Hasil hanya bisa diperiksa setelah penjaga menandai laporan selesai' });
+    }
+    if (lap.hasil_diterima_pada) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ sukses: false, pesan: 'Hasil perbaikan ini sudah diterima sebelumnya' });
+    }
+
+    if (keputusan === 'terima') {
+      await client.query(
+        'UPDATE laporan SET hasil_diterima_pada = now(), hasil_diterima_oleh = $2 WHERE laporan_id = $1',
+        [id, req.user.akun_id]
+      );
+      await catatRiwayat(client, id, 'hasil_diterima', req.user.akun_id, catatan || null);
+      await kirimNotifikasi(client, [lap.penjaga_id], 'Hasil perbaikan diterima',
+        `Pemilik menerima hasil perbaikan "${lap.judul}".`, id);
+      await kirimNotifikasi(client, [lap.pelapor_id], 'Perbaikan dikonfirmasi pemilik',
+        `Hasil perbaikan "${lap.judul}" sudah diperiksa dan diterima pemilik.`, id);
+    } else {
+      await client.query("UPDATE laporan SET status = 'diproses' WHERE laporan_id = $1", [id]);
+      await client.query(
+        "UPDATE pekerjaan SET status = 'dikerjakan', tanggal_selesai = NULL WHERE laporan_id = $1", [id]
+      );
+      await catatRiwayat(client, id, 'perbaikan_ulang', req.user.akun_id, catatan);
+      await kirimNotifikasi(client, [lap.penjaga_id], 'Perbaikan perlu diulang',
+        `"${lap.judul}" belum sesuai. Catatan pemilik: ${catatan}`, id);
+      await kirimNotifikasi(client, [lap.pelapor_id], 'Perbaikan dilanjutkan',
+        `Pemilik meminta "${lap.judul}" diperbaiki ulang. Penjaga akan menindaklanjuti.`, id);
+    }
+
+    await client.query('COMMIT');
+    return res.json({
+      sukses: true,
+      pesan: keputusan === 'terima' ? 'Hasil perbaikan diterima' : 'Laporan dikembalikan ke penjaga untuk diperbaiki ulang',
+      data: await ambilSatu(pool, id),
+    });
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    return galatServer(res, err);
+  } finally {
+    client.release();
+  }
+};
+
 // GET /api/v1/laporan/ringkasan?bulan=3|6|12  (pemilik, penjaga)
 // Jumlah laporan per kategori, dipecah per status, untuk grafik. Tanpa ?bulan = seluruh data.
 const URUTAN_KATEGORI = ['plumbing', 'listrik', 'furnitur', 'kebersihan', 'lainnya'];
@@ -930,6 +997,6 @@ const statusAI = async (req, res) => {
 module.exports = {
   daftarLaporan, detailLaporan, buatLaporan, ubahStatusLaporan, prediksiKategori,
   editLaporan, batalkanLaporan, koreksiKategori, konfirmasiKategori,
-  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI, ringkasanLaporan,
+  daftarPenjaga, tugaskanPenjaga, unggahFoto, statusAI, ringkasanLaporan, periksaHasil,
   KATEGORI_VALID, STATUS_VALID,
 };

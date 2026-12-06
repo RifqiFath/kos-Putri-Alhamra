@@ -33,6 +33,7 @@ export const KartuTiketKerusakan = ({
   onAksiTugaskan, // pemilik: tugaskan ke penjaga
   onAksiKoreksi, // pemilik & penjaga: koreksi kategori tebakan AI
   onAksiKonfirmasi, // pemilik & penjaga: tebakan AI sudah benar (hapus tanda perlu ditinjau)
+  onAksiPeriksaHasil, // pemilik: (tiket, 'terima' | 'ulang') setelah penjaga menandai selesai
   onAksiEdit, // penghuni: ubah laporan (masih menunggu)
   onAksiBatal, // penghuni: batalkan laporan (masih menunggu)
 }) => {
@@ -233,6 +234,31 @@ export const KartuTiketKerusakan = ({
             </button>
           )}
 
+          {/* Pemilik: periksa hasil perbaikan yang sudah selesai */}
+          {tiket.status === 'selesai' && tiket.hasil_diterima_pada && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px] font-bold text-emerald-800 shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Hasil diterima pemilik
+            </span>
+          )}
+          {peranPengguna === 'owner' && onAksiPeriksaHasil && tiket.status === 'selesai' && !tiket.hasil_diterima_pada && (
+            <>
+              <button
+                type="button"
+                onClick={() => onAksiPeriksaHasil(tiket, 'ulang')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 font-semibold text-xs hover:bg-amber-100 transition-colors cursor-pointer"
+              >
+                <Wrench className="w-3.5 h-3.5" /> Minta Perbaikan Ulang
+              </button>
+              <button
+                type="button"
+                onClick={() => onAksiPeriksaHasil(tiket, 'terima')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-sm transition-colors cursor-pointer"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" /> Terima Hasil
+              </button>
+            </>
+          )}
+
           {/* Pemilik & penjaga: tebakan AI sudah benar */}
           {(peranPengguna === 'owner' || peranPengguna === 'staff') && onAksiKonfirmasi
             && tiket.perlu_ditinjau && tiket.kategori_ai && tiket.status === 'menunggu' && (
@@ -269,7 +295,8 @@ export const KartuTiketKerusakan = ({
           )}
 
           {/* Tombol Aksi Penjaga (Staff): mengerjakan & memperbarui status */}
-          {sudahTerkunci && (peranPengguna === 'staff' || peranPengguna === 'owner') && (
+          {sudahTerkunci && (peranPengguna === 'staff' || peranPengguna === 'owner')
+            && !(tiket.status === 'selesai' && !tiket.hasil_diterima_pada) && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-latar border border-garis text-[11px] font-semibold text-cokelat-tua/70 shrink-0">
               <Lock className="w-3.5 h-3.5" />
               Tersimpan di riwayat
