@@ -1,0 +1,20 @@
+hunian_id,penghuni_id,kamar_id,tipe_kamar,sisa_hari_kontrak,tanggal_kontrak_berakhir,skor_risiko,tingkat_risiko,faktor_pendorong,status_evaluasi
+133,133,19,NonAC Berdua,35,2027-01-01,0.972,tinggi,"laporan lama ditangani, sering telat bayar, belum/sedikit riwayat perpanjangan",siap dievaluasi
+105,105,15,NonAC,88,2027-02-23,0.957,tinggi,"sering telat bayar, belum/sedikit riwayat perpanjangan, laporan lama ditangani",pantau (kontrak masih lama)
+27,27,3,NonAC,18,2026-12-15,0.858,tinggi,"laporan lama ditangani, belum/sedikit riwayat perpanjangan, telat bayar lama",siap dievaluasi
+72,72,9,NonAC,106,2027-03-13,0.74,tinggi,"laporan lama ditangani, belum/sedikit riwayat perpanjangan",pantau (kontrak masih lama)
+122,122,17,NonAC Berdua,134,2027-04-10,0.727,tinggi,"laporan lama ditangani, belum/sedikit riwayat perpanjangan",pantau (kontrak masih lama)
+56,56,7,NonAC,76,2027-02-11,0.718,tinggi,"belum/sedikit riwayat perpanjangan, laporan lama ditangani",pantau (kontrak masih lama)
+97,97,14,NonAC,138,2027-04-14,0.611,sedang,"sering telat bayar, banyak laporan, laporan lama ditangani",pantau (kontrak masih lama)
+92,92,13,NonAC,118,2027-03-25,0.482,sedang,belum/sedikit riwayat perpanjangan,pantau (kontrak masih lama)
+64,64,8,NonAC,34,2026-12-31,0.387,rendah,"sering telat bayar, telat bayar lama",siap dievaluasi
+19,19,2,NonAC,90,2027-02-25,0.381,rendah,"laporan lama ditangani, banyak laporan",pantau (kontrak masih lama)
+139,139,20,AC Berdua,54,2027-01-20,0.276,rendah,sering telat bayar,siap dievaluasi
+34,34,4,NonAC,90,2027-02-25,0.237,rendah,-,pantau (kontrak masih lama)
+40,40,5,NonAC,35,2027-01-01,0.234,rendah,"telat bayar lama, banyak laporan, sering telat bayar",siap dievaluasi
+9,9,1,NonAC,161,2027-05-07,0.16,rendah,belum/sedikit riwayat perpanjangan,pantau (kontrak masih lama)
+113,113,16,NonAC,106,2027-03-13,0.16,rendah,belum/sedikit riwayat perpanjangan,pantau (kontrak masih lama)
+84,84,12,NonAC,162,2027-05-08,0.153,rendah,"banyak laporan, laporan lama ditangani",pantau (kontrak masih lama)
+128,128,18,NonAC Berdua,6,2026-12-03,0.105,rendah,sering telat bayar,siap dievaluasi
+76,76,10,NonAC,158,2027-05-04,0.01,rendah,banyak laporan,pantau (kontrak masih lama)
+78,78,11,NonAC,82,2027-02-17,0.008,rendah,"sering telat bayar, laporan lama ditangani",pantau (kontrak masih lama)
