@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import logoAlhamra from "../assets/logos/logo-alhamra.svg";
+import logoAlhamra from "../assets/logos/logo-alhamra.png";
 import LoncengNotifikasi from "../components/feedback/LoncengNotifikasi";
 
 export const DashboardLayout = () => {
