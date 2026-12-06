@@ -9,7 +9,7 @@ const ambilBukuKas = async () => {
        SELECT 'PAY-' || p.pembayaran_id AS id, t.tagihan_id AS payment_id, 'sewa_kamar' AS kategori,
               'pemasukan' AS jenis_kas, p.jumlah AS nominal, NULL::text AS keterangan,
               to_char(COALESCE(p.diverifikasi_pada AT TIME ZONE 'Asia/Jakarta', p.tanggal_bayar::timestamp), 'YYYY-MM-DD') AS tanggal_transaksi,
-              t.periode, t.jumlah_bulan, k.nomor_kamar, a.nama
+              t.periode, t.jumlah_bulan, k.nomor_kamar, a.nama, NULL::int AS dicatat_oleh
          FROM pembayaran p
          JOIN tagihan t ON t.tagihan_id = p.tagihan_id
          JOIN hunian h ON h.hunian_id = t.hunian_id
@@ -19,7 +19,7 @@ const ambilBukuKas = async () => {
         WHERE p.status = 'diterima'
        UNION ALL
        SELECT 'EXP-' || e.pengeluaran_id, NULL::int, e.kategori, 'pengeluaran', e.jumlah,
-              COALESCE(e.keterangan, ''), to_char(e.tanggal, 'YYYY-MM-DD'), NULL, NULL, NULL, NULL
+              COALESCE(e.keterangan, ''), to_char(e.tanggal, 'YYYY-MM-DD'), NULL, NULL, NULL, NULL, e.dicatat_oleh
          FROM pengeluaran e
         WHERE e.dibatalkan_pada IS NULL
      ) x
@@ -35,6 +35,7 @@ const ambilBukuKas = async () => {
       ? `Pelunasan sewa kamar ${r.nomor_kamar} (${r.nama}) - ${labelPeriode(r.periode, r.jumlah_bulan)}`
       : r.keterangan,
     tanggal_transaksi: r.tanggal_transaksi,
+    dicatat_oleh: r.dicatat_oleh,
   }));
 };
 
@@ -46,7 +47,10 @@ const daftarTransaksi = async (req, res) => {
       return res.status(400).json({ sukses: false, pesan: 'jenis_kas harus pemasukan atau pengeluaran' });
     }
     let data = await ambilBukuKas();
-    if (req.user.role === 'penjaga') data = data.filter((t) => t.jenis_kas === 'pengeluaran');
+    // Penjaga hanya melihat pengeluaran yang ia catat sendiri (bukan gaji, utilitas, atau catatan pemilik)
+    if (req.user.role === 'penjaga') {
+      data = data.filter((t) => t.jenis_kas === 'pengeluaran' && t.dicatat_oleh === req.user.akun_id);
+    }
     if (jenis) data = data.filter((t) => t.jenis_kas === jenis);
     if (kategori) data = data.filter((t) => t.kategori === kategori);
     return res.json({ sukses: true, pesan: 'Buku kas berhasil dimuat', data });

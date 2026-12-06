@@ -80,6 +80,7 @@ export const CatatPengeluaranPenjaga = () => {
     perbaikan: 'Perbaikan Fasilitas',
     kebersihan: 'Kebersihan & Perlengkapan',
     lain_lain: 'Lain-lain',
+    gaji_staff: 'Gaji Staf',
   };
 
   return (
