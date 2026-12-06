@@ -2,6 +2,8 @@ const pool = require('../../config/db');
 const { ambilTagihan } = require('../../services/tagihanService');
 const { kirimNotifikasi, akunPemilik, akunPenghuniKamar } = require('../../services/notifikasiService');
 const { hariIniWIB, labelPeriode } = require('../../utils/tanggal');
+const { supabase, BUCKET_BUKTI } = require('../../config/supabase');
+const { AWALAN_BUKTI } = require('../../services/tagihanService');
 
 const MAKS_BYTE_BUKTI = 5 * 1024 * 1024; // sama dengan batas di frontend (5 MB)
 
@@ -24,6 +26,7 @@ const periksaBukti = (url) => {
   const webp = buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
   const cocok = { jpeg, png, webp }[m[1]];
   if (!cocok) throw new GalatBisnis(400, 'Isi berkas tidak sesuai dengan format gambar.');
+  return { buf, tipe: `image/${m[1]}`, ekstensi: m[1] === 'jpeg' ? 'jpg' : m[1] };
 };
 
 // Jalankan fungsi di dalam satu transaksi; kalau ada yang gagal semuanya dibatalkan
@@ -63,13 +66,14 @@ const kunciTagihan = async (client, id) => {
 // POST /pembayaran/:tagihanId/bukti  (penghuni)
 // body: { bukti_transfer_url: "data:image/...;base64,...", catatan_penghuni }
 const unggahBukti = async (req, res) => {
+  let pathBukti = null; // berkas yang sudah naik ke bucket; dihapus lagi kalau penyimpanan data gagal
   try {
     const id = Number(req.params.tagihanId);
     if (!idValid(id)) throw new GalatBisnis(400, 'ID tagihan tidak valid');
     const { bukti_transfer_url: bukti } = req.body || {};
     const catatan = String((req.body || {}).catatan_penghuni || '').trim();
     if (catatan.length > 500) throw new GalatBisnis(400, 'Catatan maksimal 500 karakter');
-    periksaBukti(bukti);
+    const berkas = periksaBukti(bukti);
 
     await dalamTransaksi(async (client) => {
       const t = await kunciTagihan(client, id);
@@ -87,10 +91,20 @@ const unggahBukti = async (req, res) => {
       );
       if (menunggu.rows[0]) throw new GalatBisnis(409, 'Bukti sebelumnya masih menunggu verifikasi pemilik');
 
+      // Berkas gambar disimpan di bucket; database hanya menyimpan lokasinya (bukan base64 sebesar beberapa MB)
+      pathBukti = `tagihan-${id}/${Date.now()}.${berkas.ekstensi}`;
+      const { error: galatUpload } = await supabase.storage
+        .from(BUCKET_BUKTI)
+        .upload(pathBukti, berkas.buf, { contentType: berkas.tipe, upsert: false });
+      if (galatUpload) {
+        console.error('Upload bukti bayar gagal:', galatUpload.message);
+        pathBukti = null;
+        throw new GalatBisnis(502, 'Gagal mengunggah bukti ke penyimpanan. Coba lagi sebentar lagi.');
+      }
       await client.query(
         `INSERT INTO pembayaran (tagihan_id, jumlah, tanggal_bayar, metode, bukti_bayar, catatan)
          VALUES ($1, $2, $3, 'qris', $4, $5)`,
-        [id, t.jumlah, hariIniWIB(), bukti, catatan || null]
+        [id, t.jumlah, hariIniWIB(), AWALAN_BUKTI + pathBukti, catatan || null]
       );
       await kirimNotifikasi(client, await akunPemilik(client), {
         judul: 'Pembayaran baru menunggu verifikasi',
@@ -103,6 +117,7 @@ const unggahBukti = async (req, res) => {
     const [data] = await ambilTagihan(pool, { akunId: req.user.akun_id, role: req.user.role, id, sertakanBukti: true });
     return res.status(201).json({ sukses: true, pesan: 'Bukti transfer terkirim, menunggu verifikasi pemilik', data });
   } catch (err) {
+    if (pathBukti) supabase.storage.from(BUCKET_BUKTI).remove([pathBukti]).catch(() => {}); // jangan tinggalkan berkas yatim
     if (err && err.code === '23505') { // indeks unik "satu pembayaran menunggu per tagihan"
       return res.status(409).json({ sukses: false, pesan: 'Bukti sebelumnya masih menunggu verifikasi pemilik' });
     }

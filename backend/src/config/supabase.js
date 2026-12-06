@@ -6,4 +6,6 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SER
 
 const BUCKET_FOTO = process.env.SUPABASE_BUCKET_FOTO || 'foto-laporan';
 
-module.exports = { supabase, BUCKET_FOTO };
+const BUCKET_BUKTI = process.env.SUPABASE_BUCKET_BUKTI || 'bukti-bayar';
+
+module.exports = { supabase, BUCKET_FOTO, BUCKET_BUKTI };
