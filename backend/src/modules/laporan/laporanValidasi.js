@@ -81,8 +81,8 @@ module.exports = {
   foto: {
     params: paramsId,
     body: Joi.object({
-      jenis: Joi.string().valid('kerusakan', 'hasil_perbaikan').label('Jenis foto')
-        .messages({ 'any.only': "Jenis foto harus 'kerusakan' atau 'hasil_perbaikan'" }),
+      jenis: Joi.string().valid('kerusakan', 'proses', 'hasil_perbaikan').label('Jenis foto')
+        .messages({ 'any.only': "Jenis foto harus 'kerusakan', 'proses', atau 'hasil_perbaikan'" }),
     }),
   },
 

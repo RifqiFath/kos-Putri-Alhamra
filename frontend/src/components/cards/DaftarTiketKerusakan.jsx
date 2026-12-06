@@ -334,7 +334,7 @@ export const DaftarTiketKerusakan = ({
     setStatusBaru("diproses");
     setAlasanTolak("");
     setCatatanTeknisi(tiket.catatan_teknisi || "");
-    setFotoSesudahUrl(tiket.foto_sesudah_url || null);
+    setFotoSesudahUrl(null); // foto baru saja; foto lama tetap tampil di detail
     setBiayaRealisasi(
       tiket.biaya_realisasi ? String(tiket.biaya_realisasi) : "",
     );
@@ -368,7 +368,7 @@ export const DaftarTiketKerusakan = ({
     const pembaca = new FileReader();
     pembaca.onload = (event) => {
       setFotoSesudahUrl(event.target.result);
-      tampilkanToast("Foto hasil perbaikan berhasil dimuat.", "sukses");
+      tampilkanToast("Foto berhasil dimuat.", "sukses");
     };
     pembaca.readAsDataURL(berkas);
   };
@@ -536,22 +536,20 @@ export const DaftarTiketKerusakan = ({
         <button
           type="button"
           onClick={() => setTabStatus("aktif")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === "aktif"
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "aktif"
               ? "bg-marun text-permukaan shadow-sm"
               : "bg-permukaan border border-garis text-cokelat-tua/70 hover:bg-latar"
-          }`}
+            }`}
         >
           Laporan Aktif ({jumlahAktif})
         </button>
         <button
           type="button"
           onClick={() => setTabStatus("menunggu")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === "menunggu"
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "menunggu"
               ? "bg-amber-600 text-white shadow-sm"
               : "bg-permukaan border border-amber-200 text-amber-900 hover:bg-amber-50"
-          }`}
+            }`}
         >
           <Clock className="w-3.5 h-3.5" />
           <span>Menunggu ({jumlahMenunggu})</span>
@@ -559,11 +557,10 @@ export const DaftarTiketKerusakan = ({
         <button
           type="button"
           onClick={() => setTabStatus("diproses")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === "diproses"
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "diproses"
               ? "bg-blue-600 text-white shadow-sm"
               : "bg-permukaan border border-blue-200 text-blue-900 hover:bg-blue-50"
-          }`}
+            }`}
         >
           <Wrench className="w-3.5 h-3.5" />
           <span>Diproses ({jumlahDiproses})</span>
@@ -571,11 +568,10 @@ export const DaftarTiketKerusakan = ({
         <button
           type="button"
           onClick={() => setTabStatus("riwayat")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabStatus === "riwayat"
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "riwayat"
               ? "bg-emerald-700 text-white shadow-sm"
               : "bg-permukaan border border-emerald-200 text-emerald-900 hover:bg-emerald-50"
-          }`}
+            }`}
         >
           <History className="w-3.5 h-3.5" />
           <span>Riwayat ({jumlahRiwayat})</span>
@@ -763,11 +759,10 @@ export const DaftarTiketKerusakan = ({
                 daftarPenjaga.map((pj) => (
                   <label
                     key={pj.akun_id}
-                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
-                      penjagaTerpilih === String(pj.akun_id)
+                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${penjagaTerpilih === String(pj.akun_id)
                         ? "border-marun bg-marun/5"
                         : "border-garis hover:border-marun/40"
-                    }`}
+                      }`}
                   >
                     <span className="flex items-center gap-3">
                       <input
@@ -1136,11 +1131,10 @@ export const DaftarTiketKerusakan = ({
                       type="button"
                       onClick={() => setStatusBaru(pilihan.nilai)}
                       aria-pressed={statusBaru === pilihan.nilai}
-                      className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer ${
-                        statusBaru === pilihan.nilai
+                      className={`py-2 px-3 rounded-xl font-bold border transition-all cursor-pointer ${statusBaru === pilihan.nilai
                           ? pilihan.aktif
                           : "bg-latar border-garis text-cokelat-tua hover:bg-permukaan"
-                      }`}
+                        }`}
                     >
                       {pilihan.label}
                     </button>
@@ -1181,10 +1175,12 @@ export const DaftarTiketKerusakan = ({
 
               {statusBaru !== "ditolak" && (
                 <>
-                  {/* Unggah Foto Hasil Perbaikan (After) */}
+                  {/* Unggah foto: diproses -> foto saat dikerjakan, selesai -> foto hasil (After) */}
                   <div>
                     <label className="block font-bold uppercase tracking-wider text-cokelat-tua mb-1.5">
-                      Foto Hasil Perbaikan (After)
+                      {statusBaru === "selesai"
+                        ? "Foto Hasil Perbaikan (After)"
+                        : "Foto Saat Dikerjakan (Opsional)"}
                     </label>
                     <input
                       type="file"
@@ -1199,13 +1195,13 @@ export const DaftarTiketKerusakan = ({
                       <div className="relative rounded-xl overflow-hidden border border-garis bg-latar p-2.5 flex items-center gap-3">
                         <img
                           src={fotoSesudahUrl}
-                          alt="Hasil perbaikan"
+                          alt={statusBaru === "selesai" ? "Hasil perbaikan" : "Saat dikerjakan"}
                           className="w-20 h-16 object-cover rounded-lg border border-garis"
                         />
                         <div className="flex-1">
                           <p className="font-bold text-emerald-700 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Foto hasil
-                            siap disimpan
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Foto siap
+                            disimpan
                           </p>
                         </div>
                         <button
@@ -1224,7 +1220,9 @@ export const DaftarTiketKerusakan = ({
                       >
                         <UploadCloud className="w-6 h-6 text-terakota mb-1" />
                         <span className="font-semibold text-cokelat-tua">
-                          Klik untuk unggah foto hasil perbaikan selesai (After)
+                          {statusBaru === "selesai"
+                            ? "Klik untuk unggah foto hasil perbaikan (After)"
+                            : "Klik untuk unggah foto saat mulai dikerjakan"}
                         </span>
                         <span className="text-[10px] text-cokelat-tua/60">
                           JPG/PNG maksimal 5 MB

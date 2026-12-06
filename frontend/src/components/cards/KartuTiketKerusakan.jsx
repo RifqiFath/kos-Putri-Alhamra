@@ -18,6 +18,7 @@ import {
   Pencil,
   Ban,
   XCircle,
+  Wrench,
 } from 'lucide-react';
 import {
   LencanaStatus, LencanaUrgensi, LencanaKategori, LencanaPerluDitinjau,
@@ -119,65 +120,46 @@ export const KartuTiketKerusakan = ({
           </div>
         )}
 
-        {/* Galeri Sebelum & Sesudah (Before-After) */}
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          {/* Foto Sebelum */}
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-terakota flex items-center gap-1">
-              <Camera className="w-3 h-3" /> Foto Kondisi Awal
-            </span>
-            {tiket.foto_sebelum_url ? (
-              <div
-                onClick={() => setModalFoto(tiket.foto_sebelum_url)}
-                className="relative aspect-video rounded-xl overflow-hidden border border-garis group cursor-pointer bg-gray-100"
-              >
-                <img
-                  src={tiket.foto_sebelum_url}
-                  alt={`Kondisi awal ${tiket.judul_masalah}`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                />
-                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs font-semibold gap-1">
-                  <Maximize2 className="w-3.5 h-3.5" /> Perbesar
+        {/* Galeri foto: kondisi awal -> saat dikerjakan (opsional) -> hasil perbaikan */}
+        <div className={`grid gap-3 pt-1 ${tiket.foto_proses_url ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          {[
+            { kunci: 'awal', url: tiket.foto_sebelum_url, judul: 'Kondisi Awal', Ikon: Camera,
+              warnaJudul: 'text-terakota', bingkai: 'border-garis bg-gray-100', kosong: 'Tidak ada foto' },
+            tiket.foto_proses_url && { kunci: 'proses', url: tiket.foto_proses_url, judul: 'Saat Dikerjakan', Ikon: Wrench,
+              warnaJudul: 'text-blue-700', bingkai: 'border-blue-200 bg-blue-50' },
+            { kunci: 'hasil', url: tiket.foto_sesudah_url, judul: 'Hasil Perbaikan', Ikon: CheckCircle2,
+              warnaJudul: 'text-emerald-700', bingkai: 'border-emerald-200 bg-emerald-50',
+              kosong: {
+                selesai: 'Tanpa foto sesudah',
+                ditolak: 'Tidak dikerjakan (ditolak)',
+                dibatalkan: 'Tidak dikerjakan (dibatalkan)',
+              }[tiket.status] || 'Menunggu pengerjaan' },
+          ].filter(Boolean).map(({ kunci, url, judul, Ikon, warnaJudul, bingkai, kosong }) => (
+            <div key={kunci} className="space-y-1 min-w-0">
+              <span className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 ${warnaJudul}`}>
+                <Ikon className="w-3 h-3 shrink-0" /> <span className="truncate">{judul}</span>
+              </span>
+              {url ? (
+                <div
+                  onClick={() => setModalFoto(url)}
+                  className={`relative aspect-video rounded-xl overflow-hidden border group cursor-pointer ${bingkai}`}
+                >
+                  <img
+                    src={url}
+                    alt={`${judul} ${tiket.judul_masalah}`}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                  />
+                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs font-semibold gap-1">
+                    <Maximize2 className="w-3.5 h-3.5" /> Perbesar
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="aspect-video rounded-xl bg-latar border border-dashed border-garis flex items-center justify-center text-[11px] text-cokelat-tua/50">
-                Tidak ada foto
-              </div>
-            )}
-          </div>
-
-          {/* Foto Sesudah */}
-          <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3" /> Hasil Perbaikan (After)
-            </span>
-            {tiket.foto_sesudah_url ? (
-              <div
-                onClick={() => setModalFoto(tiket.foto_sesudah_url)}
-                className="relative aspect-video rounded-xl overflow-hidden border border-emerald-200 group cursor-pointer bg-emerald-50"
-              >
-                <img
-                  src={tiket.foto_sesudah_url}
-                  alt={`Hasil perbaikan ${tiket.judul_masalah}`}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                />
-                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity text-white text-xs font-semibold gap-1">
-                  <Maximize2 className="w-3.5 h-3.5" /> Perbesar
+              ) : (
+                <div className="aspect-video rounded-xl bg-latar border border-dashed border-garis flex items-center justify-center text-[11px] text-cokelat-tua/50 p-2 text-center">
+                  {kosong}
                 </div>
-              </div>
-            ) : (
-              <div className="aspect-video rounded-xl bg-latar border border-dashed border-garis flex flex-col items-center justify-center text-[11px] text-cokelat-tua/50 p-2 text-center">
-                <span>
-                  {{
-                    selesai: 'Tanpa foto sesudah',
-                    ditolak: 'Tidak dikerjakan (ditolak)',
-                    dibatalkan: 'Tidak dikerjakan (dibatalkan)',
-                  }[tiket.status] || 'Menunggu pengerjaan'}
-                </span>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          ))}
         </div>
 
         {/* Catatan Teknisi (Jika sudah ada) */}
@@ -253,7 +235,7 @@ export const KartuTiketKerusakan = ({
 
           {/* Pemilik & penjaga: tebakan AI sudah benar */}
           {(peranPengguna === 'owner' || peranPengguna === 'staff') && onAksiKonfirmasi
-            && tiket.perlu_ditinjau && tiket.kategori_ai && tiket.status !== 'dibatalkan' && (
+            && tiket.perlu_ditinjau && tiket.kategori_ai && tiket.status === 'menunggu' && (
             <button
               type="button"
               onClick={() => onAksiKonfirmasi(tiket)}
@@ -263,8 +245,8 @@ export const KartuTiketKerusakan = ({
             </button>
           )}
 
-          {/* Pemilik & penjaga: betulkan tebakan AI */}
-          {(peranPengguna === 'owner' || peranPengguna === 'staff') && onAksiKoreksi && tiket.status !== 'dibatalkan' && (
+          {/* Pemilik & penjaga: betulkan tebakan AI (hanya sebelum laporan mulai ditangani) */}
+          {(peranPengguna === 'owner' || peranPengguna === 'staff') && onAksiKoreksi && tiket.status === 'menunggu' && (
             <button
               type="button"
               onClick={() => onAksiKoreksi(tiket)}

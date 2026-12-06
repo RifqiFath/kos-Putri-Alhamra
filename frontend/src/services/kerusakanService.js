@@ -24,6 +24,7 @@ const keTiket = (l) => ({
   judul_masalah: l.judul,
   deskripsi: l.deskripsi || '',
   foto_sebelum_url: urlFotoValid(l.foto_kerusakan),
+  foto_proses_url: urlFotoValid(l.foto_proses), // saat dikerjakan (opsional)
   foto_sesudah_url: urlFotoValid(l.foto_hasil_perbaikan),
   kategori_ai: l.kategori || '',
   tingkat_urgensi: l.prioritas || '',
@@ -239,7 +240,7 @@ export const konfirmasiKategoriTiket = async (id, catatan = '') => {
  * Upload satu foto laporan ke backend (lalu disimpan backend ke Supabase Storage).
  * @param {number} id - ID laporan
  * @param {File|Blob|string} foto - berkas, atau data URL hasil FileReader
- * @param {'kerusakan'|'hasil_perbaikan'} jenis
+ * @param {'kerusakan'|'proses'|'hasil_perbaikan'} jenis
  */
 export const unggahFotoLaporan = async (id, foto, jenis = 'kerusakan') => {
   let berkas = foto;
@@ -308,14 +309,17 @@ export const perbaruiStatusTiket = async (id, statusBaru, pembaruanTambahan = {}
   });
   const tiket = keTiket(hasil.data);
 
-  // Foto hasil perbaikan baru (data URL dari input file) -> upload ke Storage
+  // Foto baru (data URL dari input file) -> upload ke Storage.
+  // Status diproses -> foto 'proses' (saat dikerjakan); status selesai -> foto 'hasil_perbaikan'.
   const fotoBaru = pembaruanTambahan.foto_sesudah_url;
   if (fotoBaru && fotoBaru.startsWith('data:')) {
+    const jenis = statusBaru === 'selesai' ? 'hasil_perbaikan' : 'proses';
     try {
-      const foto = await unggahFotoLaporan(id, fotoBaru, 'hasil_perbaikan');
-      tiket.foto_sesudah_url = foto.url;
+      const foto = await unggahFotoLaporan(id, fotoBaru, jenis);
+      if (jenis === 'proses') tiket.foto_proses_url = foto.url;
+      else tiket.foto_sesudah_url = foto.url;
     } catch (galat) {
-      console.warn('Foto hasil perbaikan gagal diunggah:', galat.message);
+      console.warn('Foto gagal diunggah:', galat.message);
       tiket.peringatan_foto = galat.message;
     }
   }

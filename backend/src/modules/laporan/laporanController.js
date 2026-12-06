@@ -73,6 +73,9 @@ const SELECT_LAPORAN = `
            WHERE f.laporan_id = l.laporan_id AND f.jenis = 'kerusakan'
            ORDER BY f.foto_id LIMIT 1) AS foto_kerusakan,
          (SELECT f.url FROM foto f
+           WHERE f.laporan_id = l.laporan_id AND f.jenis = 'proses'
+           ORDER BY f.foto_id DESC LIMIT 1) AS foto_proses,
+         (SELECT f.url FROM foto f
            WHERE f.laporan_id = l.laporan_id AND f.jenis = 'hasil_perbaikan'
            ORDER BY f.foto_id DESC LIMIT 1) AS foto_hasil_perbaikan,
          ai.confidence, ai.kategori_prediksi AS kategori_ai, ai.prioritas_prediksi AS prioritas_ai,
@@ -339,7 +342,10 @@ const ubahStatusLaporan = async (req, res) => {
       });
     }
 
-    await client.query('UPDATE laporan SET status = $1 WHERE laporan_id = $2', [status, id]);
+    // Begitu laporan mulai ditangani, kategori dianggap final -> tanda "perlu ditinjau" ikut dilepas
+    await client.query(
+      'UPDATE laporan SET status = $1, perlu_ditinjau = FALSE WHERE laporan_id = $2', [status, id]
+    );
 
     if (status === 'diproses' || status === 'selesai') {
       // Belum ditugaskan pemilik -> penjaga yang mengubah status jadi pelaksananya
@@ -598,9 +604,12 @@ const koreksiKategori = async (req, res) => {
       await client.query('ROLLBACK');
       return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
     }
-    if (lap.status === 'dibatalkan') {
+    if (lap.status !== 'menunggu') {
       await client.query('ROLLBACK');
-      return res.status(400).json({ sukses: false, pesan: 'Laporan sudah dibatalkan' });
+      return res.status(400).json({
+        sukses: false,
+        pesan: 'Kategori hanya bisa dikoreksi sebelum laporan mulai ditangani (status menunggu)',
+      });
     }
 
     const prioritasBaru = prioritas || lap.prioritas;
@@ -646,6 +655,10 @@ const konfirmasiKategori = async (req, res) => {
     if (!lap) {
       await client.query('ROLLBACK');
       return res.status(404).json({ sukses: false, pesan: 'Laporan tidak ditemukan' });
+    }
+    if (lap.status !== 'menunggu') {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ sukses: false, pesan: 'Laporan sudah mulai ditangani, kategorinya sudah final' });
     }
     if (!lap.perlu_ditinjau) {
       await client.query('ROLLBACK');
@@ -828,13 +841,18 @@ const tugaskanPenjaga = async (req, res) => {
 };
 
 // POST /api/v1/laporan/:id/foto  (multipart/form-data)
-// field "foto" = file gambar, field "jenis" = 'kerusakan' | 'hasil_perbaikan'
+// field "foto" = file gambar, field "jenis" = 'kerusakan' | 'proses' | 'hasil_perbaikan'
+//   kerusakan       : kondisi awal (penghuni/pemilik/penjaga)
+//   proses          : saat mulai dikerjakan (penjaga yang ditugaskan, opsional)
+//   hasil_perbaikan : setelah selesai (penjaga yang ditugaskan)
 const unggahFoto = async (req, res) => {
   const { id } = req.params;
   const jenis = req.body.jenis || 'kerusakan';
 
-  if (!['kerusakan', 'hasil_perbaikan'].includes(jenis)) {
-    return res.status(400).json({ sukses: false, pesan: "Jenis foto harus 'kerusakan' atau 'hasil_perbaikan'" });
+  if (!['kerusakan', 'proses', 'hasil_perbaikan'].includes(jenis)) {
+    return res.status(400).json({
+      sukses: false, pesan: "Jenis foto harus 'kerusakan', 'proses', atau 'hasil_perbaikan'",
+    });
   }
   if (!req.file) {
     return res.status(400).json({ sukses: false, pesan: 'Foto wajib dilampirkan (field: foto)' });
@@ -861,17 +879,18 @@ const unggahFoto = async (req, res) => {
         return res.status(403).json({ sukses: false, pesan: 'Kamu tidak punya akses ke laporan ini' });
       }
       if (jenis !== 'kerusakan') {
-        return res.status(403).json({ sukses: false, pesan: 'Foto hasil perbaikan hanya untuk penjaga' });
+        return res.status(403).json({ sukses: false, pesan: 'Foto pengerjaan & hasil perbaikan hanya untuk penjaga' });
       }
     }
-    if (req.user.role === 'penjaga' && jenis === 'hasil_perbaikan'
+    const fotoPekerjaan = jenis === 'proses' || jenis === 'hasil_perbaikan';
+    if (req.user.role === 'penjaga' && fotoPekerjaan
         && laporan.penjaga_id && laporan.penjaga_id !== req.user.akun_id) {
       return res.status(403).json({ sukses: false, pesan: 'Laporan ini ditugaskan ke penjaga lain' });
     }
-    if (jenis === 'hasil_perbaikan' && !laporan.pekerjaan_id) {
+    if (fotoPekerjaan && !laporan.pekerjaan_id) {
       return res.status(400).json({
         sukses: false,
-        pesan: 'Ubah status laporan ke diproses dulu sebelum mengunggah foto hasil perbaikan',
+        pesan: 'Ubah status laporan ke diproses dulu sebelum mengunggah foto pengerjaan',
       });
     }
 
@@ -893,7 +912,7 @@ const unggahFoto = async (req, res) => {
       `INSERT INTO foto (laporan_id, pekerjaan_id, url, jenis)
        VALUES ($1, $2, $3, $4)
        RETURNING foto_id, url, jenis, created_at`,
-      [id, jenis === 'hasil_perbaikan' ? laporan.pekerjaan_id : null, data.publicUrl, jenis]
+      [id, fotoPekerjaan ? laporan.pekerjaan_id : null, data.publicUrl, jenis]
     );
 
     return res.status(201).json({ sukses: true, pesan: 'Foto berhasil diunggah', data: foto.rows[0] });
