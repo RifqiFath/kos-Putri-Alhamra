@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import logoAlhamra from "../assets/logos/logo-alhamra.png";
+import logoAlhamra from "../assets/logos/logo-alhamra.svg";
 import LoncengNotifikasi from "../components/feedback/LoncengNotifikasi";
 
 export const DashboardLayout = () => {
@@ -30,12 +30,32 @@ export const DashboardLayout = () => {
   const navigate = useNavigate();
   const lokasi = useLocation();
   const [bukaSidebarMobile, setBukaSidebarMobile] = useState(false);
+  const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
+  const tombolBatalRef = useRef(null);
 
+  // Tombol "Keluar Akun" hanya membuka konfirmasi; keluar sungguhan di sini
   const tanganiLogout = () => {
+    setBukaSidebarMobile(false);
+    setKonfirmasiKeluar(true);
+  };
+
+  const keluarSekarang = () => {
+    setKonfirmasiKeluar(false);
     logout();
     tampilkanToast("Kamu berhasil keluar dari sistem.", "info");
     navigate("/");
   };
+
+  // Fokus ke tombol Batal saat dialog terbuka, dan Esc untuk menutup
+  useEffect(() => {
+    if (!konfirmasiKeluar) return undefined;
+    tombolBatalRef.current?.focus();
+    const tanganiTombol = (e) => {
+      if (e.key === "Escape") setKonfirmasiKeluar(false);
+    };
+    window.addEventListener("keydown", tanganiTombol);
+    return () => window.removeEventListener("keydown", tanganiTombol);
+  }, [konfirmasiKeluar]);
 
   // Navigasi berdasarkan peran
   const dapatkanMenuPeran = () => {
@@ -246,6 +266,55 @@ export const DashboardLayout = () => {
           <Outlet />
         </div>
       </main>
+
+      {/* Konfirmasi keluar akun */}
+      {konfirmasiKeluar && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setKonfirmasiKeluar(false)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="judul-konfirmasi-keluar"
+            aria-describedby="isi-konfirmasi-keluar"
+            className="w-full max-w-sm bg-permukaan rounded-2xl border border-garis shadow-2xl p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
+                <LogOut className="w-5 h-5 text-rose-700" />
+              </div>
+              <div className="space-y-1">
+                <h3 id="judul-konfirmasi-keluar" className="text-base font-bold text-marun">
+                  Keluar dari akun?
+                </h3>
+                <p id="isi-konfirmasi-keluar" className="text-sm text-cokelat-tua/75">
+                  Kamu perlu login lagi untuk membuka dasbor
+                  {pengguna?.nama_lengkap ? ` sebagai ${pengguna.nama_lengkap}` : ""}.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                ref={tombolBatalRef}
+                onClick={() => setKonfirmasiKeluar(false)}
+                className="px-4 py-2 rounded-xl border border-garis text-sm font-semibold text-cokelat-tua hover:bg-latar focus:outline-none focus:ring-2 focus:ring-marun/30 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={keluarSekarang}
+                className="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-rose-400 cursor-pointer"
+              >
+                Ya, Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
