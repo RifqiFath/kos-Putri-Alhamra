@@ -12,5 +12,12 @@ module.exports = {
       is_active: Joi.boolean().label('is_active').messages({ 'boolean.base': 'is_active harus true atau false' }),
     }).or('hari_sebelum_jatuh_tempo', 'jam_kirim', 'is_active'),
   },
-  kirim: { body: Joi.object({ tagihan_id: id('tagihan_id').optional() }) },
+  kirim: {
+    body: Joi.object({
+      tagihan_id: id('tagihan_id').optional(),
+      // Jendela sekali kirim untuk pengiriman massal (tidak mengubah pengaturan tersimpan)
+      hari_sebelum_jatuh_tempo: Joi.number().integer().min(1).max(MAKS_HARI)
+        .messages({ 'number.base': `Hari sebelum jatuh tempo harus bilangan bulat 1 sampai ${MAKS_HARI}`, 'number.integer': `Hari sebelum jatuh tempo harus bilangan bulat 1 sampai ${MAKS_HARI}`, 'number.min': `Hari sebelum jatuh tempo harus bilangan bulat 1 sampai ${MAKS_HARI}`, 'number.max': `Hari sebelum jatuh tempo harus bilangan bulat 1 sampai ${MAKS_HARI}` }),
+    }),
+  },
 };

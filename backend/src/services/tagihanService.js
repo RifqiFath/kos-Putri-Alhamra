@@ -5,14 +5,6 @@ const { kirimNotifikasi, akunPenghuniKamar } = require('./notifikasiService');
 const JENDELA_HARI = 7; // tagihan terbit paling cepat 7 hari sebelum jatuh tempo
 const TOLERANSI_HARI = 7; // tagihan pertama yang terlambat dicatat <= 7 hari tetap diterbitkan
 
-// ---------------------------------------------------------------------------
-// Bagian 1: aturan penerbitan tagihan (fungsi murni, mudah diuji)
-// ---------------------------------------------------------------------------
-
-// Hunian satu kamar yang saling bersambung dianggap satu "rantai" siklus tagihan.
-// Contoh kamar berdua: Ani masuk 20 Jan, Budi masuk 5 Feb. Saat Ani keluar, Budi melanjutkan
-// siklus Ani (jatuh tempo tetap tanggal 20). Kalau kamar sempat kosong, rantai baru dimulai.
-// `daftar` harus terurut tanggal_masuk menaik. Mengembalikan rantai terakhir.
 const cariRantaiTerakhir = (daftar) => {
   let rantai = [];
   let akhir = null; // null = masih ada yang tinggal (tanpa tanggal keluar)
@@ -31,9 +23,6 @@ const cariRantaiTerakhir = (daftar) => {
   return rantai;
 };
 
-// ---------------------------------------------------------------------------
-// Tarif dan paket bayar (data ada di tabel tarif + tarif_diskon, bisa diubah tanpa mengubah kode)
-// ---------------------------------------------------------------------------
 
 const DURASI_BAWAAN = [1, 2, 3, 6]; // dipakai kalau kamar belum punya baris tarif
 
@@ -41,8 +30,7 @@ const normalisasiTipe = (tipe) => (String(tipe || '').toLowerCase().includes('be
 const rupiah = (n) => `Rp${Math.round(Number(n)).toLocaleString('id-ID')}`;
 
 // Tarif yang berlaku untuk penghuni berdasarkan TANGGAL MASUKNYA (bukan tanggal tagihan).
-// Inilah yang membuat penghuni lama tetap di harga lama dan penghuni baru memakai harga baru.
-// Mengembalikan null kalau tidak ada baris tarif (nanti dipakai kamar.harga_bulanan tanpa diskon).
+
 const cariTarif = async (db, { ac, tipe, tanggalMasuk }) => {
   const { rows } = await db.query(
     `SELECT t.tarif_id, t.harga_per_bulan, t.durasi_diizinkan,
@@ -88,18 +76,7 @@ const durasiEfektif = (dipilih, diizinkan) => {
 const hitungNominal = ({ hargaPerBulan, potonganPerBulan, jumlahBulan }) =>
   (Number(hargaPerBulan) - Number(potonganPerBulan)) * Number(jumlahBulan);
 
-// ---------------------------------------------------------------------------
-// Aturan penerbitan: bayar di muka, jatuh tempo sehari sebelum "ulang bulan", paket 1/2/3/6 bulan.
-// - Tagihan pertama jatuh tempo di tanggal masuk; berikutnya lihat jatuhTempoKe() di utils/tanggal.js.
-// - Satu tagihan bisa mencakup beberapa bulan (jumlah_bulan). Tagihan yang SUDAH terbit tidak pernah berubah;
-//   perubahan paket hanya berlaku untuk tagihan berikutnya, jadi otomatis dimulai di awal blok berikutnya.
-// - Hanya jatuh tempo yang sudah boleh terbit (<= hariIni + 7 hari). Dua pengaman agar tidak menagih mundur:
-//   * Rantai belum punya tagihan: jatuh tempo lebih lama dari 7 hari yang lalu dilewati (data lama).
-//     Toleransi 7 hari membuat tagihan pertama tetap terbit walau penghuni baru dicatat terlambat.
-//   * Rantai sudah punya tagihan: bulan sebelum tagihan tertua dilewati (data aturan lama), tetapi bulan yang
-//     terlewat sesudahnya (server sempat mati) disusul. Blok dipotong supaya tidak menabrak bulan yang sudah ditagih.
-// tagihanAda: [{ periode, jumlah_bulan }]
-// ---------------------------------------------------------------------------
+
 const hitungTagihanBaru = ({ tanggalJangkar, tagihanAda, durasi, hariIni }) => {
   const batas = tambahHari(hariIni, JENDELA_HARI);
   const batasLama = tambahHari(hariIni, -TOLERANSI_HARI);
@@ -208,13 +185,6 @@ const terbitkanTagihan = async (hariIni = hariIniWIB()) => {
   return diterbitkan;
 };
 
-// ---------------------------------------------------------------------------
-// Bagian 2: membaca tagihan dalam bentuk yang diharapkan frontend (keuanganService.js)
-// ---------------------------------------------------------------------------
-
-// Status di database: belum_bayar | sebagian | lunas | terlambat. Frontend memakai
-// belum_bayar | menunggu_verifikasi | lunas | ditolak (terlambat dihitung dari jatuh_tempo di UI),
-// jadi status "menunggu" dan "ditolak" diturunkan dari pembayaran terakhir.
 const statusUI = (statusTagihan, statusPembayaranTerakhir) => {
   if (statusTagihan === 'lunas') return 'lunas';
   if (statusPembayaranTerakhir === 'menunggu_verifikasi') return 'menunggu_verifikasi';
@@ -228,6 +198,26 @@ const labelTipeKamar = (tipe, ac) => {
   if (t.includes('berdua')) return `Tipe Berdua${akhiran}`;
   if (t.includes('sendiri')) return `Tipe Sendiri${akhiran}`;
   return tipe || '-';
+};
+
+// bukti_bayar berisi "sb:<lokasi di bucket>" untuk bukti baru. Data lama (base64 / teks lain) dikembalikan apa adanya.
+const AWALAN_BUKTI = 'sb:';
+
+// Ganti lokasi bucket dengan tautan bertanda tangan (berlaku 1 jam). Satu permintaan untuk semua tagihan.
+const sertakanTautanBukti = async (daftar) => {
+  const perlu = daftar.filter((t) => typeof t.bukti_transfer_url === 'string' && t.bukti_transfer_url.startsWith(AWALAN_BUKTI));
+  if (perlu.length === 0) return daftar;
+  const { supabase, BUCKET_BUKTI } = require('../config/supabase');
+  try {
+    const paths = perlu.map((t) => t.bukti_transfer_url.slice(AWALAN_BUKTI.length));
+    const { data, error } = await supabase.storage.from(BUCKET_BUKTI).createSignedUrls(paths, 3600);
+    if (error) throw new Error(error.message);
+    perlu.forEach((t, i) => { t.bukti_transfer_url = (data[i] && data[i].signedUrl) || null; });
+  } catch (err) {
+    console.error('Gagal membuat tautan bukti bayar:', err.message);
+    perlu.forEach((t) => { t.bukti_transfer_url = null; });
+  }
+  return daftar;
 };
 
 const iso = (v) => (v ? new Date(v).toISOString() : null);
@@ -291,11 +281,11 @@ const ambilTagihan = async (db, { akunId, role, id = null, sertakanBukti = false
       ORDER BY t.jatuh_tempo DESC, t.tagihan_id DESC`,
     param
   );
-  return rows.map(petakanTagihan);
+  return sertakanTautanBukti(rows.map(petakanTagihan));
 };
 
 module.exports = {
   cariRantaiTerakhir, hitungTagihanBaru, terbitkanTagihan,
-  statusUI, petakanTagihan, ambilTagihan,
+  statusUI, petakanTagihan, ambilTagihan, AWALAN_BUKTI, sertakanTautanBukti,
   normalisasiTipe, cariTarif, potonganUntuk, durasiEfektif, hitungNominal, rupiah, DURASI_BAWAAN,
 };

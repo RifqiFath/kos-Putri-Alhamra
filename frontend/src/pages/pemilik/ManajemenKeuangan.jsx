@@ -25,6 +25,7 @@ import {
 } from '../../services/keuanganService';
 import SkeletonLoader from '../../components/feedback/SkeletonLoader';
 import KartuBulanan from '../../components/keuangan/KartuBulanan';
+import KartuPengingatTagihan from '../../components/keuangan/KartuPengingatTagihan';
 import { GrafikTren, GrafikKategori } from '../../components/keuangan/GrafikKeuangan';
 import { useToast } from '../../context/ToastContext';
 import formatMataUang from '../../utils/formatMataUang';
@@ -236,11 +237,18 @@ export const ManajemenKeuangan = () => {
               {ringkasan.kamar_menunggak} Kamar
             </p>
             <p className="text-[11px] text-cokelat-tua/70">
-              Potensi tertahan: {formatMataUang(ringkasan.nominal_menunggak)}
+              {ringkasan.tagihan_menunggak} tagihan lewat jatuh tempo · sisa {formatMataUang(ringkasan.nominal_menunggak)}
             </p>
+            {ringkasan.kamar_belum_jatuh_tempo > 0 && (
+              <p className="text-[11px] text-cokelat-tua/55">
+                Belum jatuh tempo: {ringkasan.kamar_belum_jatuh_tempo} kamar · {formatMataUang(ringkasan.nominal_belum_jatuh_tempo)}
+              </p>
+            )}
           </div>
         </div>
       ) : null}
+
+      <KartuPengingatTagihan />
 
       {/* Tabel Mutasi Arus Kas */}
       <div className="kartu-bento p-6 space-y-5 bg-permukaan">

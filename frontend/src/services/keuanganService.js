@@ -89,6 +89,19 @@ export const ambilTrenKeuangan = async (bulan = 12) => {
   return res.data.bulan;
 };
 
+// ---- Pengingat tagihan (khusus pemilik) ----
+export const ambilPengaturanPengingat = async () => (await api.get('/pengingat/pengaturan')).data;
+export const simpanPengaturanPengingat = async (pengaturan) => (await api.put('/pengingat/pengaturan', pengaturan)).data;
+// Tanpa tagihanId: kirim ke semua tagihan jatuh tempo dalam `hari` hari + yang sudah terlambat.
+// Dengan tagihanId: kirim ke satu tagihan itu saja.
+export const kirimPengingatTagihan = async ({ tagihanId, hari } = {}) => {
+  const body = {};
+  if (tagihanId) body.tagihan_id = tagihanId;
+  else if (hari) body.hari_sebelum_jatuh_tempo = hari;
+  const res = await api.post('/pengingat/kirim', body);
+  return { pesan: res.pesan, ...res.data };
+};
+
 export const ambilRekeningPengelola = () => dataAwal.rekening_pengelola;
 
 // Data kini ada di database, jadi tombol "reset" tidak lagi menghapus apa pun.
@@ -106,5 +119,8 @@ export default {
   ambilRingkasanLabaRugi,
   ambilTrenKeuangan,
   ambilRekeningPengelola,
+  ambilPengaturanPengingat,
+  simpanPengaturanPengingat,
+  kirimPengingatTagihan,
   resetDataKeuanganKeAwal,
 };

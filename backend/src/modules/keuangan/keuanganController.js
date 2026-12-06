@@ -64,9 +64,14 @@ const ringkasan = async (req, res) => {
     const totalPemasukan = kas.filter((t) => t.jenis_kas === 'pemasukan').reduce((a, t) => a + t.nominal, 0);
     const totalPengeluaran = kas.filter((t) => t.jenis_kas === 'pengeluaran').reduce((a, t) => a + t.nominal, 0);
 
+    const hariIni = hariIniWIB();
     const { rows } = await pool.query(
-      `SELECT t.jumlah, t.status, lp.status AS status_pembayaran
+      `SELECT t.jumlah, t.status, t.jatuh_tempo::text AS jatuh_tempo, h.kamar_id,
+              GREATEST(t.jumlah - COALESCE((SELECT SUM(p.jumlah) FROM pembayaran p
+                                             WHERE p.tagihan_id = t.tagihan_id AND p.status = 'diterima'), 0), 0) AS sisa,
+              lp.status AS status_pembayaran
          FROM tagihan t
+         JOIN hunian h ON h.hunian_id = t.hunian_id
          LEFT JOIN LATERAL (SELECT status FROM pembayaran WHERE tagihan_id = t.tagihan_id
                              ORDER BY pembayaran_id DESC LIMIT 1) lp ON true
         WHERE (to_date(t.periode || '-01', 'YYYY-MM-DD') <= to_date($1 || '-01', 'YYYY-MM-DD')
@@ -75,10 +80,24 @@ const ringkasan = async (req, res) => {
            OR t.status <> 'lunas'`,
       [periodeIni]
     );
-    const tagihan = rows.map((r) => ({ nominal: Number(r.jumlah), status: statusUI(r.status, r.status_pembayaran) }));
+    const tagihan = rows.map((r) => ({
+      nominal: Number(r.jumlah),
+      sisa: Number(r.sisa),
+      kamarId: r.kamar_id,
+      jatuhTempo: r.jatuh_tempo,
+      status: statusUI(r.status, r.status_pembayaran),
+    }));
     const kamarLunas = tagihan.filter((t) => t.status === 'lunas').length;
     const kamarMenunggu = tagihan.filter((t) => t.status === 'menunggu_verifikasi').length;
-    const menunggak = tagihan.filter((t) => t.status === 'belum_bayar' || t.status === 'ditolak');
+
+    // Tunggakan = belum lunas, JATUH TEMPO SUDAH LEWAT (tepat hari ini belum terlambat, sama seperti job pengingat),
+    // dan bukti bayarnya tidak sedang menunggu verifikasi. Dasarnya tanggal jatuh tempo, bukan kolom status,
+    // supaya tetap benar walau job penanda "terlambat" belum jalan. Nominal = sisa yang belum dibayar.
+    const belumLunas = tagihan.filter((t) => t.status === 'belum_bayar' || t.status === 'ditolak');
+    const menunggak = belumLunas.filter((t) => t.jatuhTempo < hariIni);
+    const belumJatuhTempo = belumLunas.filter((t) => t.jatuhTempo >= hariIni);
+    const jumlahKamar = (daftar) => new Set(daftar.map((t) => t.kamarId)).size;
+    const jumlahSisa = (daftar) => daftar.reduce((a, t) => a + t.sisa, 0);
 
     return res.json({
       sukses: true,
@@ -90,8 +109,12 @@ const ringkasan = async (req, res) => {
         total_tagihan_kamar: tagihan.length,
         kamar_lunas: kamarLunas,
         kamar_menunggu: kamarMenunggu,
-        kamar_menunggak: menunggak.length,
-        nominal_menunggak: tagihan.filter((t) => t.status !== 'lunas').reduce((a, t) => a + t.nominal, 0),
+        kamar_menunggak: jumlahKamar(menunggak),
+        tagihan_menunggak: menunggak.length,
+        nominal_menunggak: jumlahSisa(menunggak),
+        kamar_belum_jatuh_tempo: jumlahKamar(belumJatuhTempo),
+        tagihan_belum_jatuh_tempo: belumJatuhTempo.length,
+        nominal_belum_jatuh_tempo: jumlahSisa(belumJatuhTempo),
         persentase_pelunasan: tagihan.length ? Math.round((kamarLunas / tagihan.length) * 100) : 0,
         // Perbandingan bulan ini dengan bulan lalu (dasar: tanggal kas, lihat rekapBulananService)
         ...bandingkanBulan(kas, hariIniWIB()),

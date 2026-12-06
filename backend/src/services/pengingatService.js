@@ -85,9 +85,15 @@ const tandaiTerlambat = async (hariIni = hariIniWIB()) => {
 // Syarat otomatis: pengingat aktif, jam WIB sekarang >= jam_kirim, dan hari ini >= jatuh tempo - N hari.
 // Tagihan lunas atau sedang menunggu verifikasi dilewati. Satu tagihan paling banyak satu pengingat per hari
 // (dijaga indeks unik di pengingat_log, bukan sekadar pengecekan).
-// Opsi: tagihanId = satu tagihan saja; paksa = abaikan jam, jendela hari, dan status aktif (tombol manual).
-const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa = false } = {}) => {
+// Opsi:
+//   tagihanId = satu tagihan saja (tombol per tagihan: jendela hari diabaikan, pemilik sudah memilih tagihannya);
+//   paksa     = abaikan jam kirim dan status aktif (tombol manual). Untuk pengiriman massal, jendela hari TETAP
+//               berlaku: yang dikirim hanya tagihan jatuh tempo dalam N hari ke depan + yang sudah terlambat;
+//   hari      = timpa N hari untuk satu kali kirim saja (tidak disimpan ke pengaturan).
+const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa = false, hari = null } = {}) => {
   const pengaturan = await ambilPengaturan();
+  const jendelaHari = hari ?? pengaturan.hari_sebelum_jatuh_tempo;
+  const abaikanJendela = paksa && tagihanId !== null;
   if (!paksa && !pengaturan.is_active) return { terkirim: 0, sudah_dikirim_hari_ini: 0, dilewati: 'nonaktif' };
   if (!paksa && jamSekarangWIB(sekarang) < pengaturan.jam_kirim) {
     return { terkirim: 0, sudah_dikirim_hari_ini: 0, dilewati: 'belum_jam_kirim' };
@@ -107,7 +113,7 @@ const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa =
         AND ($1::int IS NULL OR t.tagihan_id = $1::int)
         AND ($2::boolean OR t.jatuh_tempo - $3::int <= $4::date)
       ORDER BY t.jatuh_tempo, t.tagihan_id`,
-    [tagihanId, paksa, pengaturan.hari_sebelum_jatuh_tempo, hariIni]
+    [tagihanId, abaikanJendela, jendelaHari, hariIni]
   );
 
   let terkirim = 0;
@@ -147,7 +153,7 @@ const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa =
       client.release();
     }
   }
-  return { terkirim, sudah_dikirim_hari_ini: sudahAda, dilewati: null };
+  return { terkirim, sudah_dikirim_hari_ini: sudahAda, ditemukan: kandidat.length, hari: jendelaHari, dilewati: null };
 };
 
 module.exports = {
