@@ -8,11 +8,11 @@ import {
   ambilDaftarPenghuni, tambahPenghuni, akhiriHunian, resetPasswordPenghuni,
 } from '../../services/penghuniService.js';
 import { ambilDaftarKamar } from '../../services/kamarService';
+import { pilihanTambahPenghuni, labelTipeKamar } from '../../utils/ketersediaanKamar';
 
 const hariIni = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD (zona waktu lokal)
 const formatTanggalSaja = (t) =>
   t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
-const kapasitas = (tipe) => (String(tipe || '').toLowerCase().includes('berdua') ? 2 : 1);
 
 const FORM_KOSONG = {
   nama: '', email: '', no_hp: '', kamar_id: '', tanggal_masuk: hariIni(),
@@ -62,7 +62,7 @@ export const KelolaPenghuni = () => {
   // Modal
   const [modalTambah, setModalTambah] = useState(false);
   const [form, setForm] = useState(FORM_KOSONG);
-  const [pilihanKamar, setPilihanKamar] = useState([]);
+  const [pilihanKamar, setPilihanKamar] = useState({ kosong: [], berdua: [] });
   const [penghuniKeluar, setPenghuniKeluar] = useState(null);
   const [tanggalKeluar, setTanggalKeluar] = useState(hariIni());
   const [penghuniReset, setPenghuniReset] = useState(null);
@@ -97,13 +97,7 @@ export const KelolaPenghuni = () => {
     setForm({ ...FORM_KOSONG, tanggal_masuk: hariIni() });
     setModalTambah(true);
     try {
-      const kamar = await ambilDaftarKamar();
-      setPilihanKamar(
-        kamar
-          .filter((k) => k.status !== 'perbaikan')
-          .map((k) => ({ ...k, sisa: kapasitas(k.tipe) - k.penghuni.length }))
-          .filter((k) => k.sisa > 0)
-      );
+      setPilihanKamar(pilihanTambahPenghuni(await ambilDaftarKamar()));
     } catch (galat) {
       tampilkanToast(galat.message || 'Gagal memuat daftar kamar.', 'galat');
     }
@@ -345,13 +339,26 @@ export const KelolaPenghuni = () => {
                 <span className="text-xs font-semibold text-cokelat-tua">Kamar *</span>
                 <select name="kamar_id" value={form.kamar_id} onChange={ubahForm} className={kelasInput}>
                   <option value="">
-                    {pilihanKamar.length ? 'Pilih kamar' : 'Tidak ada kamar tersedia'}
+                    {pilihanKamar.kosong.length + pilihanKamar.berdua.length ? 'Pilih kamar' : 'Tidak ada kamar tersedia'}
                   </option>
-                  {pilihanKamar.map((k) => (
-                    <option key={k.id} value={k.id}>
-                      Kamar {k.nomor} ({k.tipe_asli || k.tipe}{k.tipe === 'berdua' ? `, sisa ${k.sisa} tempat` : ''})
-                    </option>
-                  ))}
+                  {pilihanKamar.kosong.length > 0 && (
+                    <optgroup label="Kamar kosong">
+                      {pilihanKamar.kosong.map((k) => (
+                        <option key={k.id} value={k.id}>
+                          Kamar {k.nomor} ({labelTipeKamar(k.tipe)})
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {pilihanKamar.berdua.length > 0 && (
+                    <optgroup label="Kamar berdua (sisa 1 tempat)">
+                      {pilihanKamar.berdua.map((k) => (
+                        <option key={k.id} value={k.id}>
+                          Kamar {k.nomor} ({labelTipeKamar(k.tipe)}) - sudah ada {k.namaPenghuni[0] || '1 penghuni'}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
               <label className="space-y-1">

@@ -48,21 +48,25 @@ const simpanPengaturan = async (req, res) => {
 };
 
 // POST /pengingat/kirim  body: { tagihan_id? }  -> tombol "Kirim pengingat sekarang" milik pemilik.
-// Mengabaikan jam kirim dan jendela hari, tapi tetap melewati tagihan lunas / menunggu verifikasi
+// Mengabaikan jam kirim dan status aktif. Tanpa tagihan_id: hanya tagihan jatuh tempo dalam N hari (hari_sebelum_jatuh_tempo,
+// bawaan = pengaturan) plus yang sudah terlambat. Dengan tagihan_id: tagihan itu saja, tanpa jendela. Tetap melewati tagihan lunas / menunggu verifikasi
 // dan tetap maksimal satu pengingat per tagihan per hari (sama seperti cron).
 const kirimManual = async (req, res) => {
   try {
-    const { tagihan_id: id } = req.body || {};
+    const { tagihan_id: id, hari_sebelum_jatuh_tempo: hari } = req.body || {};
     if (id !== undefined && (!Number.isInteger(id) || id <= 0)) {
       return res.status(400).json({ sukses: false, pesan: 'tagihan_id tidak valid' });
     }
-    const hasil = await kirimPengingat({ tagihanId: id ?? null, paksa: true });
+    if (hari !== undefined && (!Number.isInteger(hari) || hari < 1 || hari > MAKS_HARI)) {
+      return res.status(400).json({ sukses: false, pesan: `Hari sebelum jatuh tempo harus bilangan bulat 1 sampai ${MAKS_HARI}` });
+    }
+    const hasil = await kirimPengingat({ tagihanId: id ?? null, paksa: true, hari: hari ?? null });
     let pesan = `${hasil.terkirim} pengingat terkirim`;
     if (hasil.sudah_dikirim_hari_ini) pesan += `, ${hasil.sudah_dikirim_hari_ini} sudah dikirim hari ini`;
     if (id !== undefined && hasil.terkirim === 0 && hasil.sudah_dikirim_hari_ini === 0) {
       pesan = 'Tagihan tidak ditemukan, sudah lunas, atau sedang menunggu verifikasi';
     }
-    return res.json({ sukses: true, pesan, data: { terkirim: hasil.terkirim, sudah_dikirim_hari_ini: hasil.sudah_dikirim_hari_ini } });
+    return res.json({ sukses: true, pesan, data: { terkirim: hasil.terkirim, sudah_dikirim_hari_ini: hasil.sudah_dikirim_hari_ini, ditemukan: hasil.ditemukan, hari: hasil.hari } });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ sukses: false, pesan: 'Terjadi kesalahan pada server' });

@@ -14,16 +14,15 @@ import {
   Users,
   User,
   Info,
-  Wrench,
-  Snowflake,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ambilRingkasanLabaRugi, ambilTrenKeuangan } from '../../services/keuanganService';
 import LencanaPerubahan from '../../components/keuangan/LencanaPerubahan';
 import { GrafikTren } from '../../components/keuangan/GrafikKeuangan';
+import { ambilDaftarKamar } from '../../services/kamarService';
+import { hitungKetersediaan, labelTipeKamar, adalahBerdua } from '../../utils/ketersediaanKamar';
 import formatMataUang from '../../utils/formatMataUang';
 import SkeletonLoader from '../../components/feedback/SkeletonLoader';
-import { ambilDaftarKamar } from '../../services/kamarService';
 
 export const DasborPemilik = () => {
   const { pengguna } = useAuth();
@@ -31,34 +30,18 @@ export const DasborPemilik = () => {
   const [tren, setTren] = useState([]);
   const [sedangMemuat, setSedangMemuat] = useState(true);
 
-  const [daftarKamar, setDaftarKamar] = useState([]);
-  const [memuatKamar, setMemuatKamar] = useState(true);
+  const [daftarKamar, setDaftarKamar] = useState(null); // null = memuat
   const [galatKamar, setGalatKamar] = useState('');
-
-  // Kamar dianggap terisi kalau ada hunian aktif (bukan dari kolom status yang bisa terlambat diperbarui)
-  const kamarTerisi = daftarKamar.filter((k) => k.penghuni.length > 0).length;
-  const totalKamar = daftarKamar.length;
-  const persenOkupansi = totalKamar ? Math.round((kamarTerisi / totalKamar) * 100) : 0;
-  const jumlahSendiri = daftarKamar.filter((k) => k.tipe === 'sendiri').length;
-  const jumlahBerdua = daftarKamar.filter((k) => k.tipe === 'berdua').length;
-  const namaPendek = (nama = '') => {
-    const kata = nama.replace(/\s*\(dummy\)\s*/i, '').trim().split(/\s+/);
-    if (kata.length < 2 || /^\d+$/.test(kata[1])) return kata.slice(0, 2).join(' ') || '-'; // "Penghuni 009"
-    return `${kata[0]} ${kata[1][0]}.`; // "Nadia Salsabila" -> "Nadia S."
-  };
-
-  useEffect(() => {
-    ambilDaftarKamar()
-      .then(setDaftarKamar)
-      .catch((err) => setGalatKamar(err.message || 'Data kamar gagal dimuat'))
-      .finally(() => setMemuatKamar(false));
-  }, []);
+  const ketersediaan = daftarKamar ? hitungKetersediaan(daftarKamar) : null;
 
   useEffect(() => {
     ambilRingkasanLabaRugi()
       .then((data) => setRingkasan(data))
       .catch((err) => console.error('Gagal mengambil ringkasan:', err))
       .finally(() => setSedangMemuat(false));
+    ambilDaftarKamar()
+      .then((data) => setDaftarKamar(data))
+      .catch((err) => setGalatKamar(err.message || 'Gagal memuat data kamar.'));
     ambilTrenKeuangan(12)
       .then((data) => setTren(data))
       .catch((err) => console.error('Gagal mengambil tren:', err));
@@ -77,18 +60,25 @@ export const DasborPemilik = () => {
             </span>
           </div>
           <p className="text-sm text-cokelat-tua/75 mt-0.5">
-            Selamat datang, {pengguna?.nama_lengkap || 'Pak Yusuf'}. Pantau operasional, arus kas sewa, dan okupansi {totalKamar || ''} kamar secara real-time.
+            Selamat datang, {pengguna?.nama_lengkap || 'Pak Yusuf'}. Pantau operasional, arus kas sewa, dan okupansi kamar secara real-time.
           </p>
         </div>
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-kuning-mas/20 border border-kuning-mas/40 text-xs font-bold text-cokelat-tua shadow-sm">
             <Bed className="w-4 h-4 text-terakota" />
             <span>
-              {memuatKamar
-                ? 'Memuat okupansi...'
-                : `Okupansi: ${kamarTerisi} / ${totalKamar} Kamar Terisi (${persenOkupansi}%)`}
+              {ketersediaan
+                ? `Okupansi: ${ketersediaan.jumlahKamarTerisi} / ${ketersediaan.totalKamar - ketersediaan.kamarPerbaikan} Kamar Terisi (${ketersediaan.persenOkupansi}%)`
+                : 'Okupansi: memuat…'}
             </span>
           </div>
+          {ketersediaan && (
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-garis text-xs font-bold text-cokelat-tua shadow-sm">
+              <span>{ketersediaan.jumlahKamarKosong} kamar kosong</span>
+              <span className="text-cokelat-tua/30">·</span>
+              <span>{ketersediaan.jumlahTempatKosongBerdua} tempat kosong di kamar berdua</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -202,8 +192,13 @@ export const DasborPemilik = () => {
               {ringkasan.kamar_menunggak} Kamar
             </p>
             <p className="text-xs text-cokelat-tua/70">
-              {formatMataUang(ringkasan.nominal_menunggak)} tertahan
+              {ringkasan.tagihan_menunggak} tagihan lewat jatuh tempo · {formatMataUang(ringkasan.nominal_menunggak)}
             </p>
+            {ringkasan.kamar_belum_jatuh_tempo > 0 && (
+              <p className="text-[11px] text-cokelat-tua/55">
+                Belum jatuh tempo: {ringkasan.kamar_belum_jatuh_tempo} kamar · {formatMataUang(ringkasan.nominal_belum_jatuh_tempo)}
+              </p>
+            )}
           </div>
         </div>
       ) : null}
@@ -219,119 +214,101 @@ export const DasborPemilik = () => {
         </section>
       )}
 
-      {/* Visualisasi Denah Okupansi 20 Kamar (Soft Bento Grid) */}
+      {/* Denah okupansi: dihitung dari hunian aktif di database */}
       <section aria-labelledby="judul-okupansi-kamar" className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <Bed className="w-5 h-5 text-marun" />
               <h2 id="judul-okupansi-kamar" className="text-lg font-bold text-marun">
-                Denah Okupansi {totalKamar || ''} Kamar Kos Putri Alhamra
+                Denah Okupansi {ketersediaan ? ketersediaan.totalKamar : ''} Kamar Kos Putri Alhamra
               </h2>
             </div>
-            <p className="text-xs text-cokelat-tua/70 mt-0.5">
-              {jumlahSendiri} Kamar Tipe Sendiri & {jumlahBerdua} Kamar Tipe Berdua
-            </p>
+            {ketersediaan && (
+              <p className="text-xs text-cokelat-tua/70 mt-0.5">
+                {ketersediaan.kamar.filter((k) => !adalahBerdua(k.tipe)).length} kamar tipe sendiri &amp;{' '}
+                {ketersediaan.kamar.filter((k) => adalahBerdua(k.tipe)).length} kamar tipe berdua
+              </p>
+            )}
           </div>
-          {/* Legenda Warna */}
-          <div className="flex items-center gap-3 text-xs flex-wrap">
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
-              <span className="text-cokelat-tua font-medium">Terisi ({kamarTerisi})</span>
+          {ketersediaan && (
+            <div className="flex items-center gap-3 text-xs flex-wrap">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                <span className="text-cokelat-tua font-medium">Penuh ({ketersediaan.kamar.filter((k) => k.kategori === 'penuh').length})</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span className="text-cokelat-tua font-medium">Sisa 1 tempat ({ketersediaan.kamarSisa.length})</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-kuning-mas ring-2 ring-kuning-mas/40"></span>
+                <span className="font-bold text-terakota">Kosong ({ketersediaan.jumlahKamarKosong})</span>
+              </div>
+              {ketersediaan.kamarPerbaikan > 0 && (
+                <div className="flex items-center gap-1.5">
+                  <span className="w-3 h-3 rounded-full bg-gray-400"></span>
+                  <span className="text-cokelat-tua font-medium">Perbaikan ({ketersediaan.kamarPerbaikan})</span>
+                </div>
+              )}
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-kuning-mas ring-2 ring-kuning-mas/40 animate-pulse"></span>
-              <span className="text-cokelat-tua font-bold text-terakota">Tersedia ({totalKamar - kamarTerisi})</span>
-            </div>
-          </div>
+          )}
         </div>
 
-        {/* Bento Grid kamar (data dari GET /kamar) */}
-        {memuatKamar ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="h-[84px] rounded-2xl bg-latar animate-pulse" />
-            ))}
-          </div>
-        ) : galatKamar ? (
-          <p className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-3">
-            {galatKamar}
-          </p>
+        {galatKamar ? (
+          <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{galatKamar}</p>
+        ) : !ketersediaan ? (
+          <SkeletonLoader />
         ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-          {daftarKamar.map((kamar) => {
-            const apakahTerisi = kamar.penghuni.length > 0;
-            const sisaSlot = kamar.kapasitas - kamar.penghuni.length;
-            const namaPenghuni = kamar.penghuni.map((p) => namaPendek(p.nama)).join(' & ');
-            return (
-              <Link
-                to="/pemilik/penghuni"
-                key={kamar.id}
-                title={
-                  apakahTerisi
-                    ? `${kamar.penghuni.map((p) => p.nama).join(', ')}${kamar.laporanAktif ? ` · ${kamar.laporanAktif} laporan kerusakan aktif` : ''}`
-                    : 'Kamar kosong'
-                }
-                className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between ${
-                  apakahTerisi
-                    ? 'bg-white border-emerald-200/80 hover:border-emerald-400 shadow-sm'
-                    : 'bg-kuning-mas/20 border-kuning-mas border-2 hover:bg-kuning-mas/30 shadow-md ring-2 ring-kuning-mas/20'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-extrabold text-sm text-marun">
-                    Kamar {String(kamar.nomor).replace(/^K/i, '')}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    {kamar.ac && (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                        <Snowflake className="w-2.5 h-2.5" /> AC
-                      </span>
-                    )}
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+            {ketersediaan.kamar.map((kamar) => {
+              const gaya = {
+                penuh: 'bg-white border-emerald-200/80 hover:border-emerald-400 shadow-sm',
+                sisa: 'bg-amber-50 border-amber-300 hover:border-amber-400 shadow-sm',
+                kosong: 'bg-kuning-mas/20 border-kuning-mas border-2 hover:bg-kuning-mas/30 shadow-md ring-2 ring-kuning-mas/20',
+                perbaikan: 'bg-gray-100 border-gray-300 opacity-80',
+              }[kamar.kategori];
+              return (
+                <div key={kamar.id} className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between ${gaya}`}>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-extrabold text-sm text-marun">Kamar {kamar.nomor}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                        kamar.tipe === 'sendiri'
-                          ? 'bg-latar text-cokelat-tua border border-garis'
-                          : 'bg-terakota/15 text-terakota border border-terakota/30'
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${
+                        adalahBerdua(kamar.tipe)
+                          ? 'bg-terakota/15 text-terakota border border-terakota/30'
+                          : 'bg-latar text-cokelat-tua border border-garis'
                       }`}
                     >
-                      {kamar.tipe === 'sendiri' ? 'Sendiri' : 'Berdua'}
+                      {labelTipeKamar(kamar.tipe)}
                     </span>
-                  </span>
-                </div>
-
-                <div className="mt-2.5 pt-2 border-t border-garis/60 flex items-center justify-between gap-1 text-xs">
-                  {apakahTerisi ? (
-                    <div className="flex items-center gap-1 text-[11px] text-cokelat-tua/80 min-w-0">
-                      <User className="w-3 h-3 text-emerald-600 shrink-0" />
-                      <span className="truncate">{namaPenghuni}</span>
-                      {kamar.tipe === 'berdua' && sisaSlot > 0 && (
-                        <span className="shrink-0 text-[10px] font-bold text-terakota">(1/2)</span>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-marun text-kuning-mas">
-                      Siap Huni
-                    </span>
-                  )}
-                  <span className="flex items-center gap-1 shrink-0">
-                    {kamar.laporanAktif > 0 && (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700">
-                        <Wrench className="w-3 h-3" />
-                        {kamar.laporanAktif}
+                  </div>
+                  <div className="mt-2.5 pt-2 border-t border-garis/60 text-xs space-y-1">
+                    {kamar.terisi > 0 && (
+                      <div className="flex items-center gap-1 text-[11px] text-cokelat-tua/80 truncate">
+                        <User className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span className="truncate">{kamar.namaPenghuni.join(' & ')}</span>
+                      </div>
+                    )}
+                    {kamar.kategori === 'sisa' && (
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200 text-amber-900">
+                        {kamar.sisa} tempat kosong
                       </span>
                     )}
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        apakahTerisi ? 'bg-emerald-500' : 'bg-kuning-mas animate-ping'
-                      }`}
-                    ></span>
-                  </span>
+                    {kamar.kategori === 'kosong' && (
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-marun text-kuning-mas">
+                        Siap Huni
+                      </span>
+                    )}
+                    {kamar.kategori === 'perbaikan' && (
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-gray-300 text-gray-700">
+                        Perbaikan
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </Link>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
         )}
       </section>
 
