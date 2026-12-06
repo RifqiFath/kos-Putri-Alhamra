@@ -1,0 +1,25 @@
+-- FAQ dari jawaban pemilik (via tim). Entri is_active=false masih perlu konfirmasi sebelum ditampilkan chatbot.
+BEGIN;
+INSERT INTO public.faq (faq_id, pertanyaan, jawaban, kategori, is_active, created_at, updated_at) OVERRIDING SYSTEM VALUE VALUES
+(1, 'Berapa harga sewa kamar per bulan?', 'Harga saat ini: non AC sendiri Rp700.000, non AC berdua Rp900.000, dan AC berdua Rp1.000.000 per bulan. Mulai Januari 2027, penghuni baru memakai harga: non AC sendiri Rp800.000, non AC berdua Rp1.100.000, dan AC berdua Rp1.500.000.', 'harga', false, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(2, 'Apakah ada kamar AC dan bisa tambah AC?', 'Saat ini kamar ber-AC hanya satu kamar berdua. Kamar sendiri belum ada yang ber-AC, tetapi penghuni dapat meminta penambahan AC dengan harga Rp1.300.000 dan syarat pembayaran per 2 bulan.', 'harga', false, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(3, 'Apakah ada potongan harga jika membayar di muka?', 'Ada potongan untuk pembayaran di muka. Contoh pada kamar Rp800.000: bayar 2 bulan menjadi Rp790.000 per bulan, bayar 3 bulan Rp780.000 per bulan, dan bayar 6 bulan Rp760.000 per bulan.', 'harga', false, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(4, 'Berapa jumlah kamar dan apakah ada kamar untuk berdua?', 'Total ada 20 kamar: 16 kamar non AC untuk satu orang, 3 kamar non AC untuk berdua, dan 1 kamar AC untuk berdua.', 'harga', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(5, 'Apakah boleh dihuni berdua dan berapa biayanya?', 'Boleh. Tersedia 4 kamar untuk dua orang: 3 non AC berdua dan 1 AC berdua. Untuk harga, silakan lihat informasi harga sewa atau hubungi pemilik.', 'harga', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(6, 'Apakah listrik sudah termasuk dalam harga sewa?', 'Listrik memakai token yang dibeli sendiri oleh penghuni, tidak termasuk dalam harga sewa.', 'fasilitas', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(7, 'Apakah ada parkir motor dan parkir mobil?', 'Tersedia parkir motor dengan kapasitas sekitar 10 motor. Parkir mobil tidak tersedia.', 'fasilitas', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(8, 'Boleh membawa barang elektronik tambahan seperti kulkas, kompor, atau setrika?', 'Boleh, dan tidak dikenakan biaya tambahan.', 'fasilitas', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(9, 'Jam berapa pintu kos dikunci?', 'Pintu dikunci pukul 22.00 pada malam biasa dan pukul 22.30 pada malam Minggu. Penghuni mendapat kunci sendiri. Pagar memiliki dua gembok; gembok batas kos yang sudah ditutup tidak bisa dibuka dengan kunci penghuni, jadi mohon pulang sebelum jam penguncian.', 'peraturan', false, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(10, 'Apakah tamu boleh berkunjung?', 'Boleh. Jam berkunjung tidak dibatasi.', 'peraturan', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(11, 'Apakah tamu boleh menginap?', 'Tamu boleh menginap dengan jatah 2 kali dalam sebulan. Tidak ada biaya tambahan untuk tamu menginap.', 'peraturan', false, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(12, 'Apa saja yang dilarang di kos?', 'Penghuni tidak boleh membawa hewan peliharaan dan tidak boleh merokok di area sekitar kos.', 'peraturan', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(13, 'Apakah ada aturan kebersihan dan kebisingan?', 'Tidak ada aturan tertulis khusus. Kebersihan dan ketenangan kembali pada kesadaran masing-masing penghuni.', 'peraturan', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(14, 'Apakah ada sanksi jika melanggar aturan?', 'Ada sanksi bagi penghuni yang melanggar aturan. Untuk bentuknya, silakan tanyakan langsung ke pemilik.', 'peraturan', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(15, 'Bagaimana sistem pembayaran dan kapan jatuh tempo?', 'Pembayaran dilakukan per bulan, dan tanggal jatuh tempo mengikuti tanggal masuk dikurangi satu hari (contoh: masuk 31 Oktober, pembayaran berikutnya 30 November).', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(16, 'Metode pembayaran apa yang diterima?', 'Pembayaran melalui transfer.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(17, 'Apakah ada biaya tambahan selain sewa?', 'Tidak ada biaya tambahan selain listrik token yang dibeli sendiri oleh penghuni.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(18, 'Berapa minimal durasi sewa?', 'Sewa bisa dilakukan harian. Untuk tarif harian, silakan hubungi pemilik.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(19, 'Berapa hari sebelumnya harus memberi tahu jika ingin pindah?', 'Penghuni sebaiknya memberi tahu pemilik seminggu sebelum pindah. Untuk pengembalian uang sewa, silakan tanyakan ke pemilik.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(20, 'Kapan bisa survei kamar?', 'Survei bisa dilakukan kapan saja.', 'pemesanan', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07');
+SELECT setval(pg_get_serial_sequence('public.faq', 'faq_id'), (SELECT MAX(faq_id) FROM public.faq));
+COMMIT;
