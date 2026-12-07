@@ -62,6 +62,11 @@ Kos/
 │   └── package.json
 ├── frontend/                # Aplikasi React + Vite (Soft Bento UI)
 │   ├── src/
+│   │   ├── app/             # Root App, router & guard peran, serta layout utama
+│   │   ├── modules/         # 10 modul fitur (auth, publik, chat, penghuni, kamar,
+│   │   │                    #   laporan, kebersihan, keuangan, notifikasi, dasbor)
+│   │   ├── shared/          # Komponen umum, ToastContext, Axios client, aset & utilitas
+│   │   └── main.jsx         # Entrypoint Vite/React
 │   └── package.json
 ├── docs/
 │   ├── agent.md             # Panduan arsitektur & aturan pengembangan

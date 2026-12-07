@@ -5,12 +5,14 @@ const { tandaiTerlambat, kirimPengingat } = require('../services/pengingatServic
 const INTERVAL_MS = 15 * 60 * 1000; // dicek tiap 15 menit
 let sedangJalan = false;
 
-// Setiap langkah dibungkus sendiri, supaya satu langkah yang gagal tidak menghentikan yang lain.
+// Jalankan satu siklus penjadwalan (terbitkan tagihan, tandai tagihan terlambat, dan kirim pengingat).
+// Setiap langkah dibungkus sendiri agar kegagalan satu langkah tidak menghentikan langkah lain; mengembalikan ringkasan hasil.
 const jalankanSiklus = async (sekarang = new Date()) => {
   if (sedangJalan) return { dilewati: 'masih_berjalan' }; // putaran sebelumnya belum selesai
   sedangJalan = true;
   try {
     const hasil = { dilewati: null };
+    // Jalankan satu langkah tugas dan simpan hasilnya ke objek hasil, atau null jika terjadi error.
     const langkah = async (nama, fn) => {
       try { hasil[nama] = await fn(); } catch (err) { hasil[nama] = null; console.error(`[job pengingat] ${nama} gagal:`, err.message); }
     };
@@ -24,12 +26,14 @@ const jalankanSiklus = async (sekarang = new Date()) => {
   }
 };
 
-// Dipanggil sekali dari server.js. Mati kalau JALANKAN_JOB=false di .env
+// Mulai job penjadwalan berkala (dipanggil sekali dari server.js). Nonaktif jika JALANKAN_JOB=false di .env.
+// Mengembalikan objek { hentikan } untuk menghentikan timer, atau null jika job dinonaktifkan.
 const mulai = ({ intervalMs = INTERVAL_MS, tundaAwalMs = 10000 } = {}) => {
   if (process.env.JALANKAN_JOB === 'false') {
     console.log('[job pengingat] dimatikan (JALANKAN_JOB=false)');
     return null;
   }
+  // Jalankan satu putaran siklus dan cetak log hanya jika ada tagihan terbit atau pengingat terkirim.
   const putar = () => jalankanSiklus().then((h) => {
     if (h.tagihan_terbit || (h.pengingat && h.pengingat.terkirim)) console.log('[job pengingat]', JSON.stringify(h));
   }).catch((err) => console.error('[job pengingat] galat:', err.message));

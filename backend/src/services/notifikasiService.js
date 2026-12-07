@@ -5,6 +5,13 @@
 // `db` boleh pool atau client transaksi, sehingga notifikasi ikut batal kalau transaksinya batal.
 // Mengembalikan jumlah notifikasi yang benar-benar dibuat (hanya untuk akun yang ada).
 
+/**
+ * Kirim notifikasi ke satu atau beberapa akun sekaligus ke tabel notifikasi.
+ * @param {object} db - Pool atau client transaksi PostgreSQL.
+ * @param {number[]} akunIds - Daftar ID akun penerima (otomatis dideduplikasi).
+ * @param {object} data - Isi notifikasi ({ judul, pesan, tipe, tautan }).
+ * @returns {Promise<number>} Jumlah notifikasi yang berhasil dimasukkan.
+ */
 const kirimNotifikasi = async (db, akunIds, { judul, pesan, tipe = 'umum', tautan = null }) => {
   const unik = [...new Set((akunIds || []).filter(Boolean))]; // satu akun, satu notifikasi per kejadian
   if (unik.length === 0) return 0;
@@ -18,12 +25,13 @@ const kirimNotifikasi = async (db, akunIds, { judul, pesan, tipe = 'umum', tauta
   return hasil.rowCount;
 };
 
+// Ambil daftar akun_id seluruh pemilik yang berstatus aktif.
 const akunPemilik = async (db) => {
   const { rows } = await db.query("SELECT akun_id FROM akun WHERE role = 'pemilik' AND is_active = true");
   return rows.map((r) => r.akun_id);
 };
 
-// Akun semua penghuni yang sedang aktif di sebuah kamar (kamar berdua = bisa lebih dari satu)
+// Ambil daftar akun_id semua penghuni yang sedang aktif di sebuah kamar (kamar berdua bisa lebih dari satu).
 const akunPenghuniKamar = async (db, kamarId) => {
   const { rows } = await db.query(
     `SELECT DISTINCT pg.akun_id

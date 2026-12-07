@@ -5,6 +5,8 @@ const { kirimNotifikasi, akunPenghuniKamar } = require('./notifikasiService');
 const JENDELA_HARI = 7; // tagihan terbit paling cepat 7 hari sebelum jatuh tempo
 const TOLERANSI_HARI = 7; // tagihan pertama yang terlambat dicatat <= 7 hari tetap diterbitkan
 
+// Kelompokkan daftar riwayat hunian (yang sudah urut tanggal_masuk) untuk mengambil rantai hunian berkesinambungan terakhir
+// (tanpa jeda kosong antar penghuni) sebagai dasar menentukan tanggal jangkar tagihan kamar.
 const cariRantaiTerakhir = (daftar) => {
   let rantai = [];
   let akhir = null; // null = masih ada yang tinggal (tanpa tanggal keluar)
@@ -26,11 +28,13 @@ const cariRantaiTerakhir = (daftar) => {
 
 const DURASI_BAWAAN = [1, 2, 3, 6]; // dipakai kalau kamar belum punya baris tarif
 
+// Normalisasi string tipe kamar menjadi 'berdua' atau 'sendiri'.
 const normalisasiTipe = (tipe) => (String(tipe || '').toLowerCase().includes('berdua') ? 'berdua' : 'sendiri');
+// Format angka nominal menjadi string mata uang Rupiah (contoh: "Rp1.500.000").
 const rupiah = (n) => `Rp${Math.round(Number(n)).toLocaleString('id-ID')}`;
 
-// Tarif yang berlaku untuk penghuni berdasarkan TANGGAL MASUKNYA (bukan tanggal tagihan).
-
+// Cari tarif kamar yang berlaku untuk penghuni berdasarkan AC, tipe kamar, dan TANGGAL MASUKNYA (bukan tanggal tagihan).
+// Mengembalikan objek tarif beserta daftar durasi dan diskon per durasi, atau null jika tidak ditemukan.
 const cariTarif = async (db, { ac, tipe, tanggalMasuk }) => {
   const { rows } = await db.query(
     `SELECT t.tarif_id, t.harga_per_bulan, t.durasi_diizinkan,
@@ -73,10 +77,12 @@ const durasiEfektif = (dipilih, diizinkan) => {
   return daftar.includes(Number(dipilih)) ? Number(dipilih) : Math.min(...daftar);
 };
 
+// Hitung total nominal tagihan dari harga per bulan, potongan per bulan, dan jumlah bulan.
 const hitungNominal = ({ hargaPerBulan, potonganPerBulan, jumlahBulan }) =>
   (Number(hargaPerBulan) - Number(potonganPerBulan)) * Number(jumlahBulan);
 
-
+// Hitung daftar blok tagihan baru yang perlu diterbitkan hingga batas jendela terbit (hariIni + JENDELA_HARI),
+// dengan melewati bulan yang sudah tercakup di tagihanAda atau terlalu lama sebelum batas toleransi.
 const hitungTagihanBaru = ({ tanggalJangkar, tagihanAda, durasi, hariIni }) => {
   const batas = tambahHari(hariIni, JENDELA_HARI);
   const batasLama = tambahHari(hariIni, -TOLERANSI_HARI);
@@ -106,7 +112,7 @@ const hitungTagihanBaru = ({ tanggalJangkar, tagihanAda, durasi, hariIni }) => {
 
 // Terbitkan tagihan untuk semua kamar yang sedang dihuni. Aman dipanggil berulang atau bersamaan:
 // UNIQUE (hunian_id, periode) di database mencegah tagihan ganda, dan notifikasi hanya dikirim
-// untuk tagihan yang benar-benar baru. Fungsi yang sama akan dipanggil oleh cron (Paket 2).
+// untuk tagihan yang benar-benar baru. Mengembalikan array ringkasan tagihan yang baru diterbitkan.
 const terbitkanTagihan = async (hariIni = hariIniWIB()) => {
   const diterbitkan = [];
   const { rows: daftarKamar } = await pool.query(
@@ -185,6 +191,7 @@ const terbitkanTagihan = async (hariIni = hariIniWIB()) => {
   return diterbitkan;
 };
 
+// Tentukan status gabungan untuk tampilan UI berdasarkan status tagihan dan status pembayaran terakhir.
 const statusUI = (statusTagihan, statusPembayaranTerakhir) => {
   if (statusTagihan === 'lunas') return 'lunas';
   if (statusPembayaranTerakhir === 'menunggu_verifikasi') return 'menunggu_verifikasi';
@@ -192,6 +199,7 @@ const statusUI = (statusTagihan, statusPembayaranTerakhir) => {
   return 'belum_bayar';
 };
 
+// Bentuk label tipe kamar yang mudah dibaca (contoh: "Tipe Sendiri AC" atau "Tipe Berdua").
 const labelTipeKamar = (tipe, ac) => {
   const t = String(tipe || '').toLowerCase();
   const akhiran = ac ? ' AC' : '';
@@ -203,7 +211,8 @@ const labelTipeKamar = (tipe, ac) => {
 // bukti_bayar berisi "sb:<lokasi di bucket>" untuk bukti baru. Data lama (base64 / teks lain) dikembalikan apa adanya.
 const AWALAN_BUKTI = 'sb:';
 
-// Ganti lokasi bucket dengan tautan bertanda tangan (berlaku 1 jam). Satu permintaan untuk semua tagihan.
+// Ganti lokasi bucket ("sb:...") pada daftar tagihan dengan tautan bertanda tangan Supabase (berlaku 1 jam).
+// Satu permintaan batch untuk semua tagihan, lalu mengembalikan daftar yang telah diperbarui.
 const sertakanTautanBukti = async (daftar) => {
   const perlu = daftar.filter((t) => typeof t.bukti_transfer_url === 'string' && t.bukti_transfer_url.startsWith(AWALAN_BUKTI));
   if (perlu.length === 0) return daftar;
@@ -220,8 +229,10 @@ const sertakanTautanBukti = async (daftar) => {
   return daftar;
 };
 
+// Konversi nilai tanggal/waktu menjadi string ISO-8601, atau null jika kosong.
 const iso = (v) => (v ? new Date(v).toISOString() : null);
 
+// Petakan satu baris hasil query tagihan dari database ke format respons API frontend.
 const petakanTagihan = (r) => {
   const status = statusUI(r.status_db, r.status_pembayaran);
   return {
@@ -256,8 +267,8 @@ const SYARAT_PENGHUNI = `EXISTS (
    WHERE pp.akun_id = $1 AND hp.kamar_id = h.kamar_id
      AND (hp.hunian_id = t.hunian_id OR (hp.status = 'aktif' AND t.jatuh_tempo >= hp.tanggal_masuk)))`;
 
-// Ambil tagihan. Bukti (base64, bisa beberapa MB) hanya ikut untuk yang menunggu verifikasi,
-// atau untuk semua kalau sertakanBukti = true (dipakai endpoint detail).
+// Ambil daftar tagihan sesuai role pengguna (pemilik melihat semua, penghuni hanya melihat tagihan kamarnya).
+// Bukti (base64, bisa beberapa MB) hanya ikut untuk yang menunggu verifikasi, atau untuk semua jika sertakanBukti = true.
 const ambilTagihan = async (db, { akunId, role, id = null, sertakanBukti = false }) => {
   const param = [akunId, id, sertakanBukti];
   const { rows } = await db.query(

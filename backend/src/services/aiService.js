@@ -29,8 +29,10 @@ const CACHE_MAKS = 200;
 const CACHE_UMUR_MS = 10 * 60 * 1000;
 const cache = new Map(); // teks -> { hasil, waktu }
 
+// Normalisasi teks laporan menjadi kunci cache (hapus spasi berlebih dan ubah ke huruf kecil).
 const kunciCache = (teks) => teks.trim().replace(/\s+/g, ' ').toLowerCase();
 
+// Ambil hasil klasifikasi dari cache jika masih dalam batas umur CACHE_UMUR_MS; kembalikan null jika tidak ada atau kedaluwarsa.
 const ambilCache = (teks) => {
   const k = kunciCache(teks);
   const isi = cache.get(k);
@@ -42,13 +44,14 @@ const ambilCache = (teks) => {
   return isi.hasil;
 };
 
+// Simpan hasil klasifikasi ke cache memori; jika penuh, hapus entri paling lama terlebih dahulu.
 const simpanCache = (teks, hasil) => {
   if (cache.size >= CACHE_MAKS) cache.delete(cache.keys().next().value); // buang yang paling lama
   cache.set(kunciCache(teks), { hasil, waktu: Date.now() });
 };
 
-// Rapikan jawaban layanan AI supaya selalu cocok dengan kolom & CHECK di database.
-// Kategori yang tidak dikenal menjadi null dan laporan wajib ditinjau manusia.
+// Rapikan jawaban mentah dari layanan AI supaya selalu cocok dengan kolom & CHECK di database.
+// Kategori yang tidak dikenal menjadi null dan laporan wajib ditinjau manusia; kembalikan null jika format tidak valid.
 const rapikanHasil = (mentah) => {
   if (!mentah || typeof mentah !== 'object') return null;
 
@@ -72,6 +75,7 @@ const rapikanHasil = (mentah) => {
   };
 };
 
+// Ambil konfigurasi URL dan API key layanan AI dari environment variable.
 const konfigurasi = () => {
   const url = (process.env.AI_SERVICE_URL || '').replace(/\/+$/, '');
   const apiKey = process.env.AI_SERVICE_KEY;
@@ -117,7 +121,10 @@ const prediksiLaporan = async (teks) => {
   }
 };
 
-/** Cek kesehatan layanan AI (untuk halaman pemilik / debugging) */
+/**
+ * Cek kesehatan layanan AI via endpoint /health (untuk halaman pemilik / debugging).
+ * Mengembalikan objek { tersambung: boolean, pesan: string, detail?: object }.
+ */
 const cekStatusAI = async () => {
   const { url, apiKey } = konfigurasi();
   if (!url) return { tersambung: false, pesan: 'AI_SERVICE_URL belum diisi di .env backend' };

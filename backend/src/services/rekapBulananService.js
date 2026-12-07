@@ -5,13 +5,14 @@
 const NAMA_SINGKAT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const KATEGORI_PENGELUARAN = ['listrik_air', 'gaji_staff', 'perbaikan', 'kebersihan', 'lain_lain'];
 
-// Geser periode "YYYY-MM" sebanyak n bulan (boleh negatif)
+// Geser periode "YYYY-MM" sebanyak n bulan (boleh negatif), mengembalikan string "YYYY-MM" baru.
 const geserPeriode = (periode, n) => {
   const [y, m] = periode.split('-').map(Number);
   const total = y * 12 + (m - 1) + n;
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
 };
 
+// Ubah periode "YYYY-MM" menjadi label singkat berbahasa Indonesia (contoh: "Jan 2026").
 const labelBulan = (periode) => {
   const [y, m] = periode.split('-').map(Number);
   return `${NAMA_SINGKAT[m - 1]} ${y}`;
@@ -20,6 +21,7 @@ const labelBulan = (periode) => {
 // Persen perubahan ini dibanding lalu, satu angka desimal. null kalau bulan pembanding 0 (tidak bisa dibagi).
 const persenPerubahan = (ini, lalu) => (lalu > 0 ? Math.round(((ini - lalu) / lalu) * 1000) / 10 : null);
 
+// Buat objek baris rekap bulanan awal bernilai 0 untuk suatu periode beserta rincian per kategori pengeluaran.
 const barisKosong = (periode) => ({
   periode,
   label: labelBulan(periode),
@@ -67,6 +69,7 @@ const bandingkanBulan = (kas, hariIni) => {
     if (tgl.slice(0, 7) !== lalu.periode || tgl > batas) continue;
     if (t.jenis_kas === 'pemasukan') masukSebanding += t.nominal; else keluarSebanding += t.nominal;
   }
+  // Ambil ringkasan field utama dari satu baris rekap bulanan untuk kartu perbandingan.
   const ringkas = (b) => ({ periode: b.periode, label: b.label, pemasukan: b.pemasukan, pengeluaran: b.pengeluaran, selisih: b.selisih });
   return {
     bulan_ini: ringkas(ini),
