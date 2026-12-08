@@ -1,12 +1,12 @@
 {
   "version": "prediksi-v2",
-  "date": "2026-12-08T17:25:48.130396",
-  "selected_model": "CalibratedLinearSVC",
+  "date": "2026-12-08T19:39:49.206895",
+  "selected_model": "RandomForest",
   "metrics": {
-    "f1_macro": 0.6822,
-    "recall_macro": 0.6949,
-    "recall_tidak_perpanjang": 0.625,
-    "roc_auc": 0.7696
+    "f1_macro": 0.9214,
+    "recall_macro": 0.9234,
+    "recall_tidak_perpanjang": 0.9545,
+    "roc_auc": 0.9749
   },
   "features": [
     "durasi_hunian_bulan",
@@ -17,7 +17,10 @@
     "sisa_hari_kontrak",
     "harga_sewa",
     "jumlah_perpanjangan_sebelumnya",
-    "tipe_kamar"
+    "tambah_ac",
+    "tipe_kamar",
+    "skema_harga",
+    "periode_bayar_bulan"
   ],
   "engineered_features": [
     "rasio_telat_per_bulan",
@@ -26,130 +29,130 @@
   ],
   "distribusi_kelas": {
     "label_perpanjangan": {
-      "tidak": 120,
-      "ya": 85
+      "tidak": 878,
+      "ya": 327
     },
     "biner": {
-      "0_tidak_perpanjang": 120,
-      "1_ya_perpanjang": 85
+      "0_tidak_perpanjang": 878,
+      "1_ya_perpanjang": 327
     }
   },
   "split_info": {
-    "total": 205,
-    "train": 164,
-    "test_holdout": 41
+    "total": 1205,
+    "train": 964,
+    "test_holdout": 241
   },
   "perbandingan_model_cv5_after_fe": {
     "LogisticRegression": {
-      "f1_macro_mean": 0.777,
-      "f1_macro_std": 0.0754,
-      "recall_macro_mean": 0.7823,
-      "recall_tidak_perpanjang_mean": 0.7689
+      "f1_macro_mean": 0.8172,
+      "f1_macro_std": 0.0242,
+      "recall_macro_mean": 0.8528,
+      "recall_tidak_perpanjang_mean": 0.8276
     },
     "CalibratedLinearSVC": {
-      "f1_macro_mean": 0.7807,
-      "f1_macro_std": 0.0998,
-      "recall_macro_mean": 0.78,
-      "recall_tidak_perpanjang_mean": 0.8105
+      "f1_macro_mean": 0.822,
+      "f1_macro_std": 0.0193,
+      "recall_macro_mean": 0.8203,
+      "recall_tidak_perpanjang_mean": 0.9074
     },
     "RandomForest": {
-      "f1_macro_mean": 0.7506,
-      "f1_macro_std": 0.0809,
-      "recall_macro_mean": 0.758,
-      "recall_tidak_perpanjang_mean": 0.7489
+      "f1_macro_mean": 0.9037,
+      "f1_macro_std": 0.0213,
+      "recall_macro_mean": 0.912,
+      "recall_tidak_perpanjang_mean": 0.9345
     },
     "GradientBoosting": {
-      "f1_macro_mean": 0.7266,
-      "f1_macro_std": 0.1141,
-      "recall_macro_mean": 0.7285,
-      "recall_tidak_perpanjang_mean": 0.78
+      "f1_macro_mean": 0.8726,
+      "f1_macro_std": 0.0275,
+      "recall_macro_mean": 0.8683,
+      "recall_tidak_perpanjang_mean": 0.9388
     }
   },
   "perbandingan_model_holdout_after_fe": {
     "LogisticRegression": {
-      "f1_macro": 0.6583,
-      "recall_macro": 0.674,
-      "recall_tidak_perpanjang": 0.5833,
-      "roc_auc": 0.7745
+      "f1_macro": 0.7654,
+      "recall_macro": 0.7977,
+      "recall_tidak_perpanjang": 0.7955,
+      "roc_auc": 0.8995
     },
     "CalibratedLinearSVC": {
-      "f1_macro": 0.6822,
-      "recall_macro": 0.6949,
-      "recall_tidak_perpanjang": 0.625,
-      "roc_auc": 0.7696
+      "f1_macro": 0.8061,
+      "recall_macro": 0.8076,
+      "recall_tidak_perpanjang": 0.892,
+      "roc_auc": 0.9013
     },
     "RandomForest": {
-      "f1_macro": 0.6583,
-      "recall_macro": 0.674,
-      "recall_tidak_perpanjang": 0.5833,
-      "roc_auc": 0.8027
+      "f1_macro": 0.9214,
+      "recall_macro": 0.9234,
+      "recall_tidak_perpanjang": 0.9545,
+      "roc_auc": 0.9749
     },
     "GradientBoosting": {
-      "f1_macro": 0.6333,
-      "recall_macro": 0.6446,
-      "recall_tidak_perpanjang": 0.5833,
-      "roc_auc": 0.7966
+      "f1_macro": 0.8914,
+      "recall_macro": 0.8801,
+      "recall_tidak_perpanjang": 0.9602,
+      "roc_auc": 0.9518
     }
   },
   "before_vs_after_fe": {
     "LogisticRegression": {
-      "before_f1_macro": 0.6822,
-      "after_f1_macro": 0.6583,
-      "delta_f1_macro": -0.0239,
-      "before_recall_tidak_perpanjang": 0.625,
-      "after_recall_tidak_perpanjang": 0.5833,
-      "delta_recall_tidak_perpanjang": -0.0417
+      "before_f1_macro": 0.771,
+      "after_f1_macro": 0.7654,
+      "delta_f1_macro": -0.0056,
+      "before_recall_tidak_perpanjang": 0.7955,
+      "after_recall_tidak_perpanjang": 0.7955,
+      "delta_recall_tidak_perpanjang": 0.0
     },
     "CalibratedLinearSVC": {
-      "before_f1_macro": 0.7057,
-      "after_f1_macro": 0.6822,
-      "delta_f1_macro": -0.0235,
-      "before_recall_tidak_perpanjang": 0.6667,
-      "after_recall_tidak_perpanjang": 0.625,
-      "delta_recall_tidak_perpanjang": -0.0417
+      "before_f1_macro": 0.7915,
+      "after_f1_macro": 0.8061,
+      "delta_f1_macro": 0.0146,
+      "before_recall_tidak_perpanjang": 0.8977,
+      "after_recall_tidak_perpanjang": 0.892,
+      "delta_recall_tidak_perpanjang": -0.0057
     },
     "RandomForest": {
-      "before_f1_macro": 0.7057,
-      "after_f1_macro": 0.6583,
-      "delta_f1_macro": -0.0474,
-      "before_recall_tidak_perpanjang": 0.6667,
-      "after_recall_tidak_perpanjang": 0.5833,
-      "delta_recall_tidak_perpanjang": -0.0834
+      "before_f1_macro": 0.8966,
+      "after_f1_macro": 0.9214,
+      "delta_f1_macro": 0.0248,
+      "before_recall_tidak_perpanjang": 0.9318,
+      "after_recall_tidak_perpanjang": 0.9545,
+      "delta_recall_tidak_perpanjang": 0.0227
     },
     "GradientBoosting": {
-      "before_f1_macro": 0.6333,
-      "after_f1_macro": 0.6333,
-      "delta_f1_macro": 0.0,
-      "before_recall_tidak_perpanjang": 0.5833,
-      "after_recall_tidak_perpanjang": 0.5833,
-      "delta_recall_tidak_perpanjang": 0.0
+      "before_f1_macro": 0.8677,
+      "after_f1_macro": 0.8914,
+      "delta_f1_macro": 0.0237,
+      "before_recall_tidak_perpanjang": 0.9318,
+      "after_recall_tidak_perpanjang": 0.9602,
+      "delta_recall_tidak_perpanjang": 0.0284
     }
   },
   "holdout_classification_report": {
     "tidak_perpanjang (0)": {
-      "precision": 0.7894736842105263,
-      "recall": 0.625,
-      "f1-score": 0.6976744186046512,
-      "support": 24.0
+      "precision": 0.96,
+      "recall": 0.9545454545454546,
+      "f1-score": 0.9572649572649573,
+      "support": 176.0
     },
     "ya_perpanjang (1)": {
-      "precision": 0.5909090909090909,
-      "recall": 0.7647058823529411,
-      "f1-score": 0.6666666666666666,
-      "support": 17.0
+      "precision": 0.8787878787878788,
+      "recall": 0.8923076923076924,
+      "f1-score": 0.8854961832061069,
+      "support": 65.0
     },
-    "accuracy": 0.6829268292682927,
+    "accuracy": 0.9377593360995851,
     "macro avg": {
-      "precision": 0.6901913875598087,
-      "recall": 0.6948529411764706,
-      "f1-score": 0.6821705426356589,
-      "support": 41.0
+      "precision": 0.9193939393939394,
+      "recall": 0.9234265734265734,
+      "f1-score": 0.9213805702355321,
+      "support": 241.0
     },
     "weighted avg": {
-      "precision": 0.7071420235733458,
-      "recall": 0.6829268292682927,
-      "f1-score": 0.6848175458498771,
-      "support": 41.0
+      "precision": 0.9380963158556519,
+      "recall": 0.9377593360995851,
+      "f1-score": 0.9379082339710765,
+      "support": 241.0
     }
   }
 }

@@ -275,12 +275,13 @@ def main():
     shared_cfg = _select_shared_laporan_tfidf(res_kat["tfidf_grid_summary"], res_urg["tfidf_grid_summary"])
 
     # Latih pipeline final Laporan dengan 1 vectorizer bersama agar 100% kompatibel dengan src/main.py
+    # Guna meningkatkan F1-Score: tambahkan ngram_range=(1,2), sublinear_tf=True
     all_lap_texts = lap_texts + ex_lap_texts
     all_lap_kat = lap_kat + ex_lap_kat
     all_lap_urg = lap_urg + ex_lap_urg
 
-    final_lap_vec = get_tfidf_vectorizer(max_features=5000, ngram_range=shared_cfg["ngram_range"])
-    final_lap_vec.set_params(sublinear_tf=shared_cfg["sublinear_tf"])
+    final_lap_vec = get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 2))
+    final_lap_vec.set_params(sublinear_tf=True)
     kat_pipe = Pipeline([
         ("tfidf", final_lap_vec),
         ("clf", _make_calibrated_svc(c_value=shared_cfg["kat_C"])),

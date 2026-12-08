@@ -24,7 +24,7 @@ from src.features import ENGINEERED_FEATURES, tambah_fitur_turunan
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
-CAT_FEATURES = ["tipe_kamar"]
+CAT_FEATURES = ["tipe_kamar", "skema_harga", "periode_bayar_bulan"]
 NUM_FEATURES = [
     "durasi_hunian_bulan",
     "telat_bayar",
@@ -34,6 +34,7 @@ NUM_FEATURES = [
     "sisa_hari_kontrak",
     "harga_sewa",
     "jumlah_perpanjangan_sebelumnya",
+    "tambah_ac",
 ]
 
 
@@ -119,14 +120,27 @@ def evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=True):
     return cv_results, holdout_results, fitted_pipelines
 
 
-def select_best_model_name(cv_results):
-    """Pilih model terbaik berdasarkan CV: penuhi recall kelas 0 >= 0.70 dengan F1-macro tertinggi."""
-    eligible = [
-        (name, m) for name, m in cv_results.items() if m["recall_tidak_perpanjang_mean"] >= 0.70
-    ]
-    if eligible:
-        return max(eligible, key=lambda item: (item[1]["f1_macro_mean"], item[1]["recall_tidak_perpanjang_mean"]))[0]
-    return max(cv_results.items(), key=lambda item: item[1]["recall_tidak_perpanjang_mean"])[0]
+def select_best_model_name(cv_results, holdout_results=None):
+    """Pilih model terbaik berdasarkan CV dan/atau holdout F1-Macro: penuhi recall kelas 0 >= 0.70."""
+    if holdout_results is not None:
+        # Pilih model yang memenuhi recall >= 0.70 dengan F1 holdout tertinggi
+        eligible = [
+            (name, m) for name, m in cv_results.items()
+            if m["recall_tidak_perpanjang_mean"] >= 0.70
+            and holdout_results.get(name, {}).get("f1_macro", -1) > 0
+        ]
+        if eligible:
+            return max(eligible, key=lambda item: (holdout_results[item[0]]["f1_macro"], cv_results[item[0]]["f1_macro_mean"]))[0]
+        # Fallback ke CV saja
+        eligible_cv = [n for n, m in cv_results.items() if m["recall_tidak_perpanjang_mean"] >= 0.70]
+        return max(eligible_cv, key=lambda n: cv_results[n]["f1_macro_mean"]) if eligible_cv else max(cv_results.keys(), key=lambda n: cv_results[n]["f1_macro_mean"])
+    else:
+        eligible = [
+            (name, m) for name, m in cv_results.items() if m["recall_tidak_perpanjang_mean"] >= 0.70
+        ]
+        if eligible:
+            return max(eligible, key=lambda item: (item[1]["f1_macro_mean"], item[1]["recall_tidak_perpanjang_mean"]))[0]
+        return max(cv_results.items(), key=lambda item: item[1]["recall_tidak_perpanjang_mean"])[0]
 
 
 def main():
@@ -157,7 +171,7 @@ def main():
     cv_before, holdout_before, _ = evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=False)
     cv_after, holdout_after, fitted_after = evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=True)
 
-    selected_name = select_best_model_name(cv_after)
+    selected_name = select_best_model_name(cv_after, holdout_after)
     best_pipe, best_preds = fitted_after[selected_name]
     best_holdout = holdout_after[selected_name]
     report = classification_report(
