@@ -22,6 +22,7 @@ import {
   LencanaPengingatJatuhTempo,
 } from '../components/LencanaStatusTagihan';
 import SkeletonLoader from '../../../shared/components/feedback/SkeletonLoader';
+import Paginasi, { usePaginasi } from '../../../shared/components/feedback/Paginasi';
 import { useToast } from '../../../shared/context/ToastContext';
 import formatMataUang from '../../../shared/utils/formatMataUang';
 import formatTanggal from '../../../shared/utils/formatTanggal';
@@ -144,6 +145,13 @@ export const VerifikasiPembayaran = () => {
     return true;
   });
 
+  // Paginasi: 10 tagihan per halaman, kembali ke halaman 1 saat tab/pencarian berubah
+  const { itemHalaman: tagihanHalamanIni, propsPaginasi } = usePaginasi(
+    tagihanTerfilter,
+    10,
+    [tabFilter, kataKunci],
+  );
+
   const jumlahMenunggu = daftarTagihan.filter((t) => t.status === 'menunggu_verifikasi').length;
   const jumlahLunas = daftarTagihan.filter((t) => t.status === 'lunas').length;
   const jumlahDitolak = daftarTagihan.filter((t) => t.status === 'ditolak').length;
@@ -249,7 +257,8 @@ export const VerifikasiPembayaran = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          {tagihanTerfilter.map((tagihan) => (
+          <div className="space-y-4 scroll-mt-6">
+          {tagihanHalamanIni.map((tagihan) => (
             <div
               key={tagihan.id}
               className="kartu-bento p-5 sm:p-6 space-y-4 bg-permukaan border-garis hover:border-marun/30 transition-all"
@@ -363,6 +372,8 @@ export const VerifikasiPembayaran = () => {
               </div>
             </div>
           ))}
+          </div>
+          <Paginasi {...propsPaginasi} />
         </div>
       )}
 

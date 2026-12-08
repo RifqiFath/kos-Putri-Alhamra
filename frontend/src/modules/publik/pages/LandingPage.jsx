@@ -458,7 +458,7 @@ export const LandingPage = () => {
 
                       <div className="flex items-baseline gap-2">
                         <span className="text-2xl sm:text-3xl font-black text-kuning-mas">
-                          {formatMataUang(kamar.harga)}
+                          {formatMataUang(kamar.hargaBaru)}
                         </span>
                         <span className="text-xs sm:text-sm text-permukaan/75 font-medium">
                           / bulan (termasuk air)

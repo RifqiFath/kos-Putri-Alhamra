@@ -24,6 +24,7 @@ import KartuTiketKerusakan from "./KartuTiketKerusakan";
 import BarisTiketKerusakan from "./BarisTiketKerusakan";
 import TimelineLaporan from "./TimelineLaporan";
 import SkeletonLoader from "../../../shared/components/feedback/SkeletonLoader";
+import Paginasi, { usePaginasi } from "../../../shared/components/feedback/Paginasi";
 import {
   ambilSemuaTiket,
   ambilTiketBerdasarkanId,
@@ -534,6 +535,13 @@ export const DaftarTiketKerusakan = ({
     return true;
   });
 
+  // Paginasi: 10 laporan per halaman, kembali ke halaman 1 saat filter berubah
+  const { itemHalaman: tiketHalamanIni, propsPaginasi } = usePaginasi(
+    tiketTerfilter,
+    10,
+    [tabStatus, filterKategori, filterUrgensi, kataKunci],
+  );
+
   // Hitung ringkasan
   const jumlahMenunggu = daftarTiket.filter(
     (t) => t.status === "menunggu",
@@ -692,15 +700,18 @@ export const DaftarTiketKerusakan = ({
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {tiketTerfilter.map((tiket) => (
-            <BarisTiketKerusakan
-              key={tiket.id}
-              tiket={tiket}
-              onKlik={bukaDetail}
-              tampilkanTinjau={peranPengguna !== "tenant"}
-            />
-          ))}
+        <div className="space-y-4">
+          <div className="space-y-2.5 scroll-mt-6">
+            {tiketHalamanIni.map((tiket) => (
+              <BarisTiketKerusakan
+                key={tiket.id}
+                tiket={tiket}
+                onKlik={bukaDetail}
+                tampilkanTinjau={peranPengguna !== "tenant"}
+              />
+            ))}
+          </div>
+          <Paginasi {...propsPaginasi} />
         </div>
       )}
 
