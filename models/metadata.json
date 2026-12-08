@@ -1,70 +1,70 @@
 {
   "version": "laporan-v2-svc",
-  "date": "2026-12-03T13:08:24.102544",
+  "date": "2026-12-08T18:33:23.512127",
   "metrics_cv_5fold": {
-    "laporan_kategori_f1_macro": "0.9102 (+/- 0.0343)",
-    "laporan_urgensi_f1_macro": "0.8146 (+/- 0.0302)",
-    "intent_f1_macro": "0.8771 (+/- 0.0391)"
+    "laporan_kategori_f1_macro": "0.7930 (+/- 0.0464)",
+    "laporan_urgensi_f1_macro": "0.5307 (+/- 0.0473)",
+    "intent_f1_macro": "0.8401 (+/- 0.0248)"
   },
   "model_type": "LinearSVC_Calibrated",
-  "model_dir": "D:\\Asah\\kos-Putri-Alhamra\\models",
+  "model_dir": "C:\\Users\\ASUS\\Documents\\capstone-asah\\models",
   "shared_laporan_tfidf": {
     "ngram_range": [
       1,
       2
     ],
-    "sublinear_tf": true,
-    "kat_C": 0.5,
-    "urg_C": 0.5,
-    "avg_cv_f1_macro": 0.8652
+    "sublinear_tf": false,
+    "kat_C": 2.0,
+    "urg_C": 1.0,
+    "avg_cv_f1_macro": 0.6782
   },
   "targets": {
     "laporan_kategori": {
       "target": "laporan_kategori",
       "selected_model": "CalibratedLinearSVC",
       "distribusi_kelas_asli": {
-        "air": 138,
-        "furnitur": 143,
-        "kebersihan": 137,
-        "lainnya": 135,
-        "listrik": 212
+        "air": 60,
+        "furnitur": 60,
+        "kebersihan": 60,
+        "lainnya": 60,
+        "listrik": 60
       },
       "distribusi_kelas_train_aug": {
-        "air": 111,
-        "furnitur": 115,
-        "kebersihan": 115,
-        "lainnya": 110,
-        "listrik": 171
+        "air": 49,
+        "furnitur": 49,
+        "kebersihan": 52,
+        "lainnya": 50,
+        "listrik": 49
       },
       "split_info": {
-        "total_asli": 765,
-        "train_asli": 612,
-        "augmentasi_ditambahkan": 10,
-        "augmentasi_dilewati_overlap_test": 0,
-        "train_final": 622,
-        "test_holdout": 153
+        "total_asli": 300,
+        "train_asli": 240,
+        "augmentasi_ditambahkan": 9,
+        "augmentasi_dilewati_overlap_test": 1,
+        "train_final": 249,
+        "test_holdout": 60
       },
       "perbandingan_model_cv5": {
         "LogisticRegression": {
-          "f1_macro_mean": 0.9175,
-          "f1_macro_std": 0.0303,
-          "ringkasan": "0.9175 (+/- 0.0303)"
+          "f1_macro_mean": 0.7796,
+          "f1_macro_std": 0.0504,
+          "ringkasan": "0.7796 (+/- 0.0504)"
         },
         "CalibratedLinearSVC": {
-          "f1_macro_mean": 0.9102,
-          "f1_macro_std": 0.0343,
-          "ringkasan": "0.9102 (+/- 0.0343)"
+          "f1_macro_mean": 0.793,
+          "f1_macro_std": 0.0464,
+          "ringkasan": "0.7930 (+/- 0.0464)"
         },
         "ComplementNB": {
-          "f1_macro_mean": 0.9029,
-          "f1_macro_std": 0.0302,
-          "ringkasan": "0.9029 (+/- 0.0302)"
+          "f1_macro_mean": 0.7702,
+          "f1_macro_std": 0.051,
+          "ringkasan": "0.7702 (+/- 0.0510)"
         }
       },
       "before_vs_after_holdout": {
-        "before_baseline_f1_macro": 0.8653,
-        "after_tuned_aug_f1_macro": 0.88,
-        "delta_f1_macro": 0.0146
+        "before_baseline_f1_macro": 0.78,
+        "after_tuned_aug_f1_macro": 0.7809,
+        "delta_f1_macro": 0.0009
       },
       "best_params": {
         "ngram_range": [
@@ -72,53 +72,53 @@
           1
         ],
         "sublinear_tf": false,
-        "C": 0.5
+        "C": 2.0
       },
-      "best_cv_f1_macro": 0.9115,
-      "holdout_test_f1_macro": 0.88,
+      "best_cv_f1_macro": 0.7976,
+      "holdout_test_f1_macro": 0.7809,
       "holdout_classification_report": {
         "air": {
-          "precision": 0.8888888888888888,
-          "recall": 0.8571428571428571,
-          "f1-score": 0.8727272727272727,
-          "support": 28.0
+          "precision": 0.9,
+          "recall": 0.75,
+          "f1-score": 0.8181818181818182,
+          "support": 12.0
         },
         "furnitur": {
-          "precision": 0.9285714285714286,
-          "recall": 0.896551724137931,
-          "f1-score": 0.9122807017543859,
-          "support": 29.0
+          "precision": 0.7142857142857143,
+          "recall": 0.8333333333333334,
+          "f1-score": 0.7692307692307693,
+          "support": 12.0
         },
         "kebersihan": {
-          "precision": 0.8846153846153846,
-          "recall": 0.8518518518518519,
-          "f1-score": 0.8679245283018868,
-          "support": 27.0
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.7272727272727273,
+          "support": 12.0
         },
         "lainnya": {
-          "precision": 0.8076923076923077,
-          "recall": 0.7777777777777778,
-          "f1-score": 0.7924528301886793,
-          "support": 27.0
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "f1-score": 0.6666666666666666,
+          "support": 12.0
         },
         "listrik": {
-          "precision": 0.9130434782608695,
+          "precision": 0.8571428571428571,
           "recall": 1.0,
-          "f1-score": 0.9545454545454546,
-          "support": 42.0
+          "f1-score": 0.9230769230769231,
+          "support": 12.0
         },
-        "accuracy": 0.8888888888888888,
+        "accuracy": 0.7833333333333333,
         "macro avg": {
-          "precision": 0.8845622976057758,
-          "recall": 0.8766648421820836,
-          "f1-score": 0.8799861575035358,
-          "support": 153.0
+          "precision": 0.7876190476190477,
+          "recall": 0.7833333333333333,
+          "f1-score": 0.7808857808857809,
+          "support": 60.0
         },
         "weighted avg": {
-          "precision": 0.8879581313511408,
-          "recall": 0.8888888888888888,
-          "f1-score": 0.8876705997215374,
-          "support": 153.0
+          "precision": 0.7876190476190477,
+          "recall": 0.7833333333333333,
+          "f1-score": 0.7808857808857809,
+          "support": 60.0
         }
       }
     },
@@ -126,86 +126,86 @@
       "target": "laporan_urgensi",
       "selected_model": "CalibratedLinearSVC",
       "distribusi_kelas_asli": {
-        "rendah": 267,
-        "sedang": 288,
-        "tinggi": 210
+        "rendah": 88,
+        "sedang": 109,
+        "tinggi": 103
       },
       "distribusi_kelas_train_aug": {
-        "rendah": 214,
-        "sedang": 232,
-        "tinggi": 175
+        "rendah": 71,
+        "sedang": 89,
+        "tinggi": 88
       },
       "split_info": {
-        "total_asli": 765,
-        "train_asli": 612,
-        "augmentasi_ditambahkan": 9,
-        "augmentasi_dilewati_overlap_test": 1,
-        "train_final": 621,
-        "test_holdout": 153
+        "total_asli": 300,
+        "train_asli": 240,
+        "augmentasi_ditambahkan": 8,
+        "augmentasi_dilewati_overlap_test": 2,
+        "train_final": 248,
+        "test_holdout": 60
       },
       "perbandingan_model_cv5": {
         "LogisticRegression": {
-          "f1_macro_mean": 0.8135,
-          "f1_macro_std": 0.0144,
-          "ringkasan": "0.8135 (+/- 0.0144)"
+          "f1_macro_mean": 0.5123,
+          "f1_macro_std": 0.036,
+          "ringkasan": "0.5123 (+/- 0.0360)"
         },
         "CalibratedLinearSVC": {
-          "f1_macro_mean": 0.8146,
-          "f1_macro_std": 0.0302,
-          "ringkasan": "0.8146 (+/- 0.0302)"
+          "f1_macro_mean": 0.5307,
+          "f1_macro_std": 0.0473,
+          "ringkasan": "0.5307 (+/- 0.0473)"
         },
         "ComplementNB": {
-          "f1_macro_mean": 0.8049,
-          "f1_macro_std": 0.006,
-          "ringkasan": "0.8049 (+/- 0.0060)"
+          "f1_macro_mean": 0.5161,
+          "f1_macro_std": 0.015,
+          "ringkasan": "0.5161 (+/- 0.0150)"
         }
       },
       "before_vs_after_holdout": {
-        "before_baseline_f1_macro": 0.853,
-        "after_tuned_aug_f1_macro": 0.8652,
-        "delta_f1_macro": 0.0121
+        "before_baseline_f1_macro": 0.5743,
+        "after_tuned_aug_f1_macro": 0.5551,
+        "delta_f1_macro": -0.0192
       },
       "best_params": {
         "ngram_range": [
           1,
           2
         ],
-        "sublinear_tf": true,
-        "C": 0.5
+        "sublinear_tf": false,
+        "C": 1.0
       },
-      "best_cv_f1_macro": 0.822,
-      "holdout_test_f1_macro": 0.8652,
+      "best_cv_f1_macro": 0.5653,
+      "holdout_test_f1_macro": 0.5551,
       "holdout_classification_report": {
         "rendah": {
-          "precision": 0.8958333333333334,
-          "recall": 0.8113207547169812,
-          "f1-score": 0.8514851485148515,
-          "support": 53.0
+          "precision": 0.6923076923076923,
+          "recall": 0.5294117647058824,
+          "f1-score": 0.6,
+          "support": 17.0
         },
         "sedang": {
-          "precision": 0.8333333333333334,
-          "recall": 0.8620689655172413,
-          "f1-score": 0.847457627118644,
-          "support": 58.0
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1-score": 0.5,
+          "support": 22.0
         },
         "tinggi": {
-          "precision": 0.8666666666666667,
-          "recall": 0.9285714285714286,
-          "f1-score": 0.896551724137931,
-          "support": 42.0
+          "precision": 0.52,
+          "recall": 0.6190476190476191,
+          "f1-score": 0.5652173913043478,
+          "support": 21.0
         },
-        "accuracy": 0.8627450980392157,
+        "accuracy": 0.55,
         "macro avg": {
-          "precision": 0.8652777777777777,
-          "recall": 0.8673203829352171,
-          "f1-score": 0.8651648332571421,
-          "support": 153.0
+          "precision": 0.5707692307692308,
+          "recall": 0.5494864612511671,
+          "f1-score": 0.5550724637681159,
+          "support": 60.0
         },
         "weighted avg": {
-          "precision": 0.8641339869281046,
-          "recall": 0.8627450980392157,
-          "f1-score": 0.8623295925356966,
-          "support": 153.0
+          "precision": 0.5614871794871795,
+          "recall": 0.55,
+          "f1-score": 0.551159420289855,
+          "support": 60.0
         }
       }
     },
@@ -213,102 +213,102 @@
       "target": "intent",
       "selected_model": "CalibratedLinearSVC",
       "distribusi_kelas_asli": {
-        "hubungi_pemilik": 80,
-        "info_kos": 80,
-        "laporan": 80,
-        "luar_konteks": 80,
-        "tagihan": 80
+        "hubungi_pemilik": 50,
+        "info_kos": 50,
+        "laporan": 50,
+        "luar_konteks": 50,
+        "tagihan": 50
       },
       "distribusi_kelas_train_aug": {
-        "hubungi_pemilik": 74,
-        "info_kos": 73,
-        "laporan": 74,
-        "luar_konteks": 74,
-        "tagihan": 74
+        "hubungi_pemilik": 50,
+        "info_kos": 50,
+        "laporan": 50,
+        "luar_konteks": 50,
+        "tagihan": 50
       },
       "split_info": {
-        "total_asli": 400,
-        "train_asli": 320,
-        "augmentasi_ditambahkan": 49,
-        "augmentasi_dilewati_overlap_test": 1,
-        "train_final": 369,
-        "test_holdout": 80
+        "total_asli": 250,
+        "train_asli": 200,
+        "augmentasi_ditambahkan": 50,
+        "augmentasi_dilewati_overlap_test": 0,
+        "train_final": 250,
+        "test_holdout": 50
       },
       "perbandingan_model_cv5": {
         "LogisticRegression": {
-          "f1_macro_mean": 0.8643,
-          "f1_macro_std": 0.0318,
-          "ringkasan": "0.8643 (+/- 0.0318)"
+          "f1_macro_mean": 0.8463,
+          "f1_macro_std": 0.0367,
+          "ringkasan": "0.8463 (+/- 0.0367)"
         },
         "CalibratedLinearSVC": {
-          "f1_macro_mean": 0.8771,
-          "f1_macro_std": 0.0391,
-          "ringkasan": "0.8771 (+/- 0.0391)"
+          "f1_macro_mean": 0.8401,
+          "f1_macro_std": 0.0248,
+          "ringkasan": "0.8401 (+/- 0.0248)"
         },
         "ComplementNB": {
-          "f1_macro_mean": 0.8423,
-          "f1_macro_std": 0.0267,
-          "ringkasan": "0.8423 (+/- 0.0267)"
+          "f1_macro_mean": 0.8538,
+          "f1_macro_std": 0.0126,
+          "ringkasan": "0.8538 (+/- 0.0126)"
         }
       },
       "before_vs_after_holdout": {
-        "before_baseline_f1_macro": 0.899,
-        "after_tuned_aug_f1_macro": 0.8866,
-        "delta_f1_macro": -0.0125
+        "before_baseline_f1_macro": 0.772,
+        "after_tuned_aug_f1_macro": 0.7529,
+        "delta_f1_macro": -0.0191
       },
       "best_params": {
         "ngram_range": [
           1,
           1
         ],
-        "sublinear_tf": false,
+        "sublinear_tf": true,
         "C": 0.5
       },
-      "best_cv_f1_macro": 0.88,
-      "holdout_test_f1_macro": 0.8866,
+      "best_cv_f1_macro": 0.8619,
+      "holdout_test_f1_macro": 0.7529,
       "holdout_classification_report": {
         "hubungi_pemilik": {
-          "precision": 1.0,
-          "recall": 0.8125,
-          "f1-score": 0.896551724137931,
-          "support": 16.0
+          "precision": 0.75,
+          "recall": 0.9,
+          "f1-score": 0.8181818181818182,
+          "support": 10.0
         },
         "info_kos": {
-          "precision": 0.9230769230769231,
-          "recall": 0.75,
-          "f1-score": 0.8275862068965517,
-          "support": 16.0
+          "precision": 0.8333333333333334,
+          "recall": 0.5,
+          "f1-score": 0.625,
+          "support": 10.0
         },
         "laporan": {
-          "precision": 0.9375,
-          "recall": 0.9375,
-          "f1-score": 0.9375,
-          "support": 16.0
+          "precision": 0.7777777777777778,
+          "recall": 0.7,
+          "f1-score": 0.7368421052631579,
+          "support": 10.0
         },
         "luar_konteks": {
-          "precision": 0.8,
-          "recall": 1.0,
-          "f1-score": 0.8888888888888888,
-          "support": 16.0
+          "precision": 0.8181818181818182,
+          "recall": 0.9,
+          "f1-score": 0.8571428571428571,
+          "support": 10.0
         },
         "tagihan": {
-          "precision": 0.8333333333333334,
-          "recall": 0.9375,
-          "f1-score": 0.8823529411764706,
-          "support": 16.0
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1-score": 0.7272727272727273,
+          "support": 10.0
         },
-        "accuracy": 0.8875,
+        "accuracy": 0.76,
         "macro avg": {
-          "precision": 0.8987820512820512,
-          "recall": 0.8875,
-          "f1-score": 0.8865759522199685,
-          "support": 80.0
+          "precision": 0.7691919191919192,
+          "recall": 0.76,
+          "f1-score": 0.7528879015721122,
+          "support": 50.0
         },
         "weighted avg": {
-          "precision": 0.8987820512820512,
-          "recall": 0.8875,
-          "f1-score": 0.8865759522199685,
-          "support": 80.0
+          "precision": 0.7691919191919192,
+          "recall": 0.76,
+          "f1-score": 0.752887901572112,
+          "support": 50.0
         }
       }
     }

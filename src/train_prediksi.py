@@ -131,7 +131,7 @@ def select_best_model_name(cv_results):
 
 def main():
     os.makedirs(MODEL_DIR, exist_ok=True)
-    data_file = os.path.join(DATA_DIR, "hunian.csv")
+    data_file = os.path.join(DATA_DIR, "dataset_prediksi_perpanjangan.csv")
 
     df = pd.DataFrame(read_hunian(data_file))
     for col in NUM_FEATURES:

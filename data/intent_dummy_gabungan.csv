@@ -1,0 +1,251 @@
+id,teks,intent
+149,Mau ngajuin perbaikan pintu,laporan
+220,Mau minta keringanan bayar bulan ini,hubungi_pemilik
+95,Ada parkir mobil,info_kos
+85,Jarak ke kampus unri berapa menit,info_kos
+4,Kamar mandi di dalam atau di luar,info_kos
+122,Ada pengingat tagihan gak,tagihan
+98,Kamar lantai berapa yang kosong,info_kos
+237,Mau tanya pengembalian uang jaminan ke pemilik,hubungi_pemilik
+139,Cara melihat sisa tagihan di aplikasi,tagihan
+123,Status pembayaran saya apa,tagihan
+213,Tolong sambungkan ke pemilik kos,hubungi_pemilik
+154,Form laporan kerusakan dimana,laporan
+140,"Telat bayar 3 hari, ada sanksi apa",tagihan
+87,Boleh bawa tamu lawan jenis,info_kos
+81,Dp nya brp kalo mau booking,info_kos
+53,Mau bicara langsung sama pemilik,hubungi_pemilik
+23,Bayar sewa bisa pakai transfer gak,tagihan
+167,Cara cek hasil perbaikan,laporan
+102,Alamat kosnya dimana,info_kos
+230,Teruskan pesan ini ke pak yusuf,hubungi_pemilik
+166,"Penjaga sudah datang tapi belum diperbaiki, lapor ulang",laporan
+217,"Mau pindah kamar, bicara ke pemilik",hubungi_pemilik
+134,Udh transfer tp status masih pending,tagihan
+75,Jadwal kereta dari Bandung ke Jakarta,luar_konteks
+206,Obat sakit kepala apa yang bagus,luar_konteks
+51,Hubungi pemilik kos dong,hubungi_pemilik
+89,Jam berapa gerbang dikunci,info_kos
+12,Fasilitas kos apa aja yang tersedia,info_kos
+163,Buat laporan baru dong,laporan
+3,Fasilitas kamar apa saja,info_kos
+25,Deposit sewa berapa bulan,tagihan
+58,Hubungi pengelola lewat mana,hubungi_pemilik
+115,Tagihan saya kok beda dari biasanya,tagihan
+99,Air nya pakai pdam atau sumur,info_kos
+67,Hitunglah integral dari sin x,luar_konteks
+135,Tagihan air dan listrik terpisah gak,tagihan
+83,Ada wifi ga di kos nya,info_kos
+8,Jam malam kos jam berapa,info_kos
+61,Resep masakan rendang apa,luar_konteks
+157,Mau komplain wifi lemot,laporan
+243,"Mau ganti teman sekamar, izin ke bapak",hubungi_pemilik
+133,Berapa total yg harus saya bayar bulan ini,tagihan
+9,Ada wifi di kos,info_kos
+79,Ada kamar berdua gak,info_kos
+28,Sudah transfer tapi belum dikonfirmasi,tagihan
+188,Ceritain lelucon dong,luar_konteks
+63,Tolong buatkan puisi cinta,luar_konteks
+225,Apakah pemilik bisa dihubungi malam hari,hubungi_pemilik
+66,Terjemahkan ini ke bahasa Inggris,luar_konteks
+174,"Ada tikus di kamar saya, mau lapor",laporan
+241,Mau titip kunci ke pemilik,hubungi_pemilik
+110,Bukti bayar saya ditolak kenapa,tagihan
+47,Shower gak keluar airnya,laporan
+121,Minta rincian tagihan listrik,tagihan
+248,Saya butuh bicara pribadi dengan pemilik,hubungi_pemilik
+207,Cara investasi saham,luar_konteks
+78,Kamar non AC sebulan berapa ya,info_kos
+71,Hei kamu bisa gak,luar_konteks
+32,Ada cicilan atau harus lunas,tagihan
+198,Jadwal kuliah unri semester ini,luar_konteks
+82,Boleh bawa kulkas sendiri,info_kos
+195,Siapa yang menang pemilu,luar_konteks
+14,Minimal sewa berapa bulan,info_kos
+130,Pembayaran saya gagal terus,tagihan
+10,Boleh bawa teman menginap,info_kos
+19,Boleh pelihara hewan di kos,info_kos
+91,Ada cctv gak,info_kos
+126,"Bukti transfer saya salah kirim, gimana",tagihan
+235,Boleh ngomong sama owner nya,hubungi_pemilik
+201,Tolong cariin pacar dong,luar_konteks
+15,Dekat mana aja kos ini,info_kos
+41,Lemari pintu lepas,laporan
+46,Kunci kamar susah dibuka,laporan
+218,Bisa telepon pak yusuf sekarang,hubungi_pemilik
+33,Tagihan saya bulan ini berapa,tagihan
+146,Ada yang rusak di kamar mandi,laporan
+116,Cek tagihan saya dong,tagihan
+232,Saya mau ajukan cuti bayar dua bulan,hubungi_pemilik
+29,Cara bayar sewa lewat apa saja,tagihan
+64,Cara main saham yang baik,luar_konteks
+151,Status laporan saya sudah sampai mana,laporan
+141,Mau lapor ada kerusakan di kamar,laporan
+16,Ada dapur bersama gak,info_kos
+42,Toilet mampet,laporan
+59,Ada email atau nomor telepon pemilik,hubungi_pemilik
+96,Kontrak minimal berapa lama,info_kos
+211,Minta nomor pak yusuf dong,hubungi_pemilik
+37,Lampu mati gak bisa nyala,laporan
+100,Boleh menyetrika di kamar,info_kos
+129,Lihat riwayat pembayaran saya,tagihan
+223,Mau nego harga sewa,hubungi_pemilik
+52,Nomor WA pemilik berapa,hubungi_pemilik
+208,Lagu yang lagi viral apa,luar_konteks
+109,Udah bayar tapi belum terverifikasi,tagihan
+171,Komplain kamar sebelah berisik,laporan
+97,Bisa survey dulu sebelum bayar,info_kos
+86,Dapur bersama bisa dipakai jam berapa aja,info_kos
+169,Mau lapor kunci kamar macet,laporan
+224,Saya mau bicara soal kontrak,hubungi_pemilik
+112,Nomor rekening untuk bayar kos berapa,tagihan
+92,Kasur sudah disediakan,info_kos
+148,Saya ingin komplain soal kamar mandi kotor,laporan
+180,Berapa kurs dolar hari ini,luar_konteks
+203,Cara belajar python,luar_konteks
+170,Lapor kerusakan lewat chat bisa gak,laporan
+38,AC kamar saya rusak panas banget,laporan
+161,"Ada kecoa di kamar, mau ngadu",laporan
+245,Tolong telponin pemilik kos,hubungi_pemilik
+183,Skor bola semalam berapa,luar_konteks
+127,Tgl berapa jatuh tempo kos saya,tagihan
+106,Tagihan bulan ini berapa,tagihan
+155,"Air mati di kamar saya, lapor",laporan
+185,Ibu kota Prancis apa,luar_konteks
+50,Jendela gak bisa ditutup,laporan
+250,Kapan bisa ketemu pak yusuf,hubungi_pemilik
+6,Ada parkir motor gak,info_kos
+18,Peraturan kos apa saja,info_kos
+172,Saya mau komplain AC gak dingin,laporan
+103,Tarif kamar AC berdua berapa,info_kos
+158,Laporan saya udah dikirim belum,laporan
+114,Boleh bayar tanggal 10,tagihan
+117,Sisa tagihan saya masih berapa,tagihan
+215,Mau minta izin pulang kampung 2 minggu,hubungi_pemilik
+107,Kapan jatuh tempo bayar kos,tagihan
+165,Keluhan saya belum ditanggapi,laporan
+209,Gimana cara hitung luas lingkaran,luar_konteks
+105,Dekat kos ada laundry gak,info_kos
+222,Minta wa pemilik kos,hubungi_pemilik
+159,"Kamar saya kebanjiran, laporan gimana",laporan
+65,Rekomendasi film bagus 2024,luar_konteks
+27,Mau tanya soal tagihan bulan ini,tagihan
+233,Bisa jadwalkan ketemu pemilik,hubungi_pemilik
+181,Cara install windows,luar_konteks
+234,Minta kontak penjaga kos,hubungi_pemilik
+118,Bayar kos lewat dana bisa gak,tagihan
+142,Saya mau melaporkan kran bocor,laporan
+30,Bon listrik bulan lalu kenapa besar,tagihan
+80,Bayar listrik sudah termasuk sewa atau terpisah,info_kos
+132,Bayar sewa lewat qris bisa,tagihan
+40,Pompa air mati dari tadi pagi,laporan
+214,Kontak pemilik kos berapa,hubungi_pemilik
+55,Bisa minta nomor Pak Yusuf,hubungi_pemilik
+44,Atap bocor kalau hujan,laporan
+175,Tolong dibantu perbaiki colokan yg rusak,laporan
+49,Ada masalah dengan wastafel,laporan
+187,Harga iphone terbaru,luar_konteks
+60,Mau komplain langsung ke pemilik,hubungi_pemilik
+144,"Lampu kamar saya mati, mau lapor",laporan
+54,Kontak pemilik kos gimana,hubungi_pemilik
+21,Tagihan listrik sebulan berapa kira-kira,tagihan
+125,Bisa dicicil gak pembayarannya,tagihan
+240,Saya mau minta tolong sama pemilik,hubungi_pemilik
+236,"Saya mau perpanjang kontrak 1 tahun, bisa bicara ke pemilik",hubungi_pemilik
+162,Perbaikan lemari kapan dikerjakan,laporan
+77,Harga kamar ac brp,info_kos
+204,Kamu manusia atau robot,luar_konteks
+108,"Saya mau bayar sewa, caranya gimana",tagihan
+249,Alamat email pemilik kos apa,hubungi_pemilik
+13,Kos ini campur apa khusus putri,info_kos
+17,Kapan bisa survey kamar,info_kos
+48,Mau laporin ada kabel listrik terbuka,laporan
+179,Rekomendasi film seru,luar_konteks
+120,Kapan kos bulan depan harus dibayar,tagihan
+22,Kapan batas bayar sewa tiap bulan,tagihan
+147,Cara upload foto kerusakan,laporan
+200,Kamu namanya siapa,luar_konteks
+131,Tolong kirim ulang tagihan,tagihan
+194,Jam buka mall hari ini,luar_konteks
+228,Mau tanya langsung soal deposit saya,hubungi_pemilik
+74,Apa itu machine learning,luar_konteks
+31,Saya mau bayar sewa sekarang bisa,tagihan
+178,Resep nasi goreng dong,luar_konteks
+34,Tolong cek pembayaran saya sudah masuk belum,tagihan
+199,Cara bikin kopi enak,luar_konteks
+205,Berapa jarak bumi ke bulan,luar_konteks
+156,Tolong catat keluhan saya soal sampah,laporan
+221,Tolong sampaikan ke pemilik saya mau ketemu,hubungi_pemilik
+124,Kok tagihan saya muncul lagi padahal sudah bayar,tagihan
+246,Minta izin renovasi kecil kamar ke pemilik,hubungi_pemilik
+164,Jendela kamar pecah mau lapor,laporan
+101,Ada aturan jam tamu,info_kos
+150,Kapan laporan saya diproses,laporan
+191,Apa makanan enak di pekanbaru,luar_konteks
+244,Tanya langsung ke pak yusuf ya,hubungi_pemilik
+227,Pemilik ada di tempat gak hari ini,hubungi_pemilik
+62,Siapa presiden Amerika,luar_konteks
+36,Kran air di kamar saya bocor,laporan
+11,Harga kamar AC dan non-AC beda berapa,info_kos
+239,Mau minta surat keterangan tinggal ke bapak,hubungi_pemilik
+72,Harga saham Tesla sekarang berapa,luar_konteks
+242,Pemilik bisa chat gak,hubungi_pemilik
+226,Mau minta izin bawa keluarga menginap seminggu,hubungi_pemilik
+94,Ada tempat jemuran,info_kos
+160,Saya mau lapor listrik konslet,laporan
+119,"Sudah transfer kemarin, tolong dicek",tagihan
+145,Lapor kak AC rusak,laporan
+210,Tiket pesawat ke jakarta murah,luar_konteks
+2,Ada kamar kosong gak sekarang,info_kos
+229,Saya mau diskusi sama bapak kosnya,hubungi_pemilik
+84,Kos ini khusus putri ya,info_kos
+238,Hubungi pemilik dong urgent,hubungi_pemilik
+196,Rekomendasi hp 3 jutaan,luar_konteks
+88,Bisa bayar per 3 bulan,info_kos
+138,Nominal sewa saya sesuai kontrak gak,tagihan
+5,Boleh lihat foto kamarnya,info_kos
+39,Mau lapor pintu kamar mandi macet,laporan
+202,Berita terbaru hari ini,luar_konteks
+216,"Saya mau perpanjang kontrak, tanya ke bapak",hubungi_pemilik
+35,Cara membayar iuran kebersihan gimana,tagihan
+193,Bantu saya tulis skripsi,luar_konteks
+190,Kos lain yang murah dimana,luar_konteks
+113,Saya telat bayar kena denda gak,tagihan
+182,Buatkan saya lagu ulang tahun,luar_konteks
+184,Kamu bisa bahasa inggris,luar_konteks
+153,Atap bocor saya mau melapor,laporan
+57,Saya mau temu langsung sama pengelola,hubungi_pemilik
+70,Cuaca hari ini di Jakarta,luar_konteks
+192,Cara daftar cpns,luar_konteks
+45,Kasur saya ada yang rusak,laporan
+189,"Tugas matematika saya susah, bantu dong",luar_konteks
+20,Kalau mau pindah prosedurnya gimana,info_kos
+7,Boleh masak di kamar,info_kos
+56,Pemilik kos ada tidak sekarang,hubungi_pemilik
+76,Kamar yang kosong tipe apa aja,info_kos
+1,Berapa harga kamar per bulan,info_kos
+173,"Toilet mampet, lapor ke mana",laporan
+136,Bisa minta bukti lunas bulan lalu,tagihan
+128,Saya mau tanya soal uang sewa bulan ini,tagihan
+177,Siapa presiden indonesia,luar_konteks
+69,Berikan contoh kode Python sorting,luar_konteks
+231,Mau minta tolong pemilik soal tetangga yang berisik,hubungi_pemilik
+168,Kran wastafel rusak mau dilaporkan,laporan
+137,Saya sudah lunas belum ya,tagihan
+219,Saya mau berhenti kos bulan depan,hubungi_pemilik
+43,Colokan listrik percikan api,laporan
+111,Cara upload bukti transfer,tagihan
+90,Boleh pelihara kucing,info_kos
+73,Tolong bantu saya buat CV,luar_konteks
+24,Kalau telat bayar kena denda gak,tagihan
+143,Gimana cara bikin laporan kerusakan,laporan
+186,Cara menghilangkan jerawat,luar_konteks
+93,Kamar mandi dalam semua,info_kos
+104,Ukuran kamarnya berapa meter,info_kos
+152,"Kasur saya rusak, laporan di mana",laporan
+212,Saya mau bicara langsung dengan pemilik,hubungi_pemilik
+68,Siapa yang menang piala dunia terakhir,luar_konteks
+247,Mau komplain langsung ke owner,hubungi_pemilik
+26,Tagihan air termasuk di biaya sewa,tagihan
+197,Terjemahkan kalimat ini ke inggris,luar_konteks
+176,Cuaca hari ini gimana,luar_konteks

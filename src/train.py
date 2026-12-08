@@ -260,7 +260,7 @@ def main():
     preprocessor = Preprocessor(use_stemmer=False, remove_stopwords=False)
 
     # --- 1. Evaluasi Laporan Kategori & Urgensi ---
-    laporan = read_laporan(os.path.join(DATA_DIR, "laporan.csv"))
+    laporan = read_laporan(os.path.join(DATA_DIR, "laporan_dummy_gabungan.csv"))
     lap_texts = [preprocessor.clean(r["teks"]) for r in laporan]
     lap_kat = [r["kategori"] for r in laporan]
     lap_urg = [r["urgensi"] for r in laporan]
@@ -294,7 +294,7 @@ def main():
     extracted_urg_clf.fit(extracted_lap_vec.transform(all_lap_texts), all_lap_urg)
 
     # --- 2. Evaluasi Intent Chatbot ---
-    intent_rows = read_intent(os.path.join(DATA_DIR, "intent.csv"))
+    intent_rows = read_intent(os.path.join(DATA_DIR, "intent_dummy_gabungan.csv"))
     int_texts = [preprocessor.clean(r["teks"]) for r in intent_rows]
     int_labels = [r["intent"] for r in intent_rows]
 

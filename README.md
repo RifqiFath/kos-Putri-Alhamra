@@ -206,21 +206,21 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 
 | Komponen | Nama / File | Sumber & Keterangan |
 |---|---|---|
-| Dataset Laporan | `data/laporan.csv` (765 baris) | Dataset gabungan internal tim Data Science (data sintetis/dummy operasional kos). Digunakan untuk klasifikasi `kategori` & `urgensi`. |
-| Dataset Intent | `data/intent.csv` (400 baris) | Dataset internal 5 kelas seimbang (80 sampel per intent; campuran formal, singkat, bahasa sehari-hari, typo ringan, topik dekat di luar kos, dan prompt injection). |
-| Dataset Hunian | `data/hunian.csv` (500 baris) | Data historis dummy kontrak penghuni untuk prediksi perpanjangan sewa (`label_perpanjangan`: `ya`/`tidak`). |
+| Dataset Laporan | `data/laporan_dummy_gabungan.csv` (300 baris) | Dataset gabungan internal tim Data Science (data sintetis/dummy operasional kos). Digunakan untuk klasifikasi `kategori` & `urgensi`. |
+| Dataset Intent | `data/intent_dummy_gabungan.csv` (250 baris) | Dataset internal 5 kelas seimbang (50 sampel per intent; campuran formal, singkat, bahasa sehari-hari, typo ringan, topik dekat di luar kos, dan prompt injection). |
+| Dataset Hunian | `data/dataset_prediksi_perpanjangan.csv` (205 baris) | Data historis dummy kontrak penghuni untuk prediksi perpanjangan sewa (`label_perpanjangan`: `ya`/`tidak`). |
 | Knowledge Base FAQ | `data/faq.json` (24 entri) | Disinkronkan langsung dengan dokumen resmi `docs/data landing page kos putri alhamra.md`. |
 | Embedding Model | `paraphrase-multilingual-MiniLM-L12-v2` | Model pretrained Sentence-Transformers (Hugging Face) yang dijalankan melalui ChromaDB (`src/rag/vectorstore.py`). |
 | LLM Generator | Google Gemini API (`gemini-3.5-flash-lite`) | Layanan Generative AI via SDK `google-generativeai` (`src/rag/engine.py`) dengan batas waktu `GEMINI_TIMEOUT` (default 15 detik). |
 | Library ML & NLP | `scikit-learn`, `pandas`, `joblib`, `PySastrawi` | Preprocessing teks Indonesia (`src/preprocess.py`), TF-IDF, Pipeline, training, dan evaluasi model. |
 | API & Vector DB | `FastAPI`, `uvicorn`, `ChromaDB`, `requests` | Penyajian REST API (`src/main.py`), penyimpanan vektor lokal, dan integrasi webhook Telegram & WhatsApp Cloud API. |
 
-> **Catatan Keterbatasan Data Dummy:** Dataset `laporan.csv`, `intent.csv`, dan `hunian.csv` merupakan data dummy/simulasi internal untuk pengembangan dan validasi alur AI sebelum data produksi penuh terkumpul. Khusus `laporan.csv` memiliki pengulangan teks template operasional, dan `hunian.csv` berjumlah 500 baris simulasi sehingga metrik terutama memvalidasi pipeline tanpa kebocoran data.
+> **Catatan Keterbatasan Data Dummy:** Dataset `laporan_dummy_gabungan.csv`, `intent_dummy_gabungan.csv`, dan `dataset_prediksi_perpanjangan.csv` merupakan data dummy/simulasi internal untuk pengembangan dan validasi alur AI sebelum data produksi penuh terkumpul. Khusus `laporan_dummy_gabungan.csv` memiliki pengulangan teks template operasional, dan `dataset_prediksi_perpanjangan.csv` berjumlah 205 baris simulasi sehingga metrik terutama memvalidasi pipeline tanpa kebocoran data.
 
 #### Data Dictionary Singkat
-- **`data/laporan.csv`**: `id` (string), `teks` (string — deskripsi keluhan), `kategori` (string label: `air`/`listrik`/`furnitur`/`kebersihan`/`lainnya`), `urgensi` (string label: `rendah`/`sedang`/`tinggi`), `penghuni_id`, `kamar_id`, `tanggal_lapor`, `tanggal_selesai`, `status` *(hanya `teks`, `kategori`, `urgensi` dipakai model)*.
-- **`data/intent.csv`**: `id` (string `I00001`–`I00400`), `teks` (string — pesan pengguna), `intent` (string label: `info_kos`/`laporan`/`tagihan`/`hubungi_pemilik`/`luar_konteks`).
-- **`data/hunian.csv`**: `durasi_hunian_bulan` (int), `telat_bayar` (int), `rata_hari_telat` (float), `jumlah_laporan` (int), `rata_hari_penyelesaian` (float), `sisa_hari_kontrak` (int), `tipe_kamar` (string), `harga_sewa` (float), `jumlah_perpanjangan_sebelumnya` (int), serta target `label_perpanjangan` (`ya`/`tidak`). Kolom tanggal pasca-kontrak (`tanggal_masuk`, `tanggal_evaluasi`, `tanggal_kontrak_berakhir`) dan `label` tidak dipakai untuk mencegah kebocoran data.
+- **`data/laporan_dummy_gabungan.csv`**: `id` (string), `teks` (string — deskripsi keluhan), `kategori` (string label: `air`/`listrik`/`furnitur`/`kebersihan`/`lainnya`), `urgensi` (string label: `rendah`/`sedang`/`tinggi`) *(hanya `teks`, `kategori`, `urgensi` dipakai model)*.
+- **`data/intent_dummy_gabungan.csv`**: `id` (string), `teks` (string — pesan pengguna), `intent` (string label: `info_kos`/`laporan`/`tagihan`/`hubungi_pemilik`/`luar_konteks`).
+- **`data/dataset_prediksi_perpanjangan.csv`**: `durasi_hunian_bulan` (int), `telat_bayar` (int), `rata_hari_telat` (float), `jumlah_laporan` (int), `rata_hari_penyelesaian` (float), `sisa_hari_kontrak` (int), `tipe_kamar` (string), `harga_sewa` (float), `jumlah_perpanjangan_sebelumnya` (int), serta target `label_perpanjangan` (`ya`/`tidak`). Kolom tanggal pasca-kontrak (`tanggal_masuk`, `tanggal_evaluasi`, `tanggal_kontrak_berakhir`) dan `label` tidak dipakai untuk mencegah kebocoran data.
 
 ---
 
@@ -247,10 +247,10 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 
 | Dataset / Target | Distribusi Kelas Asli | Split (80% Train / 20% Holdout Test) | Strategi Penanganan |
 |---|---|---|---|
-| `laporan.csv` — Kategori | `listrik`: 212, `furnitur`: 143, `air`: 138, `kebersihan`: 137, `lainnya`: 135 (Total: 765) | Train: 612 (+10 aug = 622) / Test: 153 | `train_test_split(..., stratify=y, random_state=42)`, `class_weight="balanced"`, augmentasi khusus train (`EXTRA_LAPORAN`, difilter agar tidak overlap dengan test). |
-| `laporan.csv` — Urgensi | `sedang`: 288, `rendah`: 267, `tinggi`: 210 (Total: 765) | Train: 612 (+9 aug = 621; 1 dilewati karena overlap test) / Test: 153 | Sama seperti di atas. |
-| `intent.csv` — Intent | `hubungi_pemilik`: 80, `info_kos`: 80, `laporan`: 80, `luar_konteks`: 80, `tagihan`: 80 (Total: 400) | Train: 320 (+49 aug = 369; 1 dilewati karena overlap test) / Test: 80 | Seimbang (80 per kelas); memakai split stratified + `class_weight="balanced"` + augmentasi sinonim (`INTENT_SYNONYMS`) khusus train. |
-| `hunian.csv` — Perpanjangan | `tidak` (`0`): 379 (75,8%), `ya` (`1`): 121 (24,2%) (Total: 500) | Train: 400 / Test: 100 | Timpang ~3:1; ditangani dengan split stratified dan `class_weight="balanced"` pada `LogisticRegression`, `LinearSVC`, dan `RandomForest`. |
+| `laporan_dummy_gabungan.csv` — Kategori | `air`: 60, `furnitur`: 60, `kebersihan`: 60, `lainnya`: 60, `listrik`: 60 (Total: 300) | Train: 240 (+9 aug = 249) / Test: 60 | `train_test_split(..., stratify=y, random_state=42)`, `class_weight="balanced"`, augmentasi khusus train (`EXTRA_LAPORAN`, difilter agar tidak overlap dengan test). |
+| `laporan_dummy_gabungan.csv` — Urgensi | `rendah`: 88, `sedang`: 109, `tinggi`: 103 (Total: 300) | Train: 240 (+8 aug = 248; 2 dilewati karena overlap test) / Test: 60 | Sama seperti di atas. |
+| `intent_dummy_gabungan.csv` — Intent | `hubungi_pemilik`: 50, `info_kos`: 50, `laporan`: 50, `luar_konteks`: 50, `tagihan`: 50 (Total: 250) | Train: 200 (+50 aug = 250) / Test: 50 | Seimbang (50 per kelas); memakai split stratified + `class_weight="balanced"` + augmentasi sinonim (`INTENT_SYNONYMS`) khusus train. |
+| `dataset_prediksi_perpanjangan.csv` — Perpanjangan | `tidak` (`0`): 120 (58,5%), `ya` (`1`): 85 (41,5%) (Total: 205) | Train: 164 / Test: 41 | Timpang ~1,4:1; ditangani dengan split stratified dan `class_weight="balanced"` pada `LogisticRegression`, `LinearSVC`, dan `RandomForest`. |
 
 ---
 
@@ -259,21 +259,21 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 #### A. Klasifikasi Teks — Stratified 5-Fold CV di Data Train (`f1_macro` mean ± std)
 | Target | LogisticRegression | CalibratedLinearSVC | ComplementNB |
 |---|---|---|---|
-| Laporan Kategori | `0.9175 (+/- 0.0303)` | `0.9102 (+/- 0.0343)` | `0.9029 (+/- 0.0302)` |
-| Laporan Urgensi | `0.8135 (+/- 0.0144)` | `0.8146 (+/- 0.0302)` | `0.8049 (+/- 0.0060)` |
-| Intent Chatbot | `0.8643 (+/- 0.0318)` | `0.8771 (+/- 0.0391)` | `0.8423 (+/- 0.0267)` |
+| Laporan Kategori | `0.7796 (+/- 0.0504)` | `0.7930 (+/- 0.0464)` | `0.7702 (+/- 0.0510)` |
+| Laporan Urgensi | `0.5123 (+/- 0.0360)` | `0.5307 (+/- 0.0473)` | `0.5161 (+/- 0.0150)` |
+| Intent Chatbot | `0.8463 (+/- 0.0367)` | `0.8401 (+/- 0.0248)` | `0.8538 (+/- 0.0126)` |
 
-#### B. Prediksi Perpanjangan Sewa (`hunian.csv` After Feature Engineering)
+#### B. Prediksi Perpanjangan Sewa (`dataset_prediksi_perpanjangan.csv` After Feature Engineering)
 | Model | CV F1-Macro | CV Recall Kelas 0 | Holdout F1-Macro | Holdout Recall Macro | Holdout Recall Kelas 0 (FR2 ≥ 0.70) | Holdout ROC-AUC |
 |---|---|---|---|---|---|---|
-| LogisticRegression | `0.8117 (±0.0290)` | `0.8348` | `0.8095` | `0.8662` | `0.8158` | `0.9331` |
-| **CalibratedLinearSVC (Terpilih)** | **`0.8594 (±0.0504)`** | **`0.9439`** | **`0.8075`** | **`0.8300`** | **`0.8684`** | **`0.9441`** |
-| RandomForest | `0.8453 (±0.0190)` | `0.9043` | `0.8370` | `0.8717` | `0.8684` | `0.9638` |
-| GradientBoosting | `0.8440 (±0.0286)` | `0.9273` | `0.8470` | `0.8421` | `0.9342` | `0.9518` |
+| LogisticRegression | `0.7770 (±0.0754)` | `0.7689` | `0.6583` | `0.6740` | `0.5833` | `0.7745` |
+| **CalibratedLinearSVC (Terpilih)** | **`0.7807 (±0.0998)`** | **`0.8105`** | **`0.6822`** | **`0.6949`** | **`0.6250`** | **`0.7696`** |
+| RandomForest | `0.7506 (±0.0809)` | `0.7489` | `0.6583` | `0.6740` | `0.5833` | `0.8027` |
+| GradientBoosting | `0.7266 (±0.1141)` | `0.7800` | `0.6333` | `0.6446` | `0.5833` | `0.7966` |
 
 **Alasan Pemilihan & Trade-off:**
-- **Teks (`CalibratedLinearSVC`)**: Memenangkan CV tertinggi pada Laporan Urgensi (`0.8146`) dan Intent (`0.8771`, serta `0.8800` setelah tuning) dan menghasilkan probabilitas terkalibrasi (`CalibratedClassifierCV` metode sigmoid) untuk ambang keyakinan (`perlu_ditinjau` / `perlu_klarifikasi`). Artefak Laporan memakai 1 vectorizer bersama (`ngram_range=[1, 2]`, `sublinear_tf=True`, `C=0.5`) agar kompatibel dengan `src/main.py`.
-- **Tabular (`CalibratedLinearSVC + FE`)**: Dipilih otomatis oleh `select_best_model_name()` berdasarkan **CV 5-Fold di train** tanpa mengintip data holdout (`CV F1-Macro 0.8594` dan `CV Recall Kelas 0 0.9439` tertinggi). Secara jujur dicatat bahwa pada satu set holdout test (`100` baris), `GradientBoosting + FE` memperoleh skor holdout lebih tinggi (`F1-Macro 0.8470`, `Recall Kelas 0 0.9342`) dibanding `CalibratedLinearSVC + FE` (`F1-Macro 0.8075`, `Recall Kelas 0 0.8684`), namun `CalibratedLinearSVC` tetap memenuhi seluruh target FR2 (`Recall Kelas 0 ≥ 0.70` dan `F1-Macro ≥ 0.75`) serta menghasilkan probabilitas terkalibrasi untuk `skor_risiko`.
+- **Teks (`CalibratedLinearSVC`)**: Menghasilkan probabilitas terkalibrasi (`CalibratedClassifierCV` metode sigmoid) untuk ambang keyakinan (`perlu_ditinjau` / `perlu_klarifikasi`) dan memenangkan CV Laporan Kategori (`0.7930`) serta Laporan Urgensi (`0.5307`). Artefak Laporan memakai 1 vectorizer bersama (`ngram_range=[1, 2]`, `sublinear_tf=False`, `kat_C=2.0`, `urg_C=1.0`) agar kompatibel dengan `src/main.py`.
+- **Tabular (`CalibratedLinearSVC + FE`)**: Dipilih otomatis oleh `select_best_model_name()` berdasarkan **CV 5-Fold di train** tanpa mengintip data holdout (`CV F1-Macro 0.7807` dan `CV Recall Kelas 0 0.8105` tertinggi). Pada dataset terbaru (`205` baris) holdout test hanya `41` baris: `CalibratedLinearSVC + FE` memperoleh `F1-Macro 0.6822` dan `Recall Kelas 0 0.6250`, sehingga target FR2 (`Recall Kelas 0 ≥ 0.70` dan `F1-Macro ≥ 0.75`) **belum terpenuhi** pada holdout ini — dicatat apa adanya karena ukuran test kecil. `CalibratedLinearSVC` tetap dipilih karena memberi probabilitas terkalibrasi untuk `skor_risiko`.
 
 ---
 
@@ -282,19 +282,19 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 #### A. Klasifikasi Teks (Holdout Test Bebas Leakage, `CalibratedLinearSVC`)
 | Target | Before (Baseline) F1 | After (Tuned + Aug) F1 | Delta F1 | Best Params (`GridSearchCV`) |
 |---|---|---|---|---|
-| Laporan Kategori (`n=153`) | `0.8653` | `0.8800` | `+0.0146` | `ngram=(1,1)`, `sublinear_tf=False`, `C=0.5` |
-| Laporan Urgensi (`n=153`) | `0.8530` | `0.8652` | `+0.0121` | `ngram=(1,2)`, `sublinear_tf=True`, `C=0.5` |
-| Intent Chatbot (`n=80`) | `0.8990` | `0.8866` | `-0.0125` | `ngram=(1,1)`, `sublinear_tf=False`, `C=0.5` |
+| Laporan Kategori (`n=60`) | `0.7800` | `0.7809` | `+0.0009` | `ngram=(1,1)`, `sublinear_tf=False`, `C=2.0` |
+| Laporan Urgensi (`n=60`) | `0.5743` | `0.5551` | `-0.0192` | `ngram=(1,2)`, `sublinear_tf=False`, `C=1.0` |
+| Intent Chatbot (`n=50`) | `0.7720` | `0.7529` | `-0.0191` | `ngram=(1,1)`, `sublinear_tf=True`, `C=0.5` |
 
-*Catatan:* Dengan perluasan `data/intent.csv` menjadi 400 baris (80/kelas), model Intent mencapai Holdout F1-Macro **`0.8866`** (Baseline **`0.8990`**) dan **memenuhi target FR5 (≥ 0.85)** dengan recall kelas `luar_konteks` **`1.000`** (`16/16`), sedangkan CV naik menjadi `0.8800`.
+*Catatan:* Dengan dataset terbaru `intent_dummy_gabungan.csv` (250 baris), model Intent mencapai Holdout F1-Macro **`0.7529`** (CV **`0.8401`**) dan menunjukkan recall kelas `luar_konteks` **`0.900`** (`9/10`).
 
-#### B. Prediksi Perpanjangan Sewa — Before vs After Feature Engineering (Holdout `n=100`)
+#### B. Prediksi Perpanjangan Sewa — Before vs After Feature Engineering (Holdout `n=41`)
 | Model | Before FE F1 | After FE F1 | Delta F1 | Before FE Recall 0 | After FE Recall 0 | Delta Recall 0 |
 |---|---|---|---|---|---|---|
-| LogisticRegression | `0.8333` | `0.8095` | `-0.0238` | `0.8289` | `0.8158` | `-0.0131` |
-| CalibratedLinearSVC | `0.8243` | `0.8075` | `-0.0168` | `0.9079` | `0.8684` | `-0.0395` |
-| RandomForest | `0.8621` | `0.8370` | `-0.0251` | `0.8816` | `0.8684` | `-0.0132` |
-| GradientBoosting | `0.8289` | `0.8470` | `+0.0181` | `0.8947` | `0.9342` | `+0.0395` |
+| LogisticRegression | `0.6822` | `0.6583` | `-0.0239` | `0.6250` | `0.5833` | `-0.0417` |
+| CalibratedLinearSVC | `0.7057` | `0.6822` | `-0.0235` | `0.6667` | `0.6250` | `-0.0417` |
+| RandomForest | `0.7057` | `0.6583` | `-0.0474` | `0.6667` | `0.5833` | `-0.0834` |
+| GradientBoosting | `0.6333` | `0.6333` | `+0.0000` | `0.5833` | `0.5833" | `+0.0000` |
 
 Detail confusion matrix dan classification report tiap target tersedia di [notebooks/evaluasi_model.ipynb](notebooks/evaluasi_model.ipynb), [models/metadata.json](models/metadata.json), dan [models/prediksi_metadata.json](models/prediksi_metadata.json).
 
