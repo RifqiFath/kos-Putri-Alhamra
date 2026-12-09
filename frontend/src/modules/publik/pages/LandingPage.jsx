@@ -17,6 +17,7 @@ import {
   Check,
 } from 'lucide-react';
 import formatMataUang from '../../../shared/utils/formatMataUang';
+import { ambilDaftarFaq } from '../services/faqService';
 import fotoDepanKos from '../../../shared/assets/images/depan-kos-alhamra.webp';
 import fotoKamar from '../../../shared/assets/images/kamar.webp';
 import fotoMejaKipas from '../../../shared/assets/images/meja-kipas.webp';
@@ -36,6 +37,8 @@ export const LandingPage = () => {
   const [alamatTersalin, setAlamatTersalin] = useState(false);
   const [petaTerlihat, setPetaTerlihat] = useState(false);
   const [faqTerbuka, setFaqTerbuka] = useState(null);
+  // FAQ utama dari database (tabel faq, is_active = true). null = memuat; false = gagal/kosong -> faqCadangan.
+  const [daftarFaq, setDaftarFaq] = useState(null);
   const kamarSectionRef = useRef(null);
   const lokasiSectionRef = useRef(null);
 
@@ -198,6 +201,20 @@ export const LandingPage = () => {
   const fotoBerikutnya =
     galeriFotoKamar[(indeksFoto + 1) % galeriFotoKamar.length];
 
+  useEffect(() => {
+    let batal = false;
+    ambilDaftarFaq()
+      .then((hasil) => {
+        if (!batal) setDaftarFaq(hasil.length > 0 ? hasil : false);
+      })
+      .catch(() => {
+        if (!batal) setDaftarFaq(false);
+      });
+    return () => {
+      batal = true;
+    };
+  }, []);
+
   const toggleFaq = (indeks) => {
     setFaqTerbuka(faqTerbuka === indeks ? null : indeks);
   };
@@ -309,7 +326,8 @@ export const LandingPage = () => {
     },
   ];
 
-  const daftarFaq = [
+  // FAQ cadangan: hanya tampil kalau FAQ dari database gagal dimuat atau kosong.
+  const faqCadangan = [
     {
       tanya: 'Apakah Kos Putri Alhamra khusus putri?',
       jawab:
@@ -318,7 +336,7 @@ export const LandingPage = () => {
     {
       tanya: 'Berapa biaya sewa per bulan dan sistem pembayarannya?',
       jawab:
-        'Untuk masuk sampai 31 Desember 2026: Rp700.000 per bulan (Tipe Sendiri) dan Rp900.000 per bulan (Tipe Berdua). Mulai 1 Januari 2027: Rp800.000 dan Rp1.100.000 per bulan. Kamar ber-AC tarifnya berbeda, silakan tanyakan ke pengelola. Pembayaran di muka via transfer bank, jatuh tempo bulan berikutnya sehari sebelum tanggal masuk.',
+        'Biaya sewa per bulan: Rp800.000 (Tipe Sendiri), Rp1.100.000 (Tipe Berdua), dan Rp1.500.000 (Kamar AC Berdua). Pembayaran di muka via transfer bank, jatuh tempo bulan berikutnya sehari sebelum tanggal masuk.',
     },
     {
       tanya: 'Apakah biaya sewa sudah termasuk listrik dan air?',
@@ -1110,7 +1128,10 @@ export const LandingPage = () => {
           </div>
 
           <div className="divide-y divide-garis border-y border-garis">
-            {daftarFaq.map((item, idx) => {
+            {daftarFaq === null && (
+              <p className="py-8 text-center text-sm text-cokelat-tua/60">Memuat pertanyaan...</p>
+            )}
+            {(daftarFaq === null ? [] : daftarFaq || faqCadangan).map((item, idx) => {
               const terbuka = faqTerbuka === idx;
               return (
                 <div key={idx} className="py-1">
