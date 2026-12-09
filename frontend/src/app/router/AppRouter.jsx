@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 // Layouts
@@ -8,39 +8,47 @@ import DashboardLayout from "../layouts/DashboardLayout";
 // Guard
 import ProtectedRoute from "./ProtectedRoute";
 
-// Halaman Publik & Auth
+// Halaman Publik Utama (Eager untuk LCP tercepat)
 import LandingPage from "../../modules/publik/pages/LandingPage";
-import HalamanKatalogKamar from "../../modules/publik/pages/HalamanKatalogKamar";
-import LoginPage from "../../modules/auth/pages/LoginPage";
-import GantiPassword from "../../modules/auth/pages/GantiPassword";
-import KelolaPenghuni from "../../modules/penghuni/pages/KelolaPenghuni";
+
+// Halaman Lainnya (Code-splitting via React.lazy)
+const HalamanKatalogKamar = lazy(() => import("../../modules/publik/pages/HalamanKatalogKamar"));
+const LoginPage = lazy(() => import("../../modules/auth/pages/LoginPage"));
+const GantiPassword = lazy(() => import("../../modules/auth/pages/GantiPassword"));
+const KelolaPenghuni = lazy(() => import("../../modules/penghuni/pages/KelolaPenghuni"));
 
 // Halaman Dasbor Penghuni (Tenant)
-import DasborPenghuni from "../../modules/penghuni/pages/DasborPenghuni";
-import FormLaporKerusakan from "../../modules/laporan/pages/FormLaporKerusakan";
-import RiwayatTagihan from "../../modules/keuangan/pages/RiwayatTagihan";
+const DasborPenghuni = lazy(() => import("../../modules/penghuni/pages/DasborPenghuni"));
+const FormLaporKerusakan = lazy(() => import("../../modules/laporan/pages/FormLaporKerusakan"));
+const RiwayatTagihan = lazy(() => import("../../modules/keuangan/pages/RiwayatTagihan"));
 
 // Halaman Dasbor Penjaga (Staff)
-import DasborPenjaga from "../../modules/dasbor/pages/DasborPenjaga";
-import DaftarPerbaikanFasilitas from "../../modules/laporan/pages/DaftarPerbaikanFasilitas";
-import CatatPengeluaranPenjaga from "../../modules/keuangan/pages/CatatPengeluaranPenjaga";
-import DataKamarPenjaga from "../../modules/kamar/pages/DataKamarPenjaga";
+const DasborPenjaga = lazy(() => import("../../modules/dasbor/pages/DasborPenjaga"));
+const DaftarPerbaikanFasilitas = lazy(() => import("../../modules/laporan/pages/DaftarPerbaikanFasilitas"));
+const CatatPengeluaranPenjaga = lazy(() => import("../../modules/keuangan/pages/CatatPengeluaranPenjaga"));
+const DataKamarPenjaga = lazy(() => import("../../modules/kamar/pages/DataKamarPenjaga"));
 
 // Halaman Dasbor Pemilik (Owner)
-import DasborPemilik from "../../modules/dasbor/pages/DasborPemilik";
-import ManajemenKeuangan from "../../modules/keuangan/pages/ManajemenKeuangan";
-import VerifikasiPembayaran from "../../modules/keuangan/pages/VerifikasiPembayaran";
-
-import AnalitikPrediksiChurn from "../../modules/dasbor/pages/AnalitikPrediksiChurn";
-import LaporanKebersihan from "../../modules/kebersihan/pages/LaporanKebersihan";
+const DasborPemilik = lazy(() => import("../../modules/dasbor/pages/DasborPemilik"));
+const ManajemenKeuangan = lazy(() => import("../../modules/keuangan/pages/ManajemenKeuangan"));
+const VerifikasiPembayaran = lazy(() => import("../../modules/keuangan/pages/VerifikasiPembayaran"));
+const AnalitikPrediksiChurn = lazy(() => import("../../modules/dasbor/pages/AnalitikPrediksiChurn"));
+const LaporanKebersihan = lazy(() => import("../../modules/kebersihan/pages/LaporanKebersihan"));
 
 // Halaman Petugas Kebersihan
-import ChecklistKebersihan from "../../modules/kebersihan/pages/ChecklistKebersihan";
-import RiwayatKebersihanPetugas from "../../modules/kebersihan/pages/RiwayatKebersihanPetugas";
+const ChecklistKebersihan = lazy(() => import("../../modules/kebersihan/pages/ChecklistKebersihan"));
+const RiwayatKebersihanPetugas = lazy(() => import("../../modules/kebersihan/pages/RiwayatKebersihanPetugas"));
 
 export const AppRouter = () => {
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-latar text-sm font-semibold text-marun">
+          Memuat halaman...
+        </div>
+      }
+    >
+      <Routes>
       {/* Rute Publik */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<LandingPage />} />
@@ -119,7 +127,8 @@ export const AppRouter = () => {
 
       {/* Fallback ke beranda */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 };
 

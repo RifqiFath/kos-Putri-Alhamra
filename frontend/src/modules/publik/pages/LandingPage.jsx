@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import {
   Bed,
   MapPin,
@@ -22,7 +22,7 @@ import fotoKamar from '../../../shared/assets/images/kamar.webp';
 import fotoMejaKipas from '../../../shared/assets/images/meja-kipas.webp';
 import fotoKamarMandi from '../../../shared/assets/images/kamar-mandi.webp';
 import fotoLorong from '../../../shared/assets/images/lorong-kos.webp';
-import PetaRuteKos from '../components/PetaRuteKos';
+const PetaRuteKos = lazy(() => import('../components/PetaRuteKos'));
 
 export const LandingPage = () => {
   const nomorWhatsApp = '6281371958826';
@@ -400,6 +400,8 @@ export const LandingPage = () => {
               <img
                 src={fotoDepanKos}
                 alt="Tampak depan bangunan Kos Putri Alhamra Pekanbaru"
+                fetchPriority="high"
+                decoding="async"
                 className="w-full h-[280px] sm:h-[400px] lg:h-[520px] object-cover object-center"
               />
               {/* Gradasi halus di tepi atas agar teks Layer 3 tetap terbaca tajam tanpa kotak */}
@@ -772,9 +774,9 @@ export const LandingPage = () => {
                         {k.waktu}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-bold text-marun">
+                        <h3 className="text-sm font-bold text-marun">
                           {k.nama}
-                        </h4>
+                        </h3>
                         <p className="text-xs text-cokelat-tua/70 mt-0.5">
                           {k.deskripsi}
                         </p>
@@ -824,7 +826,15 @@ export const LandingPage = () => {
 
                 {/* Peta Interaktif Leaflet + Garis Rute Jalan Asli (OSRM) */}
                 <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-garis bg-latar">
-                  <PetaRuteKos kampus={daftarKampus[kampusAktif]} />
+                  <Suspense
+                    fallback={
+                      <div className="w-full h-full flex items-center justify-center text-xs text-cokelat-tua/70">
+                        Memuat peta rute...
+                      </div>
+                    }
+                  >
+                    <PetaRuteKos kampus={daftarKampus[kampusAktif]} />
+                  </Suspense>
                 </div>
 
                 {/* Detail Rute Kampus Terpilih + Tombol Rute */}
