@@ -65,6 +65,7 @@ app.use("/api/v1/kamar", require("./modules/kamar/kamar.routes"));
 app.use("/api/v1/penghuni", require("./modules/penghuni/penghuni.routes"));
 app.use("/api/v1/kebersihan", require("./modules/kebersihan/kebersihan.routes"));
 app.use("/api/v1/chat", require("./modules/chat/chat.routes")); // publik: chatbot landing page
+app.use("/api/v1/faq", require("./modules/faq/faq.routes")); // publik: FAQ landing page
 // Keuangan: tagihan, pembayaran, pengeluaran, pengingat, tarif
 app.use("/api/v1/tagihan", require("./modules/tagihan/tagihan.routes"));
 app.use("/api/v1/pembayaran", require("./modules/pembayaran/pembayaran.routes"));
