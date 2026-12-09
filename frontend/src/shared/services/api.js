@@ -1,6 +1,13 @@
 import axios from "axios";
 
 // Konfigurasi dasar Axios client
+const alamatEnv = import.meta.env.VITE_API_BASE_URL;
+const halamanHttps =
+  typeof window !== "undefined" && window.location.protocol === "https:";
+const baseURL =
+  alamatEnv && !(halamanHttps && alamatEnv.startsWith("http://"))
+    ? alamatEnv
+    : "/api/v1";
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "/api/v1",
   timeout: 10000,
