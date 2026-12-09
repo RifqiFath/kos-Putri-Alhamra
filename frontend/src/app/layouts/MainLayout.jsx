@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import NavbarUtama from '../../shared/components/layout/NavbarUtama';
 import Footer from '../../shared/components/layout/Footer';
-import TombolChatbotMelayang from '../../modules/chat/components/TombolChatbotMelayang';
+
+const TombolChatbotMelayang = lazy(() =>
+  import('../../modules/chat/components/TombolChatbotMelayang')
+);
 
 export const MainLayout = () => {
   const lokasi = useLocation();
@@ -15,7 +18,11 @@ export const MainLayout = () => {
         <Outlet />
       </main>
       <Footer />
-      {diLandingPage ? <TombolChatbotMelayang /> : null}
+      {diLandingPage ? (
+        <Suspense fallback={null}>
+          <TombolChatbotMelayang />
+        </Suspense>
+      ) : null}
     </div>
   );
 };

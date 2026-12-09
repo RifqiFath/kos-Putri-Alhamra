@@ -419,6 +419,8 @@ export const LandingPage = () => {
               <img
                 src={fotoDepanKos}
                 alt="Tampak depan bangunan Kos Putri Alhamra Pekanbaru"
+                width={1280}
+                height={720}
                 fetchPriority="high"
                 decoding="async"
                 className="w-full h-[280px] sm:h-[400px] lg:h-[520px] object-cover object-center"
