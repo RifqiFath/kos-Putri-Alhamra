@@ -28,6 +28,9 @@ export const LoncengNotifikasi = ({ varian = 'sidebar' }) => {
   const [data, setData] = useState({ notifikasi: [], jumlah_belum_dibaca: 0 });
   const [sedangMemuat, setSedangMemuat] = useState(false);
   const wadah = useRef(null);
+  // Posisi panel varian sidebar (fixed, dihitung dari letak tombol) supaya tidak
+  // terpotong oleh sidebar yang punya overflow-y-auto
+  const [posisiPanel, setPosisiPanel] = useState(null);
 
   const muat = useCallback(async () => {
     setSedangMemuat(true);
@@ -94,7 +97,14 @@ export const LoncengNotifikasi = ({ varian = 'sidebar' }) => {
       {varian === 'sidebar' ? (
         <button
           type="button"
-          onClick={() => { setBuka(!buka); if (!buka) muat(); }}
+          onClick={() => {
+            if (!buka && wadah.current) {
+              const r = wadah.current.getBoundingClientRect();
+              setPosisiPanel({ top: Math.max(8, r.top), left: r.right + 12 });
+            }
+            setBuka(!buka);
+            if (!buka) muat();
+          }}
           aria-expanded={buka}
           aria-label={`Notifikasi${jumlah ? `, ${jumlah} belum dibaca` : ''}`}
           className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-cokelat-tua/75 hover:bg-latar hover:text-marun transition-all cursor-pointer"
@@ -124,10 +134,11 @@ export const LoncengNotifikasi = ({ varian = 'sidebar' }) => {
         <div
           className={`z-50 bg-permukaan border border-garis rounded-2xl shadow-2xl overflow-hidden ${
             {
-              sidebar: 'absolute left-full top-0 ml-3 w-96',
+              sidebar: 'fixed w-96',
               header: 'absolute right-0 top-full mt-2 w-96',
             }[varian] || 'fixed left-2 right-2 top-16 sm:left-auto sm:w-96'
           }`}
+          style={varian === 'sidebar' && posisiPanel ? posisiPanel : undefined}
           role="dialog"
           aria-label="Daftar notifikasi"
         >

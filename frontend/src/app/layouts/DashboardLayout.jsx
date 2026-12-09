@@ -151,7 +151,7 @@ export const DashboardLayout = () => {
     <div className="min-h-screen bg-latar flex flex-col md:flex-row text-cokelat-tua">
       {/* Sidebar Desktop */}
       {/* sticky + h-screen: sidebar (dan tombol Keluar) tetap terlihat walau halaman di-scroll */}
-      <aside className="hidden md:flex flex-col w-72 bg-permukaan border-r border-garis shrink-0 sticky top-0 h-screen overflow-y-auto p-6">
+      <aside className="hidden md:flex flex-col w-72 bg-permukaan border-r border-garis shrink-0 sticky top-0 z-30 h-screen overflow-y-auto p-6">
         {/* Brand */}
         <Link
           to="/"
