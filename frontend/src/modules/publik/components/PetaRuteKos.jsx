@@ -5,6 +5,9 @@ import 'leaflet/dist/leaflet.css';
 // Koordinat persis Kos Putri Alhamra (Jl. Buraq, Simpang Baru, Binawidya, Pekanbaru)
 const KOORDINAT_KOS = [0.472769, 101.3854233];
 
+// Cache rute OSRM per koordinat tujuan agar tidak melakukan fetch berulang
+const cacheRute = new Map();
+
 /**
  * Membuat ikon pin kustom berbasis HTML/CSS agar tidak bergantung pada aset PNG bawaan Leaflet.
  */
@@ -55,14 +58,19 @@ export const PetaRuteKos = ({ kampus }) => {
     };
   }, []);
 
-  // Perbarui pin tujuan & garis rute jalan asli setiap kali kampus berubah
+  const latTujuan = kampus?.koordinat?.[0];
+  const lngTujuan = kampus?.koordinat?.[1];
+  const namaKampus = kampus?.singkat;
+
+  // Perbarui pin tujuan & garis rute jalan asli hanya ketika koordinat kampus benar-benar berubah
   useEffect(() => {
     const map = mapRef.current;
     const group = layerGroupRef.current;
-    if (!map || !group || !kampus?.koordinat) return;
+    if (!map || !group || latTujuan == null || lngTujuan == null) return;
 
     const controller = new AbortController();
-    const tujuan = kampus.koordinat;
+    const tujuan = [latTujuan, lngTujuan];
+    const kunciCache = `${latTujuan},${lngTujuan}`;
 
     const gambarPeta = async () => {
       group.clearLayers();
@@ -72,25 +80,31 @@ export const PetaRuteKos = ({ kampus }) => {
       }).addTo(group);
 
       L.marker(tujuan, {
-        icon: buatIkonPin(kampus.singkat, '#A85A52'),
+        icon: buatIkonPin(namaKampus, '#A85A52'),
       }).addTo(group);
 
       let jalurKoordinat = [KOORDINAT_KOS, tujuan];
       let garisPutus = true;
 
-      try {
-        const url = `https://router.project-osrm.org/route/v1/driving/${KOORDINAT_KOS[1]},${KOORDINAT_KOS[0]};${tujuan[1]},${tujuan[0]}?overview=full&geometries=geojson`;
-        const res = await fetch(url, { signal: controller.signal });
-        if (res.ok) {
-          const json = await res.json();
-          const coords = json?.routes?.[0]?.geometry?.coordinates;
-          if (Array.isArray(coords) && coords.length > 1) {
-            jalurKoordinat = coords.map(([lng, lat]) => [lat, lng]);
-            garisPutus = false;
+      if (cacheRute.has(kunciCache)) {
+        jalurKoordinat = cacheRute.get(kunciCache);
+        garisPutus = false;
+      } else {
+        try {
+          const url = `https://router.project-osrm.org/route/v1/driving/${KOORDINAT_KOS[1]},${KOORDINAT_KOS[0]};${tujuan[1]},${tujuan[0]}?overview=full&geometries=geojson`;
+          const res = await fetch(url, { signal: controller.signal });
+          if (res.ok) {
+            const json = await res.json();
+            const coords = json?.routes?.[0]?.geometry?.coordinates;
+            if (Array.isArray(coords) && coords.length > 1) {
+              jalurKoordinat = coords.map(([lng, lat]) => [lat, lng]);
+              cacheRute.set(kunciCache, jalurKoordinat);
+              garisPutus = false;
+            }
           }
+        } catch {
+          // Abaikan jika dibatalkan atau offline; gunakan garis penghubung fallback
         }
-      } catch {
-        // Abaikan jika dibatalkan atau offline; gunakan garis penghubung fallback
       }
 
       if (controller.signal.aborted) return;
@@ -107,7 +121,7 @@ export const PetaRuteKos = ({ kampus }) => {
 
     gambarPeta();
     return () => controller.abort();
-  }, [kampus]);
+  }, [latTujuan, lngTujuan, namaKampus]);
 
   return (
     <div
