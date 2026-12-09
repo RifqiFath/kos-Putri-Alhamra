@@ -34,8 +34,10 @@ export const LandingPage = () => {
   const [galeriAktif, setGaleriAktif] = useState(0);
   const [kampusAktif, setKampusAktif] = useState(0);
   const [alamatTersalin, setAlamatTersalin] = useState(false);
+  const [petaTerlihat, setPetaTerlihat] = useState(false);
   const [faqTerbuka, setFaqTerbuka] = useState(null);
   const kamarSectionRef = useRef(null);
+  const lokasiSectionRef = useRef(null);
 
   const alamatLengkapKos =
     'Jl. Buraq, Simpang Baru, Kec. Binawidya, Kota Pekanbaru, Riau 28292';
@@ -155,6 +157,23 @@ export const LandingPage = () => {
     }, 3000);
     return () => clearInterval(timer);
   }, [daftarGaleriBangunan.length]);
+
+  // Muat peta Leaflet hanya saat pengguna mendekati section #lokasi
+  useEffect(() => {
+    const el = lokasiSectionRef.current;
+    if (!el || petaTerlihat) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setPetaTerlihat(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [petaTerlihat]);
 
   // Hitung progres scroll vertikal untuk menggerakkan track horizontal tipe kamar
   useEffect(() => {
@@ -508,6 +527,8 @@ export const LandingPage = () => {
                     <img
                       src={fotoAktif.src}
                       alt={fotoAktif.judul}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-opacity duration-500"
                     />
                     <div
@@ -647,6 +668,8 @@ export const LandingPage = () => {
               <img
                 src={daftarGaleriBangunan[galeriAktif].src}
                 alt={daftarGaleriBangunan[galeriAktif].judul}
+                loading="lazy"
+                decoding="async"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               />
               <div
@@ -731,6 +754,7 @@ export const LandingPage = () => {
       {/* ========================================================= */}
       <section
         id="lokasi"
+        ref={lokasiSectionRef}
         aria-label="Lokasi dan Akses"
         className="bg-latar py-24 lg:py-32"
       >
@@ -826,15 +850,21 @@ export const LandingPage = () => {
 
                 {/* Peta Interaktif Leaflet + Garis Rute Jalan Asli (OSRM) */}
                 <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-garis bg-latar">
-                  <Suspense
-                    fallback={
-                      <div className="w-full h-full flex items-center justify-center text-xs text-cokelat-tua/70">
-                        Memuat peta rute...
-                      </div>
-                    }
-                  >
-                    <PetaRuteKos kampus={daftarKampus[kampusAktif]} />
-                  </Suspense>
+                  {petaTerlihat ? (
+                    <Suspense
+                      fallback={
+                        <div className="w-full h-full flex items-center justify-center text-xs text-cokelat-tua/70">
+                          Memuat peta rute...
+                        </div>
+                      }
+                    >
+                      <PetaRuteKos kampus={daftarKampus[kampusAktif]} />
+                    </Suspense>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-xs text-cokelat-tua/70">
+                      Menyiapkan peta rute...
+                    </div>
+                  )}
                 </div>
 
                 {/* Detail Rute Kampus Terpilih + Tombol Rute */}
