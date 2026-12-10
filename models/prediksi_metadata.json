@@ -1,6 +1,6 @@
 {
   "version": "prediksi-v2",
-  "date": "2026-12-10T13:13:11.085439",
+  "date": "2026-12-11T05:58:10.645849",
   "dataset_file": "data/dataset_prediksi_perpanjangan.csv",
   "selected_model": "RandomForest",
   "selection_policy": "CV 5-fold only (recall_tidak_perpanjang_mean >= 0.70, max f1_macro_mean)",
@@ -49,8 +49,8 @@
     }
   },
   "split_info": {
-    "total_mentah": 1205,
-    "duplikat_dihapus": 500,
+    "total_mentah": 705,
+    "duplikat_dihapus": 0,
     "total_unik": 705,
     "total": 705,
     "train": 564,
