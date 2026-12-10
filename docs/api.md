@@ -8,7 +8,7 @@ REST API Express dengan prefix `/api/v1`, disusun dari kode di `backend/src/modu
 | VM Azure (bersama) | `http://172.128.33.218:3000/api/v1` |
 | Frontend Vercel | `https://kos-putri-alhamra.vercel.app/api/v1` (diteruskan ke VM lewat `frontend/vercel.json`) |
 
-## Aturan umum
+## 1. Aturan umum
 
 - **Token:** header `Authorization: Bearer <token>` dari `POST /auth/login`, berlaku sesuai `JWT_EXPIRES_IN` (default 1 hari). Ganti password membatalkan semua token lama.
 - **Role:** `pemilik`, `penjaga`, `penghuni`, `kebersihan`. Role dibaca ulang dari database di setiap permintaan.
@@ -35,7 +35,7 @@ REST API Express dengan prefix `/api/v1`, disusun dari kode di `backend/src/modu
 | `GET /faq` | 60 per menit per IP |
 | Unggah foto | maks 5 MB per file; body JSON maks 8 MB |
 
-## Auth & Health
+## 2. Auth & Health
 
 | Method | Path | Akses | Fungsi |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ REST API Express dengan prefix `/api/v1`, disusun dari kode di `backend/src/modu
 - **Ganti password:** body `{ "password_lama", "password_baru" }` (8–72 karakter) → `data: { token }` baru yang harus disimpan frontend.
 - **Health:** `data: { jumlah }` (jumlah kamar) jika database terhubung, `500` jika tidak.
 
-## Laporan Kerusakan
+## 3. Laporan Kerusakan
 
 Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik dan penjaga melihat semua.
 
@@ -77,7 +77,7 @@ Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik d
 - **Periksa hasil (pemilik):** `keputusan` `terima` atau `ulang` (`ulang` wajib `catatan`); `ulang` mengembalikan status ke `diproses`.
 - **Koreksi / tinjau kategori:** hanya saat status `menunggu`.
 
-## Kebersihan
+## 4. Kebersihan
 
 | Method | Path | Akses | Fungsi |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik d
 - **Kirim:** `multipart/form-data`, `foto` wajib (≤5 MB) dan `catatan` opsional. Kirim ulang di hari yang sama menimpa laporan sebelumnya.
 - **Respons:** checklist hari ini: `tanggal`, `area[]` (`kode`, `nama`, `selesai`, `foto`, `nama_petugas`, ...), `jumlah_selesai`, `total_area`.
 
-## Kamar & Penghuni
+## 5. Kamar & Penghuni
 
 | Method | Path | Akses | Fungsi |
 | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik d
 - **Keluar:** body `tanggal_keluar`; akun dinonaktifkan, respons berisi jumlah `tagihan_belum_lunas`.
 - **Reset password:** tanpa body, respons berisi `email` dan `password_sementara` baru.
 
-## Tagihan, Pembayaran & Keuangan
+## 6. Tagihan, Pembayaran & Keuangan
 
 | Method | Path | Akses | Fungsi |
 | --- | --- | --- | --- |
@@ -129,7 +129,7 @@ Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik d
 - **Verifikasi:** `aksi` `SETUJUI` atau `TOLAK` (+ `alasan_penolakan` wajib). `SETUJUI` melunasi tagihan dan mencatat kas masuk.
 - **Pengeluaran:** `kategori` (`listrik_air`, `gaji_staff`, `perbaikan`, `kebersihan`, `lain_lain`), `nominal` > 0, `keterangan`, `tanggal_transaksi`. Pembatalan wajib `alasan` dan tidak menghapus data.
 
-## Chat, FAQ & Notifikasi
+## 7. Chat, FAQ & Notifikasi
 
 | Method | Path | Akses | Fungsi |
 | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik d
 - **Chat:** body `{ "pesan", "session_id" }` (pesan ≤1000, session_id 16–64 karakter) → `data: { jawaban, sumber, ditolak }`. `503` jika AI tidak tersedia.
 - **Notifikasi:** `data: { notifikasi[] (judul, pesan, tipe, is_read, created_at, tautan), jumlah_belum_dibaca }`, dibuat otomatis oleh backend.
 
-## Layanan AI (FastAPI)
+## 8. Layanan AI (FastAPI)
 
 Backend memanggil layanan AI terpisah dengan header `X-API-Key` (`AI_SERVICE_KEY`). Swagger bawaan FastAPI tersedia di `<AI_SERVICE_URL>/docs`.
 
