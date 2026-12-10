@@ -127,6 +127,62 @@ const ambilIdSesi = (baru = false) => {
 
 const PESAN_SAPAAN = { id: 1, dari: 'bot', teks: SAPAAN };
 
+const REGEX_URL = /(https?:\/\/[^\s<>"']+)/gi;
+
+// Pisahkan tanda baca penutup di akhir URL agar tidak ikut masuk ke atribut href.
+const pisahkanTandaBacaAkhir = (urlMentah) => {
+  let url = urlMentah;
+  let akhiran = '';
+  while (url.length > 0 && /[.,);!?]$/.test(url)) {
+    akhiran = url.slice(-1) + akhiran;
+    url = url.slice(0, -1);
+  }
+  return { url, akhiran };
+};
+
+const adalahTautanWaPakYusuf = (url) =>
+  /^https:\/\/wa\.me\/6281371958826(?:[/?#].*)?$/i.test(url);
+
+// Render teks pesan secara aman (tanpa dangerouslySetInnerHTML) dengan tautan https:// yang bisa diklik.
+const renderTeksPesan = (teks, dariPengguna) => {
+  if (typeof teks !== 'string' || !teks) return teks;
+  const potongan = teks.split(REGEX_URL);
+  if (potongan.length === 1) return teks;
+
+  return potongan.map((bagian, indeks) => {
+    if (!/^https?:\/\//i.test(bagian)) {
+      return <React.Fragment key={indeks}>{bagian}</React.Fragment>;
+    }
+    const { url, akhiran } = pisahkanTandaBacaAkhir(bagian);
+    if (!/^https?:\/\/\S+$/i.test(url)) {
+      return <React.Fragment key={indeks}>{bagian}</React.Fragment>;
+    }
+
+    const tautanWa = adalahTautanWaPakYusuf(url);
+    const href = tautanWa ? `https://wa.me/${NOMOR_WHATSAPP}` : url;
+    const label = tautanWa ? 'Chat WhatsApp Pak Yusuf (+62 813-7195-8826)' : url;
+    const kelasTautan = dariPengguna
+      ? 'underline font-semibold text-kuning-mas hover:text-permukaan break-all'
+      : tautanWa
+        ? 'underline font-semibold text-marun hover:text-terakota break-words'
+        : 'underline font-semibold text-marun hover:text-terakota break-all';
+
+    return (
+      <React.Fragment key={indeks}>
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={kelasTautan}
+        >
+          {label}
+        </a>
+        {akhiran}
+      </React.Fragment>
+    );
+  });
+};
+
 export const JendelaChatbot = ({ onTutup }) => {
   const [daftarPesan, setDaftarPesan] = useState([PESAN_SAPAAN]);
   const [isian, setIsian] = useState('');
@@ -266,13 +322,13 @@ export const JendelaChatbot = ({ onTutup }) => {
         {daftarPesan.map((pesan) => (
           <div key={pesan.id} className={`flex ${pesan.dari === 'pengguna' ? 'justify-end' : 'justify-start'}`}>
             <p
-              className={`max-w-[85%] whitespace-pre-line px-4 py-2.5 text-sm leading-relaxed ${
+              className={`max-w-[85%] whitespace-pre-line break-words overflow-hidden px-4 py-2.5 text-sm leading-relaxed ${
                 pesan.dari === 'pengguna'
                   ? 'bg-marun text-permukaan rounded-2xl rounded-br-md'
                   : 'bg-permukaan text-cokelat-tua border border-garis rounded-2xl rounded-bl-md'
               }`}
             >
-              {pesan.teks}
+              {renderTeksPesan(pesan.teks, pesan.dari === 'pengguna')}
               {pesan.cadangan && (
                 <span className="block mt-1.5 text-[11px] text-cokelat-tua/55">
                   Asisten AI sedang tidak tersedia, jawaban diambil dari informasi website.

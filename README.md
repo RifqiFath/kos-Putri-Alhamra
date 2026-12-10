@@ -53,13 +53,21 @@ Kos/
 │   │   ├── config/          # Koneksi database PostgreSQL (pg) & Supabase Storage
 │   │   ├── jobs/            # Penjadwal otomatis pengingat & penerbitan tagihan
 │   │   ├── middlewares/     # Autentikasi JWT, RBAC, validasi Joi, upload Multer
-│   │   ├── modules/         # 13 modul fitur (auth, chat, kamar, kebersihan, keuangan,
+│   │   ├── modules/         # 14 modul fitur (auth, chat, kamar, kebersihan, keuangan,
 │   │   │                    #   laporan, notifikasi, pembayaran, pengeluaran, penghuni,
-│   │   │                    #   pengingat, tagihan, tarif)
+│   │   │                    #   pengingat, prediksi, tagihan, tarif)
 │   │   ├── services/        # Layanan bersama (AI, tagihan, pengingat, rekap, notifikasi)
 │   │   ├── utils/           # Utilitas penanggalan WIB & helper umum
 │   │   └── server.js        # Entrypoint Express API (/api/v1)
 │   └── package.json
+├── ai-service/              # Microservice AI (FastAPI, Klasifikasi Teks, Prediksi Sewa, Chatbot RAG)
+│   ├── src/                 # API FastAPI, preprocessing, training, RAG & router kanal
+│   ├── data/                # Dataset gabungan & basis pengetahuan FAQ (29 entri)
+│   ├── models/              # Metadata evaluasi model & artefak joblib lokal
+│   ├── notebooks/           # Notebook evaluasi model bebas data leakage
+│   ├── tests/               # Unit test & skrip evaluasi chatbot/latensi
+│   ├── docs/                # Kontrak API AI, audit tech stack & laporan evaluasi
+│   └── README.md            # Dokumentasi lengkap jalur Next Gen AI Engineer
 ├── frontend/                # Aplikasi React + Vite (Soft Bento UI)
 │   ├── src/
 │   │   ├── app/             # Root App, router & guard peran, serta layout utama
@@ -134,11 +142,13 @@ npm run preview
 | `/api/v1/notifikasi` | Daftar dan penandaan notifikasi per akun |
 | `/api/v1/chat` | Asisten chatbot informasi kos (publik) |
 | `/api/v1/faq` | Daftar FAQ landing page (publik) |
+| `/api/v1/prediksi` | Prediksi retensi penghuni / AI Churn Risk (khusus pemilik) |
 
 ---
 
 ## Dokumentasi Lanjutan
 
+- [Dokumentasi Layanan AI & Jalur Next Gen AI Engineer](ai-service/README.md)
 - [Arsitektur & Aturan Pengembangan](docs/agent.md)
 - [Spesifikasi Sistem & Alur Bisnis](docs/spec.md)
 - [Panduan Gaya Desain & Kode](docs/styleguide.md)

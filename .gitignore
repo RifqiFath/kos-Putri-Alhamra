@@ -34,3 +34,14 @@ dist-ssr
 /spec.md
 /data landing page kos putri alhamra.md
 
+# Python / AI Service artifacts
+.venv/
+ai-service/.venv/
+models/*.joblib
+ai-service/models/*.joblib
+data/chroma_db/
+ai-service/data/chroma_db/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+

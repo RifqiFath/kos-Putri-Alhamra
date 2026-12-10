@@ -1,6 +1,6 @@
 # API Documentation Kos Putri Alhamra
 
-REST API Express dengan prefix `/api/v1`, disusun dari kode di `backend/src/modules/` (14 modul).
+REST API Express dengan prefix `/api/v1`, disusun dari kode di `backend/src/modules/` (15 modul).
 
 | Lingkungan | Base URL |
 | --- | --- |
@@ -153,6 +153,6 @@ Backend memanggil layanan AI terpisah dengan header `X-API-Key` (`AI_SERVICE_KEY
 | `POST /api/v1/laporan` | `POST /laporan`, `POST /laporan/prediksi` | Klasifikasi kategori & urgensi |
 | `POST /api/v1/chat` | `POST /chat` | Jawaban chatbot (RAG) |
 | `POST /api/v1/intent` | Tidak dipakai backend | Niat pesan untuk WhatsApp/Telegram |
-| `POST /api/v1/prediksi` | Belum disambungkan | Prediksi perpanjangan sewa |
+| `POST /api/v1/prediksi` | `GET /prediksi/retensi` (`pemilik`) | Prediksi risiko retensi / perpanjangan sewa penghuni aktif |
 
-Backend memetakan jawaban AI: `air` → `plumbing`, `urgensi` → `prioritas`, `keyakinan` → `confidence`. Pengaturan `.env`: `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `AI_SERVICE_TIMEOUT_MS` (disarankan 30000), `AI_CHAT_TIMEOUT_MS`.
+Backend memetakan jawaban AI: `air` → `plumbing`, `urgensi` → `prioritas`, `keyakinan` → `confidence`. Endpoint `GET /prediksi/retensi` (khusus `pemilik`) menggabungkan fitur penghuni aktif dari PostgreSQL dengan skor risiko batch (`skor_risiko`, `risiko`, `perlu_ditinjau`, `data_lengkap`, serta `ringkasan` & status `ai_tersedia`). Pengaturan `.env`: `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `AI_SERVICE_TIMEOUT_MS` (disarankan 30000), `AI_CHAT_TIMEOUT_MS`, `AI_PREDIKSI_TIMEOUT_MS` (default 30000).
