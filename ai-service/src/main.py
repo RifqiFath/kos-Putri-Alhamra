@@ -1,0 +1,584 @@
+"""FastAPI application for Alhamra AI inference."""
+
+import hashlib
+import hmac
+import json
+import logging
+import os
+import time
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+
+import pandas as pd
+import requests
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.security import APIKeyHeader
+from joblib import load
+
+load_dotenv()
+
+# ---------- Logging ----------
+logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
+logger = logging.getLogger("alhamra-ai")
+
+# ---------- Simple in‑memory rate‑limit ----------
+# {ip: {"count": int, "first_ts": float}}
+_rate_limit: dict = {}
+RATE_LIMIT_COUNT = int(os.getenv("RATE_LIMIT_COUNT", "10"))          # max request per window
+RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))        # seconds
+_RATE_LIMIT_EXEMPT_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
+
+async def _rate_limit_middleware(request: Request, call_next):
+    """Simple per‑IP rate limiter; attaches `x-ratelimit-remaining` header."""
+    if request.url.path in _RATE_LIMIT_EXEMPT_PATHS:
+        return await call_next(request)
+    client = request.client
+    ip = client.host if client else "127.0.0.1"
+    now = datetime.now().timestamp()
+    entry = _rate_limit.get(ip)
+    if entry:
+        if now - entry["first_ts"] > RATE_LIMIT_WINDOW:
+            # window expired, reset
+            _rate_limit[ip] = {"count": 1, "first_ts": now}
+        else:
+            if entry["count"] >= RATE_LIMIT_COUNT:
+                return JSONResponse(
+                    status_code=429,
+                    content={"error": {"kode": "KUOTA_HABIS", "pesan": "Terlalu banyak request, coba lagi nanti."}},
+                )
+            entry["count"] += 1
+    else:
+        _rate_limit[ip] = {"count": 1, "first_ts": now}
+    response = await call_next(request)
+    # add remaining info (simple estimate)
+    response.headers["x-ratelimit-remaining"] = str(max(RATE_LIMIT_COUNT - _rate_limit.get(ip, {}).get("count", 0), 0))
+    return response
+
+MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
+API_KEY = os.getenv("AI_API_KEY", "")
+AMBANG_KEYAKINAN = float(os.getenv("AI_AMBANG_KEYAKINAN", "0.7"))
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    load_models()
+    yield
+
+
+app = FastAPI(
+    title="Alhamra AI Service",
+    description="Microservice AI untuk Kos Putri Alhamra — klasifikasi laporan, intent, dan chatbot RAG.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+# ---------- Rate limit & CORS middleware ----------
+app.middleware("http")(_rate_limit_middleware)
+
+raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
+allowed_origins = [o.strip() for o in raw_origins.split(",") if o.strip()] or ["*"]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+from src.channels.router import format_telegram_html, format_whatsapp_text, proses_pesan_kanal
+from src.preprocess import Preprocessor
+from src.rag.engine import build_whatsapp_fallback, is_prompt_injection
+from src.schemas import (
+    ChatRequest,
+    ChatResponse,
+    ErrorBody,
+    HasilPrediksi,
+    HealthResponse,
+    IntentRequest,
+    IntentResponse,
+    LaporanRequest,
+    LaporanResponse,
+    PrediksiRequest,
+    PrediksiResponse,
+)
+
+# ---------- Model loading (sekali saat startup) ----------
+
+preprocessor: Preprocessor = Preprocessor(use_stemmer=False, remove_stopwords=False)
+laporan_vec = None
+laporan_kat_clf = None
+laporan_urg_clf = None
+intent_vec = None
+intent_clf = None
+prediksi_clf = None
+rag_engine = None
+metadata: dict = {}
+prediksi_metadata: dict = {}
+
+
+def load_models():
+    global laporan_vec, laporan_kat_clf, laporan_urg_clf, intent_vec, intent_clf, prediksi_clf, rag_engine, metadata, prediksi_metadata
+    try:
+        laporan_vec = load(os.path.join(MODEL_DIR, "vectorizer.joblib"))
+        laporan_kat_clf = load(os.path.join(MODEL_DIR, "laporan_kategori.joblib"))
+        laporan_urg_clf = load(os.path.join(MODEL_DIR, "laporan_urgensi.joblib"))
+        intent_vec = load(os.path.join(MODEL_DIR, "intent_vectorizer.joblib"))
+        intent_clf = load(os.path.join(MODEL_DIR, "intent.joblib"))
+        prediksi_clf = load(os.path.join(MODEL_DIR, "prediksi.joblib"))
+        
+        # Inisialisasi & index FAQ RAG (skip upsert bila jumlah dokumen ChromaDB sudah sinkron)
+        try:
+            from src.rag.engine import RAGEngine
+            rag_engine = RAGEngine()
+            faq_path = os.path.join(os.path.dirname(MODEL_DIR), "data", "faq.json")
+            expected_count = 0
+            if os.path.exists(faq_path):
+                with open(faq_path, "r", encoding="utf-8") as f:
+                    expected_count = len(json.load(f))
+            if expected_count and rag_engine.vs.collection.count() != expected_count:
+                rag_engine.vs.add_documents_from_json(faq_path)
+        except Exception as exc:
+            logger.warning("RAG engine tidak tersedia: %s", exc)
+            rag_engine = None
+
+        with open(os.path.join(MODEL_DIR, "metadata.json"), "r", encoding="utf-8") as f:
+            metadata = json.load(f)
+        prediksi_meta_path = os.path.join(MODEL_DIR, "prediksi_metadata.json")
+        if os.path.exists(prediksi_meta_path):
+            with open(prediksi_meta_path, "r", encoding="utf-8") as f:
+                prediksi_metadata = json.load(f)
+    except Exception as exc:
+        raise RuntimeError(f"Gagal memuat model: {exc}") from exc
+
+
+# ---------- Error handling seragam ----------
+
+def _error(status_code: int, kode: str, pesan: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": {"kode": kode, "pesan": pesan}},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc):
+    return _error(
+        status.HTTP_400_BAD_REQUEST,
+        "INPUT_TIDAK_VALID",
+        "Format request tidak sesuai. Periksa kembali field dan tipe data yang dikirim.",
+    )
+
+
+@app.exception_handler(HTTPException)
+async def http_error_handler(request: Request, exc: HTTPException):
+    detail = exc.detail
+    if isinstance(detail, dict) and "kode" in detail:
+        return _error(exc.status_code, detail["kode"], detail.get("pesan", "Terjadi kesalahan."))
+    return _error(exc.status_code, "LAYANAN_AI_GAGAL", str(detail))
+
+
+# ---------- Auth ----------
+
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def verify_api_key(key: str | None = Depends(api_key_header)):
+    """Cek header X-API-Key. Lewati bila AI_API_KEY belum diset (mode dev)."""
+    if not API_KEY:
+        return
+    if not hmac.compare_digest(key or "", API_KEY):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={"kode": "KUNCI_TIDAK_VALID", "pesan": "API key salah atau tidak ada."},
+        )
+
+
+# ---------- Endpoints ----------
+
+@app.get("/health", response_model=HealthResponse, tags=["System"])
+def health():
+    return HealthResponse(status="ok", timestamp=datetime.now(timezone.utc).isoformat())
+
+
+@app.post(
+    "/api/v1/laporan",
+    response_model=LaporanResponse,
+    tags=["Klasifikasi"],
+    dependencies=[Depends(verify_api_key)],
+    summary="Klasifikasi laporan kerusakan",
+)
+def classify_laporan(body: LaporanRequest):
+    cleaned = preprocessor.clean(body.teks)
+    if not cleaned:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"kode": "INPUT_TIDAK_VALID", "pesan": "Teks tidak valid setelah pembersihan."},
+        )
+
+    X = laporan_vec.transform([cleaned])
+    kategori = laporan_kat_clf.predict(X)[0]
+    urgensi = laporan_urg_clf.predict(X)[0]
+
+    kat_conf = float(laporan_kat_clf.predict_proba(X)[0].max())
+    urg_conf = float(laporan_urg_clf.predict_proba(X)[0].max())
+    keyakinan = round((kat_conf + urg_conf) / 2, 4)
+
+    return LaporanResponse(
+        kategori=kategori,
+        urgensi=urgensi,
+        keyakinan=keyakinan,
+        perlu_ditinjau=keyakinan < AMBANG_KEYAKINAN,
+        versi_model=metadata.get("version", "laporan-v1"),
+    )
+
+
+@app.post(
+    "/api/v1/intent",
+    response_model=IntentResponse,
+    tags=["Klasifikasi"],
+    dependencies=[Depends(verify_api_key)],
+    summary="Klasifikasi intent pesan",
+)
+def classify_intent(body: IntentRequest):
+    cleaned = preprocessor.clean(body.teks)
+    if not cleaned:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"kode": "INPUT_TIDAK_VALID", "pesan": "Teks tidak valid setelah pembersihan."},
+        )
+
+    X = intent_vec.transform([cleaned])
+    intent = intent_clf.predict(X)[0]
+    keyakinan = round(float(intent_clf.predict_proba(X)[0].max()), 4)
+
+    return IntentResponse(
+        intent=intent,
+        keyakinan=keyakinan,
+        perlu_klarifikasi=keyakinan < AMBANG_KEYAKINAN,
+    )
+
+
+@app.post(
+    "/api/v1/prediksi",
+    response_model=PrediksiResponse,
+    tags=["Prediksi"],
+    dependencies=[Depends(verify_api_key)],
+    summary="Prediksi perpanjangan sewa",
+)
+def predict_perpanjangan(body: PrediksiRequest):
+    if not prediksi_clf:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "Model prediksi belum dimuat."},
+        )
+
+    results = []
+    complete_rows = []
+    complete_indices = []
+
+    for i, p in enumerate(body.penghuni):
+        # Cek apakah field wajib lengkap (tidak None)
+        if p.durasi_hunian is None or p.telat_bayar is None or p.total_keluhan is None or p.sisa_hari_kontrak is None:
+            results.append((i, HasilPrediksi(
+                id=p.id,
+                skor_risiko=None,
+                risiko="data_kurang",
+                perlu_ditinjau=False,
+                data_lengkap=False,
+            )))
+        else:
+            complete_indices.append(i)
+            complete_rows.append({
+                "id": p.id,
+                "tipe_kamar": p.tipe_kamar or "NonAC",
+                "durasi_hunian_bulan": p.durasi_hunian,
+                "telat_bayar": p.telat_bayar,
+                "rata_hari_telat": p.rata_hari_telat or 0.0,
+                "jumlah_laporan": p.total_keluhan,
+                "rata_hari_penyelesaian": p.rata_hari_penyelesaian or 0.0,
+                "sisa_hari_kontrak": p.sisa_hari_kontrak,
+                "harga_sewa": p.harga_sewa or 800000.0,
+                "jumlah_perpanjangan_sebelumnya": p.jumlah_perpanjangan_sebelumnya or 0,
+            })
+
+    if complete_rows:
+        df = pd.DataFrame(complete_rows)
+        probs = prediksi_clf.predict_proba(df)[:, 1]  # 1 = ya perpanjang
+        for idx, orig_i in enumerate(complete_indices):
+            p = body.penghuni[orig_i]
+            skor = round(float(probs[idx]), 4)
+            risiko_skor = round(1.0 - skor, 4)
+            if risiko_skor >= 0.7:
+                label = "tinggi"
+            elif risiko_skor >= 0.4:
+                label = "sedang"
+            else:
+                label = "rendah"
+
+            results.append((orig_i, HasilPrediksi(
+                id=p.id,
+                skor_risiko=risiko_skor,
+                risiko=label,
+                perlu_ditinjau=label in ["tinggi", "sedang"],
+                data_lengkap=True,
+            )))
+
+    # Urutkan kembali sesuai urutan input asli
+    results.sort(key=lambda x: x[0])
+    sorted_results = [r[1] for r in results]
+
+    return PrediksiResponse(
+        hasil=sorted_results,
+        versi_model=prediksi_metadata.get("version", "prediksi-v2"),
+    )
+
+
+@app.post(
+    "/api/v1/chat",
+    response_model=ChatResponse,
+    tags=["Chatbot RAG"],
+    dependencies=[Depends(verify_api_key)],
+    summary="Chatbot Tanya Jawab Berbasis RAG",
+)
+def chat_rag(body: ChatRequest):
+    # Lapisan 1 pertahanan luar konteks & anti hybrid prompt injection (WP8.1)
+    if is_prompt_injection(body.pesan):
+        return ChatResponse(
+            jawaban=build_whatsapp_fallback(body.pesan),
+            sumber=[],
+            ditolak=True,
+        )
+
+    if intent_vec is not None and intent_clf is not None:
+        cleaned_msg = preprocessor.clean(body.pesan)
+        if cleaned_msg:
+            X_int = intent_vec.transform([cleaned_msg])
+            pred_intent = intent_clf.predict(X_int)[0]
+            pred_conf = float(intent_clf.predict_proba(X_int)[0].max())
+            if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN:
+                return ChatResponse(
+                    jawaban=build_whatsapp_fallback(body.pesan),
+                    sumber=[],
+                    ditolak=True,
+                )
+
+    if not rag_engine:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "Modul RAG belum diinisialisasi."},
+        )
+    try:
+        res = rag_engine.generate_response(body.pesan, riwayat=body.riwayat)
+        return ChatResponse(
+            jawaban=res["jawaban"],
+            sumber=res["sumber"],
+            ditolak=res["ditolak"],
+        )
+    except Exception as exc:
+        err_name = type(exc).__name__.lower()
+        err_msg = str(exc).lower()
+        if isinstance(exc, TimeoutError) or any(k in err_name or k in err_msg for k in ("timeout", "deadlineexceeded")):
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail={
+                    "kode": "LAYANAN_AI_LAMBAT",
+                    "pesan": "Layanan AI membutuhkan waktu terlalu lama untuk merespons. Silakan coba lagi beberapa saat nanti.",
+                },
+            )
+        if any(k in err_name or k in err_msg for k in ("resourceexhausted", "429", "quota")):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail={
+                    "kode": "KUOTA_HABIS",
+                    "pesan": "Kuota layanan AI Gemini sedang habis. Silakan coba lagi beberapa saat nanti.",
+                },
+            )
+        logger.exception("Chat RAG gagal menghasilkan respons")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "kode": "LAYANAN_AI_GAGAL",
+                "pesan": "Layanan AI sedang mengalami gangguan. Silakan coba lagi beberapa saat nanti.",
+            },
+        )
+
+
+# ---------- Webhook Telegram & WhatsApp Cloud API (SQk) ----------
+
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")  # opsional (fallback)
+TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
+WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
+WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
+WHATSAPP_API_VERSION = os.getenv("WHATSAPP_API_VERSION", "v21.0")
+WHATSAPP_APP_SECRET = os.getenv("WHATSAPP_APP_SECRET", "")
+WEB_APP_URL = os.getenv("WEB_APP_URL", "")
+
+TELEGRAM_WELCOME_MESSAGE = (
+    "Halo! Saya Alhamra AI, asisten virtual Kos Putri Alhamra.\n"
+    "Silakan tanyakan seputar harga kamar, kamar AC/Non-AC, diskon, fasilitas, "
+    "alamat, jam malam, atau lapor kerusakan!"
+)
+
+
+@app.post("/api/v1/webhook_telegram", tags=["Integrasi"])
+async def telegram_webhook(request: Request):
+    """Webhook bot Telegram menggunakan router percakapan bersama (SQk).
+
+    Body contoh:
+      {"update_id": 123, "message": {"chat": {"id": 42}, "text": "Halo"}}
+    """
+    if not TELEGRAM_TOKEN:
+        raise HTTPException(
+            status_code=503,
+            detail={"kode": "TELEGRAM_TIDAK_KONFIGURASI", "pesan": "Set TELEGRAM_BOT_TOKEN di env."},
+        )
+
+    if TELEGRAM_WEBHOOK_SECRET:
+        secret_hdr = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+        if not hmac.compare_digest(secret_hdr, TELEGRAM_WEBHOOK_SECRET):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={"kode": "VERIFIKASI_WEBHOOK_GAGAL", "pesan": "Secret token Telegram tidak valid."},
+            )
+
+    try:
+        payload = await request.json()
+        msg = payload.get("message") or {}
+        raw_chat_id = (msg.get("chat") or {}).get("id")
+        chat_id = str(raw_chat_id if raw_chat_id is not None else TELEGRAM_CHAT_ID).strip()
+        text = (msg.get("text") or "").strip()[:2000]
+        if not text:
+            return {"ok": True, "balasan": "Pesan kosong diabaikan."}
+
+        if text.lower().startswith(("/start", "/help")):
+            intent_label = "command"
+            reply = TELEGRAM_WELCOME_MESSAGE
+        else:
+            hasil = proses_pesan_kanal(
+                teks=text,
+                intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
+                rag_engine=rag_engine,
+                ambang_keyakinan=AMBANG_KEYAKINAN,
+                web_app_url=WEB_APP_URL,
+            )
+            intent_label = hasil["intent"]
+            reply = hasil["balasan"]
+
+        # Kirim balasan balik ke Telegram via Bot API bila chat_id tersedia
+        if chat_id:
+            try:
+                send_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+                resp = requests.post(
+                    send_url,
+                    json={
+                        "chat_id": chat_id,
+                        "text": format_telegram_html(reply),
+                        "parse_mode": "HTML",
+                    },
+                    timeout=8,
+                )
+                status_code = getattr(resp, "status_code", None)
+                if status_code == 400:
+                    resp = requests.post(
+                        send_url,
+                        json={"chat_id": chat_id, "text": reply},
+                        timeout=8,
+                    )
+                    status_code = getattr(resp, "status_code", None)
+                if isinstance(status_code, int) and status_code != 200:
+                    logger.warning("Telegram sendMessage gagal (HTTP %s)", status_code)
+            except Exception:
+                logger.warning("Telegram sendMessage mengalami pengecualian jaringan.")
+
+        return {"ok": True, "intent": intent_label, "balasan": reply}
+    except Exception as exc:
+        logger.warning("Telegram webhook gagal: %s", exc)
+        return {"ok": False, "error": str(exc)}
+
+
+@app.get("/api/v1/webhook_whatsapp", tags=["Integrasi"])
+def whatsapp_verify(
+    hub_mode: str = Query(default="", alias="hub.mode"),
+    hub_verify_token: str = Query(default="", alias="hub.verify_token"),
+    hub_challenge: str = Query(default="", alias="hub.challenge"),
+):
+    """Verifikasi webhook Meta WhatsApp Cloud API (hub.challenge)."""
+    if WHATSAPP_VERIFY_TOKEN and hub_mode == "subscribe" and hub_verify_token == WHATSAPP_VERIFY_TOKEN:
+        return PlainTextResponse(content=hub_challenge, status_code=200)
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail={"kode": "VERIFIKASI_WEBHOOK_GAGAL", "pesan": "Verify token WhatsApp tidak valid."},
+    )
+
+
+@app.post("/api/v1/webhook_whatsapp", tags=["Integrasi"])
+async def whatsapp_webhook(request: Request):
+    """Webhook pesan masuk Meta WhatsApp Cloud API menggunakan router percakapan bersama (SQk)."""
+    raw_body = await request.body()
+    if WHATSAPP_APP_SECRET:
+        expected_sig = "sha256=" + hmac.new(
+            WHATSAPP_APP_SECRET.encode("utf-8"),
+            raw_body,
+            hashlib.sha256,
+        ).hexdigest()
+        sig_hdr = request.headers.get("X-Hub-Signature-256", "")
+        if not hmac.compare_digest(sig_hdr, expected_sig):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={"kode": "VERIFIKASI_WEBHOOK_GAGAL", "pesan": "Signature WhatsApp tidak valid."},
+            )
+
+    try:
+        payload = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+        entries = payload.get("entry") or []
+        changes = (entries[0].get("changes") or []) if entries and isinstance(entries[0], dict) else []
+        value = (changes[0].get("value") or {}) if changes and isinstance(changes[0], dict) else {}
+        messages = value.get("messages") or []
+
+        if not messages:
+            return {"ok": True, "diabaikan": True}
+
+        msg = messages[0] if isinstance(messages[0], dict) else {}
+        text = ((msg.get("text") or {}).get("body") or "").strip()[:2000]
+        if not text:
+            return {"ok": True, "diabaikan": True}
+
+        hasil = proses_pesan_kanal(
+            teks=text,
+            intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
+            rag_engine=rag_engine,
+            ambang_keyakinan=AMBANG_KEYAKINAN,
+            web_app_url=WEB_APP_URL,
+        )
+        reply = hasil["balasan"]
+        sender = str(msg.get("from") or "").strip()
+
+        if WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID and sender:
+            try:
+                requests.post(
+                    f"https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages",
+                    headers={
+                        "Authorization": f"Bearer {WHATSAPP_ACCESS_TOKEN}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "messaging_product": "whatsapp",
+                        "to": sender,
+                        "type": "text",
+                        "text": {"body": format_whatsapp_text(reply)},
+                    },
+                    timeout=8,
+                )
+            except Exception:
+                pass  # Jangan gagalkan webhook jika pengiriman keluar gagal
+
+        return {"ok": True, "intent": hasil["intent"], "balasan": reply}
+    except Exception as exc:
+        logger.warning("WhatsApp webhook gagal: %s", exc)
+        return {"ok": False, "error": str(exc)}
+

@@ -76,6 +76,7 @@ app.use(
 app.use("/api/v1/keuangan", require("./modules/keuangan/keuangan.routes"));
 app.use("/api/v1/pengingat", require("./modules/pengingat/pengingat.routes"));
 app.use("/api/v1/tarif", require("./modules/tarif/tarif.routes"));
+app.use("/api/v1/prediksi", require("./modules/prediksi/prediksi.routes"));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () =>

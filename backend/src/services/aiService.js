@@ -5,6 +5,7 @@
 //        body { teks } -> { kategori, urgensi, keyakinan, perlu_ditinjau, versi_model }
 //        kategori: air | listrik | furnitur | kebersihan | lainnya
 //   POST {AI_SERVICE_URL}/api/v1/chat      body { pesan, riwayat } -> { jawaban, sumber, ditolak }
+//   POST {AI_SERVICE_URL}/api/v1/prediksi  body { penghuni: [...] } -> { hasil: [...], versi_model }
 //   GET  {AI_SERVICE_URL}/health
 // Nama lama juga tetap diterima: prioritas, confidence, skor.
 //
@@ -13,6 +14,7 @@
 //   AI_SERVICE_KEY=<sama dengan di layanan AI>
 //   AI_SERVICE_TIMEOUT_MS=10000          (opsional, klasifikasi)
 //   AI_CHAT_TIMEOUT_MS=30000             (opsional, chatbot RAG lebih lama)
+//   AI_PREDIKSI_TIMEOUT_MS=30000         (opsional, prediksi retensi batch)
 
 const PRIORITAS_VALID = ['rendah', 'sedang', 'tinggi', 'darurat'];
 const KATEGORI_SISTEM = ['plumbing', 'listrik', 'furnitur', 'kebersihan', 'lainnya'];
@@ -144,6 +146,73 @@ const cekStatusAI = async () => {
 };
 
 const BATAS_TIMEOUT_CHAT = Number(process.env.AI_CHAT_TIMEOUT_MS) || 30000;
+const BATAS_TIMEOUT_PREDIKSI = Number(process.env.AI_PREDIKSI_TIMEOUT_MS) || 30000;
+const RISIKO_PREDIKSI_VALID = ['rendah', 'sedang', 'tinggi', 'data_kurang'];
+
+/**
+ * Prediksi risiko tidak memperpanjang sewa secara batch (maksimal 100 penghuni per permintaan).
+ * Mengembalikan { hasil: [...], versi_model } atau null jika layanan AI tidak tersedia / gagal.
+ */
+const prediksiPerpanjangan = async (daftarPenghuni) => {
+  if (!Array.isArray(daftarPenghuni) || daftarPenghuni.length === 0) return null;
+
+  const { url, apiKey } = konfigurasi();
+  if (!url) {
+    console.warn('AI_SERVICE_URL belum diisi di .env, prediksi perpanjangan tidak dipanggil');
+    return null;
+  }
+  if (!apiKey) {
+    console.warn('AI_SERVICE_KEY belum diisi di .env, prediksi perpanjangan tidak dipanggil');
+    return null;
+  }
+
+  try {
+    const res = await fetch(`${url}/api/v1/prediksi`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
+      body: JSON.stringify({ penghuni: daftarPenghuni }),
+      signal: AbortSignal.timeout(BATAS_TIMEOUT_PREDIKSI),
+    });
+    if (res.status === 401 || res.status === 403) {
+      throw new Error('API key ditolak layanan AI (cek AI_SERVICE_KEY di kedua sisi)');
+    }
+    if (!res.ok) throw new Error(`Layanan AI membalas status ${res.status}`);
+
+    const isi = await res.json();
+    if (!isi || !Array.isArray(isi.hasil)) {
+      throw new Error('Format jawaban prediksi layanan AI tidak sesuai kontrak');
+    }
+
+    const hasil = isi.hasil.map((item) => {
+      const risikoMentah = String(item?.risiko || '').trim().toLowerCase();
+      const risiko = RISIKO_PREDIKSI_VALID.includes(risikoMentah) ? risikoMentah : 'data_kurang';
+      const skorAngka = item?.skor_risiko === null || item?.skor_risiko === undefined ? null : Number(item.skor_risiko);
+      const skor_risiko = skorAngka !== null && Number.isFinite(skorAngka)
+        ? Number(Math.min(Math.max(skorAngka, 0), 1).toFixed(4))
+        : null;
+      return {
+        id: String(item?.id ?? ''),
+        skor_risiko,
+        risiko,
+        perlu_ditinjau: item?.perlu_ditinjau === true,
+        data_lengkap: item?.data_lengkap !== false && risiko !== 'data_kurang',
+      };
+    });
+
+    return {
+      hasil,
+      versi_model: typeof isi.versi_model === 'string' && isi.versi_model.trim()
+        ? isi.versi_model.trim()
+        : 'prediksi-v2',
+    };
+  } catch (err) {
+    const alasan = err.name === 'TimeoutError'
+      ? `tidak menjawab dalam ${BATAS_TIMEOUT_PREDIKSI} ms`
+      : err.message;
+    console.warn('Layanan prediksi AI tidak tersedia:', alasan);
+    return null;
+  }
+};
 
 /**
  * Tanya chatbot RAG. riwayat: [{ peran: 'user'|'bot', pesan }] (pesan-pesan sebelumnya di sesi ini).
@@ -177,5 +246,11 @@ const tanyaAsisten = async (pesan, riwayat = []) => {
 };
 
 module.exports = {
-  prediksiLaporan, cekStatusAI, tanyaAsisten, rapikanHasil, PRIORITAS_VALID, KATEGORI_SISTEM,
+  prediksiLaporan,
+  prediksiPerpanjangan,
+  cekStatusAI,
+  tanyaAsisten,
+  rapikanHasil,
+  PRIORITAS_VALID,
+  KATEGORI_SISTEM,
 };
