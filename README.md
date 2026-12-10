@@ -133,6 +133,7 @@ npm run preview
 | `/api/v1/tarif` | Daftar tarif sewa, pratinjau harga, pengaturan AC & paket durasi |
 | `/api/v1/notifikasi` | Daftar dan penandaan notifikasi per akun |
 | `/api/v1/chat` | Asisten chatbot informasi kos (publik) |
+| `/api/v1/faq` | Daftar FAQ landing page (publik) |
 
 ---
 
