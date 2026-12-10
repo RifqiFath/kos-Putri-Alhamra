@@ -6,9 +6,11 @@ import time
 from dotenv import load_dotenv
 
 try:
-    import google.generativeai as genai
+    from google import genai
+    from google.genai import types
 except ImportError:
     genai = None
+    types = None
 
 try:
     from src.rag.vectorstore import VectorStore
@@ -530,6 +532,51 @@ def _format_riwayat(riwayat: list | None) -> str:
     return "\n".join(baris) if baris else "(Belum ada riwayat percakapan sebelumnya)"
 
 
+_NON_RETRYABLE_MARKERS = (
+    "400",
+    "401",
+    "403",
+    "429",
+    "resourceexhausted",
+    "resource_exhausted",
+    "quota",
+    "invalid api key",
+    "api_key_invalid",
+    "permission denied",
+    "permission_denied",
+    "unauthenticated",
+)
+_RETRYABLE_MARKERS = (
+    "timeout",
+    "timed out",
+    "deadlineexceeded",
+    "deadline_exceeded",
+    "unavailable",
+    "connection",
+    "500",
+    "502",
+    "503",
+    "504",
+)
+
+
+def _is_retryable_error(exc: Exception) -> bool:
+    """Kembalikan True hanya untuk error sementara (transient); False untuk 4xx/kuota."""
+    status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    if isinstance(status_code, int):
+        if status_code in (400, 401, 403, 429):
+            return False
+        if status_code in (500, 502, 503, 504):
+            return True
+
+    combined = f"{type(exc).__name__.lower()} {str(exc).lower()}"
+    if any(marker in combined for marker in _NON_RETRYABLE_MARKERS):
+        return False
+    if isinstance(exc, (TimeoutError, ConnectionError)):
+        return True
+    return any(marker in combined for marker in _RETRYABLE_MARKERS)
+
+
 class RAGEngine:
     def __init__(self, vectorstore=None, model=None):
         if vectorstore is not None:
@@ -539,13 +586,35 @@ class RAGEngine:
                 raise RuntimeError("Modul VectorStore/chromadb belum terpasang.")
             self.vs = VectorStore()
 
+        self.model_name = DEFAULT_GEMINI_MODEL
+        self.client = None
         if model is not None:
             self.model = model
         else:
             if genai is None:
-                raise RuntimeError("Modul google-generativeai belum terpasang.")
-            genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
-            self.model = genai.GenerativeModel(DEFAULT_GEMINI_MODEL)
+                raise RuntimeError("Modul google-genai belum terpasang.")
+            http_opts = (
+                types.HttpOptions(timeout=int(GEMINI_TIMEOUT * 1000))
+                if types is not None
+                else {"timeout": int(GEMINI_TIMEOUT * 1000)}
+            )
+            self.client = genai.Client(
+                api_key=os.getenv("GOOGLE_API_KEY"),
+                http_options=http_opts,
+            )
+            self.model = None
+
+    def _call_llm(self, prompt: str):
+        """Panggil model mock (unit test) atau SDK resmi google-genai Client."""
+        if self.model is not None:
+            return self.model.generate_content(
+                prompt,
+                request_options={"timeout": GEMINI_TIMEOUT},
+            )
+        return self.client.models.generate_content(
+            model=self.model_name,
+            contents=prompt,
+        )
 
     def generate_response(self, user_query: str, riwayat: list | None = None):
         # 0. Guard cepat anti hybrid prompt injection / jailbreak sebelum retrieval/LLM
@@ -643,15 +712,13 @@ ATURAN JAWABAN:
 
 JAWABAN:"""
 
-        # 3. Generation dengan retry maksimal 2 kali (WP10.2)
+        # 3. Generation dengan smart retry (exponential backoff 0.5s -> 1.5s, hanya error transient)
+        retry_delays = (0.5, 1.5)
         last_err = None
-        for attempt in range(3):
+        for attempt in range(len(retry_delays) + 1):
             try:
-                response = self.model.generate_content(
-                    prompt,
-                    request_options={"timeout": GEMINI_TIMEOUT},
-                )
-                text = clean_chat_formatting(response.text)
+                response = self._call_llm(prompt)
+                text = clean_chat_formatting(getattr(response, "text", "") or "")
                 lower_text = text.lower()
                 is_short_or_pure_refusal = (len(text) < 220) or lower_text.startswith("maaf, saya tidak")
                 ditolak = is_short_or_pure_refusal and any(
@@ -674,8 +741,10 @@ JAWABAN:"""
                 }
             except Exception as exc:
                 last_err = exc
-                if attempt < 2:
-                    time.sleep(1.0)
+                if attempt < len(retry_delays) and _is_retryable_error(exc):
+                    time.sleep(retry_delays[attempt])
+                    continue
+                raise
         raise last_err
 
 

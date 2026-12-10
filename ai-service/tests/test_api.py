@@ -22,17 +22,23 @@ def reset_runtime_state(monkeypatch):
     """Reset rate limit store, API key, and rate limit threshold before each test."""
     main._rate_limit.clear()
     monkeypatch.setattr(main, "API_KEY", "")
-    monkeypatch.setattr(main, "RATE_LIMIT_COUNT", 10)
+    monkeypatch.setattr(main, "RATE_LIMIT_COUNT", main.DEFAULT_RATE_LIMIT_COUNT)
 
 
 def test_health_and_cors_header(client):
-    """GET /health returns 200 and includes CORS allow-origin header when Origin is sent."""
+    """GET /health returns 200 with observability fields, CORS header, and X-Process-Time-Ms."""
     res = client.get("/health", headers={"Origin": "http://localhost:5173"})
     assert res.status_code == 200
     body = res.json()
     assert body["status"] == "ok"
     assert "timestamp" in body
+    assert body["models_loaded"] is True
+    assert isinstance(body["rag_ready"], bool)
+    assert isinstance(body["faq_count"], int) and body["faq_count"] >= 0
+    assert isinstance(body["gemini_model"], str) and body["gemini_model"]
     assert "access-control-allow-origin" in res.headers
+    assert "x-process-time-ms" in res.headers
+    assert float(res.headers["x-process-time-ms"]) >= 0.0
 
 
 def test_laporan_valid(client):
@@ -296,3 +302,34 @@ def test_rate_limit_enforced(client, monkeypatch):
     # Health & docs endpoints remain exempt from rate limit
     assert client.get("/health").status_code == 200
     assert client.get("/openapi.json").status_code == 200
+
+
+def test_rate_limit_default_xff_and_prune(client, monkeypatch):
+    """Default RATE_LIMIT_COUNT >= 60, X-Forwarded-For isolates client IPs, and stale entries prune cleanly."""
+    assert main.DEFAULT_RATE_LIMIT_COUNT >= 60
+
+    monkeypatch.setattr(main, "RATE_LIMIT_COUNT", 2)
+    payload = {"teks": "Berapa harga sewa kamar?"}
+
+    hdr_ip_a = {"X-Forwarded-For": "203.0.113.10, 10.0.0.1"}
+    hdr_ip_b = {"X-Forwarded-For": "198.51.100.25"}
+
+    assert client.post("/api/v1/intent", json=payload, headers=hdr_ip_a).status_code == 200
+    assert client.post("/api/v1/intent", json=payload, headers=hdr_ip_a).status_code == 200
+    res_blocked = client.post("/api/v1/intent", json=payload, headers=hdr_ip_a)
+    assert res_blocked.status_code == 429
+    assert res_blocked.json()["error"]["kode"] == "KUOTA_HABIS"
+    assert "x-process-time-ms" in res_blocked.headers
+
+    # Different X-Forwarded-For IP must not be blocked by IP A's quota
+    res_ip_b = client.post("/api/v1/intent", json=payload, headers=hdr_ip_b)
+    assert res_ip_b.status_code == 200
+    assert "x-process-time-ms" in res_ip_b.headers
+
+    # Prune expired entries when cache exceeds 1000 keys
+    main._rate_limit.clear()
+    stale_ts = 1.0
+    for idx in range(1005):
+        main._rate_limit[f"192.0.2.{idx}"] = {"count": 1, "first_ts": stale_ts}
+    main._prune_rate_limit(now=stale_ts + main.RATE_LIMIT_WINDOW + 10)
+    assert len(main._rate_limit) == 0

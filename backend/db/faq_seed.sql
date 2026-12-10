@@ -18,7 +18,7 @@ INSERT INTO public.faq (faq_id, pertanyaan, jawaban, kategori, is_active, create
 (15, 'Bagaimana sistem pembayaran dan kapan jatuh tempo?', 'Pembayaran dilakukan per bulan, dan tanggal jatuh tempo mengikuti tanggal masuk dikurangi satu hari (contoh: masuk 31 Oktober, pembayaran berikutnya 30 November).', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
 (16, 'Metode pembayaran apa yang diterima?', 'Pembayaran melalui transfer.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
 (17, 'Apakah ada biaya tambahan selain sewa?', 'Tidak ada biaya tambahan selain listrik token yang dibeli sendiri oleh penghuni.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
-(18, 'Berapa minimal durasi sewa?', 'Sewa bisa dilakukan harian. Untuk tarif harian, silakan hubungi pemilik.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
+(18, 'Berapa minimal durasi sewa?', 'Kos Putri Alhamra menggunakan sistem sewa bulanan dan tidak melayani sewa harian.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
 (19, 'Berapa hari sebelumnya harus memberi tahu jika ingin pindah?', 'Penghuni sebaiknya memberi tahu pemilik seminggu sebelum pindah. Untuk pengembalian uang sewa, silakan tanyakan ke pemilik.', 'pembayaran', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07'),
 (20, 'Kapan bisa survei kamar?', 'Survei bisa dilakukan kapan saja.', 'pemesanan', true, '2026-11-29 09:00:00+07', '2026-11-29 09:00:00+07');
 SELECT setval(pg_get_serial_sequence('public.faq', 'faq_id'), (SELECT MAX(faq_id) FROM public.faq));

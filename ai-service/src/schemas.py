@@ -151,6 +151,10 @@ class PrediksiResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     timestamp: str
+    models_loaded: bool = False
+    rag_ready: bool = False
+    faq_count: int = 0
+    gemini_model: str = ""
 
 
 # ---------- Error ----------

@@ -22,8 +22,9 @@ def client():
 
 @pytest.fixture(autouse=True)
 def reset_channel_state(monkeypatch):
-    """Reset runtime globals before each channel test."""
+    """Reset runtime globals and webhook dedup cache before each channel test."""
     main._rate_limit.clear()
+    main.reset_webhook_dedup_cache()
     monkeypatch.setattr(main, "API_KEY", "")
     monkeypatch.setattr(main, "RATE_LIMIT_COUNT", 20)
     monkeypatch.setattr(main, "TELEGRAM_TOKEN", "")
@@ -394,3 +395,53 @@ def test_telegram_html_and_whatsapp_formatting(client, monkeypatch):
     second_json = mock_post.call_args_list[1][1]["json"]
     assert first_json["parse_mode"] == "HTML"
     assert "parse_mode" not in second_json
+
+
+def test_webhook_telegram_and_whatsapp_deduplication(client, monkeypatch):
+    """Duplicate Telegram update_id and WhatsApp message.id return duplikat=True without resending."""
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-demo")
+    monkeypatch.setattr(main, "rag_engine", None)
+    mock_tg_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_tg_post)
+
+    tg_payload = {"update_id": 77701, "message": {"chat": {"id": 44411}, "text": "/start"}}
+    res_tg_1 = client.post("/api/v1/webhook_telegram", json=tg_payload)
+    assert res_tg_1.status_code == 200
+    assert res_tg_1.json()["ok"] is True
+    assert res_tg_1.json()["intent"] == "command"
+    assert mock_tg_post.call_count == 1
+
+    res_tg_2 = client.post("/api/v1/webhook_telegram", json=tg_payload)
+    assert res_tg_2.status_code == 200
+    assert res_tg_2.json() == {"ok": True, "duplikat": True}
+    assert mock_tg_post.call_count == 1
+
+    monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "wa-access-demo")
+    monkeypatch.setattr(main, "WHATSAPP_PHONE_NUMBER_ID", "1234567890")
+    mock_wa_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_wa_post)
+
+    wa_payload = {
+        "object": "whatsapp_business_account",
+        "entry": [{
+            "changes": [{
+                "value": {
+                    "messages": [{
+                        "id": "wamid.dup-001",
+                        "from": "6281234567890",
+                        "type": "text",
+                        "text": {"body": "Mau cek tagihan sewa bulan ini"},
+                    }]
+                }
+            }]
+        }],
+    }
+    res_wa_1 = client.post("/api/v1/webhook_whatsapp", json=wa_payload)
+    assert res_wa_1.status_code == 200
+    assert res_wa_1.json()["ok"] is True
+    assert mock_wa_post.call_count == 1
+
+    res_wa_2 = client.post("/api/v1/webhook_whatsapp", json=wa_payload)
+    assert res_wa_2.status_code == 200
+    assert res_wa_2.json() == {"ok": True, "duplikat": True}
+    assert mock_wa_post.call_count == 1

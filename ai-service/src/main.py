@@ -6,13 +6,15 @@ import json
 import logging
 import os
 import time
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import pandas as pd
 import requests
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -25,20 +27,58 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
 logger = logging.getLogger("alhamra-ai")
 
-# ---------- Simple in‑memory rate‑limit ----------
+# ---------- Simple in-memory rate-limit & observability ----------
 # {ip: {"count": int, "first_ts": float}}
 _rate_limit: dict = {}
-RATE_LIMIT_COUNT = int(os.getenv("RATE_LIMIT_COUNT", "10"))          # max request per window
-RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))        # seconds
+DEFAULT_RATE_LIMIT_COUNT = 60
+RATE_LIMIT_COUNT = int(os.getenv("RATE_LIMIT_COUNT", str(DEFAULT_RATE_LIMIT_COUNT)))  # max request per window
+RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))                         # seconds
 _RATE_LIMIT_EXEMPT_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
+_RATE_LIMIT_MAX_ENTRIES = 1000
+
+
+def _get_client_ip(request: Request) -> str:
+    """Ambil IP klien dengan dukungan reverse proxy (X-Forwarded-For), fallback ke client.host."""
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        first_ip = xff.split(",")[0].strip()
+        if first_ip:
+            return first_ip
+    client = request.client
+    return client.host if client else "127.0.0.1"
+
+
+def _prune_rate_limit(now: float) -> None:
+    """Bersihkan entri IP kedaluwarsa bila jumlah key melebihi batas agar memori tetap terukur."""
+    if len(_rate_limit) <= _RATE_LIMIT_MAX_ENTRIES:
+        return
+    expired = [k for k, v in _rate_limit.items() if now - v["first_ts"] > RATE_LIMIT_WINDOW]
+    for k in expired:
+        _rate_limit.pop(k, None)
+
 
 async def _rate_limit_middleware(request: Request, call_next):
-    """Simple per‑IP rate limiter; attaches `x-ratelimit-remaining` header."""
-    if request.url.path in _RATE_LIMIT_EXEMPT_PATHS:
-        return await call_next(request)
-    client = request.client
-    ip = client.host if client else "127.0.0.1"
+    """Per-IP rate limiter (support proxy X-Forwarded-For) + latency logging & X-Process-Time-Ms."""
+    start_ts = time.perf_counter()
+    path = request.url.path
+
+    if path in _RATE_LIMIT_EXEMPT_PATHS:
+        response = await call_next(request)
+        elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+        response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+        logger.info(
+            "request method=%s path=%s status=%s duration_ms=%.2f",
+            request.method,
+            path,
+            response.status_code,
+            elapsed_ms,
+        )
+        return response
+
+    ip = _get_client_ip(request)
     now = datetime.now().timestamp()
+    _prune_rate_limit(now)
+
     entry = _rate_limit.get(ip)
     if entry:
         if now - entry["first_ts"] > RATE_LIMIT_WINDOW:
@@ -46,16 +86,36 @@ async def _rate_limit_middleware(request: Request, call_next):
             _rate_limit[ip] = {"count": 1, "first_ts": now}
         else:
             if entry["count"] >= RATE_LIMIT_COUNT:
-                return JSONResponse(
+                elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+                response = JSONResponse(
                     status_code=429,
                     content={"error": {"kode": "KUOTA_HABIS", "pesan": "Terlalu banyak request, coba lagi nanti."}},
                 )
+                response.headers["x-ratelimit-remaining"] = "0"
+                response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+                logger.info(
+                    "request method=%s path=%s status=429 duration_ms=%.2f ip=%s",
+                    request.method,
+                    path,
+                    elapsed_ms,
+                    ip,
+                )
+                return response
             entry["count"] += 1
     else:
         _rate_limit[ip] = {"count": 1, "first_ts": now}
+
     response = await call_next(request)
-    # add remaining info (simple estimate)
+    elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
     response.headers["x-ratelimit-remaining"] = str(max(RATE_LIMIT_COUNT - _rate_limit.get(ip, {}).get("count", 0), 0))
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    logger.info(
+        "request method=%s path=%s status=%s duration_ms=%.2f",
+        request.method,
+        path,
+        response.status_code,
+        elapsed_ms,
+    )
     return response
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
@@ -90,7 +150,7 @@ app.add_middleware(
 
 from src.channels.router import format_telegram_html, format_whatsapp_text, proses_pesan_kanal
 from src.preprocess import Preprocessor
-from src.rag.engine import build_whatsapp_fallback, is_prompt_injection
+from src.rag.engine import DEFAULT_GEMINI_MODEL, build_whatsapp_fallback, is_prompt_injection
 from src.schemas import (
     ChatRequest,
     ChatResponse,
@@ -200,7 +260,33 @@ def verify_api_key(key: str | None = Depends(api_key_header)):
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
 def health():
-    return HealthResponse(status="ok", timestamp=datetime.now(timezone.utc).isoformat())
+    models_loaded = all(
+        m is not None
+        for m in (
+            laporan_vec,
+            laporan_kat_clf,
+            laporan_urg_clf,
+            intent_vec,
+            intent_clf,
+            prediksi_clf,
+        )
+    )
+    rag_ready = rag_engine is not None
+    faq_count = 0
+    if rag_engine is not None:
+        try:
+            faq_count = int(rag_engine.vs.collection.count())
+        except Exception:
+            faq_count = 0
+
+    return HealthResponse(
+        status="ok",
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        models_loaded=models_loaded,
+        rag_ready=rag_ready,
+        faq_count=faq_count,
+        gemini_model=DEFAULT_GEMINI_MODEL,
+    )
 
 
 @app.post(
@@ -424,9 +510,89 @@ TELEGRAM_WELCOME_MESSAGE = (
     "alamat, jam malam, atau lapor kerusakan!"
 )
 
+_WEBHOOK_DEDUP_MAX = 500
+_telegram_seen_updates: OrderedDict[str, float] = OrderedDict()
+_whatsapp_seen_messages: OrderedDict[str, float] = OrderedDict()
+
+
+def _is_duplicate_webhook_id(cache: OrderedDict, item_id) -> bool:
+    """Catat ID webhook pada OrderedDict bounded (maks 500); True bila sudah pernah diproses."""
+    if item_id is None:
+        return False
+    key = str(item_id).strip()
+    if not key:
+        return False
+    if key in cache:
+        cache.move_to_end(key)
+        return True
+    cache[key] = time.time()
+    while len(cache) > _WEBHOOK_DEDUP_MAX:
+        cache.popitem(last=False)
+    return False
+
+
+def reset_webhook_dedup_cache() -> None:
+    """Reset cache deduplikasi webhook Telegram & WhatsApp (untuk unit test)."""
+    _telegram_seen_updates.clear()
+    _whatsapp_seen_messages.clear()
+
+
+def _send_telegram_reply(token: str, chat_id: str, reply: str) -> None:
+    """Kirim balasan ke Telegram Bot API secara sinkron melalui BackgroundTasks."""
+    try:
+        send_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        resp = requests.post(
+            send_url,
+            json={
+                "chat_id": chat_id,
+                "text": format_telegram_html(reply),
+                "parse_mode": "HTML",
+            },
+            timeout=8,
+        )
+        status_code = getattr(resp, "status_code", None)
+        if status_code == 400:
+            resp = requests.post(
+                send_url,
+                json={"chat_id": chat_id, "text": reply},
+                timeout=8,
+            )
+            status_code = getattr(resp, "status_code", None)
+        if isinstance(status_code, int) and status_code != 200:
+            logger.warning("Telegram sendMessage gagal (HTTP %s)", status_code)
+    except Exception:
+        logger.warning("Telegram sendMessage mengalami pengecualian jaringan.")
+
+
+def _send_whatsapp_reply(
+    api_version: str,
+    phone_number_id: str,
+    access_token: str,
+    sender: str,
+    reply: str,
+) -> None:
+    """Kirim balasan ke Meta WhatsApp Cloud API secara sinkron melalui BackgroundTasks."""
+    try:
+        requests.post(
+            f"https://graph.facebook.com/{api_version}/{phone_number_id}/messages",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "messaging_product": "whatsapp",
+                "to": sender,
+                "type": "text",
+                "text": {"body": format_whatsapp_text(reply)},
+            },
+            timeout=8,
+        )
+    except Exception:
+        logger.warning("WhatsApp Graph API sendMessage mengalami pengecualian jaringan.")
+
 
 @app.post("/api/v1/webhook_telegram", tags=["Integrasi"])
-async def telegram_webhook(request: Request):
+async def telegram_webhook(request: Request, background_tasks: BackgroundTasks):
     """Webhook bot Telegram menggunakan router percakapan bersama (SQk).
 
     Body contoh:
@@ -448,6 +614,9 @@ async def telegram_webhook(request: Request):
 
     try:
         payload = await request.json()
+        if _is_duplicate_webhook_id(_telegram_seen_updates, payload.get("update_id")):
+            return {"ok": True, "duplikat": True}
+
         msg = payload.get("message") or {}
         raw_chat_id = (msg.get("chat") or {}).get("id")
         chat_id = str(raw_chat_id if raw_chat_id is not None else TELEGRAM_CHAT_ID).strip()
@@ -459,7 +628,8 @@ async def telegram_webhook(request: Request):
             intent_label = "command"
             reply = TELEGRAM_WELCOME_MESSAGE
         else:
-            hasil = proses_pesan_kanal(
+            hasil = await run_in_threadpool(
+                proses_pesan_kanal,
                 teks=text,
                 intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
                 rag_engine=rag_engine,
@@ -469,31 +639,9 @@ async def telegram_webhook(request: Request):
             intent_label = hasil["intent"]
             reply = hasil["balasan"]
 
-        # Kirim balasan balik ke Telegram via Bot API bila chat_id tersedia
+        # Jadwalkan pengiriman balasan ke Telegram tanpa memblokir event loop
         if chat_id:
-            try:
-                send_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-                resp = requests.post(
-                    send_url,
-                    json={
-                        "chat_id": chat_id,
-                        "text": format_telegram_html(reply),
-                        "parse_mode": "HTML",
-                    },
-                    timeout=8,
-                )
-                status_code = getattr(resp, "status_code", None)
-                if status_code == 400:
-                    resp = requests.post(
-                        send_url,
-                        json={"chat_id": chat_id, "text": reply},
-                        timeout=8,
-                    )
-                    status_code = getattr(resp, "status_code", None)
-                if isinstance(status_code, int) and status_code != 200:
-                    logger.warning("Telegram sendMessage gagal (HTTP %s)", status_code)
-            except Exception:
-                logger.warning("Telegram sendMessage mengalami pengecualian jaringan.")
+            background_tasks.add_task(_send_telegram_reply, TELEGRAM_TOKEN, chat_id, reply)
 
         return {"ok": True, "intent": intent_label, "balasan": reply}
     except Exception as exc:
@@ -517,7 +665,7 @@ def whatsapp_verify(
 
 
 @app.post("/api/v1/webhook_whatsapp", tags=["Integrasi"])
-async def whatsapp_webhook(request: Request):
+async def whatsapp_webhook(request: Request, background_tasks: BackgroundTasks):
     """Webhook pesan masuk Meta WhatsApp Cloud API menggunakan router percakapan bersama (SQk)."""
     raw_body = await request.body()
     if WHATSAPP_APP_SECRET:
@@ -548,7 +696,11 @@ async def whatsapp_webhook(request: Request):
         if not text:
             return {"ok": True, "diabaikan": True}
 
-        hasil = proses_pesan_kanal(
+        if _is_duplicate_webhook_id(_whatsapp_seen_messages, msg.get("id")):
+            return {"ok": True, "duplikat": True}
+
+        hasil = await run_in_threadpool(
+            proses_pesan_kanal,
             teks=text,
             intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
             rag_engine=rag_engine,
@@ -559,23 +711,14 @@ async def whatsapp_webhook(request: Request):
         sender = str(msg.get("from") or "").strip()
 
         if WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID and sender:
-            try:
-                requests.post(
-                    f"https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages",
-                    headers={
-                        "Authorization": f"Bearer {WHATSAPP_ACCESS_TOKEN}",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "messaging_product": "whatsapp",
-                        "to": sender,
-                        "type": "text",
-                        "text": {"body": format_whatsapp_text(reply)},
-                    },
-                    timeout=8,
-                )
-            except Exception:
-                pass  # Jangan gagalkan webhook jika pengiriman keluar gagal
+            background_tasks.add_task(
+                _send_whatsapp_reply,
+                WHATSAPP_API_VERSION,
+                WHATSAPP_PHONE_NUMBER_ID,
+                WHATSAPP_ACCESS_TOKEN,
+                sender,
+                reply,
+            )
 
         return {"ok": True, "intent": hasil["intent"], "balasan": reply}
     except Exception as exc:

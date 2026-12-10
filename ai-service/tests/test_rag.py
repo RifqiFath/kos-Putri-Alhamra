@@ -4,10 +4,13 @@ import json
 import os
 from unittest.mock import MagicMock
 
+import pytest
+
 import src.rag.engine as rag_mod
 from src.rag.engine import (
     RAGEngine,
     WHATSAPP_BASE_URL,
+    _is_retryable_error,
     _split_subqueries,
     clean_chat_formatting,
     is_prompt_injection,
@@ -339,3 +342,44 @@ def test_clean_chat_formatting_and_comma_subquery_splitting():
         "lok kos dmn? harga kamar berdua brp? ada satpam & cctv ga? sampah diurus siapa? klw bayar 3 bln dpt disc ga?"
     )
     assert len(five_topics) == 5
+
+
+def test_smart_retry_skips_quota_and_retries_timeout(monkeypatch):
+    """Smart retry fails fast on 429/ResourceExhausted and retries transient TimeoutError 3 times with backoff."""
+    class ResourceExhausted(Exception):
+        pass
+
+    assert _is_retryable_error(ResourceExhausted("429 Quota exceeded")) is False
+    assert _is_retryable_error(ValueError("401 Invalid API key")) is False
+    assert _is_retryable_error(PermissionError("403 Permission denied")) is False
+    assert _is_retryable_error(TimeoutError("request timed out")) is True
+    assert _is_retryable_error(ConnectionError("network reset")) is True
+    assert _is_retryable_error(RuntimeError("503 Service Unavailable")) is True
+
+    sleep_calls: list[float] = []
+    monkeypatch.setattr(rag_mod.time, "sleep", lambda sec: sleep_calls.append(sec))
+
+    mock_vs = MagicMock()
+    mock_vs.query.return_value = {
+        "distances": [[0.25]],
+        "documents": [["Pertanyaan: WiFi?\nJawaban: Ada WiFi gratis."]],
+        "metadatas": [[{"id": "faq_4"}]],
+    }
+
+    # Non-retryable 429/ResourceExhausted -> fails immediately on attempt 1 (no sleep)
+    mock_model_quota = MagicMock()
+    mock_model_quota.generate_content.side_effect = ResourceExhausted("429 Quota exceeded")
+    engine_quota = RAGEngine(vectorstore=mock_vs, model=mock_model_quota)
+    with pytest.raises(ResourceExhausted):
+        engine_quota.generate_response("Ada wifi?")
+    assert mock_model_quota.generate_content.call_count == 1
+    assert sleep_calls == []
+
+    # Transient TimeoutError -> retries twice with exponential backoff [0.5, 1.5] (3 total attempts)
+    mock_model_timeout = MagicMock()
+    mock_model_timeout.generate_content.side_effect = TimeoutError("Gemini timed out")
+    engine_timeout = RAGEngine(vectorstore=mock_vs, model=mock_model_timeout)
+    with pytest.raises(TimeoutError):
+        engine_timeout.generate_response("Ada wifi?")
+    assert mock_model_timeout.generate_content.call_count == 3
+    assert sleep_calls == [0.5, 1.5]
