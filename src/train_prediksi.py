@@ -19,12 +19,15 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 from sklearn.svm import LinearSVC
 
-from src.features import ENGINEERED_FEATURES, tambah_fitur_turunan
+from src.features import ENGINEERED_FEATURES, normalisasi_tipe_kamar, tambah_fitur_turunan
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+PREDIKSI_DATA_FILE = "dataset_prediksi_perpanjangan.csv"
+DROPPED_CONSTANT_OR_SPARSE_COLS = ["tambah_ac", "skema_harga", "periode_bayar_bulan"]
 
-CAT_FEATURES = ["tipe_kamar", "skema_harga", "periode_bayar_bulan"]
+# Hanya 9 fitur inti yang valid (3 kolom konstan/kosong dikeluarkan agar bebas bias sumber data & error 500)
+CAT_FEATURES = ["tipe_kamar"]
 NUM_FEATURES = [
     "durasi_hunian_bulan",
     "telat_bayar",
@@ -34,17 +37,36 @@ NUM_FEATURES = [
     "sisa_hari_kontrak",
     "harga_sewa",
     "jumlah_perpanjangan_sebelumnya",
-    "tambah_ac",
 ]
 
 
 def read_hunian(path):
     """Baca dataset hunian dari CSV."""
     rows = []
-    with open(path, newline="", encoding="utf-8") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             rows.append(r)
     return rows
+
+
+def prepare_prediksi_dataframe(rows):
+    """Normalisasi fitur numerik + tipe_kamar dan hapus baris duplikat sebelum split."""
+    df = pd.DataFrame(rows)
+    total_mentah = len(df)
+    for col in NUM_FEATURES:
+        df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
+    df["tipe_kamar"] = df["tipe_kamar"].apply(normalisasi_tipe_kamar)
+    df["label_perpanjangan"] = df["label_perpanjangan"].astype(str).str.strip().str.lower()
+    df = df[df["label_perpanjangan"].isin(["ya", "tidak"])].copy()
+
+    dedup_cols = CAT_FEATURES + NUM_FEATURES + ["label_perpanjangan"]
+    df_unique = df.drop_duplicates(subset=dedup_cols, keep="first").reset_index(drop=True)
+    dedup_stats = {
+        "total_mentah": total_mentah,
+        "duplikat_dihapus": total_mentah - len(df_unique),
+        "total_unik": len(df_unique),
+    }
+    return df_unique, dedup_stats
 
 
 def make_candidate_models():
@@ -120,44 +142,30 @@ def evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=True):
     return cv_results, holdout_results, fitted_pipelines
 
 
-def select_best_model_name(cv_results, holdout_results=None):
-    """Pilih model terbaik berdasarkan CV dan/atau holdout F1-Macro: penuhi recall kelas 0 >= 0.70."""
-    if holdout_results is not None:
-        # Pilih model yang memenuhi recall >= 0.70 dengan F1 holdout tertinggi
-        eligible = [
-            (name, m) for name, m in cv_results.items()
-            if m["recall_tidak_perpanjang_mean"] >= 0.70
-            and holdout_results.get(name, {}).get("f1_macro", -1) > 0
-        ]
-        if eligible:
-            return max(eligible, key=lambda item: (holdout_results[item[0]]["f1_macro"], cv_results[item[0]]["f1_macro_mean"]))[0]
-        # Fallback ke CV saja
-        eligible_cv = [n for n, m in cv_results.items() if m["recall_tidak_perpanjang_mean"] >= 0.70]
-        return max(eligible_cv, key=lambda n: cv_results[n]["f1_macro_mean"]) if eligible_cv else max(cv_results.keys(), key=lambda n: cv_results[n]["f1_macro_mean"])
-    else:
-        eligible = [
-            (name, m) for name, m in cv_results.items() if m["recall_tidak_perpanjang_mean"] >= 0.70
-        ]
-        if eligible:
-            return max(eligible, key=lambda item: (item[1]["f1_macro_mean"], item[1]["recall_tidak_perpanjang_mean"]))[0]
-        return max(cv_results.items(), key=lambda item: item[1]["recall_tidak_perpanjang_mean"])[0]
+def select_best_model_name(cv_results):
+    """Pilih model terbaik berdasarkan CV: penuhi recall kelas 0 >= 0.70 dengan F1-macro tertinggi."""
+    eligible = [
+        (name, m) for name, m in cv_results.items() if m["recall_tidak_perpanjang_mean"] >= 0.70
+    ]
+    if eligible:
+        return max(eligible, key=lambda item: (item[1]["f1_macro_mean"], item[1]["recall_tidak_perpanjang_mean"]))[0]
+    return max(cv_results.items(), key=lambda item: item[1]["recall_tidak_perpanjang_mean"])[0]
 
 
 def main():
     os.makedirs(MODEL_DIR, exist_ok=True)
-    data_file = os.path.join(DATA_DIR, "dataset_prediksi_perpanjangan.csv")
+    data_file = os.path.join(DATA_DIR, PREDIKSI_DATA_FILE)
 
-    df = pd.DataFrame(read_hunian(data_file))
-    for col in NUM_FEATURES:
-        df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0)
+    df, dedup_stats = prepare_prediksi_dataframe(read_hunian(data_file))
 
-    # Gunakan HANYA 9 fitur pra-kontrak (bebas kebocoran label / fitur pasca-kontrak)
+    # Gunakan HANYA 9 fitur inti pra-kontrak (bebas kebocoran label, kolom konstan/kosong, dan duplikat)
     X = df[CAT_FEATURES + NUM_FEATURES]
-    y_raw = df["label_perpanjangan"].str.strip().str.lower()
+    y_raw = df["label_perpanjangan"]
     y = (y_raw == "ya").astype(int).tolist()
 
     raw_dist = dict(sorted(Counter(y_raw).items()))
     binary_dist = {"0_tidak_perpanjang": y.count(0), "1_ya_perpanjang": y.count(1)}
+    tipe_kamar_dist = dict(sorted(Counter(df["tipe_kamar"]).items()))
 
     idx_train, idx_test = train_test_split(
         list(range(len(y))), test_size=0.2, stratify=y, random_state=42
@@ -171,7 +179,7 @@ def main():
     cv_before, holdout_before, _ = evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=False)
     cv_after, holdout_after, fitted_after = evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=True)
 
-    selected_name = select_best_model_name(cv_after, holdout_after)
+    selected_name = select_best_model_name(cv_after)
     best_pipe, best_preds = fitted_after[selected_name]
     best_holdout = holdout_after[selected_name]
     report = classification_report(
@@ -203,7 +211,9 @@ def main():
     meta = {
         "version": "prediksi-v2",
         "date": datetime.now().isoformat(),
+        "dataset_file": f"data/{PREDIKSI_DATA_FILE}",
         "selected_model": selected_name,
+        "selection_policy": "CV 5-fold only (recall_tidak_perpanjang_mean >= 0.70, max f1_macro_mean)",
         "metrics": {
             "f1_macro": best_holdout["f1_macro"],
             "recall_macro": best_holdout["recall_macro"],
@@ -212,11 +222,21 @@ def main():
         },
         "features": NUM_FEATURES + CAT_FEATURES,
         "engineered_features": ENGINEERED_FEATURES,
+        "dropped_constant_or_sparse_columns": DROPPED_CONSTANT_OR_SPARSE_COLS,
+        "alasan_drop_kolom": (
+            "Kolom tambah_ac, skema_harga, dan periode_bayar_bulan 100% kosong pada 1.000 baris lama "
+            "dan 100% konstan pada 205 baris DS, sehingga dikeluarkan untuk mencegah bias sumber data "
+            "dan mencegah error HTTP 500 saat serving payload 9 fitur inti."
+        ),
         "distribusi_kelas": {
             "label_perpanjangan": raw_dist,
             "biner": binary_dist,
+            "tipe_kamar_ternormalisasi": tipe_kamar_dist,
         },
         "split_info": {
+            "total_mentah": dedup_stats["total_mentah"],
+            "duplikat_dihapus": dedup_stats["duplikat_dihapus"],
+            "total_unik": dedup_stats["total_unik"],
             "total": len(y),
             "train": len(y_train),
             "test_holdout": len(y_test),

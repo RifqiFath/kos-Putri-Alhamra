@@ -1,11 +1,14 @@
 """Unit tests for shared channel router (Telegram & WhatsApp Cloud API)."""
 
+import hashlib
+import hmac
+import json
 from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
 
-from src.channels.router import proses_pesan_kanal
+from src.channels.router import format_telegram_html, format_whatsapp_text, proses_pesan_kanal
 import src.main as main
 from src.rag.engine import WHATSAPP_BASE_URL
 
@@ -25,10 +28,12 @@ def reset_channel_state(monkeypatch):
     monkeypatch.setattr(main, "RATE_LIMIT_COUNT", 20)
     monkeypatch.setattr(main, "TELEGRAM_TOKEN", "")
     monkeypatch.setattr(main, "TELEGRAM_CHAT_ID", "")
+    monkeypatch.setattr(main, "TELEGRAM_WEBHOOK_SECRET", "")
     monkeypatch.setattr(main, "WHATSAPP_VERIFY_TOKEN", "")
     monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "")
     monkeypatch.setattr(main, "WHATSAPP_PHONE_NUMBER_ID", "")
     monkeypatch.setattr(main, "WHATSAPP_API_VERSION", "v21.0")
+    monkeypatch.setattr(main, "WHATSAPP_APP_SECRET", "")
     monkeypatch.setattr(main, "WEB_APP_URL", "https://alhamra.example.com")
 
 
@@ -210,3 +215,177 @@ def test_webhook_whatsapp_post_text_and_status_event(client, monkeypatch):
     assert called_headers["Authorization"] == "Bearer wa-access-demo"
     assert called_json["to"] == "6281234567890"
     assert called_json["text"]["body"] == body["balasan"]
+
+
+def test_webhook_telegram_start_command_and_secret(client, monkeypatch):
+    """POST /api/v1/webhook_telegram greets /start directly and validates secret token when configured."""
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-demo")
+    monkeypatch.setattr(main, "TELEGRAM_WEBHOOK_SECRET", "tg-secret-99")
+    mock_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    payload = {"update_id": 10, "message": {"chat": {"id": 55511}, "text": "/start"}}
+    res_bad = client.post("/api/v1/webhook_telegram", json=payload)
+    assert res_bad.status_code == 403
+    assert res_bad.json()["error"]["kode"] == "VERIFIKASI_WEBHOOK_GAGAL"
+
+    res_wrong = client.post(
+        "/api/v1/webhook_telegram",
+        json=payload,
+        headers={"X-Telegram-Bot-Api-Secret-Token": "wrong"},
+    )
+    assert res_wrong.status_code == 403
+
+    res_ok = client.post(
+        "/api/v1/webhook_telegram",
+        json=payload,
+        headers={"X-Telegram-Bot-Api-Secret-Token": "tg-secret-99"},
+    )
+    assert res_ok.status_code == 200
+    body = res_ok.json()
+    assert body["ok"] is True
+    assert body["intent"] == "command"
+    assert "Alhamra AI" in body["balasan"]
+    mock_post.assert_called_once()
+    assert mock_post.call_args[1]["json"]["chat_id"] == "55511"
+
+
+def test_webhook_whatsapp_app_secret_signature(client, monkeypatch):
+    """POST /api/v1/webhook_whatsapp enforces X-Hub-Signature-256 when WHATSAPP_APP_SECRET is set."""
+    monkeypatch.setattr(main, "WHATSAPP_APP_SECRET", "wa-secret-42")
+    monkeypatch.setattr(main, "rag_engine", None)
+    mock_post = MagicMock()
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    payload_dict = {
+        "object": "whatsapp_business_account",
+        "entry": [{"changes": [{"value": {"statuses": [{"id": "wamid.1", "status": "delivered"}]}}]}],
+    }
+    raw_bytes = json.dumps(payload_dict).encode("utf-8")
+    valid_sig = "sha256=" + hmac.new(b"wa-secret-42", raw_bytes, hashlib.sha256).hexdigest()
+
+    res_bad = client.post(
+        "/api/v1/webhook_whatsapp",
+        content=raw_bytes,
+        headers={"Content-Type": "application/json", "X-Hub-Signature-256": "sha256=deadbeef"},
+    )
+    assert res_bad.status_code == 403
+    assert res_bad.json()["error"]["kode"] == "VERIFIKASI_WEBHOOK_GAGAL"
+
+    res_ok = client.post(
+        "/api/v1/webhook_whatsapp",
+        content=raw_bytes,
+        headers={"Content-Type": "application/json", "X-Hub-Signature-256": valid_sig},
+    )
+    assert res_ok.status_code == 200
+    assert res_ok.json() == {"ok": True, "diabaikan": True}
+
+
+def test_router_menu_choices_and_low_confidence_rag_fallback():
+    """Menu inputs 1-4 resolve directly and low-confidence non-OOC messages try RAG before clarification."""
+    mock_intent = MagicMock(return_value={"intent": "luar_konteks", "keyakinan": 0.99})
+
+    for choice in ("1", "No 1"):
+        res_1 = proses_pesan_kanal(
+            choice,
+            intent_fn=mock_intent,
+            web_app_url="https://alhamra.example.com",
+        )
+        assert res_1["intent"] == "info_kos"
+        assert res_1["ditolak"] is False
+        assert "pertanyaan" in res_1["balasan"].lower()
+
+    res_2 = proses_pesan_kanal("2", intent_fn=mock_intent, web_app_url="https://alhamra.example.com")
+    assert res_2["intent"] == "laporan"
+    assert "https://alhamra.example.com/penghuni/lapor-kerusakan" in res_2["balasan"]
+
+    res_3 = proses_pesan_kanal("No 3", intent_fn=mock_intent, web_app_url="https://alhamra.example.com")
+    assert res_3["intent"] == "tagihan"
+    assert "https://alhamra.example.com/penghuni/tagihan" in res_3["balasan"]
+
+    res_4 = proses_pesan_kanal("4", intent_fn=mock_intent, web_app_url="https://alhamra.example.com")
+    assert res_4["intent"] == "hubungi_pemilik"
+    assert "+62 813-7195-8826" in res_4["balasan"]
+    mock_intent.assert_not_called()
+
+    # Low-confidence info_kos falls back to RAG and succeeds when not rejected
+    mock_rag_ok = MagicMock()
+    mock_rag_ok.generate_response.return_value = {
+        "jawaban": "Kos Putri Alhamra beralamat di Jl. Buraq, Simpang Baru, Pekanbaru.",
+        "sumber": ["faq_23"],
+        "ditolak": False,
+    }
+    res_rag_fallback = proses_pesan_kanal(
+        "Alamat kosnya dimana?",
+        intent_fn=lambda _: {"intent": "info_kos", "keyakinan": 0.65},
+        rag_engine=mock_rag_ok,
+        ambang_keyakinan=0.7,
+    )
+    assert res_rag_fallback["intent"] == "info_kos"
+    assert res_rag_fallback["ditolak"] is False
+    assert "Jl. Buraq" in res_rag_fallback["balasan"]
+
+    # Gibberish / rejected low-confidence message shows clarification menu 1-4
+    mock_rag_reject = MagicMock()
+    mock_rag_reject.generate_response.return_value = {
+        "jawaban": "Maaf, tidak ditemukan.",
+        "sumber": [],
+        "ditolak": True,
+    }
+    res_gibberish = proses_pesan_kanal(
+        "Aoakaowkw",
+        intent_fn=lambda _: {"intent": "luar_konteks", "keyakinan": 0.59},
+        rag_engine=mock_rag_reject,
+        ambang_keyakinan=0.7,
+    )
+    assert "1. Info Kos" in res_gibberish["balasan"]
+    mock_rag_reject.generate_response.assert_not_called()
+
+    res_uncertain_rejected = proses_pesan_kanal(
+        "hmm?",
+        intent_fn=lambda _: {"intent": "info_kos", "keyakinan": 0.55},
+        rag_engine=mock_rag_reject,
+        ambang_keyakinan=0.7,
+    )
+    assert "1. Info Kos" in res_uncertain_rejected["balasan"]
+    mock_rag_reject.generate_response.assert_called_once()
+
+
+def test_telegram_html_and_whatsapp_formatting(client, monkeypatch):
+    """format_telegram_html/format_whatsapp_text format structured replies safely and webhook uses HTML with 400 fallback."""
+    sample = (
+        "Halo! Berikut infonya <kos> & fasilitas:\n\n"
+        "1. Lokasi Kos\n"
+        "• Alamat: Jl. Buraq, Pekanbaru\n"
+        "• Peta: https://maps.app.goo.gl/PycGPbLDyoL2gSMo7\n\n"
+        "2. Harga Sewa\n"
+        "• Harga baru: Rp800.000/bulan"
+    )
+    tg_html = format_telegram_html(sample)
+    assert "&lt;kos&gt; &amp; fasilitas:" in tg_html
+    assert "<b>1. Lokasi Kos</b>" in tg_html
+    assert "<b>2. Harga Sewa</b>" in tg_html
+    assert "• <b>Alamat:</b> Jl. Buraq" in tg_html
+    assert "• <b>Harga baru:</b> Rp800.000/bulan" in tg_html
+    assert "• Peta: <b>" not in tg_html  # prefix before URL bolds Peta:, URL itself intact
+    assert "https://maps.app.goo.gl/PycGPbLDyoL2gSMo7" in tg_html
+
+    wa_text = format_whatsapp_text(sample)
+    assert "*1. Lokasi Kos*" in wa_text
+    assert "*2. Harga Sewa*" in wa_text
+    assert format_whatsapp_text("Pesan satu baris biasa.") == "Pesan satu baris biasa."
+
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-demo")
+    mock_post = MagicMock(side_effect=[MagicMock(status_code=400), MagicMock(status_code=200)])
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    res = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 99, "message": {"chat": {"id": 777}, "text": "/start"}},
+    )
+    assert res.status_code == 200
+    assert mock_post.call_count == 2
+    first_json = mock_post.call_args_list[0][1]["json"]
+    second_json = mock_post.call_args_list[1][1]["json"]
+    assert first_json["parse_mode"] == "HTML"
+    assert "parse_mode" not in second_json
