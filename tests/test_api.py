@@ -1,5 +1,7 @@
 """API integration and failure-handling tests for Alhamra AI Service."""
 
+import csv
+import os
 from unittest.mock import MagicMock
 
 import pytest
@@ -115,6 +117,47 @@ def test_prediksi_mixed_batch_preserves_order(client):
 
     assert body["versi_model"] == main.prediksi_metadata.get("version", "prediksi-v2")
     assert body["versi_model"] == "prediksi-v2"
+
+
+def test_prediksi_with_real_hunian_aktif_and_optional_fields(client):
+    """POST /api/v1/prediksi serves real rows from data/hunian_aktif_fitur.csv without 500 error."""
+    csv_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        "data",
+        "hunian_aktif_fitur.csv",
+    )
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))[:5]
+
+    assert len(rows) >= 1
+    penghuni_payload = []
+    for idx, r in enumerate(rows):
+        tipe = "Non-AC" if idx == 0 else r["tipe_kamar"]  # ikut uji normalisasi 'Non-AC' -> 'NonAC'
+        penghuni_payload.append({
+            "id": str(r["penghuni_id"]),
+            "durasi_hunian": int(float(r["durasi_hunian_bulan"])),
+            "telat_bayar": int(float(r["telat_bayar"])),
+            "total_keluhan": int(float(r["jumlah_laporan"])),
+            "sisa_hari_kontrak": int(float(r["sisa_hari_kontrak"])),
+            "rata_hari_telat": float(r["rata_hari_telat"]),
+            "rata_hari_penyelesaian": float(r["rata_hari_penyelesaian"]),
+            "tipe_kamar": tipe,
+            "harga_sewa": float(r["harga_sewa"]),
+            "jumlah_perpanjangan_sebelumnya": int(float(r["jumlah_perpanjangan_sebelumnya"])),
+            "skema_harga": r.get("skema_harga") or "lama",
+            "periode_bayar_bulan": int(float(r.get("periode_bayar_bulan") or 1)),
+            "tambah_ac": int(float(r.get("tambah_ac") or 0)),
+        })
+
+    res = client.post("/api/v1/prediksi", json={"penghuni": penghuni_payload})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["versi_model"] == "prediksi-v2"
+    assert len(body["hasil"]) == len(penghuni_payload)
+    for item in body["hasil"]:
+        assert item["data_lengkap"] is True
+        assert item["risiko"] in {"rendah", "sedang", "tinggi"}
+        assert 0.0 <= item["skor_risiko"] <= 1.0
 
 
 def test_chat_rag_success_quota_timeout_generic_and_unavailable(client, monkeypatch):

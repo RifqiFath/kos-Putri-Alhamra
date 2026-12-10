@@ -47,7 +47,10 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
     "versi_model": "prediksi-v2"
   }
   ```
-- **Catatan**: Field wajib (`durasi_hunian`, `telat_bayar`, `total_keluhan`, `sisa_hari_kontrak`) jika `null` → item dikembalikan dengan `risiko: "data_kurang"`, `skor_risiko: null`, `data_lengkap: false`. Maksimal 100 penghuni per request.
+- **Catatan**:
+  - Field wajib (`durasi_hunian`, `telat_bayar`, `total_keluhan`, `sisa_hari_kontrak`) jika `null` → item dikembalikan dengan `risiko: "data_kurang"`, `skor_risiko: null`, `data_lengkap: false`. Maksimal 100 penghuni per request.
+  - Nilai `tipe_kamar` dinormalisasi otomatis di dalam pipeline inferensi (`"Non-AC"` → `"NonAC"`, `"Non-AC Berdua"` → `"NonAC Berdua"`, `"AC Sendiri"` → `"AC"`).
+  - Field opsional kompatibilitas masa depan (`skema_harga` default `"lama"`, `periode_bayar_bulan` default `1`, `tambah_ac` default `0`) diterima oleh skema request tanpa merusak payload 9 fitur inti; model produksi `prediksi-v2` tetap menggunakan 9 fitur inti + 3 fitur rasio turunan.
 
 ## 4. Chatbot RAG & Evaluasi Model
 

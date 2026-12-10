@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from sklearn.preprocessing import FunctionTransformer
 
-from src.features import ENGINEERED_FEATURES, tambah_fitur_turunan
+from src.features import ENGINEERED_FEATURES, normalisasi_tipe_kamar, tambah_fitur_turunan
 
 
 def test_tambah_fitur_turunan_values_and_no_mutation():
@@ -59,3 +59,34 @@ def test_function_transformer_joblib_roundtrip(tmp_path):
     transformed = loaded.transform(sample)
     assert transformed.loc[0, "rasio_keluhan_per_bulan"] == pytest.approx(0.5)
     assert transformed.loc[0, "rasio_telat_per_perpanjangan"] == pytest.approx(0.0)
+
+
+def test_normalisasi_tipe_kamar_in_pipeline():
+    """normalisasi_tipe_kamar & tambah_fitur_turunan standardize variant room-type labels without mutating input."""
+    assert normalisasi_tipe_kamar("Non-AC") == "NonAC"
+    assert normalisasi_tipe_kamar("  Non-AC  Berdua ") == "NonAC Berdua"
+    assert normalisasi_tipe_kamar("AC Sendiri") == "AC"
+    assert normalisasi_tipe_kamar("AC Berdua") == "AC Berdua"
+    assert normalisasi_tipe_kamar("") == "NonAC"
+    assert normalisasi_tipe_kamar(None) == "NonAC"
+
+    df = pd.DataFrame([
+        {
+            "durasi_hunian_bulan": 6,
+            "telat_bayar": 1,
+            "jumlah_laporan": 2,
+            "jumlah_perpanjangan_sebelumnya": 0,
+            "tipe_kamar": "Non-AC",
+        },
+        {
+            "durasi_hunian_bulan": 12,
+            "telat_bayar": 0,
+            "jumlah_laporan": 0,
+            "jumlah_perpanjangan_sebelumnya": 1,
+            "tipe_kamar": "Non-AC Berdua",
+        },
+    ])
+    out = tambah_fitur_turunan(df)
+    assert df.loc[0, "tipe_kamar"] == "Non-AC"  # input not mutated
+    assert out.loc[0, "tipe_kamar"] == "NonAC"
+    assert out.loc[1, "tipe_kamar"] == "NonAC Berdua"

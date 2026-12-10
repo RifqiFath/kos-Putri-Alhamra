@@ -21,6 +21,8 @@ MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 LAPORAN_VERSION = "laporan-v2-svc"
+LAPORAN_DATA_FILE = "laporan_dummy_gabungan.csv"
+INTENT_DATA_FILE = "intent_dummy_gabungan.csv"
 
 EXTRA_LAPORAN = [
     {"teks": "kamar sebelah berisik banget malam malam teriak", "kategori": "lainnya", "urgensi": "sedang"},
@@ -65,7 +67,7 @@ INTENT_SYNONYMS = {
 def read_laporan(path):
     """Baca dataset laporan dari CSV."""
     rows = []
-    with open(path, newline="", encoding="utf-8") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for r in reader:
             rows.append({
@@ -79,7 +81,7 @@ def read_laporan(path):
 def read_intent(path):
     """Baca dataset intent dari CSV."""
     rows = []
-    with open(path, newline="", encoding="utf-8") as f:
+    with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         for r in reader:
             rows.append({
@@ -87,6 +89,35 @@ def read_intent(path):
                 "intent": (r.get("intent") or "luar_konteks").strip().lower(),
             })
     return rows
+
+
+def deduplicate_by_clean_text(rows, preprocessor, text_key="teks"):
+    """Hapus baris kosong & duplikat berdasarkan teks bersih SEBELUM train/test split."""
+    unique_rows = []
+    unique_texts = []
+    seen = set()
+    empty_count = 0
+    dup_count = 0
+
+    for row in rows:
+        cleaned = preprocessor.clean(row.get(text_key, ""))
+        if not cleaned:
+            empty_count += 1
+            continue
+        if cleaned in seen:
+            dup_count += 1
+            continue
+        seen.add(cleaned)
+        unique_rows.append(row)
+        unique_texts.append(cleaned)
+
+    dedup_stats = {
+        "total_mentah": len(rows),
+        "kosong_dilewati": empty_count,
+        "duplikat_dihapus": dup_count,
+        "total_unik": len(unique_rows),
+    }
+    return unique_rows, unique_texts, dedup_stats
 
 
 def get_extra_intent():
@@ -129,8 +160,8 @@ def _format_params(params):
     }
 
 
-def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=None):
-    """Evaluasi target teks secara bebas data leakage (split -> augment train only -> Pipeline CV/GridSearch -> holdout)."""
+def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=None, dedup_stats=None):
+    """Evaluasi target teks secara bebas data leakage (dedup -> split -> augment train only -> Pipeline CV/GridSearch -> holdout)."""
     extra_texts = extra_texts or []
     extra_labels = extra_labels or []
 
@@ -141,11 +172,23 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
         texts, labels, test_size=0.2, stratify=labels, random_state=42
     )
 
-    # 2. Augmentasi HANYA masuk ke data train; filter teks yang identik dengan data test agar test murni
+    # 2. Augmentasi HANYA masuk ke data train; filter overlap test & duplikat train agar evaluasi murni
     test_text_set = set(X_test_raw)
-    aug_pairs = [
-        (t, lbl) for t, lbl in zip(extra_texts, extra_labels) if t and t not in test_text_set
-    ]
+    train_text_set = set(X_train_raw)
+    aug_pairs = []
+    overlap_test_count = 0
+    seen_aug = set()
+    for t, lbl in zip(extra_texts, extra_labels):
+        if not t:
+            continue
+        if t in test_text_set:
+            overlap_test_count += 1
+            continue
+        if t in train_text_set or t in seen_aug:
+            continue
+        seen_aug.add(t)
+        aug_pairs.append((t, lbl))
+
     X_train_aug = list(X_train_raw) + [t for t, _ in aug_pairs]
     y_train_aug = list(y_train_raw) + [lbl for _, lbl in aug_pairs]
     distribusi_train_aug = dict(sorted(Counter(y_train_aug).items()))
@@ -208,10 +251,13 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
         "distribusi_kelas_asli": distribusi_asli,
         "distribusi_kelas_train_aug": distribusi_train_aug,
         "split_info": {
+            "total_mentah": dedup_stats["total_mentah"] if dedup_stats else len(texts),
+            "duplikat_dihapus": dedup_stats["duplikat_dihapus"] if dedup_stats else 0,
+            "total_unik": len(texts),
             "total_asli": len(texts),
             "train_asli": len(X_train_raw),
             "augmentasi_ditambahkan": len(aug_pairs),
-            "augmentasi_dilewati_overlap_test": len(extra_texts) - len(aug_pairs),
+            "augmentasi_dilewati_overlap_test": overlap_test_count,
             "train_final": len(X_train_aug),
             "test_holdout": len(X_test_raw),
         },
@@ -259,9 +305,9 @@ def main():
     os.makedirs(MODEL_DIR, exist_ok=True)
     preprocessor = Preprocessor(use_stemmer=False, remove_stopwords=False)
 
-    # --- 1. Evaluasi Laporan Kategori & Urgensi ---
-    laporan = read_laporan(os.path.join(DATA_DIR, "laporan.csv"))
-    lap_texts = [preprocessor.clean(r["teks"]) for r in laporan]
+    # --- 1. Evaluasi Laporan Kategori & Urgensi (deduplikasi sebelum split) ---
+    laporan_raw = read_laporan(os.path.join(DATA_DIR, LAPORAN_DATA_FILE))
+    laporan, lap_texts, lap_dedup_stats = deduplicate_by_clean_text(laporan_raw, preprocessor)
     lap_kat = [r["kategori"] for r in laporan]
     lap_urg = [r["urgensi"] for r in laporan]
 
@@ -269,15 +315,25 @@ def main():
     ex_lap_kat = [r["kategori"] for r in EXTRA_LAPORAN]
     ex_lap_urg = [r["urgensi"] for r in EXTRA_LAPORAN]
 
-    res_kat = evaluate_text_target("laporan_kategori", lap_texts, lap_kat, ex_lap_texts, ex_lap_kat)
-    res_urg = evaluate_text_target("laporan_urgensi", lap_texts, lap_urg, ex_lap_texts, ex_lap_urg)
+    res_kat = evaluate_text_target(
+        "laporan_kategori", lap_texts, lap_kat, ex_lap_texts, ex_lap_kat, dedup_stats=lap_dedup_stats
+    )
+    res_urg = evaluate_text_target(
+        "laporan_urgensi", lap_texts, lap_urg, ex_lap_texts, ex_lap_urg, dedup_stats=lap_dedup_stats
+    )
 
     shared_cfg = _select_shared_laporan_tfidf(res_kat["tfidf_grid_summary"], res_urg["tfidf_grid_summary"])
 
     # Latih pipeline final Laporan dengan 1 vectorizer bersama agar 100% kompatibel dengan src/main.py
-    all_lap_texts = lap_texts + ex_lap_texts
-    all_lap_kat = lap_kat + ex_lap_kat
-    all_lap_urg = lap_urg + ex_lap_urg
+    lap_seen = set(lap_texts)
+    final_ex_lap = [
+        (t, k, u)
+        for t, k, u in zip(ex_lap_texts, ex_lap_kat, ex_lap_urg)
+        if t and t not in lap_seen
+    ]
+    all_lap_texts = lap_texts + [t for t, _, _ in final_ex_lap]
+    all_lap_kat = lap_kat + [k for _, k, _ in final_ex_lap]
+    all_lap_urg = lap_urg + [u for _, _, u in final_ex_lap]
 
     final_lap_vec = get_tfidf_vectorizer(max_features=5000, ngram_range=shared_cfg["ngram_range"])
     final_lap_vec.set_params(sublinear_tf=shared_cfg["sublinear_tf"])
@@ -293,16 +349,18 @@ def main():
     extracted_urg_clf = _make_calibrated_svc(c_value=shared_cfg["urg_C"])
     extracted_urg_clf.fit(extracted_lap_vec.transform(all_lap_texts), all_lap_urg)
 
-    # --- 2. Evaluasi Intent Chatbot ---
-    intent_rows = read_intent(os.path.join(DATA_DIR, "intent.csv"))
-    int_texts = [preprocessor.clean(r["teks"]) for r in intent_rows]
+    # --- 2. Evaluasi Intent Chatbot (deduplikasi sebelum split) ---
+    intent_raw = read_intent(os.path.join(DATA_DIR, INTENT_DATA_FILE))
+    intent_rows, int_texts, int_dedup_stats = deduplicate_by_clean_text(intent_raw, preprocessor)
     int_labels = [r["intent"] for r in intent_rows]
 
     extra_intent = get_extra_intent()
     ex_int_texts = [preprocessor.clean(r["teks"]) for r in extra_intent]
     ex_int_labels = [r["intent"] for r in extra_intent]
 
-    res_int = evaluate_text_target("intent", int_texts, int_labels, ex_int_texts, ex_int_labels)
+    res_int = evaluate_text_target(
+        "intent", int_texts, int_labels, ex_int_texts, ex_int_labels, dedup_stats=int_dedup_stats
+    )
 
     best_int_params = res_int["summary"]["best_params"]
     final_int_vec = get_tfidf_vectorizer(
@@ -310,11 +368,18 @@ def main():
         ngram_range=tuple(best_int_params["ngram_range"]),
     )
     final_int_vec.set_params(sublinear_tf=best_int_params["sublinear_tf"])
+    int_seen = set(int_texts)
+    final_ex_int = [
+        (t, lbl) for t, lbl in zip(ex_int_texts, ex_int_labels) if t and t not in int_seen
+    ]
     int_pipe = Pipeline([
         ("tfidf", final_int_vec),
         ("clf", _make_calibrated_svc(c_value=best_int_params["C"])),
     ])
-    int_pipe.fit(int_texts + ex_int_texts, int_labels + ex_int_labels)
+    int_pipe.fit(
+        int_texts + [t for t, _ in final_ex_int],
+        int_labels + [lbl for _, lbl in final_ex_int],
+    )
 
     extracted_int_vec = int_pipe.named_steps["tfidf"]
     extracted_int_clf = int_pipe.named_steps["clf"]
@@ -334,6 +399,10 @@ def main():
     metadata = {
         "version": LAPORAN_VERSION,
         "date": datetime.now().isoformat(),
+        "dataset_files": {
+            "laporan": f"data/{LAPORAN_DATA_FILE}",
+            "intent": f"data/{INTENT_DATA_FILE}",
+        },
         "metrics_cv_5fold": {
             "laporan_kategori_f1_macro": kat_cv,
             "laporan_urgensi_f1_macro": urg_cv,

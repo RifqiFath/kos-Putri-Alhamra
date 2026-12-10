@@ -1,12 +1,14 @@
 {
   "version": "prediksi-v2",
-  "date": "2026-12-03T13:08:37.978322",
-  "selected_model": "CalibratedLinearSVC",
+  "date": "2026-12-10T13:13:11.085439",
+  "dataset_file": "data/dataset_prediksi_perpanjangan.csv",
+  "selected_model": "RandomForest",
+  "selection_policy": "CV 5-fold only (recall_tidak_perpanjang_mean >= 0.70, max f1_macro_mean)",
   "metrics": {
-    "f1_macro": 0.8075,
-    "recall_macro": 0.83,
-    "recall_tidak_perpanjang": 0.8684,
-    "roc_auc": 0.9441
+    "f1_macro": 0.8276,
+    "recall_macro": 0.8446,
+    "recall_tidak_perpanjang": 0.86,
+    "roc_auc": 0.9138
   },
   "features": [
     "durasi_hunian_bulan",
@@ -24,132 +26,147 @@
     "rasio_keluhan_per_bulan",
     "rasio_telat_per_perpanjangan"
   ],
+  "dropped_constant_or_sparse_columns": [
+    "tambah_ac",
+    "skema_harga",
+    "periode_bayar_bulan"
+  ],
+  "alasan_drop_kolom": "Kolom tambah_ac, skema_harga, dan periode_bayar_bulan 100% kosong pada 1.000 baris lama dan 100% konstan pada 205 baris DS, sehingga dikeluarkan untuk mencegah bias sumber data dan mencegah error HTTP 500 saat serving payload 9 fitur inti.",
   "distribusi_kelas": {
     "label_perpanjangan": {
-      "tidak": 379,
-      "ya": 121
+      "tidak": 499,
+      "ya": 206
     },
     "biner": {
-      "0_tidak_perpanjang": 379,
-      "1_ya_perpanjang": 121
+      "0_tidak_perpanjang": 499,
+      "1_ya_perpanjang": 206
+    },
+    "tipe_kamar_ternormalisasi": {
+      "AC": 190,
+      "AC Berdua": 42,
+      "NonAC": 412,
+      "NonAC Berdua": 61
     }
   },
   "split_info": {
-    "total": 500,
-    "train": 400,
-    "test_holdout": 100
+    "total_mentah": 1205,
+    "duplikat_dihapus": 500,
+    "total_unik": 705,
+    "total": 705,
+    "train": 564,
+    "test_holdout": 141
   },
   "perbandingan_model_cv5_after_fe": {
     "LogisticRegression": {
-      "f1_macro_mean": 0.8117,
-      "f1_macro_std": 0.029,
-      "recall_macro_mean": 0.8556,
-      "recall_tidak_perpanjang_mean": 0.8348
+      "f1_macro_mean": 0.7359,
+      "f1_macro_std": 0.0334,
+      "recall_macro_mean": 0.7668,
+      "recall_tidak_perpanjang_mean": 0.7518
     },
     "CalibratedLinearSVC": {
-      "f1_macro_mean": 0.8594,
-      "f1_macro_std": 0.0504,
-      "recall_macro_mean": 0.8533,
-      "recall_tidak_perpanjang_mean": 0.9439
+      "f1_macro_mean": 0.7319,
+      "f1_macro_std": 0.0632,
+      "recall_macro_mean": 0.7196,
+      "recall_tidak_perpanjang_mean": 0.8998
     },
     "RandomForest": {
-      "f1_macro_mean": 0.8453,
-      "f1_macro_std": 0.019,
-      "recall_macro_mean": 0.8592,
-      "recall_tidak_perpanjang_mean": 0.9043
+      "f1_macro_mean": 0.7962,
+      "f1_macro_std": 0.0576,
+      "recall_macro_mean": 0.7997,
+      "recall_tidak_perpanjang_mean": 0.8721
     },
     "GradientBoosting": {
-      "f1_macro_mean": 0.844,
-      "f1_macro_std": 0.0286,
-      "recall_macro_mean": 0.8447,
-      "recall_tidak_perpanjang_mean": 0.9273
+      "f1_macro_mean": 0.7707,
+      "f1_macro_std": 0.0579,
+      "recall_macro_mean": 0.7666,
+      "recall_tidak_perpanjang_mean": 0.8846
     }
   },
   "perbandingan_model_holdout_after_fe": {
     "LogisticRegression": {
-      "f1_macro": 0.8095,
-      "recall_macro": 0.8662,
-      "recall_tidak_perpanjang": 0.8158,
-      "roc_auc": 0.9331
+      "f1_macro": 0.7947,
+      "recall_macro": 0.8268,
+      "recall_tidak_perpanjang": 0.8,
+      "roc_auc": 0.9268
     },
     "CalibratedLinearSVC": {
-      "f1_macro": 0.8075,
-      "recall_macro": 0.83,
-      "recall_tidak_perpanjang": 0.8684,
-      "roc_auc": 0.9441
+      "f1_macro": 0.8023,
+      "recall_macro": 0.7799,
+      "recall_tidak_perpanjang": 0.95,
+      "roc_auc": 0.9188
     },
     "RandomForest": {
-      "f1_macro": 0.837,
-      "recall_macro": 0.8717,
-      "recall_tidak_perpanjang": 0.8684,
-      "roc_auc": 0.9638
+      "f1_macro": 0.8276,
+      "recall_macro": 0.8446,
+      "recall_tidak_perpanjang": 0.86,
+      "roc_auc": 0.9138
     },
     "GradientBoosting": {
-      "f1_macro": 0.847,
-      "recall_macro": 0.8421,
-      "recall_tidak_perpanjang": 0.9342,
-      "roc_auc": 0.9518
+      "f1_macro": 0.7978,
+      "recall_macro": 0.7915,
+      "recall_tidak_perpanjang": 0.9,
+      "roc_auc": 0.9171
     }
   },
   "before_vs_after_fe": {
     "LogisticRegression": {
-      "before_f1_macro": 0.8333,
-      "after_f1_macro": 0.8095,
-      "delta_f1_macro": -0.0238,
-      "before_recall_tidak_perpanjang": 0.8289,
-      "after_recall_tidak_perpanjang": 0.8158,
-      "delta_recall_tidak_perpanjang": -0.0131
+      "before_f1_macro": 0.7676,
+      "after_f1_macro": 0.7947,
+      "delta_f1_macro": 0.0271,
+      "before_recall_tidak_perpanjang": 0.76,
+      "after_recall_tidak_perpanjang": 0.8,
+      "delta_recall_tidak_perpanjang": 0.04
     },
     "CalibratedLinearSVC": {
-      "before_f1_macro": 0.8243,
-      "after_f1_macro": 0.8075,
-      "delta_f1_macro": -0.0168,
-      "before_recall_tidak_perpanjang": 0.9079,
-      "after_recall_tidak_perpanjang": 0.8684,
-      "delta_recall_tidak_perpanjang": -0.0395
+      "before_f1_macro": 0.8093,
+      "after_f1_macro": 0.8023,
+      "delta_f1_macro": -0.007,
+      "before_recall_tidak_perpanjang": 0.93,
+      "after_recall_tidak_perpanjang": 0.95,
+      "delta_recall_tidak_perpanjang": 0.02
     },
     "RandomForest": {
-      "before_f1_macro": 0.8621,
-      "after_f1_macro": 0.837,
-      "delta_f1_macro": -0.0251,
-      "before_recall_tidak_perpanjang": 0.8816,
-      "after_recall_tidak_perpanjang": 0.8684,
-      "delta_recall_tidak_perpanjang": -0.0132
+      "before_f1_macro": 0.7878,
+      "after_f1_macro": 0.8276,
+      "delta_f1_macro": 0.0398,
+      "before_recall_tidak_perpanjang": 0.83,
+      "after_recall_tidak_perpanjang": 0.86,
+      "delta_recall_tidak_perpanjang": 0.03
     },
     "GradientBoosting": {
-      "before_f1_macro": 0.8289,
-      "after_f1_macro": 0.847,
-      "delta_f1_macro": 0.0181,
-      "before_recall_tidak_perpanjang": 0.8947,
-      "after_recall_tidak_perpanjang": 0.9342,
-      "delta_recall_tidak_perpanjang": 0.0395
+      "before_f1_macro": 0.7731,
+      "after_f1_macro": 0.7978,
+      "delta_f1_macro": 0.0247,
+      "before_recall_tidak_perpanjang": 0.88,
+      "after_recall_tidak_perpanjang": 0.9,
+      "delta_recall_tidak_perpanjang": 0.02
     }
   },
   "holdout_classification_report": {
     "tidak_perpanjang (0)": {
-      "precision": 0.9295774647887324,
-      "recall": 0.868421052631579,
-      "f1-score": 0.8979591836734694,
-      "support": 76.0
+      "precision": 0.9247311827956989,
+      "recall": 0.86,
+      "f1-score": 0.8911917098445595,
+      "support": 100.0
     },
     "ya_perpanjang (1)": {
-      "precision": 0.6551724137931034,
-      "recall": 0.7916666666666666,
-      "f1-score": 0.7169811320754716,
-      "support": 24.0
+      "precision": 0.7083333333333334,
+      "recall": 0.8292682926829268,
+      "f1-score": 0.7640449438202247,
+      "support": 41.0
     },
-    "accuracy": 0.85,
+    "accuracy": 0.851063829787234,
     "macro avg": {
-      "precision": 0.7923749392909178,
-      "recall": 0.8300438596491229,
-      "f1-score": 0.8074701578744705,
-      "support": 100.0
+      "precision": 0.8165322580645161,
+      "recall": 0.8446341463414634,
+      "f1-score": 0.8276183268323921,
+      "support": 141.0
     },
     "weighted avg": {
-      "precision": 0.8637202525497814,
-      "recall": 0.85,
-      "f1-score": 0.8545244512899499,
-      "support": 100.0
+      "precision": 0.8618069854343019,
+      "recall": 0.851063829787234,
+      "f1-score": 0.8542199551850012,
+      "support": 141.0
     }
   }
 }

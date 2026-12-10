@@ -101,6 +101,9 @@ class PenghuniPrediksi(BaseModel):
     tipe_kamar: Optional[str] = "NonAC"
     harga_sewa: Optional[float] = 800000.0
     jumlah_perpanjangan_sebelumnya: Optional[int] = 0
+    skema_harga: Optional[str] = "lama"
+    periode_bayar_bulan: Optional[int] = 1
+    tambah_ac: Optional[int] = 0
 
 
 class PrediksiRequest(BaseModel):
