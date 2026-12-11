@@ -1,6 +1,6 @@
 {
   "version": "laporan-v2-svc",
-  "date": "2026-12-11T05:57:48.801436",
+  "date": "2026-12-10T13:19:50.056652",
   "dataset_files": {
     "laporan": "data/laporan_dummy_gabungan.csv",
     "intent": "data/intent_dummy_gabungan.csv"
@@ -11,7 +11,7 @@
     "intent_f1_macro": "0.8771 (+/- 0.0391)"
   },
   "model_type": "LinearSVC_Calibrated",
-  "model_dir": "C:\\Users\\ASUS\\Documents\\capstone-asah\\models",
+  "model_dir": "D:\\Asah\\kos-Putri-Alhamra\\models",
   "shared_laporan_tfidf": {
     "ngram_range": [
       1,
@@ -41,8 +41,8 @@
         "listrik": 52
       },
       "split_info": {
-        "total_mentah": 315,
-        "duplikat_dihapus": 0,
+        "total_mentah": 1080,
+        "duplikat_dihapus": 765,
         "total_unik": 315,
         "total_asli": 315,
         "train_asli": 252,
@@ -143,8 +143,8 @@
         "tinggi": 91
       },
       "split_info": {
-        "total_mentah": 315,
-        "duplikat_dihapus": 0,
+        "total_mentah": 1080,
+        "duplikat_dihapus": 765,
         "total_unik": 315,
         "total_asli": 315,
         "train_asli": 252,
@@ -237,8 +237,8 @@
         "tagihan": 74
       },
       "split_info": {
-        "total_mentah": 400,
-        "duplikat_dihapus": 0,
+        "total_mentah": 800,
+        "duplikat_dihapus": 400,
         "total_unik": 400,
         "total_asli": 400,
         "train_asli": 320,
