@@ -196,6 +196,9 @@ const prediksiPerpanjangan = async (daftarPenghuni) => {
         risiko,
         perlu_ditinjau: item?.perlu_ditinjau === true,
         data_lengkap: item?.data_lengkap !== false && risiko !== 'data_kurang',
+        faktor_risiko: Array.isArray(item?.faktor_risiko)
+          ? item.faktor_risiko.map((f) => String(f).trim()).filter(Boolean).slice(0, 5)
+          : [],
       };
     });
 

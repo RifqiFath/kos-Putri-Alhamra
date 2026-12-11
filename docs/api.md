@@ -149,10 +149,10 @@ Backend memanggil layanan AI terpisah dengan header `X-API-Key` (`AI_SERVICE_KEY
 
 | Endpoint AI | Dipanggil dari | Kegunaan |
 | --- | --- | --- |
-| `GET /health` | `GET /laporan/ai/status` | Cek layanan hidup |
+| `GET /health` | `GET /laporan/ai/status` | Cek layanan hidup (`models_loaded`, `rag_ready`, `faq_count`, `gemini_model`) |
 | `POST /api/v1/laporan` | `POST /laporan`, `POST /laporan/prediksi` | Klasifikasi kategori & urgensi |
-| `POST /api/v1/chat` | `POST /chat` | Jawaban chatbot (RAG) |
-| `POST /api/v1/intent` | Tidak dipakai backend | Niat pesan untuk WhatsApp/Telegram |
-| `POST /api/v1/prediksi` | `GET /prediksi/retensi` (`pemilik`) | Prediksi risiko retensi / perpanjangan sewa penghuni aktif |
+| `POST /api/v1/chat` | `POST /chat` | Jawaban chatbot RAG + routing aman `intent:laporan` / `intent:tagihan` |
+| `POST /api/v1/intent` | Tidak dipakai backend | Niat pesan untuk WhatsApp/Telegram (+ alert darurat Telegram pemilik saat `urgensi=tinggi`) |
+| `POST /api/v1/prediksi` | `GET /prediksi/retensi` (`pemilik`) | Prediksi risiko retensi / perpanjangan sewa penghuni aktif beserta `faktor_risiko` |
 
-Backend memetakan jawaban AI: `air` → `plumbing`, `urgensi` → `prioritas`, `keyakinan` → `confidence`. Endpoint `GET /prediksi/retensi` (khusus `pemilik`) menggabungkan fitur penghuni aktif dari PostgreSQL dengan skor risiko batch (`skor_risiko`, `risiko`, `perlu_ditinjau`, `data_lengkap`, serta `ringkasan` & status `ai_tersedia`). Pengaturan `.env`: `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `AI_SERVICE_TIMEOUT_MS` (disarankan 30000), `AI_CHAT_TIMEOUT_MS`, `AI_PREDIKSI_TIMEOUT_MS` (default 30000).
+Backend memetakan jawaban AI: `air` → `plumbing`, `urgensi` → `prioritas`, `keyakinan` → `confidence`. Endpoint `GET /prediksi/retensi` (khusus `pemilik`) menggabungkan fitur penghuni aktif dari PostgreSQL dengan skor risiko batch (`skor_risiko`, `risiko`, `perlu_ditinjau`, `data_lengkap`, `faktor_risiko`, serta `ringkasan` & status `ai_tersedia`). Pengaturan `.env`: `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `AI_SERVICE_TIMEOUT_MS` (disarankan 30000), `AI_CHAT_TIMEOUT_MS`, `AI_PREDIKSI_TIMEOUT_MS` (default 30000).

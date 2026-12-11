@@ -97,6 +97,7 @@ const ambilPrediksiRetensi = async () => {
       risiko: 'tidak_tersedia',
       perlu_ditinjau: false,
       data_lengkap: p.durasi_hunian !== null && p.sisa_hari_kontrak !== null,
+      faktor_risiko: [],
     }));
 
     return {
@@ -157,6 +158,7 @@ const ambilPrediksiRetensi = async () => {
       risiko,
       perlu_ditinjau: perluDitinjau,
       data_lengkap: dataLengkap,
+      faktor_risiko: Array.isArray(prediksi?.faktor_risiko) ? prediksi.faktor_risiko : [],
     };
   });
 

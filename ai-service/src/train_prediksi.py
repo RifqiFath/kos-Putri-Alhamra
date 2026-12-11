@@ -7,17 +7,23 @@ import json
 import os
 
 from joblib import dump
+import numpy as np
 import pandas as pd
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import (
+    ExtraTreesClassifier,
+    GradientBoostingClassifier,
+    RandomForestClassifier,
+    VotingClassifier,
+)
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import classification_report, f1_score, make_scorer, recall_score, roc_auc_score
-from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
-from sklearn.svm import LinearSVC
+from sklearn.svm import LinearSVC, SVC
 
 from src.features import ENGINEERED_FEATURES, normalisasi_tipe_kamar, tambah_fitur_turunan
 
@@ -70,7 +76,7 @@ def prepare_prediksi_dataframe(rows):
 
 
 def make_candidate_models():
-    """Kembalikan 4 model kandidat tabular untuk perbandingan."""
+    """Kembalikan 7 model kandidat tabular (termasuk CalibratedRBFSVC, ExtraTrees & SoftVotingEnsemble)."""
     return {
         "LogisticRegression": LogisticRegression(
             max_iter=1000, class_weight="balanced", random_state=42
@@ -80,10 +86,105 @@ def make_candidate_models():
             cv=3,
             method="sigmoid",
         ),
-        "RandomForest": RandomForestClassifier(
-            n_estimators=200, class_weight="balanced", random_state=42
+        "CalibratedRBFSVC": CalibratedClassifierCV(
+            SVC(C=1.5, kernel="rbf", gamma="scale", class_weight="balanced"),
+            cv=3,
+            method="sigmoid",
         ),
-        "GradientBoosting": GradientBoostingClassifier(random_state=42),
+        "RandomForest": RandomForestClassifier(
+            n_estimators=300,
+            max_depth=10,
+            min_samples_leaf=2,
+            class_weight="balanced",
+            random_state=42,
+        ),
+        "ExtraTrees": ExtraTreesClassifier(
+            n_estimators=300,
+            max_depth=12,
+            min_samples_leaf=2,
+            class_weight="balanced",
+            random_state=42,
+        ),
+        "GradientBoosting": GradientBoostingClassifier(
+            n_estimators=150,
+            learning_rate=0.05,
+            max_depth=3,
+            random_state=42,
+        ),
+        "SoftVotingEnsemble": VotingClassifier(
+            estimators=[
+                (
+                    "svc",
+                    CalibratedClassifierCV(
+                        SVC(C=1.5, kernel="rbf", gamma="scale", class_weight="balanced"),
+                        cv=3,
+                        method="sigmoid",
+                    ),
+                ),
+                (
+                    "et",
+                    ExtraTreesClassifier(
+                        n_estimators=300,
+                        max_depth=12,
+                        min_samples_leaf=2,
+                        class_weight="balanced",
+                        random_state=42,
+                    ),
+                ),
+                (
+                    "rf",
+                    RandomForestClassifier(
+                        n_estimators=300,
+                        max_depth=10,
+                        min_samples_leaf=2,
+                        class_weight="balanced",
+                        random_state=42,
+                    ),
+                ),
+            ],
+            voting="soft",
+            weights=[2, 1, 1],
+        ),
+    }
+
+
+def find_optimal_threshold_oof(y_true, oof_probs, min_recall_class0=0.75, low=0.30, high=0.70, step=0.01):
+    """Cari decision threshold optimal secara bebas leakage memakai probabilitas OOF data train."""
+    y_arr = np.asarray(y_true, dtype=int)
+    probs_arr = np.asarray(oof_probs, dtype=float)
+
+    default_preds = (probs_arr >= 0.50).astype(int)
+    default_f1 = float(f1_score(y_arr, default_preds, average="macro"))
+    default_rec_m = float(recall_score(y_arr, default_preds, average="macro"))
+    default_rec0 = float(recall_score(y_arr, default_preds, pos_label=0))
+
+    thresholds = [round(float(t), 2) for t in np.arange(low, high + 1e-9, step)]
+    candidates = []
+    for t in thresholds:
+        preds = (probs_arr >= t).astype(int)
+        f1_m = float(f1_score(y_arr, preds, average="macro"))
+        rec_m = float(recall_score(y_arr, preds, average="macro"))
+        rec0 = float(recall_score(y_arr, preds, pos_label=0))
+        candidates.append((t, f1_m, rec_m, rec0))
+
+    eligible = [c for c in candidates if c[3] >= min_recall_class0]
+    if eligible:
+        best_t, best_f1, best_rec_m, best_rec0 = max(
+            eligible, key=lambda item: (item[1], item[3], -abs(item[0] - 0.50))
+        )
+    else:
+        best_t, best_f1, best_rec_m, best_rec0 = max(
+            candidates, key=lambda item: (item[3], item[1], -abs(item[0] - 0.50))
+        )
+
+    return {
+        "threshold": round(float(best_t), 2),
+        "opt_f1_macro": round(best_f1, 4),
+        "opt_recall_macro": round(best_rec_m, 4),
+        "opt_recall_tidak_perpanjang": round(best_rec0, 4),
+        "default_f1_macro": round(default_f1, 4),
+        "default_recall_macro": round(default_rec_m, 4),
+        "default_recall_tidak_perpanjang": round(default_rec0, 4),
     }
 
 
@@ -92,7 +193,7 @@ def build_prediksi_pipeline(estimator, use_fe=True):
     num_cols = NUM_FEATURES + ENGINEERED_FEATURES if use_fe else NUM_FEATURES
     preprocessor = ColumnTransformer([
         ("num", Pipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())]), num_cols),
-        ("cat", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encoder", OneHotEncoder(handle_unknown="ignore"))]), CAT_FEATURES),
+        ("cat", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")), ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), CAT_FEATURES),
     ])
     steps = []
     if use_fe:
@@ -105,7 +206,7 @@ def build_prediksi_pipeline(estimator, use_fe=True):
 
 
 def evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=True):
-    """Evaluasi seluruh kandidat model pada Stratified 5-Fold CV dan holdout test."""
+    """Evaluasi seluruh kandidat model pada Stratified 5-Fold CV, optimasi threshold OOF, dan holdout test."""
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     scoring = {
         "f1_macro": "f1_macro",
@@ -119,31 +220,59 @@ def evaluate_tabular_suite(X_train, X_test, y_train, y_test, use_fe=True):
     for name, est in make_candidate_models().items():
         pipe_cv = build_prediksi_pipeline(est, use_fe=use_fe)
         scores = cross_validate(pipe_cv, X_train, y_train, cv=cv, scoring=scoring)
+
+        # Optimasi decision threshold 100% bebas leakage memakai probabilitas OOF pada data train saja
+        pipe_oof = build_prediksi_pipeline(make_candidate_models()[name], use_fe=use_fe)
+        oof_probs = cross_val_predict(pipe_oof, X_train, y_train, cv=cv, method="predict_proba")[:, 1]
+        oof_opt = find_optimal_threshold_oof(y_train, oof_probs, min_recall_class0=0.75)
+        t_opt = oof_opt["threshold"]
+
         cv_results[name] = {
             "f1_macro_mean": round(float(scores["test_f1_macro"].mean()), 4),
             "f1_macro_std": round(float(scores["test_f1_macro"].std()), 4),
             "recall_macro_mean": round(float(scores["test_recall_macro"].mean()), 4),
             "recall_tidak_perpanjang_mean": round(float(scores["test_recall_tidak_perpanjang"].mean()), 4),
+            "optimal_threshold_cv": t_opt,
+            "cv_oof_f1_macro_default": oof_opt["default_f1_macro"],
+            "cv_oof_recall_tidak_perpanjang_default": oof_opt["default_recall_tidak_perpanjang"],
+            "cv_oof_f1_macro_opt": oof_opt["opt_f1_macro"],
+            "cv_oof_recall_macro_opt": oof_opt["opt_recall_macro"],
+            "cv_oof_recall_tidak_perpanjang_opt": oof_opt["opt_recall_tidak_perpanjang"],
         }
 
         pipe_fit = build_prediksi_pipeline(make_candidate_models()[name], use_fe=use_fe)
         pipe_fit.fit(X_train, y_train)
-        preds = pipe_fit.predict(X_test)
         probs = pipe_fit.predict_proba(X_test)[:, 1]
+        preds_default = pipe_fit.predict(X_test)
+        preds_opt = (probs >= t_opt).astype(int)
 
+        roc = round(float(roc_auc_score(y_test, probs)), 4)
         holdout_results[name] = {
-            "f1_macro": round(float(f1_score(y_test, preds, average="macro")), 4),
-            "recall_macro": round(float(recall_score(y_test, preds, average="macro")), 4),
-            "recall_tidak_perpanjang": round(float(recall_score(y_test, preds, pos_label=0)), 4),
-            "roc_auc": round(float(roc_auc_score(y_test, probs)), 4),
+            "threshold_used": 0.50,
+            "f1_macro": round(float(f1_score(y_test, preds_default, average="macro")), 4),
+            "recall_macro": round(float(recall_score(y_test, preds_default, average="macro")), 4),
+            "recall_tidak_perpanjang": round(float(recall_score(y_test, preds_default, pos_label=0)), 4),
+            "roc_auc": roc,
+            "default_050": {
+                "threshold": 0.50,
+                "f1_macro": round(float(f1_score(y_test, preds_default, average="macro")), 4),
+                "recall_macro": round(float(recall_score(y_test, preds_default, average="macro")), 4),
+                "recall_tidak_perpanjang": round(float(recall_score(y_test, preds_default, pos_label=0)), 4),
+            },
+            "optimal_cv_threshold": {
+                "threshold": t_opt,
+                "f1_macro": round(float(f1_score(y_test, preds_opt, average="macro")), 4),
+                "recall_macro": round(float(recall_score(y_test, preds_opt, average="macro")), 4),
+                "recall_tidak_perpanjang": round(float(recall_score(y_test, preds_opt, pos_label=0)), 4),
+            },
         }
-        fitted_pipelines[name] = (pipe_fit, preds)
+        fitted_pipelines[name] = (pipe_fit, preds_default)
 
     return cv_results, holdout_results, fitted_pipelines
 
 
 def select_best_model_name(cv_results):
-    """Pilih model terbaik berdasarkan CV: penuhi recall kelas 0 >= 0.70 dengan F1-macro tertinggi."""
+    """Pilih model terbaik murni dari CV 5-Fold data train pada threshold standar 0.50 (tanpa mengintip holdout)."""
     eligible = [
         (name, m) for name, m in cv_results.items() if m["recall_tidak_perpanjang_mean"] >= 0.70
     ]
@@ -181,6 +310,7 @@ def main():
 
     selected_name = select_best_model_name(cv_after)
     best_pipe, best_preds = fitted_after[selected_name]
+    best_cv = cv_after[selected_name]
     best_holdout = holdout_after[selected_name]
     report = classification_report(
         y_test,
@@ -206,6 +336,8 @@ def main():
             "delta_recall_tidak_perpanjang": round(
                 a["recall_tidak_perpanjang"] - b["recall_tidak_perpanjang"], 4
             ),
+            "before_default_050_f1_macro": b["default_050"]["f1_macro"],
+            "after_default_050_f1_macro": a["default_050"]["f1_macro"],
         }
 
     meta = {
@@ -213,12 +345,39 @@ def main():
         "date": datetime.now().isoformat(),
         "dataset_file": f"data/{PREDIKSI_DATA_FILE}",
         "selected_model": selected_name,
-        "selection_policy": "CV 5-fold only (recall_tidak_perpanjang_mean >= 0.70, max f1_macro_mean)",
+        "optimal_threshold_cv": best_cv["optimal_threshold_cv"],
+        "selection_policy": (
+            "CV 5-fold only at standard threshold 0.50 "
+            "(recall_tidak_perpanjang_mean >= 0.70, max f1_macro_mean)"
+        ),
         "metrics": {
+            "threshold": 0.50,
             "f1_macro": best_holdout["f1_macro"],
             "recall_macro": best_holdout["recall_macro"],
             "recall_tidak_perpanjang": best_holdout["recall_tidak_perpanjang"],
             "roc_auc": best_holdout["roc_auc"],
+        },
+        "threshold_comparison_selected_model": {
+            "cv_oof_default_050": {
+                "threshold": 0.50,
+                "f1_macro": best_cv["cv_oof_f1_macro_default"],
+                "recall_tidak_perpanjang": best_cv["cv_oof_recall_tidak_perpanjang_default"],
+            },
+            "cv_oof_optimal": {
+                "threshold": best_cv["optimal_threshold_cv"],
+                "f1_macro": best_cv["cv_oof_f1_macro_opt"],
+                "recall_tidak_perpanjang": best_cv["cv_oof_recall_tidak_perpanjang_opt"],
+            },
+            "holdout_default_050": best_holdout["default_050"],
+            "holdout_optimal_cv": best_holdout["optimal_cv_threshold"],
+            "delta_holdout_f1_macro": round(
+                best_holdout["optimal_cv_threshold"]["f1_macro"] - best_holdout["default_050"]["f1_macro"], 4
+            ),
+            "delta_holdout_recall_tidak_perpanjang": round(
+                best_holdout["optimal_cv_threshold"]["recall_tidak_perpanjang"]
+                - best_holdout["default_050"]["recall_tidak_perpanjang"],
+                4,
+            ),
         },
         "features": NUM_FEATURES + CAT_FEATURES,
         "engineered_features": ENGINEERED_FEATURES,

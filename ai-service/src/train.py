@@ -15,7 +15,7 @@ from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 
-from src.preprocess import Preprocessor, get_tfidf_vectorizer
+from src.preprocess import Preprocessor, get_hybrid_tfidf_vectorizer, get_tfidf_vectorizer
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
@@ -25,16 +25,22 @@ LAPORAN_DATA_FILE = "laporan_dummy_gabungan.csv"
 INTENT_DATA_FILE = "intent_dummy_gabungan.csv"
 
 EXTRA_LAPORAN = [
-    {"teks": "kamar sebelah berisik banget malam malam teriak", "kategori": "lainnya", "urgensi": "sedang"},
-    {"teks": "ada keributan dan adu mulut di lorong kos", "kategori": "lainnya", "urgensi": "tinggi"},
-    {"teks": "dapur bersama kotor dan sampah menumpuk", "kategori": "kebersihan", "urgensi": "tinggi"},
-    {"teks": "lemari es dapur bersama bau dan tidak higienis", "kategori": "kebersihan", "urgensi": "tinggi"},
-    {"teks": "area memasak bersama kotor dari minyak goreng", "kategori": "kebersihan", "urgensi": "sedang"},
-    {"teks": "kamar mandi umum bau dan lantai licin", "kategori": "kebersihan", "urgensi": "sedang"},
-    {"teks": "sampah di lorong kos tidak dibuang dua hari", "kategori": "kebersihan", "urgensi": "tinggi"},
-    {"teks": "kran air kamar mandi patah dan air membanjiri lantai", "kategori": "air", "urgensi": "tinggi"},
-    {"teks": "stop kontak meleleh dan mengeluarkan bau gosong", "kategori": "listrik", "urgensi": "tinggi"},
-    {"teks": "kasur bau apek dan ada kutu busuk", "kategori": "furnitur", "urgensi": "tinggi"},
+    # Seimbang: 5 kategori x 3 urgensi (15 kalimat tambahan khusus data latih)
+    {"teks": "tuas keran wastafel kendor bautnya tapi aliran air lancar", "kategori": "air", "urgensi": "rendah"},
+    {"teks": "keran shower kamar mandi bocor menetes terus dan aliran kecil", "kategori": "air", "urgensi": "sedang"},
+    {"teks": "pipa utama kamar mandi pecah patah dan air membanjiri lantai", "kategori": "air", "urgensi": "tinggi"},
+    {"teks": "lampu hias teras redup dan tutup saklar agak miring", "kategori": "listrik", "urgensi": "rendah"},
+    {"teks": "kipas angin kamar berisik dan lampu kamar mandi berkedip terus", "kategori": "listrik", "urgensi": "sedang"},
+    {"teks": "stop kontak meleleh keluar percikan api dan bau gosong", "kategori": "listrik", "urgensi": "tinggi"},
+    {"teks": "cat pintu lemari mengelupas dan engsel berdecit halus", "kategori": "furnitur", "urgensi": "rendah"},
+    {"teks": "kursi belajar patah satu kaki dan laci lemari macet", "kategori": "furnitur", "urgensi": "sedang"},
+    {"teks": "dipan kasur patah ambruk dan kaca jendela pecah berserakan", "kategori": "furnitur", "urgensi": "tinggi"},
+    {"teks": "koridor lantai dua berdebu dan banyak daun kering di teras", "kategori": "kebersihan", "urgensi": "rendah"},
+    {"teks": "area dapur bersama lengket berminyak dan kamar mandi umum licin", "kategori": "kebersihan", "urgensi": "sedang"},
+    {"teks": "tempat sampah belakang penuh belatung dan bau bangkai menyengat", "kategori": "kebersihan", "urgensi": "tinggi"},
+    {"teks": "plang alamat kos luntur dan cat pagar depan mengelupas", "kategori": "lainnya", "urgensi": "rendah"},
+    {"teks": "koneksi wifi lantai dua sering putus dan gerbang pagar seret", "kategori": "lainnya", "urgensi": "sedang"},
+    {"teks": "orang asing masuk lorong malam hari dan gembok gerbang dirusak", "kategori": "lainnya", "urgensi": "tinggi"},
 ]
 
 INTENT_SYNONYMS = {
@@ -153,9 +159,13 @@ def _make_calibrated_svc(c_value=1.0):
 
 
 def _format_params(params):
+    weights = params.get("tfidf__transformer_weights") or {"word": 1.0, "char": 1.0}
     return {
-        "ngram_range": list(params["tfidf__ngram_range"]),
-        "sublinear_tf": bool(params["tfidf__sublinear_tf"]),
+        "vectorizer_type": "FeatureUnion(word+char_wb_3_5)",
+        "ngram_range": list(params["tfidf__word__ngram_range"]),
+        "sublinear_tf": bool(params["tfidf__word__sublinear_tf"]),
+        "char_ngram_range": [3, 5],
+        "char_weight": float(weights.get("char", 1.0)),
         "C": float(params["clf__estimator__C"]),
     }
 
@@ -195,11 +205,11 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
 
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
-    # 3. Perbandingan 3 model pada Stratified 5-Fold CV di data train (Pipeline bebas leakage)
+    # 3. Perbandingan 3 model pada Stratified 5-Fold CV di data train (Pipeline FeatureUnion bebas leakage)
     perbandingan_cv = {}
     for model_name, est in make_candidate_models().items():
         pipe = Pipeline([
-            ("tfidf", get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 1))),
+            ("tfidf", get_hybrid_tfidf_vectorizer(transformer_weights={"word": 1.0, "char": 0.5})),
             ("clf", est),
         ])
         scores = cross_val_score(pipe, X_train_aug, y_train_aug, cv=cv, scoring="f1_macro")
@@ -210,7 +220,7 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
         }
 
     # 4. Eksperimen Before vs After (SQb) pada holdout test yang sama
-    # Before (Baseline): tanpa augmentasi, ngram_range=(1,1), sublinear_tf=False, C=1.0
+    # Before (Baseline): word TF-IDF sederhana tanpa augmentasi, ngram_range=(1,1), sublinear_tf=False, C=1.0
     baseline_pipe = Pipeline([
         ("tfidf", get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 1))),
         ("clf", _make_calibrated_svc(c_value=1.0)),
@@ -219,15 +229,19 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
     y_pred_before = baseline_pipe.predict(X_test_raw)
     f1_before = float(f1_score(y_test, y_pred_before, average="macro"))
 
-    # After (Tuned + Augmentasi): GridSearchCV di X_train_aug
+    # After (Tuned + Hybrid Word+Char TF-IDF + Augmentasi): GridSearchCV di X_train_aug
     tuned_pipe = Pipeline([
-        ("tfidf", get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 1))),
+        ("tfidf", get_hybrid_tfidf_vectorizer()),
         ("clf", _make_calibrated_svc(c_value=1.0)),
     ])
     param_grid = {
-        "tfidf__ngram_range": [(1, 1), (1, 2)],
-        "tfidf__sublinear_tf": [False, True],
-        "clf__estimator__C": [0.5, 1.0, 2.0],
+        "tfidf__word__ngram_range": [(1, 1), (1, 2)],
+        "tfidf__word__sublinear_tf": [False, True],
+        "tfidf__transformer_weights": [
+            {"word": 1.0, "char": 1.0},
+            {"word": 1.0, "char": 0.5},
+        ],
+        "clf__estimator__C": [0.25, 0.5, 1.0, 2.0],
     }
     gs = GridSearchCV(tuned_pipe, param_grid=param_grid, cv=cv, scoring="f1_macro", n_jobs=-1)
     gs.fit(X_train_aug, y_train_aug)
@@ -236,10 +250,14 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
     f1_after = float(f1_score(y_test, y_pred_after, average="macro"))
     report_after = classification_report(y_test, y_pred_after, output_dict=True, zero_division=0)
 
-    # Ringkas skor CV per (ngram_range, sublinear_tf) agar bisa memilih konfigurasi TF-IDF bersama untuk Laporan
+    # Ringkas skor CV per (ngram_range, sublinear_tf, char_weight) agar bisa memilih konfigurasi TF-IDF bersama untuk Laporan
     tfidf_grid_summary = {}
     for params, mean_score in zip(gs.cv_results_["params"], gs.cv_results_["mean_test_score"]):
-        key = (tuple(params["tfidf__ngram_range"]), bool(params["tfidf__sublinear_tf"]))
+        key = (
+            tuple(params["tfidf__word__ngram_range"]),
+            bool(params["tfidf__word__sublinear_tf"]),
+            float(params["tfidf__transformer_weights"]["char"]),
+        )
         c_val = float(params["clf__estimator__C"])
         score_f = float(mean_score)
         if key not in tfidf_grid_summary or score_f > tfidf_grid_summary[key]["cv_f1_macro"]:
@@ -291,10 +309,11 @@ def _select_shared_laporan_tfidf(kat_grid, urg_grid):
             if avg > best_avg:
                 best_avg = avg
                 best_key = key
-    ngram_range, sublinear_tf = best_key
+    ngram_range, sublinear_tf, char_weight = best_key
     return {
         "ngram_range": ngram_range,
         "sublinear_tf": sublinear_tf,
+        "char_weight": char_weight,
         "kat_C": kat_grid[best_key]["best_C"],
         "urg_C": urg_grid[best_key]["best_C"],
         "avg_cv_f1_macro": round(best_avg, 4),
@@ -335,8 +354,12 @@ def main():
     all_lap_kat = lap_kat + [k for _, k, _ in final_ex_lap]
     all_lap_urg = lap_urg + [u for _, _, u in final_ex_lap]
 
-    final_lap_vec = get_tfidf_vectorizer(max_features=5000, ngram_range=shared_cfg["ngram_range"])
-    final_lap_vec.set_params(sublinear_tf=shared_cfg["sublinear_tf"])
+    final_lap_vec = get_hybrid_tfidf_vectorizer(
+        ngram_range=shared_cfg["ngram_range"],
+        sublinear_tf=True,
+        transformer_weights={"word": 1.0, "char": shared_cfg["char_weight"]},
+    )
+    final_lap_vec.set_params(word__sublinear_tf=shared_cfg["sublinear_tf"])
     kat_pipe = Pipeline([
         ("tfidf", final_lap_vec),
         ("clf", _make_calibrated_svc(c_value=shared_cfg["kat_C"])),
@@ -363,11 +386,12 @@ def main():
     )
 
     best_int_params = res_int["summary"]["best_params"]
-    final_int_vec = get_tfidf_vectorizer(
-        max_features=5000,
+    final_int_vec = get_hybrid_tfidf_vectorizer(
         ngram_range=tuple(best_int_params["ngram_range"]),
+        sublinear_tf=True,
+        transformer_weights={"word": 1.0, "char": best_int_params["char_weight"]},
     )
-    final_int_vec.set_params(sublinear_tf=best_int_params["sublinear_tf"])
+    final_int_vec.set_params(word__sublinear_tf=best_int_params["sublinear_tf"])
     int_seen = set(int_texts)
     final_ex_int = [
         (t, lbl) for t, lbl in zip(ex_int_texts, ex_int_labels) if t and t not in int_seen
@@ -411,8 +435,11 @@ def main():
         "model_type": "LinearSVC_Calibrated",
         "model_dir": MODEL_DIR,
         "shared_laporan_tfidf": {
+            "vectorizer_type": "FeatureUnion(word+char_wb_3_5)",
             "ngram_range": list(shared_cfg["ngram_range"]),
             "sublinear_tf": shared_cfg["sublinear_tf"],
+            "char_ngram_range": [3, 5],
+            "char_weight": shared_cfg["char_weight"],
             "kat_C": shared_cfg["kat_C"],
             "urg_C": shared_cfg["urg_C"],
             "avg_cv_f1_macro": shared_cfg["avg_cv_f1_macro"],

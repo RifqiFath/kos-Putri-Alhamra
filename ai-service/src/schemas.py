@@ -32,6 +32,7 @@ class LaporanResponse(BaseModel):
     keyakinan: float = Field(..., ge=0.0, le=1.0)
     perlu_ditinjau: bool
     versi_model: str
+    alasan: Optional[str] = None
 
 
 # ---------- Intent ----------
@@ -139,6 +140,7 @@ class HasilPrediksi(BaseModel):
     risiko: str
     perlu_ditinjau: bool
     data_lengkap: bool
+    faktor_risiko: List[str] = Field(default_factory=list)
 
 
 class PrediksiResponse(BaseModel):
@@ -151,6 +153,10 @@ class PrediksiResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     timestamp: str
+    models_loaded: bool = False
+    rag_ready: bool = False
+    faq_count: int = 0
+    gemini_model: str = ""
 
 
 # ---------- Error ----------
