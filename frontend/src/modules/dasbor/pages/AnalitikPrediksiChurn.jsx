@@ -122,6 +122,29 @@ const BadgeRisiko = ({ risiko, perluDitinjau }) => {
   );
 };
 
+const KELAS_PILL_FAKTOR = {
+  tinggi: 'bg-rose-50 text-rose-800 border-rose-200',
+  sedang: 'bg-amber-50 text-amber-800 border-amber-200',
+  rendah: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+};
+
+const DaftarFaktorRisiko = ({ faktor, risiko }) => {
+  if (!Array.isArray(faktor) || faktor.length === 0) return null;
+  const kelasWarna = KELAS_PILL_FAKTOR[risiko] || 'bg-latar text-cokelat-tua/75 border-garis';
+  return (
+    <div className="flex flex-wrap gap-1.5 mt-2">
+      {faktor.map((alasan, indeks) => (
+        <span
+          key={`${indeks}-${alasan}`}
+          className={`inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-medium border leading-snug ${kelasWarna}`}
+        >
+          {alasan}
+        </span>
+      ))}
+    </div>
+  );
+};
+
 const BarSkorRisiko = ({ skor, risiko }) => {
   const persen = formatPersenSkor(skor);
   if (persen === null) {
@@ -652,6 +675,7 @@ export const AnalitikPrediksiChurn = () => {
                                 {labelTipeKamar(item.tipe_kamar)}
                               </span>
                             </div>
+                            <DaftarFaktorRisiko faktor={item.faktor_risiko} risiko={item.risiko} />
                           </td>
                           <td className="py-3.5 px-3 text-center font-semibold text-cokelat-tua">
                             {item.durasi_hunian !== null && item.durasi_hunian !== undefined
@@ -711,6 +735,7 @@ export const AnalitikPrediksiChurn = () => {
                               {labelTipeKamar(item.tipe_kamar)}
                             </span>
                           </div>
+                          <DaftarFaktorRisiko faktor={item.faktor_risiko} risiko={item.risiko} />
                         </div>
                         <BadgeRisiko risiko={item.risiko} perluDitinjau={item.perlu_ditinjau} />
                       </div>

@@ -333,3 +333,112 @@ def test_rate_limit_default_xff_and_prune(client, monkeypatch):
         main._rate_limit[f"192.0.2.{idx}"] = {"count": 1, "first_ts": stale_ts}
     main._prune_rate_limit(now=stale_ts + main.RATE_LIMIT_WINDOW + 10)
     assert len(main._rate_limit) == 0
+
+
+def test_prediksi_faktor_risiko_explainability(client):
+    """POST /api/v1/prediksi returns concise human-readable faktor_risiko for high, low, and incomplete records."""
+    payload = {
+        "penghuni": [
+            {
+                "id": "P-HIGH",
+                "durasi_hunian": 3,
+                "telat_bayar": 4,
+                "total_keluhan": 5,
+                "sisa_hari_kontrak": 10,
+                "rata_hari_telat": 7.0,
+                "rata_hari_penyelesaian": 5.0,
+                "tipe_kamar": "NonAC",
+                "harga_sewa": 800000.0,
+                "jumlah_perpanjangan_sebelumnya": 0,
+            },
+            {
+                "id": "P-LOW",
+                "durasi_hunian": 24,
+                "telat_bayar": 0,
+                "total_keluhan": 0,
+                "sisa_hari_kontrak": 90,
+                "rata_hari_telat": 0.0,
+                "rata_hari_penyelesaian": 0.0,
+                "tipe_kamar": "AC",
+                "harga_sewa": 1300000.0,
+                "jumlah_perpanjangan_sebelumnya": 4,
+            },
+            {
+                "id": "P-KURANG",
+                "telat_bayar": 0,
+                "total_keluhan": 0,
+                "sisa_hari_kontrak": 30,
+            },
+        ]
+    }
+    res = client.post("/api/v1/prediksi", json=payload)
+    assert res.status_code == 200
+    by_id = {item["id"]: item for item in res.json()["hasil"]}
+
+    high = by_id["P-HIGH"]
+    assert isinstance(high["faktor_risiko"], list)
+    assert 1 <= len(high["faktor_risiko"]) <= 3
+    joined_high = " | ".join(high["faktor_risiko"]).lower()
+    assert "telat bayar 4x" in joined_high
+    assert "5 keluhan" in joined_high
+    assert "sisa kontrak 10 hari" in joined_high
+
+    low = by_id["P-LOW"]
+    assert isinstance(low["faktor_risiko"], list) and len(low["faktor_risiko"]) == 1
+    if low["risiko"] == "rendah":
+        assert low["faktor_risiko"] == ["Pola pembayaran & hunian stabil"]
+    else:
+        assert low["faktor_risiko"] == ["Perlu pemantauan menjelang akhir kontrak"]
+
+    kurang = by_id["P-KURANG"]
+    assert kurang["risiko"] == "data_kurang"
+    assert kurang["faktor_risiko"] == ["Data riwayat hunian belum lengkap"]
+
+
+def test_chat_safe_intent_routing_and_zero_faq_hijacks(client, monkeypatch):
+    """POST /api/v1/chat routes real complaint/billing intents safely and lets all 48 FAQ_EVAL_CASES reach RAG."""
+    from tests.eval_chatbot import FAQ_EVAL_CASES
+
+    monkeypatch.setattr(main, "RATE_LIMIT_COUNT", 100)
+    mock_rag = MagicMock()
+    mock_rag.generate_response.return_value = {
+        "jawaban": "Jawaban FAQ dari RAG.",
+        "sumber": ["faq_1"],
+        "ditolak": False,
+    }
+    monkeypatch.setattr(main, "rag_engine", mock_rag)
+
+    res_lap = client.post(
+        "/api/v1/chat",
+        json={"pesan": "Keran air kamar mandi bocor deras tolong perbaiki"},
+    )
+    assert res_lap.status_code == 200
+    lap_body = res_lap.json()
+    assert lap_body["ditolak"] is False
+    assert lap_body["sumber"] == ["intent:laporan"]
+    assert "Lapor Kerusakan" in lap_body["jawaban"]
+    assert "https://wa.me/6281371958826" in lap_body["jawaban"]
+    mock_rag.generate_response.assert_not_called()
+
+    res_tag = client.post(
+        "/api/v1/chat",
+        json={"pesan": "Cek tagihan saya bulan ini dan unggah bukti bayar"},
+    )
+    assert res_tag.status_code == 200
+    tag_body = res_tag.json()
+    assert tag_body["ditolak"] is False
+    assert tag_body["sumber"] == ["intent:tagihan"]
+    assert "Tagihan & Pembayaran" in tag_body["jawaban"]
+    mock_rag.generate_response.assert_not_called()
+
+    # Zero hijacks across all 48 FAQ_EVAL_CASES
+    assert len(FAQ_EVAL_CASES) == 48
+    hijacked = []
+    for case in FAQ_EVAL_CASES:
+        mock_rag.generate_response.reset_mock()
+        res_faq = client.post("/api/v1/chat", json={"pesan": case["pertanyaan"]})
+        assert res_faq.status_code == 200
+        body = res_faq.json()
+        if body["sumber"] != ["faq_1"] or mock_rag.generate_response.call_count != 1:
+            hijacked.append((case["pertanyaan"], body["sumber"], body["ditolak"]))
+    assert hijacked == [], f"FAQ salah teralihkan: {hijacked}"

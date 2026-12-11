@@ -139,6 +139,7 @@ class HasilPrediksi(BaseModel):
     risiko: str
     perlu_ditinjau: bool
     data_lengkap: bool
+    faktor_risiko: List[str] = Field(default_factory=list)
 
 
 class PrediksiResponse(BaseModel):
