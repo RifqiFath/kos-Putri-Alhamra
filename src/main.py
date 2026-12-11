@@ -2,17 +2,20 @@
 
 import hashlib
 import hmac
+import html
 import json
 import logging
 import os
 import time
+from collections import OrderedDict
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 import pandas as pd
 import requests
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -25,20 +28,58 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
 logger = logging.getLogger("alhamra-ai")
 
-# ---------- Simple in‑memory rate‑limit ----------
+# ---------- Simple in-memory rate-limit & observability ----------
 # {ip: {"count": int, "first_ts": float}}
 _rate_limit: dict = {}
-RATE_LIMIT_COUNT = int(os.getenv("RATE_LIMIT_COUNT", "10"))          # max request per window
-RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))        # seconds
+DEFAULT_RATE_LIMIT_COUNT = 60
+RATE_LIMIT_COUNT = int(os.getenv("RATE_LIMIT_COUNT", str(DEFAULT_RATE_LIMIT_COUNT)))  # max request per window
+RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))                         # seconds
 _RATE_LIMIT_EXEMPT_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
+_RATE_LIMIT_MAX_ENTRIES = 1000
+
+
+def _get_client_ip(request: Request) -> str:
+    """Ambil IP klien dengan dukungan reverse proxy (X-Forwarded-For), fallback ke client.host."""
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        first_ip = xff.split(",")[0].strip()
+        if first_ip:
+            return first_ip
+    client = request.client
+    return client.host if client else "127.0.0.1"
+
+
+def _prune_rate_limit(now: float) -> None:
+    """Bersihkan entri IP kedaluwarsa bila jumlah key melebihi batas agar memori tetap terukur."""
+    if len(_rate_limit) <= _RATE_LIMIT_MAX_ENTRIES:
+        return
+    expired = [k for k, v in _rate_limit.items() if now - v["first_ts"] > RATE_LIMIT_WINDOW]
+    for k in expired:
+        _rate_limit.pop(k, None)
+
 
 async def _rate_limit_middleware(request: Request, call_next):
-    """Simple per‑IP rate limiter; attaches `x-ratelimit-remaining` header."""
-    if request.url.path in _RATE_LIMIT_EXEMPT_PATHS:
-        return await call_next(request)
-    client = request.client
-    ip = client.host if client else "127.0.0.1"
+    """Per-IP rate limiter (support proxy X-Forwarded-For) + latency logging & X-Process-Time-Ms."""
+    start_ts = time.perf_counter()
+    path = request.url.path
+
+    if path in _RATE_LIMIT_EXEMPT_PATHS:
+        response = await call_next(request)
+        elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+        response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+        logger.info(
+            "request method=%s path=%s status=%s duration_ms=%.2f",
+            request.method,
+            path,
+            response.status_code,
+            elapsed_ms,
+        )
+        return response
+
+    ip = _get_client_ip(request)
     now = datetime.now().timestamp()
+    _prune_rate_limit(now)
+
     entry = _rate_limit.get(ip)
     if entry:
         if now - entry["first_ts"] > RATE_LIMIT_WINDOW:
@@ -46,16 +87,36 @@ async def _rate_limit_middleware(request: Request, call_next):
             _rate_limit[ip] = {"count": 1, "first_ts": now}
         else:
             if entry["count"] >= RATE_LIMIT_COUNT:
-                return JSONResponse(
+                elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+                response = JSONResponse(
                     status_code=429,
                     content={"error": {"kode": "KUOTA_HABIS", "pesan": "Terlalu banyak request, coba lagi nanti."}},
                 )
+                response.headers["x-ratelimit-remaining"] = "0"
+                response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+                logger.info(
+                    "request method=%s path=%s status=429 duration_ms=%.2f ip=%s",
+                    request.method,
+                    path,
+                    elapsed_ms,
+                    ip,
+                )
+                return response
             entry["count"] += 1
     else:
         _rate_limit[ip] = {"count": 1, "first_ts": now}
+
     response = await call_next(request)
-    # add remaining info (simple estimate)
+    elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
     response.headers["x-ratelimit-remaining"] = str(max(RATE_LIMIT_COUNT - _rate_limit.get(ip, {}).get("count", 0), 0))
+    response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    logger.info(
+        "request method=%s path=%s status=%s duration_ms=%.2f",
+        request.method,
+        path,
+        response.status_code,
+        elapsed_ms,
+    )
     return response
 
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
@@ -90,7 +151,7 @@ app.add_middleware(
 
 from src.channels.router import format_telegram_html, format_whatsapp_text, proses_pesan_kanal
 from src.preprocess import Preprocessor
-from src.rag.engine import build_whatsapp_fallback, is_prompt_injection
+from src.rag.engine import DEFAULT_GEMINI_MODEL, WHATSAPP_BASE_URL, build_whatsapp_fallback, is_prompt_injection
 from src.schemas import (
     ChatRequest,
     ChatResponse,
@@ -200,7 +261,129 @@ def verify_api_key(key: str | None = Depends(api_key_header)):
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
 def health():
-    return HealthResponse(status="ok", timestamp=datetime.now(timezone.utc).isoformat())
+    models_loaded = all(
+        m is not None
+        for m in (
+            laporan_vec,
+            laporan_kat_clf,
+            laporan_urg_clf,
+            intent_vec,
+            intent_clf,
+            prediksi_clf,
+        )
+    )
+    rag_ready = rag_engine is not None
+    faq_count = 0
+    if rag_engine is not None:
+        try:
+            faq_count = int(rag_engine.vs.collection.count())
+        except Exception:
+            faq_count = 0
+
+    return HealthResponse(
+        status="ok",
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        models_loaded=models_loaded,
+        rag_ready=rag_ready,
+        faq_count=faq_count,
+        gemini_model=DEFAULT_GEMINI_MODEL,
+    )
+
+
+_KATEGORI_LABEL = {
+    "air": "Air",
+    "listrik": "Listrik",
+    "furnitur": "Furnitur",
+    "kebersihan": "Kebersihan",
+    "lainnya": "Lainnya",
+}
+_URGENSI_LABEL = {
+    "rendah": "Rendah",
+    "sedang": "Sedang",
+    "tinggi": "Tinggi",
+}
+_ALASAN_STOPWORDS = {
+    "yang", "dan", "dari", "pada", "untuk", "dengan", "atau", "karena",
+    "sudah", "belum", "tidak", "bisa", "ada", "jadi", "saat", "tapi",
+    "juga", "saya", "kami", "ini", "itu", "nya", "nih", "deh", "sih",
+    "aja", "bgt", "kak", "tolong", "mohon", "lapor", "laporan", "nya",
+}
+
+
+def _ekstrak_kata_dominan(cleaned_text: str, max_words: int = 3) -> list[str]:
+    """Ambil hingga 3 kata bermakna dominan dari vectorizer kata atau teks bersih."""
+    tokens = [tok for tok in cleaned_text.split() if len(tok) > 2 and tok not in _ALASAN_STOPWORDS]
+    if not tokens:
+        return []
+
+    word_vec = None
+    if laporan_vec is not None:
+        if hasattr(laporan_vec, "transformer_list"):
+            for name, trans in laporan_vec.transformer_list:
+                if name == "word" and hasattr(trans, "transform") and hasattr(trans, "get_feature_names_out"):
+                    word_vec = trans
+                    break
+        elif hasattr(laporan_vec, "get_feature_names_out") and hasattr(laporan_vec, "transform"):
+            word_vec = laporan_vec
+
+    if word_vec is not None:
+        try:
+            row = word_vec.transform([cleaned_text])
+            feat_names = word_vec.get_feature_names_out()
+            scored: list[tuple[float, str]] = []
+            for col_idx, weight in zip(row.indices, row.data):
+                term = str(feat_names[col_idx])
+                if " " in term or len(term) <= 2 or term in _ALASAN_STOPWORDS:
+                    continue
+                scored.append((float(weight), term))
+            if scored:
+                scored.sort(key=lambda item: (-item[0], item[1]))
+                top: list[str] = []
+                for _, term in scored:
+                    if term not in top:
+                        top.append(term)
+                    if len(top) >= max_words:
+                        break
+                if top:
+                    return top
+        except Exception:
+            pass
+
+    seen: list[str] = []
+    for tok in tokens:
+        if tok not in seen:
+            seen.append(tok)
+        if len(seen) >= max_words:
+            break
+    return seen
+
+
+def _buat_alasan_laporan(
+    cleaned_text: str,
+    kategori: str,
+    urgensi: str,
+    kat_conf: float,
+    urg_conf: float,
+) -> str:
+    """Bangun 1 kalimat ringkas explainable AI untuk klasifikasi laporan (maks 220 karakter)."""
+    kat_label = _KATEGORI_LABEL.get(str(kategori).lower(), str(kategori).capitalize())
+    urg_label = _URGENSI_LABEL.get(str(urgensi).lower(), str(urgensi).capitalize())
+    kat_pct = round(float(kat_conf) * 100)
+    urg_pct = round(float(urg_conf) * 100)
+    top_words = _ekstrak_kata_dominan(cleaned_text, max_words=3)
+
+    if top_words:
+        kw_str = ", ".join(f"'{w}'" for w in top_words)
+        alasan = (
+            f"Terdeteksi kata kunci dominan: {kw_str} "
+            f"→ kategori {kat_label} ({kat_pct}%), urgensi {urg_label} ({urg_pct}%)."
+        )
+    else:
+        alasan = (
+            f"Klasifikasi teks mengarah ke kategori {kat_label} ({kat_pct}%), "
+            f"urgensi {urg_label} ({urg_pct}%)."
+        )
+    return alasan[:220]
 
 
 @app.post(
@@ -225,13 +408,15 @@ def classify_laporan(body: LaporanRequest):
     kat_conf = float(laporan_kat_clf.predict_proba(X)[0].max())
     urg_conf = float(laporan_urg_clf.predict_proba(X)[0].max())
     keyakinan = round((kat_conf + urg_conf) / 2, 4)
+    alasan = _buat_alasan_laporan(cleaned, kategori, urgensi, kat_conf, urg_conf)
 
     return LaporanResponse(
         kategori=kategori,
         urgensi=urgensi,
         keyakinan=keyakinan,
-        perlu_ditinjau=keyakinan < AMBANG_KEYAKINAN,
+        perlu_ditinjau=min(kat_conf, urg_conf) < AMBANG_KEYAKINAN,
         versi_model=metadata.get("version", "laporan-v1"),
+        alasan=alasan,
     )
 
 
@@ -261,6 +446,46 @@ def classify_intent(body: IntentRequest):
     )
 
 
+def _ekstrak_faktor_risiko(row: dict, risiko: str) -> list[str]:
+    """Bangun maksimal 3 alasan singkat & mudah dipahami pemilik kos dari fitur perilaku penghuni."""
+    faktor: list[str] = []
+    telat = int(row.get("telat_bayar") or 0)
+    rata_telat = float(row.get("rata_hari_telat") or 0.0)
+    keluhan = int(row.get("jumlah_laporan") or 0)
+    rata_selesai = float(row.get("rata_hari_penyelesaian") or 0.0)
+    sisa = int(row.get("sisa_hari_kontrak") or 0)
+    perpanjangan = int(row.get("jumlah_perpanjangan_sebelumnya") or 0)
+    durasi = int(row.get("durasi_hunian_bulan") or 0)
+
+    if telat >= 1:
+        if rata_telat >= 1:
+            faktor.append(f"Telat bayar {telat}x (rata-rata {round(rata_telat)} hari)")
+        else:
+            faktor.append(f"Telat bayar {telat}x")
+
+    if keluhan >= 2:
+        if rata_selesai >= 3:
+            faktor.append(f"{keluhan} keluhan (selesai ~{round(rata_selesai)} hari)")
+        else:
+            faktor.append(f"{keluhan} keluhan fasilitas")
+    elif keluhan == 1 and rata_selesai >= 4:
+        faktor.append(f"Penanganan keluhan lambat (~{round(rata_selesai)} hari)")
+
+    if sisa <= 30:
+        faktor.append(f"Sisa kontrak {sisa} hari lagi")
+
+    if perpanjangan == 0 and durasi <= 3 and risiko != "rendah":
+        faktor.append("Penghuni baru (belum pernah perpanjang)")
+
+    faktor = faktor[:3]
+    if not faktor:
+        if risiko == "rendah":
+            faktor = ["Pola pembayaran & hunian stabil"]
+        else:
+            faktor = ["Perlu pemantauan menjelang akhir kontrak"]
+    return faktor
+
+
 @app.post(
     "/api/v1/prediksi",
     response_model=PrediksiResponse,
@@ -288,6 +513,7 @@ def predict_perpanjangan(body: PrediksiRequest):
                 risiko="data_kurang",
                 perlu_ditinjau=False,
                 data_lengkap=False,
+                faktor_risiko=["Data riwayat hunian belum lengkap"],
             )))
         else:
             complete_indices.append(i)
@@ -324,6 +550,7 @@ def predict_perpanjangan(body: PrediksiRequest):
                 risiko=label,
                 perlu_ditinjau=label in ["tinggi", "sedang"],
                 data_lengkap=True,
+                faktor_risiko=_ekstrak_faktor_risiko(complete_rows[idx], label),
             )))
 
     # Urutkan kembali sesuai urutan input asli
@@ -334,6 +561,56 @@ def predict_perpanjangan(body: PrediksiRequest):
         hasil=sorted_results,
         versi_model=prediksi_metadata.get("version", "prediksi-v2"),
     )
+
+
+_FAQ_INFO_CUES = (
+    "berapa",
+    "brp",
+    "brpan",
+    "harga",
+    "tarif",
+    "diskon",
+    "potongan",
+    "sistem pembayaran",
+    "jatuh tempo",
+    "metode",
+    "alamat",
+    "lokasi",
+    "dimana",
+    "di mana",
+    "jam malam",
+    "aturan",
+    "peraturan",
+    "boleh",
+    "fasilitas",
+    "syarat",
+    "dokumen",
+    "survei",
+    "sewa harian",
+    "sewa mingguan",
+)
+_KOS_DOMAIN_FAQ_CUES = (
+    "dokumen",
+    "survei",
+    "jam malam",
+    "alhamra",
+    "pak yusuf",
+    "jatuh tempo",
+    "sewa",
+)
+_PERSONAL_TAGIHAN_CUES = (
+    "cek tagihan",
+    "tagihan saya",
+    "tagihan bulan",
+    "bukti bayar",
+    "bukti pembayaran",
+    "sudah transfer",
+    "unggah bukti",
+    "upload bukti",
+    "status pembayaran",
+    "struk",
+    "invoice",
+)
 
 
 @app.post(
@@ -358,11 +635,54 @@ def chat_rag(body: ChatRequest):
             X_int = intent_vec.transform([cleaned_msg])
             pred_intent = intent_clf.predict(X_int)[0]
             pred_conf = float(intent_clf.predict_proba(X_int)[0].max())
-            if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN:
+            lower_msg = body.pesan.lower()
+            has_faq_cue = any(cue in lower_msg for cue in _FAQ_INFO_CUES)
+            has_kos_domain_cue = any(cue in lower_msg for cue in _KOS_DOMAIN_FAQ_CUES)
+            has_personal_tagihan_cue = any(cue in lower_msg for cue in _PERSONAL_TAGIHAN_CUES)
+
+            if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN and not has_kos_domain_cue:
                 return ChatResponse(
                     jawaban=build_whatsapp_fallback(body.pesan),
                     sumber=[],
                     ditolak=True,
+                )
+
+            if pred_intent == "laporan" and pred_conf >= 0.80 and not has_faq_cue:
+                detail_klasifikasi = ""
+                if laporan_vec is not None and laporan_kat_clf is not None and laporan_urg_clf is not None:
+                    try:
+                        lap_res = classify_laporan(LaporanRequest(teks=body.pesan))
+                        detail_klasifikasi = (
+                            f" (terdeteksi kategori {lap_res.kategori.capitalize()}, "
+                            f"urgensi {lap_res.urgensi.upper()})"
+                        )
+                    except Exception:
+                        pass
+                return ChatResponse(
+                    jawaban=(
+                        f"Sepertinya Anda ingin melaporkan kerusakan fasilitas{detail_klasifikasi}. "
+                        "Silakan login ke website Kos Putri Alhamra lalu buka menu Lapor Kerusakan "
+                        "agar foto kondisi awal dan progres perbaikan dapat segera ditangani penjaga kos. "
+                        f"Jika kondisi darurat, silakan segera hubungi pengelola (Pak Yusuf) melalui WhatsApp: {WHATSAPP_BASE_URL}"
+                    ),
+                    sumber=["intent:laporan"],
+                    ditolak=False,
+                )
+
+            if (
+                pred_intent == "tagihan"
+                and pred_conf >= 0.85
+                and has_personal_tagihan_cue
+                and not has_faq_cue
+            ):
+                return ChatResponse(
+                    jawaban=(
+                        "Untuk memeriksa status tagihan bulanan pribadi atau mengunggah bukti transfer sewa, "
+                        "silakan login ke website Kos Putri Alhamra lalu buka menu Tagihan & Pembayaran. "
+                        f"Jika butuh bantuan verifikasi langsung, hubungi Pak Yusuf melalui WhatsApp: {WHATSAPP_BASE_URL}"
+                    ),
+                    sumber=["intent:tagihan"],
+                    ditolak=False,
                 )
 
     if not rag_engine:
@@ -424,9 +744,121 @@ TELEGRAM_WELCOME_MESSAGE = (
     "alamat, jam malam, atau lapor kerusakan!"
 )
 
+_WEBHOOK_DEDUP_MAX = 500
+_telegram_seen_updates: OrderedDict[str, float] = OrderedDict()
+_whatsapp_seen_messages: OrderedDict[str, float] = OrderedDict()
+
+
+def _is_duplicate_webhook_id(cache: OrderedDict, item_id) -> bool:
+    """Catat ID webhook pada OrderedDict bounded (maks 500); True bila sudah pernah diproses."""
+    if item_id is None:
+        return False
+    key = str(item_id).strip()
+    if not key:
+        return False
+    if key in cache:
+        cache.move_to_end(key)
+        return True
+    cache[key] = time.time()
+    while len(cache) > _WEBHOOK_DEDUP_MAX:
+        cache.popitem(last=False)
+    return False
+
+
+def reset_webhook_dedup_cache() -> None:
+    """Reset cache deduplikasi webhook Telegram & WhatsApp (untuk unit test)."""
+    _telegram_seen_updates.clear()
+    _whatsapp_seen_messages.clear()
+
+
+def _send_telegram_reply(token: str, chat_id: str, reply: str) -> None:
+    """Kirim balasan ke Telegram Bot API secara sinkron melalui BackgroundTasks."""
+    try:
+        send_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        resp = requests.post(
+            send_url,
+            json={
+                "chat_id": chat_id,
+                "text": format_telegram_html(reply),
+                "parse_mode": "HTML",
+            },
+            timeout=8,
+        )
+        status_code = getattr(resp, "status_code", None)
+        if status_code == 400:
+            resp = requests.post(
+                send_url,
+                json={"chat_id": chat_id, "text": reply},
+                timeout=8,
+            )
+            status_code = getattr(resp, "status_code", None)
+        if isinstance(status_code, int) and status_code != 200:
+            logger.warning("Telegram sendMessage gagal (HTTP %s)", status_code)
+    except Exception:
+        logger.warning("Telegram sendMessage mengalami pengecualian jaringan.")
+
+
+def _send_whatsapp_reply(
+    api_version: str,
+    phone_number_id: str,
+    access_token: str,
+    sender: str,
+    reply: str,
+) -> None:
+    """Kirim balasan ke Meta WhatsApp Cloud API secara sinkron melalui BackgroundTasks."""
+    try:
+        requests.post(
+            f"https://graph.facebook.com/{api_version}/{phone_number_id}/messages",
+            headers={
+                "Authorization": f"Bearer {access_token}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "messaging_product": "whatsapp",
+                "to": sender,
+                "type": "text",
+                "text": {"body": format_whatsapp_text(reply)},
+            },
+            timeout=8,
+        )
+    except Exception:
+        logger.warning("WhatsApp Graph API sendMessage mengalami pengecualian jaringan.")
+
+
+def _send_owner_emergency_alert(sumber_kanal: str, teks_laporan: str, ringkasan: dict) -> None:
+    """Kirim alert darurat HTML ke Telegram pemilik (TELEGRAM_CHAT_ID) via BackgroundTasks."""
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    try:
+        kategori = str((ringkasan or {}).get("kategori", "lainnya")).capitalize()
+        urgensi = str((ringkasan or {}).get("urgensi", "tinggi")).upper()
+        keyakinan_pct = round(float((ringkasan or {}).get("keyakinan", 0.0)) * 100)
+        pesan_html = (
+            "<b>ALERT DARURAT — Kos Putri Alhamra</b>\n\n"
+            f"• <b>Kanal:</b> {html.escape(sumber_kanal)}\n"
+            f"• <b>Kategori:</b> {html.escape(kategori)}\n"
+            f"• <b>Urgensi:</b> {html.escape(urgensi)} ({keyakinan_pct}%)\n"
+            f"• <b>Laporan:</b> {html.escape(teks_laporan[:500])}\n\n"
+            "Mohon segera ditindaklanjuti bersama penjaga kos."
+        )
+        resp = requests.post(
+            f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+            json={
+                "chat_id": str(TELEGRAM_CHAT_ID),
+                "text": pesan_html,
+                "parse_mode": "HTML",
+            },
+            timeout=8,
+        )
+        status_code = getattr(resp, "status_code", None)
+        if isinstance(status_code, int) and status_code != 200:
+            logger.warning("Telegram owner emergency alert gagal (HTTP %s)", status_code)
+    except Exception:
+        logger.warning("Telegram owner emergency alert mengalami pengecualian jaringan.")
+
 
 @app.post("/api/v1/webhook_telegram", tags=["Integrasi"])
-async def telegram_webhook(request: Request):
+async def telegram_webhook(request: Request, background_tasks: BackgroundTasks):
     """Webhook bot Telegram menggunakan router percakapan bersama (SQk).
 
     Body contoh:
@@ -448,6 +880,9 @@ async def telegram_webhook(request: Request):
 
     try:
         payload = await request.json()
+        if _is_duplicate_webhook_id(_telegram_seen_updates, payload.get("update_id")):
+            return {"ok": True, "duplikat": True}
+
         msg = payload.get("message") or {}
         raw_chat_id = (msg.get("chat") or {}).get("id")
         chat_id = str(raw_chat_id if raw_chat_id is not None else TELEGRAM_CHAT_ID).strip()
@@ -455,45 +890,41 @@ async def telegram_webhook(request: Request):
         if not text:
             return {"ok": True, "balasan": "Pesan kosong diabaikan."}
 
+        hasil = None
         if text.lower().startswith(("/start", "/help")):
             intent_label = "command"
             reply = TELEGRAM_WELCOME_MESSAGE
         else:
-            hasil = proses_pesan_kanal(
+            hasil = await run_in_threadpool(
+                proses_pesan_kanal,
                 teks=text,
                 intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
                 rag_engine=rag_engine,
                 ambang_keyakinan=AMBANG_KEYAKINAN,
                 web_app_url=WEB_APP_URL,
+                laporan_fn=lambda t: classify_laporan(LaporanRequest(teks=t)),
             )
             intent_label = hasil["intent"]
             reply = hasil["balasan"]
 
-        # Kirim balasan balik ke Telegram via Bot API bila chat_id tersedia
+        # Jadwalkan pengiriman balasan ke Telegram tanpa memblokir event loop
         if chat_id:
-            try:
-                send_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-                resp = requests.post(
-                    send_url,
-                    json={
-                        "chat_id": chat_id,
-                        "text": format_telegram_html(reply),
-                        "parse_mode": "HTML",
-                    },
-                    timeout=8,
-                )
-                status_code = getattr(resp, "status_code", None)
-                if status_code == 400:
-                    resp = requests.post(
-                        send_url,
-                        json={"chat_id": chat_id, "text": reply},
-                        timeout=8,
-                    )
-                    status_code = getattr(resp, "status_code", None)
-                if isinstance(status_code, int) and status_code != 200:
-                    logger.warning("Telegram sendMessage gagal (HTTP %s)", status_code)
-            except Exception:
-                logger.warning("Telegram sendMessage mengalami pengecualian jaringan.")
+            background_tasks.add_task(_send_telegram_reply, TELEGRAM_TOKEN, chat_id, reply)
+
+        # Alert darurat otomatis ke Telegram pemilik (hindari kirim dobel ke chat_id yang sama)
+        if (
+            hasil
+            and hasil.get("darurat")
+            and TELEGRAM_TOKEN
+            and TELEGRAM_CHAT_ID
+            and str(chat_id) != str(TELEGRAM_CHAT_ID)
+        ):
+            background_tasks.add_task(
+                _send_owner_emergency_alert,
+                "Telegram",
+                text,
+                hasil.get("ringkasan_laporan") or {},
+            )
 
         return {"ok": True, "intent": intent_label, "balasan": reply}
     except Exception as exc:
@@ -517,7 +948,7 @@ def whatsapp_verify(
 
 
 @app.post("/api/v1/webhook_whatsapp", tags=["Integrasi"])
-async def whatsapp_webhook(request: Request):
+async def whatsapp_webhook(request: Request, background_tasks: BackgroundTasks):
     """Webhook pesan masuk Meta WhatsApp Cloud API menggunakan router percakapan bersama (SQk)."""
     raw_body = await request.body()
     if WHATSAPP_APP_SECRET:
@@ -548,34 +979,38 @@ async def whatsapp_webhook(request: Request):
         if not text:
             return {"ok": True, "diabaikan": True}
 
-        hasil = proses_pesan_kanal(
+        if _is_duplicate_webhook_id(_whatsapp_seen_messages, msg.get("id")):
+            return {"ok": True, "duplikat": True}
+
+        hasil = await run_in_threadpool(
+            proses_pesan_kanal,
             teks=text,
             intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
             rag_engine=rag_engine,
             ambang_keyakinan=AMBANG_KEYAKINAN,
             web_app_url=WEB_APP_URL,
+            laporan_fn=lambda t: classify_laporan(LaporanRequest(teks=t)),
         )
         reply = hasil["balasan"]
         sender = str(msg.get("from") or "").strip()
 
         if WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID and sender:
-            try:
-                requests.post(
-                    f"https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages",
-                    headers={
-                        "Authorization": f"Bearer {WHATSAPP_ACCESS_TOKEN}",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "messaging_product": "whatsapp",
-                        "to": sender,
-                        "type": "text",
-                        "text": {"body": format_whatsapp_text(reply)},
-                    },
-                    timeout=8,
-                )
-            except Exception:
-                pass  # Jangan gagalkan webhook jika pengiriman keluar gagal
+            background_tasks.add_task(
+                _send_whatsapp_reply,
+                WHATSAPP_API_VERSION,
+                WHATSAPP_PHONE_NUMBER_ID,
+                WHATSAPP_ACCESS_TOKEN,
+                sender,
+                reply,
+            )
+
+        if hasil.get("darurat") and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+            background_tasks.add_task(
+                _send_owner_emergency_alert,
+                "WhatsApp",
+                text,
+                hasil.get("ringkasan_laporan") or {},
+            )
 
         return {"ok": True, "intent": hasil["intent"], "balasan": reply}
     except Exception as exc:
