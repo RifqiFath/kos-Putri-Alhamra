@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://kos-alhamra-api.indiasouthcentral.cloudapp.azure.com/api/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

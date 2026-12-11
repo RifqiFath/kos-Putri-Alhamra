@@ -1,0 +1,170 @@
+"""Pydantic schemas sesuai docs/api-contract.md."""
+
+from typing import List, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+# ---------- Laporan ----------
+
+class LaporanRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"teks": "Keran air di kamar mandi kamar A-05 bocor deras sejak pagi"}
+            ]
+        }
+    )
+
+    teks: str = Field(..., min_length=1, max_length=5000, description="Teks laporan kerusakan")
+
+    @field_validator("teks")
+    @classmethod
+    def teks_tidak_kosong(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("teks tidak boleh kosong")
+        return v
+
+
+class LaporanResponse(BaseModel):
+    kategori: str = Field(..., description="air|listrik|furnitur|kebersihan|lainnya")
+    urgensi: str = Field(..., description="rendah|sedang|tinggi")
+    keyakinan: float = Field(..., ge=0.0, le=1.0)
+    perlu_ditinjau: bool
+    versi_model: str
+    alasan: Optional[str] = None
+
+
+# ---------- Intent ----------
+
+class IntentRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"teks": "Berapa harga sewa kamar sendiri per bulan?"}
+            ]
+        }
+    )
+
+    teks: str = Field(..., min_length=1, max_length=5000, description="Teks pesan pengguna")
+
+    @field_validator("teks")
+    @classmethod
+    def teks_tidak_kosong(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("teks tidak boleh kosong")
+        return v
+
+
+class IntentResponse(BaseModel):
+    intent: str = Field(..., description="info_kos|laporan|tagihan|hubungi_pemilik|luar_konteks")
+    keyakinan: float = Field(..., ge=0.0, le=1.0)
+    perlu_klarifikasi: bool
+
+
+# ---------- Chat ----------
+
+class ChatRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "pesan": "Apakah harga sewa kamar sudah termasuk air dan listrik?",
+                    "riwayat": [
+                        {"peran": "pengguna", "teks": "Berapa harga kamar sendiri?"},
+                        {"peran": "asisten", "teks": "Harga kamar Non-AC tipe sendiri untuk penghuni baru Rp800.000 per bulan (penghuni lama Rp700.000 per bulan)."},
+                    ],
+                }
+            ]
+        }
+    )
+
+    pesan: str = Field(..., min_length=1, max_length=2000)
+    riwayat: List[dict] = Field(default_factory=list)
+
+
+class ChatResponse(BaseModel):
+    jawaban: str
+    sumber: List[str]
+    ditolak: bool
+
+
+# ---------- Prediksi ----------
+
+class PenghuniPrediksi(BaseModel):
+    id: str
+    durasi_hunian: Optional[int] = None
+    telat_bayar: Optional[int] = None
+    total_keluhan: Optional[int] = None
+    sisa_hari_kontrak: Optional[int] = None
+    rata_hari_telat: Optional[float] = 0.0
+    rata_hari_penyelesaian: Optional[float] = 0.0
+    tipe_kamar: Optional[str] = "NonAC"
+    harga_sewa: Optional[float] = 800000.0
+    jumlah_perpanjangan_sebelumnya: Optional[int] = 0
+    skema_harga: Optional[str] = "lama"
+    periode_bayar_bulan: Optional[int] = 1
+    tambah_ac: Optional[int] = 0
+
+
+class PrediksiRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "penghuni": [
+                        {
+                            "id": "P-001",
+                            "durasi_hunian": 10,
+                            "telat_bayar": 2,
+                            "total_keluhan": 3,
+                            "sisa_hari_kontrak": 21,
+                            "rata_hari_telat": 3.5,
+                            "rata_hari_penyelesaian": 2.0,
+                            "tipe_kamar": "AC",
+                            "harga_sewa": 1300000,
+                            "jumlah_perpanjangan_sebelumnya": 1,
+                        }
+                    ]
+                }
+            ]
+        }
+    )
+
+    penghuni: List[PenghuniPrediksi] = Field(..., min_length=1, max_length=100)
+
+
+class HasilPrediksi(BaseModel):
+    id: str
+    skor_risiko: Optional[float] = None
+    risiko: str
+    perlu_ditinjau: bool
+    data_lengkap: bool
+    faktor_risiko: List[str] = Field(default_factory=list)
+
+
+class PrediksiResponse(BaseModel):
+    hasil: List[HasilPrediksi]
+    versi_model: str
+
+
+# ---------- Health ----------
+
+class HealthResponse(BaseModel):
+    status: str
+    timestamp: str
+    models_loaded: bool = False
+    rag_ready: bool = False
+    faq_count: int = 0
+    gemini_model: str = ""
+
+
+# ---------- Error ----------
+
+class ErrorBody(BaseModel):
+    kode: str
+    pesan: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorBody

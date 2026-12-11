@@ -1,0 +1,407 @@
+{
+  "version": "prediksi-v2",
+  "date": "2026-12-11T17:30:12.406923",
+  "dataset_file": "data/dataset_prediksi_perpanjangan.csv",
+  "selected_model": "SoftVotingEnsemble",
+  "optimal_threshold_cv": 0.51,
+  "selection_policy": "CV 5-fold only at standard threshold 0.50 (recall_tidak_perpanjang_mean >= 0.70, max f1_macro_mean)",
+  "metrics": {
+    "threshold": 0.5,
+    "f1_macro": 0.8549,
+    "recall_macro": 0.8574,
+    "recall_tidak_perpanjang": 0.91,
+    "roc_auc": 0.9344
+  },
+  "threshold_comparison_selected_model": {
+    "cv_oof_default_050": {
+      "threshold": 0.5,
+      "f1_macro": 0.8039,
+      "recall_tidak_perpanjang": 0.8722
+    },
+    "cv_oof_optimal": {
+      "threshold": 0.51,
+      "f1_macro": 0.8093,
+      "recall_tidak_perpanjang": 0.8797
+    },
+    "holdout_default_050": {
+      "threshold": 0.5,
+      "f1_macro": 0.8549,
+      "recall_macro": 0.8574,
+      "recall_tidak_perpanjang": 0.91
+    },
+    "holdout_optimal_cv": {
+      "threshold": 0.51,
+      "f1_macro": 0.8452,
+      "recall_macro": 0.8452,
+      "recall_tidak_perpanjang": 0.91
+    },
+    "delta_holdout_f1_macro": -0.0097,
+    "delta_holdout_recall_tidak_perpanjang": 0.0
+  },
+  "features": [
+    "durasi_hunian_bulan",
+    "telat_bayar",
+    "rata_hari_telat",
+    "jumlah_laporan",
+    "rata_hari_penyelesaian",
+    "sisa_hari_kontrak",
+    "harga_sewa",
+    "jumlah_perpanjangan_sebelumnya",
+    "tipe_kamar"
+  ],
+  "engineered_features": [
+    "rasio_telat_per_bulan",
+    "rasio_keluhan_per_bulan",
+    "rasio_telat_per_perpanjangan"
+  ],
+  "dropped_constant_or_sparse_columns": [
+    "tambah_ac",
+    "skema_harga",
+    "periode_bayar_bulan"
+  ],
+  "alasan_drop_kolom": "Kolom tambah_ac, skema_harga, dan periode_bayar_bulan 100% kosong pada 1.000 baris lama dan 100% konstan pada 205 baris DS, sehingga dikeluarkan untuk mencegah bias sumber data dan mencegah error HTTP 500 saat serving payload 9 fitur inti.",
+  "distribusi_kelas": {
+    "label_perpanjangan": {
+      "tidak": 499,
+      "ya": 206
+    },
+    "biner": {
+      "0_tidak_perpanjang": 499,
+      "1_ya_perpanjang": 206
+    },
+    "tipe_kamar_ternormalisasi": {
+      "AC": 190,
+      "AC Berdua": 42,
+      "NonAC": 412,
+      "NonAC Berdua": 61
+    }
+  },
+  "split_info": {
+    "total_mentah": 1205,
+    "duplikat_dihapus": 500,
+    "total_unik": 705,
+    "total": 705,
+    "train": 564,
+    "test_holdout": 141
+  },
+  "perbandingan_model_cv5_after_fe": {
+    "LogisticRegression": {
+      "f1_macro_mean": 0.7359,
+      "f1_macro_std": 0.0334,
+      "recall_macro_mean": 0.7668,
+      "recall_tidak_perpanjang_mean": 0.7518,
+      "optimal_threshold_cv": 0.6,
+      "cv_oof_f1_macro_default": 0.7364,
+      "cv_oof_recall_tidak_perpanjang_default": 0.7519,
+      "cv_oof_f1_macro_opt": 0.7455,
+      "cv_oof_recall_macro_opt": 0.7575,
+      "cv_oof_recall_tidak_perpanjang_opt": 0.812
+    },
+    "CalibratedLinearSVC": {
+      "f1_macro_mean": 0.7319,
+      "f1_macro_std": 0.0632,
+      "recall_macro_mean": 0.7196,
+      "recall_tidak_perpanjang_mean": 0.8998,
+      "optimal_threshold_cv": 0.39,
+      "cv_oof_f1_macro_default": 0.7332,
+      "cv_oof_recall_tidak_perpanjang_default": 0.8997,
+      "cv_oof_f1_macro_opt": 0.7448,
+      "cv_oof_recall_macro_opt": 0.7535,
+      "cv_oof_recall_tidak_perpanjang_opt": 0.8221
+    },
+    "CalibratedRBFSVC": {
+      "f1_macro_mean": 0.7801,
+      "f1_macro_std": 0.034,
+      "recall_macro_mean": 0.7756,
+      "recall_tidak_perpanjang_mean": 0.8846,
+      "optimal_threshold_cv": 0.44,
+      "cv_oof_f1_macro_default": 0.7801,
+      "cv_oof_recall_tidak_perpanjang_default": 0.8847,
+      "cv_oof_f1_macro_opt": 0.7881,
+      "cv_oof_recall_macro_opt": 0.7912,
+      "cv_oof_recall_tidak_perpanjang_opt": 0.8672
+    },
+    "RandomForest": {
+      "f1_macro_mean": 0.7832,
+      "f1_macro_std": 0.0532,
+      "recall_macro_mean": 0.7955,
+      "recall_tidak_perpanjang_mean": 0.8395,
+      "optimal_threshold_cv": 0.66,
+      "cv_oof_f1_macro_default": 0.7835,
+      "cv_oof_recall_tidak_perpanjang_default": 0.8396,
+      "cv_oof_f1_macro_opt": 0.7911,
+      "cv_oof_recall_macro_opt": 0.774,
+      "cv_oof_recall_tidak_perpanjang_opt": 0.9298
+    },
+    "ExtraTrees": {
+      "f1_macro_mean": 0.7996,
+      "f1_macro_std": 0.0379,
+      "recall_macro_mean": 0.819,
+      "recall_tidak_perpanjang_mean": 0.832,
+      "optimal_threshold_cv": 0.56,
+      "cv_oof_f1_macro_default": 0.7995,
+      "cv_oof_recall_tidak_perpanjang_default": 0.8321,
+      "cv_oof_f1_macro_opt": 0.8165,
+      "cv_oof_recall_macro_opt": 0.8217,
+      "cv_oof_recall_tidak_perpanjang_opt": 0.8797
+    },
+    "GradientBoosting": {
+      "f1_macro_mean": 0.7728,
+      "f1_macro_std": 0.0549,
+      "recall_macro_mean": 0.7632,
+      "recall_tidak_perpanjang_mean": 0.9022,
+      "optimal_threshold_cv": 0.45,
+      "cv_oof_f1_macro_default": 0.774,
+      "cv_oof_recall_tidak_perpanjang_default": 0.9023,
+      "cv_oof_f1_macro_opt": 0.7833,
+      "cv_oof_recall_macro_opt": 0.7828,
+      "cv_oof_recall_tidak_perpanjang_opt": 0.8747
+    },
+    "SoftVotingEnsemble": {
+      "f1_macro_mean": 0.8042,
+      "f1_macro_std": 0.0458,
+      "recall_macro_mean": 0.8088,
+      "recall_tidak_perpanjang_mean": 0.8721,
+      "optimal_threshold_cv": 0.51,
+      "cv_oof_f1_macro_default": 0.8039,
+      "cv_oof_recall_tidak_perpanjang_default": 0.8722,
+      "cv_oof_f1_macro_opt": 0.8093,
+      "cv_oof_recall_macro_opt": 0.8126,
+      "cv_oof_recall_tidak_perpanjang_opt": 0.8797
+    }
+  },
+  "perbandingan_model_holdout_after_fe": {
+    "LogisticRegression": {
+      "threshold_used": 0.5,
+      "f1_macro": 0.7947,
+      "recall_macro": 0.8268,
+      "recall_tidak_perpanjang": 0.8,
+      "roc_auc": 0.9268,
+      "default_050": {
+        "threshold": 0.5,
+        "f1_macro": 0.7947,
+        "recall_macro": 0.8268,
+        "recall_tidak_perpanjang": 0.8
+      },
+      "optimal_cv_threshold": {
+        "threshold": 0.6,
+        "f1_macro": 0.8181,
+        "recall_macro": 0.8159,
+        "recall_tidak_perpanjang": 0.9
+      }
+    },
+    "CalibratedLinearSVC": {
+      "threshold_used": 0.5,
+      "f1_macro": 0.8023,
+      "recall_macro": 0.7799,
+      "recall_tidak_perpanjang": 0.95,
+      "roc_auc": 0.9188,
+      "default_050": {
+        "threshold": 0.5,
+        "f1_macro": 0.8023,
+        "recall_macro": 0.7799,
+        "recall_tidak_perpanjang": 0.95
+      },
+      "optimal_cv_threshold": {
+        "threshold": 0.39,
+        "f1_macro": 0.8255,
+        "recall_macro": 0.8209,
+        "recall_tidak_perpanjang": 0.91
+      }
+    },
+    "CalibratedRBFSVC": {
+      "threshold_used": 0.5,
+      "f1_macro": 0.8329,
+      "recall_macro": 0.8259,
+      "recall_tidak_perpanjang": 0.92,
+      "roc_auc": 0.9268,
+      "default_050": {
+        "threshold": 0.5,
+        "f1_macro": 0.8329,
+        "recall_macro": 0.8259,
+        "recall_tidak_perpanjang": 0.92
+      },
+      "optimal_cv_threshold": {
+        "threshold": 0.44,
+        "f1_macro": 0.8549,
+        "recall_macro": 0.8574,
+        "recall_tidak_perpanjang": 0.91
+      }
+    },
+    "RandomForest": {
+      "threshold_used": 0.5,
+      "f1_macro": 0.8296,
+      "recall_macro": 0.8518,
+      "recall_tidak_perpanjang": 0.85,
+      "roc_auc": 0.9249,
+      "default_050": {
+        "threshold": 0.5,
+        "f1_macro": 0.8296,
+        "recall_macro": 0.8518,
+        "recall_tidak_perpanjang": 0.85
+      },
+      "optimal_cv_threshold": {
+        "threshold": 0.66,
+        "f1_macro": 0.8405,
+        "recall_macro": 0.8309,
+        "recall_tidak_perpanjang": 0.93
+      }
+    },
+    "ExtraTrees": {
+      "threshold_used": 0.5,
+      "f1_macro": 0.8135,
+      "recall_macro": 0.818,
+      "recall_tidak_perpanjang": 0.88,
+      "roc_auc": 0.9266,
+      "default_050": {
+        "threshold": 0.5,
+        "f1_macro": 0.8135,
+        "recall_macro": 0.818,
+        "recall_tidak_perpanjang": 0.88
+      },
+      "optimal_cv_threshold": {
+        "threshold": 0.56,
+        "f1_macro": 0.8109,
+        "recall_macro": 0.8109,
+        "recall_tidak_perpanjang": 0.89
+      }
+    },
+    "GradientBoosting": {
+      "threshold_used": 0.5,
+      "f1_macro": 0.808,
+      "recall_macro": 0.8037,
+      "recall_tidak_perpanjang": 0.9,
+      "roc_auc": 0.9183,
+      "default_050": {
+        "threshold": 0.5,
+        "f1_macro": 0.808,
+        "recall_macro": 0.8037,
+        "recall_tidak_perpanjang": 0.9
+      },
+      "optimal_cv_threshold": {
+        "threshold": 0.45,
+        "f1_macro": 0.8109,
+        "recall_macro": 0.8109,
+        "recall_tidak_perpanjang": 0.89
+      }
+    },
+    "SoftVotingEnsemble": {
+      "threshold_used": 0.5,
+      "f1_macro": 0.8549,
+      "recall_macro": 0.8574,
+      "recall_tidak_perpanjang": 0.91,
+      "roc_auc": 0.9344,
+      "default_050": {
+        "threshold": 0.5,
+        "f1_macro": 0.8549,
+        "recall_macro": 0.8574,
+        "recall_tidak_perpanjang": 0.91
+      },
+      "optimal_cv_threshold": {
+        "threshold": 0.51,
+        "f1_macro": 0.8452,
+        "recall_macro": 0.8452,
+        "recall_tidak_perpanjang": 0.91
+      }
+    }
+  },
+  "before_vs_after_fe": {
+    "LogisticRegression": {
+      "before_f1_macro": 0.7676,
+      "after_f1_macro": 0.7947,
+      "delta_f1_macro": 0.0271,
+      "before_recall_tidak_perpanjang": 0.76,
+      "after_recall_tidak_perpanjang": 0.8,
+      "delta_recall_tidak_perpanjang": 0.04,
+      "before_default_050_f1_macro": 0.7676,
+      "after_default_050_f1_macro": 0.7947
+    },
+    "CalibratedLinearSVC": {
+      "before_f1_macro": 0.8093,
+      "after_f1_macro": 0.8023,
+      "delta_f1_macro": -0.007,
+      "before_recall_tidak_perpanjang": 0.93,
+      "after_recall_tidak_perpanjang": 0.95,
+      "delta_recall_tidak_perpanjang": 0.02,
+      "before_default_050_f1_macro": 0.8093,
+      "after_default_050_f1_macro": 0.8023
+    },
+    "CalibratedRBFSVC": {
+      "before_f1_macro": 0.8255,
+      "after_f1_macro": 0.8329,
+      "delta_f1_macro": 0.0074,
+      "before_recall_tidak_perpanjang": 0.91,
+      "after_recall_tidak_perpanjang": 0.92,
+      "delta_recall_tidak_perpanjang": 0.01,
+      "before_default_050_f1_macro": 0.8255,
+      "after_default_050_f1_macro": 0.8329
+    },
+    "RandomForest": {
+      "before_f1_macro": 0.7995,
+      "after_f1_macro": 0.8296,
+      "delta_f1_macro": 0.0301,
+      "before_recall_tidak_perpanjang": 0.82,
+      "after_recall_tidak_perpanjang": 0.85,
+      "delta_recall_tidak_perpanjang": 0.03,
+      "before_default_050_f1_macro": 0.7995,
+      "after_default_050_f1_macro": 0.8296
+    },
+    "ExtraTrees": {
+      "before_f1_macro": 0.7903,
+      "after_f1_macro": 0.8135,
+      "delta_f1_macro": 0.0232,
+      "before_recall_tidak_perpanjang": 0.82,
+      "after_recall_tidak_perpanjang": 0.88,
+      "delta_recall_tidak_perpanjang": 0.06,
+      "before_default_050_f1_macro": 0.7903,
+      "after_default_050_f1_macro": 0.8135
+    },
+    "GradientBoosting": {
+      "before_f1_macro": 0.8037,
+      "after_f1_macro": 0.808,
+      "delta_f1_macro": 0.0043,
+      "before_recall_tidak_perpanjang": 0.88,
+      "after_recall_tidak_perpanjang": 0.9,
+      "delta_recall_tidak_perpanjang": 0.02,
+      "before_default_050_f1_macro": 0.8037,
+      "after_default_050_f1_macro": 0.808
+    },
+    "SoftVotingEnsemble": {
+      "before_f1_macro": 0.8421,
+      "after_f1_macro": 0.8549,
+      "delta_f1_macro": 0.0128,
+      "before_recall_tidak_perpanjang": 0.88,
+      "after_recall_tidak_perpanjang": 0.91,
+      "delta_recall_tidak_perpanjang": 0.03,
+      "before_default_050_f1_macro": 0.8421,
+      "after_default_050_f1_macro": 0.8549
+    }
+  },
+  "holdout_classification_report": {
+    "tidak_perpanjang (0)": {
+      "precision": 0.9191919191919192,
+      "recall": 0.91,
+      "f1-score": 0.914572864321608,
+      "support": 100.0
+    },
+    "ya_perpanjang (1)": {
+      "precision": 0.7857142857142857,
+      "recall": 0.8048780487804879,
+      "f1-score": 0.7951807228915663,
+      "support": 41.0
+    },
+    "accuracy": 0.8794326241134752,
+    "macro avg": {
+      "precision": 0.8524531024531025,
+      "recall": 0.8574390243902439,
+      "f1-score": 0.8548767936065871,
+      "support": 141.0
+    },
+    "weighted avg": {
+      "precision": 0.8803792739962953,
+      "recall": 0.8794326241134752,
+      "f1-score": 0.8798560005015249,
+      "support": 141.0
+    }
+  }
+}

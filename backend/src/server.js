@@ -58,23 +58,25 @@ app.get("/api/v1/health", async (req, res) => {
 });
 
 // Pelaporan: Laporan kerusakan, kebersihan, dll. (pemilik, penjaga, penghuni)
-app.use("/api/v1/auth", require("./modules/auth/authRoutes"));
-app.use("/api/v1/laporan", require("./modules/laporan/laporanRoutes"));
-app.use("/api/v1/notifikasi", require("./modules/notifikasi/notifikasiRoutes"));
-app.use("/api/v1/kamar", require("./modules/kamar/kamarRoutes"));
-app.use("/api/v1/penghuni", require("./modules/penghuni/penghuniRoutes"));
-app.use("/api/v1/kebersihan", require("./modules/kebersihan/kebersihanRoutes"));
-app.use("/api/v1/chat", require("./modules/chat/chatRoutes")); // publik: chatbot landing page
+app.use("/api/v1/auth", require("./modules/auth/auth.routes"));
+app.use("/api/v1/laporan", require("./modules/laporan/laporan.routes"));
+app.use("/api/v1/notifikasi", require("./modules/notifikasi/notifikasi.routes"));
+app.use("/api/v1/kamar", require("./modules/kamar/kamar.routes"));
+app.use("/api/v1/penghuni", require("./modules/penghuni/penghuni.routes"));
+app.use("/api/v1/kebersihan", require("./modules/kebersihan/kebersihan.routes"));
+app.use("/api/v1/chat", require("./modules/chat/chat.routes")); // publik: chatbot landing page
+app.use("/api/v1/faq", require("./modules/faq/faq.routes")); // publik: FAQ landing page
 // Keuangan: tagihan, pembayaran, pengeluaran, pengingat, tarif
-app.use("/api/v1/tagihan", require("./modules/tagihan/tagihanRoutes"));
-app.use("/api/v1/pembayaran", require("./modules/pembayaran/pembayaranRoutes"));
+app.use("/api/v1/tagihan", require("./modules/tagihan/tagihan.routes"));
+app.use("/api/v1/pembayaran", require("./modules/pembayaran/pembayaran.routes"));
 app.use(
   "/api/v1/keuangan/pengeluaran",
-  require("./modules/pengeluaran/pengeluaranRoutes"),
+  require("./modules/pengeluaran/pengeluaran.routes"),
 ); // harus sebelum /keuangan
-app.use("/api/v1/keuangan", require("./modules/keuangan/keuanganRoutes"));
-app.use("/api/v1/pengingat", require("./modules/pengingat/pengingatRoutes"));
-app.use("/api/v1/tarif", require("./modules/tarif/tarifRoutes"));
+app.use("/api/v1/keuangan", require("./modules/keuangan/keuangan.routes"));
+app.use("/api/v1/pengingat", require("./modules/pengingat/pengingat.routes"));
+app.use("/api/v1/tarif", require("./modules/tarif/tarif.routes"));
+app.use("/api/v1/prediksi", require("./modules/prediksi/prediksi.routes"));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () =>

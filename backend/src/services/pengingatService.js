@@ -5,23 +5,27 @@ const { kirimNotifikasi, akunPenghuniKamar } = require('./notifikasiService');
 const DEFAULT_PENGATURAN = { hari_sebelum_jatuh_tempo: 3, jam_kirim: '08:00' };
 const KANAL = 'aplikasi';
 
-// "HH:MM" menurut WIB
+// Format waktu menjadi string "HH:MM" berdasarkan zona waktu WIB (Asia/Jakarta).
 const jamSekarangWIB = (sekarang = new Date()) => {
   const bagian = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).formatToParts(sekarang);
+  // Ambil nilai komponen waktu tertentu ('hour' atau 'minute') dari hasil formatToParts.
   const ambil = (t) => bagian.find((b) => b.type === t).value;
   return `${ambil('hour')}:${ambil('minute')}`;
 };
 
-// Selisih hari kalender (b - a) untuk tanggal "YYYY-MM-DD"
+// Hitung selisih hari kalender (b - a) untuk dua string tanggal berformat "YYYY-MM-DD".
 const selisihHari = (a, b) => {
+  // Konversi string "YYYY-MM-DD" menjadi timestamp UTC tengah malam.
   const ke = (t) => { const [y, m, d] = t.split('-').map(Number); return Date.UTC(y, m - 1, d); };
   return Math.round((ke(b) - ke(a)) / 86400000);
 };
 
+// Format angka nominal menjadi string mata uang Rupiah (contoh: "Rp1.500.000").
 const rupiah = (n) => `Rp${Number(n).toLocaleString('id-ID')}`;
 
+// Petakan baris tabel pengaturan_pengingat menjadi objek pengaturan yang rapi untuk API.
 const petakanPengaturan = (r) => ({
   hari_sebelum_jatuh_tempo: r.hari_sebelum_jatuh_tempo,
   jam_kirim: r.jam_kirim ? String(r.jam_kirim).slice(0, 5) : DEFAULT_PENGATURAN.jam_kirim,
@@ -29,8 +33,8 @@ const petakanPengaturan = (r) => ({
   kanal: r.kanal,
 });
 
-// Ambil pengaturan (satu baris). Kalau tabel masih kosong, dibuat dengan nilai awal.
-// Dikunci supaya dua permintaan pertama tidak membuat dua baris.
+// Ambil pengaturan pengingat (satu baris). Jika tabel masih kosong, buat baris baru dengan nilai awal.
+// Dikunci dengan advisory lock supaya dua permintaan pertama tidak membuat dua baris; mengembalikan { id, ...pengaturan }.
 const ambilPengaturan = async () => {
   const client = await pool.connect();
   try {
@@ -54,6 +58,7 @@ const ambilPengaturan = async () => {
   }
 };
 
+// Perbarui pengaturan pengingat dengan nilai baru pada field yang dikirim, lalu kembalikan pengaturan terbaru.
 const ubahPengaturan = async (perubahan) => {
   const lama = await ambilPengaturan();
   const { rows } = await pool.query(
@@ -70,8 +75,8 @@ const ubahPengaturan = async (perubahan) => {
   return petakanPengaturan(rows[0]);
 };
 
-// Tandai tagihan yang lewat jatuh tempo (dan belum dibayar) sebagai "terlambat".
-// Status "sebagian" dan "lunas" tidak disentuh.
+// Tandai tagihan yang lewat jatuh tempo (dan masih berstatus "belum_bayar") sebagai "terlambat".
+// Status "sebagian" dan "lunas" tidak disentuh; mengembalikan jumlah tagihan yang diperbarui.
 const tandaiTerlambat = async (hariIni = hariIniWIB()) => {
   const { rowCount } = await pool.query(
     `UPDATE tagihan SET status = 'terlambat', updated_at = now()
@@ -85,9 +90,16 @@ const tandaiTerlambat = async (hariIni = hariIniWIB()) => {
 // Syarat otomatis: pengingat aktif, jam WIB sekarang >= jam_kirim, dan hari ini >= jatuh tempo - N hari.
 // Tagihan lunas atau sedang menunggu verifikasi dilewati. Satu tagihan paling banyak satu pengingat per hari
 // (dijaga indeks unik di pengingat_log, bukan sekadar pengecekan).
-// Opsi: tagihanId = satu tagihan saja; paksa = abaikan jam, jendela hari, dan status aktif (tombol manual).
-const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa = false } = {}) => {
+// Opsi:
+//   tagihanId = satu tagihan saja (tombol per tagihan: jendela hari diabaikan, pemilik sudah memilih tagihannya);
+//   paksa     = abaikan jam kirim dan status aktif (tombol manual). Untuk pengiriman massal, jendela hari TETAP
+//               berlaku: yang dikirim hanya tagihan jatuh tempo dalam N hari ke depan + yang sudah terlambat;
+//   hari      = timpa N hari untuk satu kali kirim saja (tidak disimpan ke pengaturan).
+// Mengembalikan ringkasan { terkirim, sudah_dikirim_hari_ini, ditemukan?, hari?, dilewati }.
+const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa = false, hari = null } = {}) => {
   const pengaturan = await ambilPengaturan();
+  const jendelaHari = hari ?? pengaturan.hari_sebelum_jatuh_tempo;
+  const abaikanJendela = paksa && tagihanId !== null;
   if (!paksa && !pengaturan.is_active) return { terkirim: 0, sudah_dikirim_hari_ini: 0, dilewati: 'nonaktif' };
   if (!paksa && jamSekarangWIB(sekarang) < pengaturan.jam_kirim) {
     return { terkirim: 0, sudah_dikirim_hari_ini: 0, dilewati: 'belum_jam_kirim' };
@@ -107,7 +119,7 @@ const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa =
         AND ($1::int IS NULL OR t.tagihan_id = $1::int)
         AND ($2::boolean OR t.jatuh_tempo - $3::int <= $4::date)
       ORDER BY t.jatuh_tempo, t.tagihan_id`,
-    [tagihanId, paksa, pengaturan.hari_sebelum_jatuh_tempo, hariIni]
+    [tagihanId, abaikanJendela, jendelaHari, hariIni]
   );
 
   let terkirim = 0;
@@ -147,7 +159,7 @@ const kirimPengingat = async ({ sekarang = new Date(), tagihanId = null, paksa =
       client.release();
     }
   }
-  return { terkirim, sudah_dikirim_hari_ini: sudahAda, dilewati: null };
+  return { terkirim, sudah_dikirim_hari_ini: sudahAda, ditemukan: kandidat.length, hari: jendelaHari, dilewati: null };
 };
 
 module.exports = {
