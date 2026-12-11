@@ -54,7 +54,7 @@ const cekEmailTerdaftar = async (client, email) => {
  */
 const kunciKamar = async (client, kamarId) => {
   const { rows } = await client.query(
-    'SELECT kamar_id, nomor_kamar, tipe, status FROM kamar WHERE kamar_id = $1 FOR UPDATE',
+    'SELECT kamar_id, nomor_kamar, tipe, ac, status FROM kamar WHERE kamar_id = $1 FOR UPDATE',
     [kamarId]
   );
   return rows[0] || null;
@@ -110,11 +110,11 @@ const buatProfilPenghuni = async (client, { akunId, asal_instansi, alamat_asal, 
  * @param {Object} data - Berisi penghuniId, kamarId, dan tanggalMasuk.
  * @returns {Promise<void>}
  */
-const buatHunian = async (client, { penghuniId, kamarId, tanggalMasuk }) => {
+const buatHunian = async (client, { penghuniId, kamarId, tanggalMasuk, durasiBayar = 1 }) => {
   await client.query(
-    `INSERT INTO hunian (penghuni_id, kamar_id, tanggal_masuk, status)
-     VALUES ($1, $2, $3, 'aktif')`,
-    [penghuniId, kamarId, tanggalMasuk]
+    `INSERT INTO hunian (penghuni_id, kamar_id, tanggal_masuk, status, durasi_bayar_bulan)
+     VALUES ($1, $2, $3, 'aktif', $4)`,
+    [penghuniId, kamarId, tanggalMasuk, durasiBayar]
   );
 };
 
