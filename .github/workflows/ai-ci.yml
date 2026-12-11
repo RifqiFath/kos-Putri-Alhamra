@@ -44,4 +44,4 @@ jobs:
           AI_API_KEY: ""
           GOOGLE_API_KEY: ""
         run: |
-          pytest tests/ -v
+          python -m pytest tests/ -v
