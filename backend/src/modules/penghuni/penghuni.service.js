@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const penghuniRepo = require('./penghuni.repository');
+const { cariTarif, DURASI_BAWAAN } = require('../../services/tagihanService');
 
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const POLA_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,6 +55,10 @@ const tambahPenghuni = async (body) => {
   const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
   const kamarId = Number(b.kamar_id);
   const tanggalMasuk = b.tanggal_masuk;
+  // Paket bayar di muka (1/2/3/6 bulan). Tidak dikirim = 1 bulan (perilaku lama).
+  const durasiBayar = b.durasi_bayar_bulan === undefined || b.durasi_bayar_bulan === null || b.durasi_bayar_bulan === ''
+    ? 1
+    : Number(b.durasi_bayar_bulan);
 
   if (!nama || nama.length > 100) {
     throw buatGalat(400, 'Nama wajib diisi (maksimal 100 karakter)');
@@ -66,6 +71,9 @@ const tambahPenghuni = async (body) => {
   }
   if (!POLA_TANGGAL.test(tanggalMasuk || '')) {
     throw buatGalat(400, 'Tanggal masuk wajib diisi (format YYYY-MM-DD)');
+  }
+  if (!Number.isInteger(durasiBayar) || !DURASI_BAWAAN.includes(durasiBayar)) {
+    throw buatGalat(400, `Paket bayar harus salah satu dari ${DURASI_BAWAAN.join(', ')} bulan`);
   }
 
   const client = await penghuniRepo.buatKoneksiTransaksi();
@@ -92,6 +100,14 @@ const tambahPenghuni = async (body) => {
       throw buatGalat(400, `Kamar ${kamar.nomor_kamar} sudah penuh`);
     }
 
+    // Paket harus diizinkan oleh tarif kamar ini (tarif mengikuti tanggal masuk)
+    const tarif = await cariTarif(client, { ac: kamar.ac, tipe: kamar.tipe, tanggalMasuk });
+    const diizinkan = tarif ? tarif.durasi_diizinkan : DURASI_BAWAAN;
+    if (!diizinkan.includes(durasiBayar)) {
+      await client.query('ROLLBACK');
+      throw buatGalat(400, `Paket ${durasiBayar} bulan tidak tersedia untuk kamar ${kamar.nomor_kamar}. Pilihan: ${diizinkan.join(', ')} bulan`);
+    }
+
     const passwordSementara = buatPasswordSementara();
     const hash = await bcrypt.hash(passwordSementara, 10);
 
@@ -108,7 +124,7 @@ const tambahPenghuni = async (body) => {
       kontak_darurat_nama: b.kontak_darurat_nama,
       kontak_darurat_hp: b.kontak_darurat_hp,
     });
-    await penghuniRepo.buatHunian(client, { penghuniId, kamarId, tanggalMasuk });
+    await penghuniRepo.buatHunian(client, { penghuniId, kamarId, tanggalMasuk, durasiBayar });
     await penghuniRepo.tandaiKamarTerisi(client, kamarId);
 
     await client.query('COMMIT');
@@ -119,6 +135,7 @@ const tambahPenghuni = async (body) => {
         akun_id: akunId,
         email,
         password_sementara: passwordSementara,
+        durasi_bayar_bulan: durasiBayar,
       },
     };
   } catch (err) {

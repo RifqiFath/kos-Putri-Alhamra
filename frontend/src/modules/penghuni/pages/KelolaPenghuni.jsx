@@ -5,7 +5,7 @@ import {
 import SkeletonLoader from '../../../shared/components/feedback/SkeletonLoader';
 import { useToast } from '../../../shared/context/ToastContext';
 import {
-  ambilDaftarPenghuni, tambahPenghuni, akhiriHunian, resetPasswordPenghuni,
+  ambilDaftarPenghuni, tambahPenghuni, hitungTarif, akhiriHunian, resetPasswordPenghuni,
 } from '../services/penghuniService.js';
 import { ambilDaftarKamar } from '../../kamar/services/kamarService';
 import { pilihanTambahPenghuni, labelTipeKamar } from '../../kamar/utils/ketersediaanKamar';
@@ -14,8 +14,12 @@ const hariIni = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD (zon
 const formatTanggalSaja = (t) =>
   t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
 
+const rupiah = (n) => `Rp${Number(n).toLocaleString('id-ID')}`;
+const SEMUA_PAKET = [1, 2, 3, 6];
+const labelPaket = (n) => (n === 1 ? '1 bulan (bayar tiap bulan)' : `${n} bulan sekaligus (diskon)`);
+
 const FORM_KOSONG = {
-  nama: '', email: '', no_hp: '', kamar_id: '', tanggal_masuk: hariIni(),
+  nama: '', email: '', no_hp: '', kamar_id: '', tanggal_masuk: hariIni(), durasi_bayar_bulan: 1,
   asal_instansi: '', alamat_asal: '', kontak_darurat_nama: '', kontak_darurat_hp: '',
 };
 
@@ -68,6 +72,8 @@ export const KelolaPenghuni = () => {
   const [penghuniReset, setPenghuniReset] = useState(null);
   const [kredensial, setKredensial] = useState(null); // { judul, nama, email, password }
   const [sedangMenyimpan, setSedangMenyimpan] = useState(false);
+  const [estimasi, setEstimasi] = useState(null); // hasil GET /tarif/hitung untuk form tambah
+  const [paketTersedia, setPaketTersedia] = useState(SEMUA_PAKET);
 
   const muatData = async (status = tab) => {
     setSedangMemuat(true);
@@ -105,6 +111,38 @@ export const KelolaPenghuni = () => {
 
   const ubahForm = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
+  // Kamar berdua yang sudah ada penghuninya: harga dan paket mengikuti penghuni pertama (pemegang tagihan)
+  const kamarSudahTerisi = pilihanKamar.berdua.some((k) => String(k.id) === String(form.kamar_id));
+
+  // Hitung ulang estimasi harga saat kamar, tanggal masuk, atau paket berubah
+  useEffect(() => {
+    if (!modalTambah || !form.kamar_id || !form.tanggal_masuk || kamarSudahTerisi) {
+      setEstimasi(null);
+      setPaketTersedia(SEMUA_PAKET);
+      return undefined;
+    }
+    let batal = false;
+    hitungTarif({
+      kamar_id: Number(form.kamar_id),
+      tanggal_masuk: form.tanggal_masuk,
+      durasi_bulan: Number(form.durasi_bayar_bulan) || 1,
+    })
+      .then((hasil) => {
+        if (batal) return;
+        setEstimasi(hasil);
+        setPaketTersedia(hasil.durasi_diizinkan?.length ? hasil.durasi_diizinkan : SEMUA_PAKET);
+        // Paket yang dipilih tidak tersedia untuk kamar ini -> backend memakai paket terdekat, ikuti pilihannya
+        if (hasil.durasi_bulan !== Number(form.durasi_bayar_bulan)) {
+          setForm((f) => ({ ...f, durasi_bayar_bulan: hasil.durasi_bulan }));
+        }
+      })
+      .catch(() => {
+        if (!batal) setEstimasi(null);
+      });
+    return () => { batal = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalTambah, form.kamar_id, form.tanggal_masuk, form.durasi_bayar_bulan, kamarSudahTerisi]);
+
   const simpanPenghuni = async (e) => {
     e.preventDefault();
     if (!form.nama.trim() || !form.email.trim() || !form.kamar_id) {
@@ -113,7 +151,11 @@ export const KelolaPenghuni = () => {
     }
     setSedangMenyimpan(true);
     try {
-      const { data, pesan } = await tambahPenghuni({ ...form, kamar_id: Number(form.kamar_id) });
+      const { data, pesan } = await tambahPenghuni({
+        ...form,
+        kamar_id: Number(form.kamar_id),
+        durasi_bayar_bulan: kamarSudahTerisi ? 1 : Number(form.durasi_bayar_bulan) || 1,
+      });
       tampilkanToast(pesan, 'sukses');
       setModalTambah(false);
       setKredensial({
@@ -365,6 +407,39 @@ export const KelolaPenghuni = () => {
                 <span className="text-xs font-semibold text-cokelat-tua">Tanggal masuk *</span>
                 <input name="tanggal_masuk" type="date" value={form.tanggal_masuk} onChange={ubahForm} className={kelasInput} />
               </label>
+              {form.kamar_id && (
+                <div className="space-y-1 sm:col-span-2">
+                  {kamarSudahTerisi ? (
+                    <p className="text-[11px] text-cokelat-tua/70 rounded-xl border border-garis bg-latar/60 px-3 py-2">
+                      Kamar ini sudah ada penghuninya. Harga dan paket bayar mengikuti penghuni pertama (pemegang tagihan).
+                    </p>
+                  ) : (
+                    <>
+                      <label className="space-y-1 block">
+                        <span className="text-xs font-semibold text-cokelat-tua">Paket bayar</span>
+                        <select name="durasi_bayar_bulan" value={form.durasi_bayar_bulan} onChange={ubahForm} className={kelasInput}>
+                          {SEMUA_PAKET.filter((n) => paketTersedia.includes(n)).map((n) => (
+                            <option key={n} value={n}>{labelPaket(n)}</option>
+                          ))}
+                        </select>
+                      </label>
+                      {estimasi && (
+                        <div className="rounded-xl border border-garis bg-latar/60 px-3 py-2 text-[11px] text-cokelat-tua space-y-0.5">
+                          <p>
+                            Harga sewa {rupiah(estimasi.harga_per_bulan)}/bulan
+                            {estimasi.potongan_per_bulan > 0 && ` - potongan ${rupiah(estimasi.potongan_per_bulan)}/bulan = ${rupiah(estimasi.harga_per_bulan_setelah_diskon)}/bulan`}
+                          </p>
+                          <p className="font-semibold">
+                            Tagihan pertama {rupiah(estimasi.jumlah_per_tagihan)}
+                            {estimasi.durasi_bulan > 1 && ` untuk ${estimasi.durasi_bulan} bulan`}
+                            {estimasi.jadwal?.[0]?.jatuh_tempo && `, jatuh tempo ${formatTanggalSaja(estimasi.jadwal[0].jatuh_tempo)}`}
+                          </p>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
               <label className="space-y-1">
                 <span className="text-xs font-semibold text-cokelat-tua">Asal kampus / instansi</span>
                 <input name="asal_instansi" value={form.asal_instansi} onChange={ubahForm} className={kelasInput} maxLength={100} />

@@ -12,6 +12,12 @@ export const tambahPenghuni = async (dataPenghuni) => {
   return { data: hasil.data, pesan: hasil.pesan };
 };
 
+/** (Pemilik) Pratinjau harga sewa untuk kamar, tanggal masuk, dan paket bayar (1/2/3/6 bulan) */
+export const hitungTarif = async ({ kamar_id, tanggal_masuk, durasi_bulan }) => {
+  const hasil = await api.get('/tarif/hitung', { params: { kamar_id, tanggal_masuk, durasi_bulan } });
+  return hasil.data;
+};
+
 /** (Pemilik) Akhiri hunian: penghuni keluar, akun dinonaktifkan */
 export const akhiriHunian = async (penghuniId, tanggalKeluar) => {
   const hasil = await api.patch(`/penghuni/${penghuniId}/keluar`, { tanggal_keluar: tanggalKeluar });
@@ -24,4 +30,4 @@ export const resetPasswordPenghuni = async (penghuniId) => {
   return { data: hasil.data, pesan: hasil.pesan };
 };
 
-export default { ambilDaftarPenghuni, tambahPenghuni, akhiriHunian, resetPasswordPenghuni };
+export default { ambilDaftarPenghuni, tambahPenghuni, hitungTarif, akhiriHunian, resetPasswordPenghuni };
