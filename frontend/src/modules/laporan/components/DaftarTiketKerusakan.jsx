@@ -582,51 +582,30 @@ export const DaftarTiketKerusakan = ({
         </div>
       </div>
 
-      {/* Tab Filter Status Berwarna */}
-      <div className="flex flex-wrap gap-2 pb-1 border-b border-garis">
-        <button
-          type="button"
-          onClick={() => setTabStatus("aktif")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "aktif"
-              ? "bg-marun text-permukaan shadow-sm"
-              : "bg-permukaan border border-garis text-cokelat-tua/70 hover:bg-latar"
-            }`}
-        >
-          Laporan Aktif ({jumlahAktif})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabStatus("menunggu")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "menunggu"
-              ? "bg-amber-600 text-white shadow-sm"
-              : "bg-permukaan border border-amber-200 text-amber-900 hover:bg-amber-50"
-            }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Menunggu ({jumlahMenunggu})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabStatus("diproses")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "diproses"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-permukaan border border-blue-200 text-blue-900 hover:bg-blue-50"
-            }`}
-        >
-          <Wrench className="w-3.5 h-3.5" />
-          <span>Diproses ({jumlahDiproses})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabStatus("riwayat")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "riwayat"
-              ? "bg-emerald-700 text-white shadow-sm"
-              : "bg-permukaan border border-emerald-200 text-emerald-900 hover:bg-emerald-50"
-            }`}
-        >
-          <History className="w-3.5 h-3.5" />
-          <span>Riwayat ({jumlahRiwayat})</span>
-        </button>
+      {/* Tab Filter Status */}
+      <div className="flex flex-wrap gap-2 pb-4 border-b border-garis">
+        {[
+          { id: "aktif", label: "Laporan Aktif", jumlah: jumlahAktif },
+          { id: "menunggu", label: "Menunggu", jumlah: jumlahMenunggu },
+          { id: "diproses", label: "Diproses", jumlah: jumlahDiproses },
+          { id: "riwayat", label: "Riwayat", jumlah: jumlahRiwayat },
+        ].map((tab) => {
+          const aktif = tabStatus === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setTabStatus(tab.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer tabular-nums ${
+                aktif
+                  ? "bg-marun text-permukaan shadow-sm"
+                  : "bg-latar border border-garis text-cokelat-tua/75 hover:border-marun/40 hover:text-marun"
+              }`}
+            >
+              {tab.label} ({tab.jumlah})
+            </button>
+          );
+        })}
       </div>
 
       {/* Filter Tambahan: Kategori, Urgensi, & Pencarian */}
