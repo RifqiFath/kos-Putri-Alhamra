@@ -1,5 +1,6 @@
 import re
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.pipeline import FeatureUnion
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 
 # Normalisasi kata sehari-hari (slang → formal)
@@ -76,6 +77,41 @@ def get_tfidf_vectorizer(max_features=5000, ngram_range=(1, 2)):
         max_features=max_features,
         ngram_range=ngram_range,
         token_pattern=r"\b\w+\b",
+    )
+
+
+def get_hybrid_tfidf_vectorizer(
+    word_max_features=6000,
+    char_max_features=10000,
+    ngram_range=(1, 2),
+    sublinear_tf=True,
+    transformer_weights=None,
+):
+    """Return a FeatureUnion combining word TF-IDF and character n-gram TF-IDF."""
+    return FeatureUnion(
+        transformer_list=[
+            (
+                "word",
+                TfidfVectorizer(
+                    lowercase=False,
+                    max_features=word_max_features,
+                    ngram_range=ngram_range,
+                    sublinear_tf=sublinear_tf,
+                    token_pattern=r"\b\w+\b",
+                ),
+            ),
+            (
+                "char",
+                TfidfVectorizer(
+                    lowercase=False,
+                    analyzer="char_wb",
+                    ngram_range=(3, 5),
+                    max_features=char_max_features,
+                    sublinear_tf=sublinear_tf,
+                ),
+            ),
+        ],
+        transformer_weights=transformer_weights,
     )
 
 
