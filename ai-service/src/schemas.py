@@ -32,6 +32,7 @@ class LaporanResponse(BaseModel):
     keyakinan: float = Field(..., ge=0.0, le=1.0)
     perlu_ditinjau: bool
     versi_model: str
+    alasan: Optional[str] = None
 
 
 # ---------- Intent ----------

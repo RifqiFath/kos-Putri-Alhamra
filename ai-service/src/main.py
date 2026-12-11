@@ -290,6 +290,102 @@ def health():
     )
 
 
+_KATEGORI_LABEL = {
+    "air": "Air",
+    "listrik": "Listrik",
+    "furnitur": "Furnitur",
+    "kebersihan": "Kebersihan",
+    "lainnya": "Lainnya",
+}
+_URGENSI_LABEL = {
+    "rendah": "Rendah",
+    "sedang": "Sedang",
+    "tinggi": "Tinggi",
+}
+_ALASAN_STOPWORDS = {
+    "yang", "dan", "dari", "pada", "untuk", "dengan", "atau", "karena",
+    "sudah", "belum", "tidak", "bisa", "ada", "jadi", "saat", "tapi",
+    "juga", "saya", "kami", "ini", "itu", "nya", "nih", "deh", "sih",
+    "aja", "bgt", "kak", "tolong", "mohon", "lapor", "laporan", "nya",
+}
+
+
+def _ekstrak_kata_dominan(cleaned_text: str, max_words: int = 3) -> list[str]:
+    """Ambil hingga 3 kata bermakna dominan dari vectorizer kata atau teks bersih."""
+    tokens = [tok for tok in cleaned_text.split() if len(tok) > 2 and tok not in _ALASAN_STOPWORDS]
+    if not tokens:
+        return []
+
+    word_vec = None
+    if laporan_vec is not None:
+        if hasattr(laporan_vec, "transformer_list"):
+            for name, trans in laporan_vec.transformer_list:
+                if name == "word" and hasattr(trans, "transform") and hasattr(trans, "get_feature_names_out"):
+                    word_vec = trans
+                    break
+        elif hasattr(laporan_vec, "get_feature_names_out") and hasattr(laporan_vec, "transform"):
+            word_vec = laporan_vec
+
+    if word_vec is not None:
+        try:
+            row = word_vec.transform([cleaned_text])
+            feat_names = word_vec.get_feature_names_out()
+            scored: list[tuple[float, str]] = []
+            for col_idx, weight in zip(row.indices, row.data):
+                term = str(feat_names[col_idx])
+                if " " in term or len(term) <= 2 or term in _ALASAN_STOPWORDS:
+                    continue
+                scored.append((float(weight), term))
+            if scored:
+                scored.sort(key=lambda item: (-item[0], item[1]))
+                top: list[str] = []
+                for _, term in scored:
+                    if term not in top:
+                        top.append(term)
+                    if len(top) >= max_words:
+                        break
+                if top:
+                    return top
+        except Exception:
+            pass
+
+    seen: list[str] = []
+    for tok in tokens:
+        if tok not in seen:
+            seen.append(tok)
+        if len(seen) >= max_words:
+            break
+    return seen
+
+
+def _buat_alasan_laporan(
+    cleaned_text: str,
+    kategori: str,
+    urgensi: str,
+    kat_conf: float,
+    urg_conf: float,
+) -> str:
+    """Bangun 1 kalimat ringkas explainable AI untuk klasifikasi laporan (maks 220 karakter)."""
+    kat_label = _KATEGORI_LABEL.get(str(kategori).lower(), str(kategori).capitalize())
+    urg_label = _URGENSI_LABEL.get(str(urgensi).lower(), str(urgensi).capitalize())
+    kat_pct = round(float(kat_conf) * 100)
+    urg_pct = round(float(urg_conf) * 100)
+    top_words = _ekstrak_kata_dominan(cleaned_text, max_words=3)
+
+    if top_words:
+        kw_str = ", ".join(f"'{w}'" for w in top_words)
+        alasan = (
+            f"Terdeteksi kata kunci dominan: {kw_str} "
+            f"→ kategori {kat_label} ({kat_pct}%), urgensi {urg_label} ({urg_pct}%)."
+        )
+    else:
+        alasan = (
+            f"Klasifikasi teks mengarah ke kategori {kat_label} ({kat_pct}%), "
+            f"urgensi {urg_label} ({urg_pct}%)."
+        )
+    return alasan[:220]
+
+
 @app.post(
     "/api/v1/laporan",
     response_model=LaporanResponse,
@@ -312,13 +408,15 @@ def classify_laporan(body: LaporanRequest):
     kat_conf = float(laporan_kat_clf.predict_proba(X)[0].max())
     urg_conf = float(laporan_urg_clf.predict_proba(X)[0].max())
     keyakinan = round((kat_conf + urg_conf) / 2, 4)
+    alasan = _buat_alasan_laporan(cleaned, kategori, urgensi, kat_conf, urg_conf)
 
     return LaporanResponse(
         kategori=kategori,
         urgensi=urgensi,
         keyakinan=keyakinan,
-        perlu_ditinjau=keyakinan < AMBANG_KEYAKINAN,
+        perlu_ditinjau=min(kat_conf, urg_conf) < AMBANG_KEYAKINAN,
         versi_model=metadata.get("version", "laporan-v1"),
+        alasan=alasan,
     )
 
 
@@ -491,6 +589,15 @@ _FAQ_INFO_CUES = (
     "sewa harian",
     "sewa mingguan",
 )
+_KOS_DOMAIN_FAQ_CUES = (
+    "dokumen",
+    "survei",
+    "jam malam",
+    "alhamra",
+    "pak yusuf",
+    "jatuh tempo",
+    "sewa",
+)
 _PERSONAL_TAGIHAN_CUES = (
     "cek tagihan",
     "tagihan saya",
@@ -530,9 +637,10 @@ def chat_rag(body: ChatRequest):
             pred_conf = float(intent_clf.predict_proba(X_int)[0].max())
             lower_msg = body.pesan.lower()
             has_faq_cue = any(cue in lower_msg for cue in _FAQ_INFO_CUES)
+            has_kos_domain_cue = any(cue in lower_msg for cue in _KOS_DOMAIN_FAQ_CUES)
             has_personal_tagihan_cue = any(cue in lower_msg for cue in _PERSONAL_TAGIHAN_CUES)
 
-            if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN:
+            if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN and not has_kos_domain_cue:
                 return ChatResponse(
                     jawaban=build_whatsapp_fallback(body.pesan),
                     sumber=[],

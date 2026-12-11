@@ -442,3 +442,35 @@ def test_chat_safe_intent_routing_and_zero_faq_hijacks(client, monkeypatch):
         if body["sumber"] != ["faq_1"] or mock_rag.generate_response.call_count != 1:
             hijacked.append((case["pertanyaan"], body["sumber"], body["ditolak"]))
     assert hijacked == [], f"FAQ salah teralihkan: {hijacked}"
+
+
+def test_laporan_alasan_and_min_confidence_review_flag(client, monkeypatch):
+    """POST /api/v1/laporan returns explainable alasan and flags perlu_ditinjau when min(kat_conf, urg_conf) < threshold."""
+    res = client.post("/api/v1/laporan", json={"teks": "Stop kontak kamar korslet keluar percikan api"})
+    assert res.status_code == 200
+    body = res.json()
+    assert isinstance(body.get("alasan"), str) and len(body["alasan"].strip()) > 0
+    assert len(body["alasan"]) <= 220
+    assert "kategori" in body["alasan"].lower() and "urgensi" in body["alasan"].lower()
+
+    # Simulate high avg confidence (0.79 >= 0.70) but one weak target (urg_conf = 0.62 < 0.70)
+    import numpy as np
+
+    mock_kat = MagicMock()
+    mock_kat.predict.return_value = np.array(["listrik"])
+    mock_kat.predict_proba.return_value = np.array([[0.01, 0.01, 0.01, 0.01, 0.96]])
+
+    mock_urg = MagicMock()
+    mock_urg.predict.return_value = np.array(["sedang"])
+    mock_urg.predict_proba.return_value = np.array([[0.20, 0.62, 0.18]])
+
+    monkeypatch.setattr(main, "laporan_kat_clf", mock_kat)
+    monkeypatch.setattr(main, "laporan_urg_clf", mock_urg)
+    monkeypatch.setattr(main, "AMBANG_KEYAKINAN", 0.70)
+
+    res_split = client.post("/api/v1/laporan", json={"teks": "Stop kontak kamar korslet"})
+    assert res_split.status_code == 200
+    split_body = res_split.json()
+    assert split_body["keyakinan"] == 0.79  # (0.96 + 0.62) / 2 >= 0.70
+    assert split_body["perlu_ditinjau"] is True  # min(0.96, 0.62) < 0.70
+    assert isinstance(split_body["alasan"], str) and "Listrik (96%)" in split_body["alasan"] and "Sedang (62%)" in split_body["alasan"]

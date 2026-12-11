@@ -1,0 +1,47 @@
+name: Alhamra AI Service CI
+
+on:
+  push:
+    paths:
+      - "ai-service/**"
+      - ".github/workflows/ai-ci.yml"
+  pull_request:
+    paths:
+      - "ai-service/**"
+      - ".github/workflows/ai-ci.yml"
+
+jobs:
+  test-ai-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: ai-service/requirements.txt
+
+      - name: Install CPU-only PyTorch and AI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -r requirements.txt
+
+      - name: Train local model artifacts for integration tests
+        run: |
+          python -m src.train
+          python -m src.train_prediksi
+
+      - name: Run unit and API tests (mocked LLM, no secret keys required)
+        env:
+          AI_API_KEY: ""
+          GOOGLE_API_KEY: ""
+        run: |
+          pytest tests/ -v

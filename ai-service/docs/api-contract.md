@@ -13,9 +13,13 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
     "urgensi": "rendah|sedang|tinggi",
     "keyakinan": 0.95,
     "perlu_ditinjau": false,
-    "versi_model": "laporan-v2-svc"
+    "versi_model": "laporan-v2-svc",
+    "alasan": "Terdeteksi kata kunci dominan: 'stop', 'kontak', 'korslet' → kategori Listrik (95%), urgensi Tinggi (92%)."
   }
   ```
+- **Catatan**:
+  - `keyakinan` adalah rata-rata `(kat_conf + urg_conf) / 2`, sedangkan `perlu_ditinjau` bernilai `true` apabila `min(kat_conf, urg_conf) < AI_AMBANG_KEYAKINAN` (`0.70`) agar prediksi yang ragu pada salah satu target tetap ditinjau manusia.
+  - Field `alasan` bersifat opsional/*backward-compatible* (ringkas ≤ 220 karakter) yang menjelaskan kata kunci dominan penyebab klasifikasi.
 
 ## 2. Klasifikasi Intent
 `POST /api/v1/intent`
