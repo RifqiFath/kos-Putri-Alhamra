@@ -112,8 +112,8 @@ const buatLaporan = async ({ body, user }) => {
 
     await repo.catatRiwayat(client, id, 'dibuat', user.akun_id);
 
-    // Pemilik selalu diberi tahu. Laporan darurat juga langsung ke semua penjaga aktif.
-    const darurat = prioritasFinal === 'darurat';
+    // Pemilik selalu diberi tahu. Laporan darurat atau urgensi tinggi juga langsung ke semua penjaga aktif.
+    const darurat = prioritasFinal === 'darurat' || prioritasFinal === 'tinggi';
     const penerima = [...await repo.idPemilik(client), ...(darurat ? await repo.idPenjagaAktif(client) : [])];
     await repo.kirimNotifikasi(
       client,

@@ -455,3 +455,46 @@ def test_bilingual_prompt_injection_patterns_blocked():
     assert res["sumber"] == []
     mock_vs.query.assert_not_called()
     mock_model.generate_content.assert_not_called()
+
+
+def test_rag_konteks_dinamis_injected_in_prompt_and_bypasses_ttl_cache():
+    """konteks_dinamis injects DATA REAL-TIME KOS before KONTEKS and always bypasses TTL cache."""
+    mock_vs = MagicMock()
+    mock_vs.query.return_value = {
+        "distances": [[0.20]],
+        "documents": [["Pertanyaan: Total kamar?\nJawaban: Total 20 kamar di Kos Putri Alhamra."]],
+        "metadatas": [[{"id": "faq_2"}]],
+    }
+    mock_model = MagicMock()
+    mock_model.generate_content.side_effect = [
+        MagicMock(text="Total ada 20 kamar di Kos Putri Alhamra."),
+        MagicMock(text="Saat ini tersedia 1 kamar kosong yaitu Kamar A-04."),
+        MagicMock(text="Saat ini seluruh kamar sudah terisi (0 kamar kosong)."),
+    ]
+
+    engine = RAGEngine(vectorstore=mock_vs, model=mock_model)
+
+    # 1. Populate TTL cache with normal single-turn query
+    res_static = engine.generate_response("Apakah masih ada kamar kosong?")
+    assert res_static["ditolak"] is False
+    assert mock_model.generate_content.call_count == 1
+
+    # 2. Same query WITH konteks_dinamis must bypass TTL cache and inject live DB block before KONTEKS
+    live_ctx_1 = "Total kamar tersedia saat ini: 1 dari 20 kamar. Daftar kamar tersedia: Kamar A-04 (Tipe Sendiri, Rp800.000/bln)."
+    res_live_1 = engine.generate_response("Apakah masih ada kamar kosong?", konteks_dinamis=live_ctx_1)
+    assert res_live_1["ditolak"] is False
+    assert "Kamar A-04" in res_live_1["jawaban"]
+    assert mock_model.generate_content.call_count == 2
+
+    prompt_live_1 = mock_model.generate_content.call_args_list[1].args[0]
+    assert "DATA REAL-TIME KOS (LIVE DATABASE):" in prompt_live_1
+    assert live_ctx_1 in prompt_live_1
+    assert prompt_live_1.index("DATA REAL-TIME KOS (LIVE DATABASE):") < prompt_live_1.index("KONTEKS:")
+
+    # 3. Repeat same query with updated live context must STILL bypass TTL cache (never stale)
+    live_ctx_2 = "Saat ini 0 dari 20 kamar yang kosong (seluruh kamar terisi)."
+    res_live_2 = engine.generate_response("Apakah masih ada kamar kosong?", konteks_dinamis=live_ctx_2)
+    assert res_live_2["ditolak"] is False
+    assert mock_model.generate_content.call_count == 3
+    prompt_live_2 = mock_model.generate_content.call_args_list[2].args[0]
+    assert live_ctx_2 in prompt_live_2

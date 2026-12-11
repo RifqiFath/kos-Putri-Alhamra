@@ -691,7 +691,15 @@ def chat_rag(body: ChatRequest):
             detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "Modul RAG belum diinisialisasi."},
         )
     try:
-        res = rag_engine.generate_response(body.pesan, riwayat=body.riwayat)
+        konteks_dinamis = (body.konteks_dinamis or "").strip()
+        if konteks_dinamis:
+            res = rag_engine.generate_response(
+                body.pesan,
+                riwayat=body.riwayat,
+                konteks_dinamis=konteks_dinamis,
+            )
+        else:
+            res = rag_engine.generate_response(body.pesan, riwayat=body.riwayat)
         return ChatResponse(
             jawaban=res["jawaban"],
             sumber=res["sumber"],
@@ -729,7 +737,8 @@ def chat_rag(body: ChatRequest):
 # ---------- Webhook Telegram & WhatsApp Cloud API (SQk) ----------
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")  # opsional (fallback)
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")  # opsional (pemilik / fallback)
+TELEGRAM_GUARD_CHAT_IDS = os.getenv("TELEGRAM_GUARD_CHAT_IDS", "")  # opsional, daftar chat ID penjaga dipisah koma
 TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
 WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
@@ -825,36 +834,72 @@ def _send_whatsapp_reply(
         logger.warning("WhatsApp Graph API sendMessage mengalami pengecualian jaringan.")
 
 
-def _send_owner_emergency_alert(sumber_kanal: str, teks_laporan: str, ringkasan: dict) -> None:
-    """Kirim alert darurat HTML ke Telegram pemilik (TELEGRAM_CHAT_ID) via BackgroundTasks."""
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+def _get_emergency_telegram_recipients(exclude_chat_id: str = "") -> list[str]:
+    """Gabungkan TELEGRAM_CHAT_ID (pemilik) + TELEGRAM_GUARD_CHAT_IDS secara unik, kecualikan exclude_chat_id."""
+    excluded = str(exclude_chat_id or "").strip()
+    raw_candidates: list[str] = []
+    if TELEGRAM_CHAT_ID:
+        raw_candidates.append(str(TELEGRAM_CHAT_ID))
+    if TELEGRAM_GUARD_CHAT_IDS:
+        raw_candidates.extend(str(TELEGRAM_GUARD_CHAT_IDS).split(","))
+
+    recipients: list[str] = []
+    seen: set[str] = set()
+    for item in raw_candidates:
+        cid = item.strip()
+        if not cid or cid == excluded or cid in seen:
+            continue
+        seen.add(cid)
+        recipients.append(cid)
+    return recipients
+
+
+def _send_owner_emergency_alert(
+    sumber_kanal: str,
+    teks_laporan: str,
+    ringkasan: dict,
+    exclude_chat_id: str = "",
+) -> None:
+    """Kirim alert darurat HTML ke Telegram pemilik & penjaga via BackgroundTasks."""
+    recipients = _get_emergency_telegram_recipients(exclude_chat_id=exclude_chat_id)
+    if not TELEGRAM_TOKEN or not recipients:
         return
-    try:
-        kategori = str((ringkasan or {}).get("kategori", "lainnya")).capitalize()
-        urgensi = str((ringkasan or {}).get("urgensi", "tinggi")).upper()
-        keyakinan_pct = round(float((ringkasan or {}).get("keyakinan", 0.0)) * 100)
-        pesan_html = (
-            "<b>ALERT DARURAT — Kos Putri Alhamra</b>\n\n"
-            f"• <b>Kanal:</b> {html.escape(sumber_kanal)}\n"
-            f"• <b>Kategori:</b> {html.escape(kategori)}\n"
-            f"• <b>Urgensi:</b> {html.escape(urgensi)} ({keyakinan_pct}%)\n"
-            f"• <b>Laporan:</b> {html.escape(teks_laporan[:500])}\n\n"
-            "Mohon segera ditindaklanjuti bersama penjaga kos."
-        )
-        resp = requests.post(
-            f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
-            json={
-                "chat_id": str(TELEGRAM_CHAT_ID),
-                "text": pesan_html,
-                "parse_mode": "HTML",
-            },
-            timeout=8,
-        )
-        status_code = getattr(resp, "status_code", None)
-        if isinstance(status_code, int) and status_code != 200:
-            logger.warning("Telegram owner emergency alert gagal (HTTP %s)", status_code)
-    except Exception:
-        logger.warning("Telegram owner emergency alert mengalami pengecualian jaringan.")
+
+    kategori = str((ringkasan or {}).get("kategori", "lainnya")).capitalize()
+    urgensi = str((ringkasan or {}).get("urgensi", "tinggi")).upper()
+    keyakinan_pct = round(float((ringkasan or {}).get("keyakinan", 0.0)) * 100)
+    pesan_html = (
+        "<b>ALERT DARURAT — Kos Putri Alhamra</b>\n\n"
+        f"• <b>Kanal:</b> {html.escape(sumber_kanal)}\n"
+        f"• <b>Kategori:</b> {html.escape(kategori)}\n"
+        f"• <b>Urgensi:</b> {html.escape(urgensi)} ({keyakinan_pct}%)\n"
+        f"• <b>Laporan:</b> {html.escape(teks_laporan[:500])}\n\n"
+        "Mohon segera ditindaklanjuti bersama penjaga kos."
+    )
+    send_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    for recipient_id in recipients:
+        try:
+            resp = requests.post(
+                send_url,
+                json={
+                    "chat_id": recipient_id,
+                    "text": pesan_html,
+                    "parse_mode": "HTML",
+                },
+                timeout=8,
+            )
+            status_code = getattr(resp, "status_code", None)
+            if isinstance(status_code, int) and status_code != 200:
+                logger.warning(
+                    "Telegram emergency alert ke %s gagal (HTTP %s)",
+                    recipient_id,
+                    status_code,
+                )
+        except Exception:
+            logger.warning(
+                "Telegram emergency alert ke %s mengalami pengecualian jaringan.",
+                recipient_id,
+            )
 
 
 @app.post("/api/v1/webhook_telegram", tags=["Integrasi"])
@@ -911,19 +956,19 @@ async def telegram_webhook(request: Request, background_tasks: BackgroundTasks):
         if chat_id:
             background_tasks.add_task(_send_telegram_reply, TELEGRAM_TOKEN, chat_id, reply)
 
-        # Alert darurat otomatis ke Telegram pemilik (hindari kirim dobel ke chat_id yang sama)
+        # Alert darurat otomatis ke Telegram pemilik & penjaga (hindari kirim dobel ke chat_id pengirim)
         if (
             hasil
             and hasil.get("darurat")
             and TELEGRAM_TOKEN
-            and TELEGRAM_CHAT_ID
-            and str(chat_id) != str(TELEGRAM_CHAT_ID)
+            and _get_emergency_telegram_recipients(exclude_chat_id=chat_id)
         ):
             background_tasks.add_task(
                 _send_owner_emergency_alert,
                 "Telegram",
                 text,
                 hasil.get("ringkasan_laporan") or {},
+                chat_id,
             )
 
         return {"ok": True, "intent": intent_label, "balasan": reply}
@@ -1004,7 +1049,7 @@ async def whatsapp_webhook(request: Request, background_tasks: BackgroundTasks):
                 reply,
             )
 
-        if hasil.get("darurat") and TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+        if hasil.get("darurat") and TELEGRAM_TOKEN and _get_emergency_telegram_recipients():
             background_tasks.add_task(
                 _send_owner_emergency_alert,
                 "WhatsApp",

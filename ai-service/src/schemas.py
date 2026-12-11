@@ -81,6 +81,7 @@ class ChatRequest(BaseModel):
 
     pesan: str = Field(..., min_length=1, max_length=2000)
     riwayat: List[dict] = Field(default_factory=list)
+    konteks_dinamis: Optional[str] = Field(default=None, max_length=1500)
 
 
 class ChatResponse(BaseModel):

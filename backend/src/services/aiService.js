@@ -4,7 +4,7 @@
 //   POST {AI_SERVICE_URL}/api/v1/laporan   header X-API-Key
 //        body { teks } -> { kategori, urgensi, keyakinan, perlu_ditinjau, versi_model }
 //        kategori: air | listrik | furnitur | kebersihan | lainnya
-//   POST {AI_SERVICE_URL}/api/v1/chat      body { pesan, riwayat } -> { jawaban, sumber, ditolak }
+//   POST {AI_SERVICE_URL}/api/v1/chat      body { pesan, riwayat, konteks_dinamis? } -> { jawaban, sumber, ditolak }
 //   POST {AI_SERVICE_URL}/api/v1/prediksi  body { penghuni: [...] } -> { hasil: [...], versi_model }
 //   GET  {AI_SERVICE_URL}/health
 // Nama lama juga tetap diterima: prioritas, confidence, skor.
@@ -219,17 +219,22 @@ const prediksiPerpanjangan = async (daftarPenghuni) => {
 
 /**
  * Tanya chatbot RAG. riwayat: [{ peran: 'user'|'bot', pesan }] (pesan-pesan sebelumnya di sesi ini).
+ * konteksDinamis (opsional): ringkasan data live non-PII dari PostgreSQL (mis. ketersediaan kamar kosong terkini).
  * Mengembalikan { jawaban, sumber, ditolak } atau null kalau layanan AI tidak bisa dipakai.
  */
-const tanyaAsisten = async (pesan, riwayat = []) => {
+const tanyaAsisten = async (pesan, riwayat = [], konteksDinamis = null) => {
   const { url, apiKey } = konfigurasi();
   if (!url || !apiKey) return null;
 
   try {
+    const payload = { pesan, riwayat };
+    if (typeof konteksDinamis === 'string' && konteksDinamis.trim()) {
+      payload.konteks_dinamis = konteksDinamis.trim().slice(0, 1500);
+    }
     const res = await fetch(`${url}/api/v1/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
-      body: JSON.stringify({ pesan, riwayat }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(BATAS_TIMEOUT_CHAT),
     });
     if (!res.ok) throw new Error(`Layanan AI membalas status ${res.status}`);

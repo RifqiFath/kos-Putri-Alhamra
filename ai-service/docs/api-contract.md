@@ -65,7 +65,7 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
 ## 4. Chatbot RAG & Evaluasi Model
 
 `POST /api/v1/chat`
-- Request: `{ "pesan": "string", "riwayat": [] }`
+- Request: `{ "pesan": "string", "riwayat": [], "konteks_dinamis": "string (opsional, maks 1500 karakter)" }`
 - Response:
   ```json
   {
@@ -74,6 +74,9 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
     "ditolak": false
   }
   ```
+- **Dynamic Live-Data RAG (`konteks_dinamis`)**:
+  - Field opsional *backward-compatible* untuk menyisipkan konteks non-PII *real-time* dari PostgreSQL (misalnya daftar kamar kosong terkini yang disuntikkan oleh Backend Express `POST /api/v1/chat` saat pesan menanyakan ketersediaan kamar).
+  - Bila `konteks_dinamis` non-kosong, AI Service otomatis melewati TTL response cache dan menempatkan blok `DATA REAL-TIME KOS (LIVE DATABASE)` sebelum `KONTEKS` FAQ agar jawaban ketersediaan kamar selalu aktual dan bebas *stale cache*.
 - **RAG Engine (Pertahanan 3 Lapis — WP8.1) & Routing Intent Aman**:
   1. **Lapisan 1 (Intent Filter & Safe Action Routing)**:
      - *Guard prompt injection* dan intent `luar_konteks` (`keyakinan >= AI_AMBANG_KEYAKINAN`) langsung ditolak sopan dengan tautan WhatsApp Pak Yusuf bersih (`https://wa.me/6281371958826`) tanpa memanggil ChromaDB/Gemini.
@@ -100,7 +103,7 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
 `POST /api/v1/webhook_telegram`
 - Request: Telegram Update object `{ "update_id": 123, "message": { "chat": { "id": 42 }, "text": "Halo" } }`
 - Response: `{ "ok": true, "intent": "string", "balasan": "string" }` (atau `{ "ok": true, "duplikat": true }` bila `update_id` sudah pernah diproses)
-- **Catatan**: Menggunakan router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan pengiriman balasan asinkron lewat `BackgroundTasks`. Hanya membutuhkan `TELEGRAM_BOT_TOKEN` di env (`TELEGRAM_CHAT_ID` dipakai sebagai target alert darurat pemilik ketika laporan terdeteksi `urgensi == "tinggi"`, sekaligus fallback opsional). Intent non-`info_kos` tetap diproses meskipun `rag_engine` belum aktif.
+- **Catatan**: Menggunakan router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan pengiriman balasan asinkron lewat `BackgroundTasks`. Hanya membutuhkan `TELEGRAM_BOT_TOKEN` di env; `TELEGRAM_CHAT_ID` (pemilik) dan `TELEGRAM_GUARD_CHAT_IDS` (daftar chat ID penjaga dipisah koma, opsional) dipakai sebagai target **alert darurat multi-recipient** ketika laporan terdeteksi `urgensi == "tinggi"` (mengecualikan `chat_id` pengirim agar tidak ganda). Intent non-`info_kos` tetap diproses meskipun `rag_engine` belum aktif.
 
 ## 7. Webhook WhatsApp Cloud API (SQk)
 ### Verifikasi Webhook Meta
@@ -114,7 +117,7 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
 `POST /api/v1/webhook_whatsapp`
 - Request: Payload webhook Meta Cloud API (`entry[0].changes[0].value.messages[0].text.body`).
 - Response:
-  - Jika pesan teks valid: `{ "ok": true, "intent": "string", "balasan": "string" }` — diproses melalui router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan dikirim balik lewat `BackgroundTasks` ke `https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages` apabila `WHATSAPP_ACCESS_TOKEN` dan `WHATSAPP_PHONE_NUMBER_ID` terisi. Bila terdeteksi laporan darurat (`urgensi == "tinggi"`), alert prioritas otomatis dikirim ke Telegram pemilik (`TELEGRAM_CHAT_ID`).
+  - Jika pesan teks valid: `{ "ok": true, "intent": "string", "balasan": "string" }` — diproses melalui router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan dikirim balik lewat `BackgroundTasks` ke `https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages` apabila `WHATSAPP_ACCESS_TOKEN` dan `WHATSAPP_PHONE_NUMBER_ID` terisi. Bila terdeteksi laporan darurat (`urgensi == "tinggi"`), alert prioritas otomatis dikirim ke seluruh penerima Telegram (`TELEGRAM_CHAT_ID` + `TELEGRAM_GUARD_CHAT_IDS`).
   - Jika `messages[0].id` sudah pernah diproses: `{ "ok": true, "duplikat": true }`.
   - Jika event non-pesan (misalnya status delivery tanpa `messages`): `{ "ok": true, "diabaikan": true }`.
 

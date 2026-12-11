@@ -474,3 +474,44 @@ def test_laporan_alasan_and_min_confidence_review_flag(client, monkeypatch):
     assert split_body["keyakinan"] == 0.79  # (0.96 + 0.62) / 2 >= 0.70
     assert split_body["perlu_ditinjau"] is True  # min(0.96, 0.62) < 0.70
     assert isinstance(split_body["alasan"], str) and "Listrik (96%)" in split_body["alasan"] and "Sedang (62%)" in split_body["alasan"]
+
+
+def test_chat_forwards_konteks_dinamis_to_rag_engine(client, monkeypatch):
+    """POST /api/v1/chat forwards optional konteks_dinamis to rag_engine and validates max length."""
+    mock_rag = MagicMock()
+    mock_rag.generate_response.return_value = {
+        "jawaban": "Saat ini tersedia 2 kamar kosong: Kamar A-04 dan Kamar B-02.",
+        "sumber": ["faq_2"],
+        "ditolak": False,
+    }
+    monkeypatch.setattr(main, "rag_engine", mock_rag)
+
+    live_ctx = (
+        "Total kamar tersedia saat ini: 2 dari 20 kamar. "
+        "Daftar kamar tersedia: Kamar A-04 (Tipe Sendiri, Rp800.000/bln), Kamar B-02 (Tipe Berdua, Rp1.100.000/bln)."
+    )
+    res = client.post(
+        "/api/v1/chat",
+        json={
+            "pesan": "Apakah masih ada kamar kosong saat ini?",
+            "riwayat": [],
+            "konteks_dinamis": live_ctx,
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["ditolak"] is False
+    assert "Kamar A-04" in body["jawaban"]
+    mock_rag.generate_response.assert_called_once_with(
+        "Apakah masih ada kamar kosong saat ini?",
+        riwayat=[],
+        konteks_dinamis=live_ctx,
+    )
+
+    # konteks_dinamis melebihi max_length=1500 ditolak 400 INPUT_TIDAK_VALID
+    res_too_long = client.post(
+        "/api/v1/chat",
+        json={"pesan": "Ada kamar kosong?", "konteks_dinamis": "x" * 1501},
+    )
+    assert res_too_long.status_code == 400
+    assert res_too_long.json()["error"]["kode"] == "INPUT_TIDAK_VALID"
