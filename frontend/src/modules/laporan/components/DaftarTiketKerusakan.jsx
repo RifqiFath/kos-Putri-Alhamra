@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   Wrench,
   Search,
@@ -695,22 +696,26 @@ export const DaftarTiketKerusakan = ({
       )}
 
       {/* Modal Detail Laporan (muncul saat baris diklik) */}
-      {tiketDetail && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Detail laporan ${tiketDetail.judul_masalah}`}
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm animate-fadeIn overflow-y-auto"
-          onClick={() => setTiketDetail(null)}
-        >
+      {tiketDetail &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Detail laporan ${tiketDetail.judul_masalah}`}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md animate-fadeIn overflow-y-auto"
+            onClick={() => setTiketDetail(null)}
+          >
           {/* min-h-full + centering di wadah dalam: isi pendek tetap di tengah,
               isi panjang bisa di-scroll sampai ke tombol Tutup di atas */}
           <div className="min-h-full flex items-start sm:items-center justify-center p-4">
             <div
-              className="relative max-w-3xl w-full my-4"
+              className="relative max-w-3xl w-full my-4 rounded-3xl bg-permukaan border border-garis shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex justify-end mb-2">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-garis bg-latar/70">
+                <h3 className="text-sm font-black text-marun uppercase tracking-wider">
+                  Detail Laporan #{tiketDetail.id}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setTiketDetail(null)}
@@ -721,6 +726,7 @@ export const DaftarTiketKerusakan = ({
                   <span>Tutup</span>
                 </button>
               </div>
+              <div className="p-5 sm:p-6 space-y-6">
               <KartuTiketKerusakan
                 tiket={tiketDetail}
                 peranPengguna={peranPengguna}
@@ -750,16 +756,18 @@ export const DaftarTiketKerusakan = ({
                   peranPengguna === "tenant" ? setTiketBatal : undefined
                 }
               />
-              <section className="mt-3 kartu-bento p-5 sm:p-6 bg-permukaan border-garis space-y-4">
+              <section className="pt-6 border-t border-garis space-y-4">
                 <h4 className="text-sm font-bold text-marun flex items-center gap-2">
                   <History className="w-4 h-4" /> Riwayat Laporan
                 </h4>
                 <TimelineLaporan riwayat={tiketDetail.riwayat} />
               </section>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Modal Tugaskan ke Penjaga (khusus Pemilik) */}
       {tiketDitugaskan && (

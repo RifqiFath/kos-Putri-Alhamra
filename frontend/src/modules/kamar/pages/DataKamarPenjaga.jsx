@@ -11,20 +11,24 @@ import {
   GraduationCap,
 } from "lucide-react";
 import SkeletonLoader from "../../../shared/components/feedback/SkeletonLoader";
+import Reveal from "../../../shared/components/common/Reveal";
 import { ambilDaftarKamar } from "../services/kamarService";
 
 const GAYA_STATUS = {
   terisi: {
     label: "Terisi",
-    kelas: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    titik: "bg-emerald-600",
+    teks: "text-emerald-800",
   },
   kosong: {
     label: "Kosong",
-    kelas: "bg-amber-50 text-amber-800 border-amber-200",
+    titik: "bg-kuning-mas",
+    teks: "text-marun",
   },
   perbaikan: {
     label: "Perbaikan",
-    kelas: "bg-red-50 text-red-800 border-red-200",
+    titik: "bg-terakota",
+    teks: "text-terakota",
   },
 };
 
@@ -129,10 +133,10 @@ export const DataKamarPenjaga = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer tabular-nums ${
                   filter === tab.id
-                    ? "bg-marun text-permukaan"
-                    : "bg-permukaan border border-garis text-cokelat-tua/75 hover:bg-latar"
+                    ? "bg-marun text-permukaan shadow-sm"
+                    : "bg-latar border border-garis text-cokelat-tua/75 hover:border-marun/40 hover:text-marun"
                 }`}
               >
                 {tab.label}
@@ -175,17 +179,18 @@ export const DataKamarPenjaga = () => {
           Tidak ada kamar yang cocok dengan filter atau pencarian.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <Reveal>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {kamarTampil.map((kamar) => {
             const gaya = GAYA_STATUS[kamar.status] || GAYA_STATUS.kosong;
             return (
               <div
                 key={kamar.id}
-                className="rounded-2xl bg-permukaan border border-garis p-5 space-y-3"
+                className="rounded-3xl bg-permukaan border border-garis p-5 sm:p-6 space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="font-bold text-base text-marun">
+                    <span className="font-black text-base text-marun">
                       Kamar {kamar.nomor}
                     </span>
                     <p className="text-xs text-cokelat-tua/70 capitalize">
@@ -194,8 +199,9 @@ export const DataKamarPenjaga = () => {
                     </p>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-md border text-[11px] font-bold ${gaya.kelas}`}
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold ${gaya.teks}`}
                   >
+                    <span className={`w-2 h-2 rounded-full ${gaya.titik}`} />
                     {gaya.label}
                   </span>
                 </div>
@@ -222,41 +228,31 @@ export const DataKamarPenjaga = () => {
                           </p>
                         )}
                         {p.no_hp && (
-                          <a
-                            href={linkWhatsApp(p.no_hp)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex items-center gap-1.5 hover:text-marun"
-                          >
+                          <p className="flex items-center gap-1.5">
                             <Phone className="w-3.5 h-3.5 text-terakota" />{" "}
                             {p.no_hp}
-                          </a>
+                          </p>
                         )}
                         <p className="flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5 text-terakota" />{" "}
                           Masuk {formatTanggalSaja(p.tanggal_masuk)}
                         </p>
-                        {p.kontak_darurat_hp && (
-                          <p className="text-[11px] text-cokelat-tua/60">
-                            Darurat: {p.kontak_darurat_nama || "-"} (
-                            {p.kontak_darurat_hp})
-                          </p>
-                        )}
                       </div>
                     ))
                   )}
                 </div>
 
                 {kamar.laporanAktif > 0 && (
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-                    <Wrench className="w-3.5 h-3.5" /> {kamar.laporanAktif}{" "}
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-terakota pt-2 border-t border-garis">
+                    <Wrench className="w-3.5 h-3.5 shrink-0" /> {kamar.laporanAktif}{" "}
                     laporan kerusakan aktif
                   </p>
                 )}
               </div>
             );
           })}
-        </div>
+          </div>
+        </Reveal>
       )}
     </div>
   );

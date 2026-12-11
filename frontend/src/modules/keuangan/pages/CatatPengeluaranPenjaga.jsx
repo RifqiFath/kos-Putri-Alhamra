@@ -8,6 +8,7 @@ import { useToast } from '../../../shared/context/ToastContext';
 import formatMataUang from '../../../shared/utils/formatMataUang';
 import formatTanggal from '../../../shared/utils/formatTanggal';
 import SkeletonLoader from '../../../shared/components/feedback/SkeletonLoader';
+import Reveal from '../../../shared/components/common/Reveal';
 
 export const CatatPengeluaranPenjaga = () => {
   const { tampilkanToast } = useToast();
@@ -94,12 +95,13 @@ export const CatatPengeluaranPenjaga = () => {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Form Input Pengeluaran */}
-        <form
-          onSubmit={tanganiSimpan}
-          className="lg:col-span-5 rounded-2xl bg-permukaan border border-garis p-6 space-y-5"
-        >
+      <Reveal>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Form Input Pengeluaran */}
+          <form
+            onSubmit={tanganiSimpan}
+            className="lg:col-span-5 rounded-3xl bg-permukaan border border-garis p-6 sm:p-7 space-y-5"
+          >
           <h2 className="text-base font-bold text-marun pb-3 border-b border-garis">
             Formulir Pengeluaran Baru
           </h2>
@@ -242,7 +244,8 @@ export const CatatPengeluaranPenjaga = () => {
             </div>
           )}
         </div>
-      </div>
+        </div>
+      </Reveal>
     </div>
   );
 };
