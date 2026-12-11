@@ -1,751 +1,1051 @@
 id,teks,kategori,urgensi
-255,Ada tikus kecil lewat di dapur,kebersihan,sedang
-58,Sandaran kursi patah,furnitur,sedang
-151,Colokan kamar agak kendor,listrik,rendah
-67,Kecoa masuk dari lubang pipa,kebersihan,sedang
-115,Pegangan keran udah longgar dikit,air,rendah
-281,Pagar depan agak miring sedikit,lainnya,rendah
-205,Kaca jendela retak parah bisa jatuh kapan aja,furnitur,tinggi
-250,Karpet kamar apek bau jamur,kebersihan,sedang
-38,MCB kamar sering turun sendiri,listrik,tinggi
-178,Percikan api dari kabel di atas plafon,listrik,tinggi
-82,Closet retak perlu diganti,air,sedang
-238,Ada kecoa di kamar mandi,kebersihan,sedang
-270,Keset depan pintu kamar hilang,lainnya,rendah
-109,Saluran air wastafel agak lambat turun,air,rendah
-274,Gembok jemuran hilang,lainnya,rendah
-221,Dapur bersama agak berantakan,kebersihan,rendah
-4,Shower rusak airnya gak keluar,air,tinggi
-81,Saluran air kamar mandi tersumbat,air,sedang
-298,CCTV depan mati semua dan sering ada kehilangan,lainnya,tinggi
-180,Gagang laci copot,furnitur,rendah
-92,Shower mati air gak keluar sama sekali,air,tinggi
-91,AC kamar bau gak enak,listrik,sedang
-194,Lemari gak ada gantungan baju,furnitur,rendah
-277,Parkiran motor kurang rapi,lainnya,rendah
-75,Bantal dan guling sudah kempes,furnitur,rendah
-293,Ada orang mencoba membuka kunci pintu kamar di malam hari,lainnya,tinggi
-148,Kipas angin bunyinya agak berisik,listrik,rendah
-103,Area memasak bersama kotor dari minyak goreng,kebersihan,sedang
-66,Ada semut banyak di kamar,kebersihan,sedang
-105,Sampah di lorong kos tidak dibuang dua hari,kebersihan,sedang
-89,Kunci gembok kamar hilang,lainnya,tinggi
-15,Listrik sering mati sendiri di kamar 3,listrik,tinggi
-142,Tandon air kosong dan pompa bunyi terus,air,tinggi
-161,Dispenser mati total gak ada listrik,listrik,sedang
-165,Kabel di dinding terkelupas dekat kasur,listrik,tinggi
-280,Bel pintu pagar bunyinya kecil,lainnya,rendah
-3,Lampu kamar mandi berkedip terus,listrik,sedang
-149,Baterai remote AC habis,listrik,rendah
-56,TV di ruang tamu mati,listrik,sedang
-169,AC mengeluarkan percikan api,listrik,tinggi
-283,Wifi sering putus di lantai 2,lainnya,sedang
-239,Got depan kos bau,kebersihan,sedang
-289,Atap teras bocor waktu hujan,lainnya,sedang
-114,Ember penampung di kamar mandi bocor halus,air,rendah
-102,Lemari es dapur bersama bau dan tidak higienis,kebersihan,sedang
-208,"Teralis jendela copot, kamar jadi gak aman",furnitur,tinggi
-139,"Pompa air mati, penghuni gak bisa mandi",air,tinggi
-164,"Korsleting, ada bunyi letupan dan bau gosong",listrik,tinggi
-61,Jendela kaca pecah,furnitur,tinggi
-200,"Tempat tidur patah, kasurnya ambruk",furnitur,tinggi
-19,Pompa air bunyi tapi air gak keluar,air,tinggi
-244,Ada semut banyak di dapur bersama,kebersihan,sedang
-71,Tombol lampu gak responsif,listrik,rendah
-290,Parkiran motor sempit dan sering ada yang parkir sembarangan,lainnya,sedang
-279,Nomor kamar di pintu lepas satu angka,lainnya,rendah
-171,Lampu pecah dan kabelnya terbuka,listrik,tinggi
-231,Kolong tangga banyak debu,kebersihan,rendah
-259,Got meluap bau dan kotor masuk ke teras,kebersihan,tinggi
-218,Tempat sampah depan kamar belum diganti plastiknya,kebersihan,rendah
-172,Meteran listrik berbunyi dan keluar asap,listrik,tinggi
-23,Jendela gak bisa ditutup rapat,lainnya,sedang
-232,Karpet koridor perlu dibersihkan,kebersihan,rendah
-265,"Kamar penuh kutu busuk, badan saya bentol semua",kebersihan,tinggi
-247,Dapur bersama lengket dan kotor,kebersihan,sedang
-133,"Pipa dinding bocor, tembok basah kuyup",air,tinggi
-263,"Tikus mati di bawah plafon, bau menyengat",kebersihan,tinggi
-189,Kursi patah satu kakinya,furnitur,sedang
-95,Pompa air mati total,air,tinggi
-119,Wc susah disiram airnya pelan banget,air,sedang
-87,Exhaust fan dapur mati,listrik,sedang
-288,Gerbang pagar susah dibuka,lainnya,sedang
-249,Ada sarang tawon kecil di teras,kebersihan,sedang
-112,Selang shower sedikit rembes,air,rendah
-173,Kena setrum waktu pegang saklar,listrik,tinggi
-85,Nakas samping tempat tidur engselnya lepas,furnitur,rendah
-223,Kaca pintu depan buram,kebersihan,rendah
-25,Atap bocor kalau hujan deras,lainnya,tinggi
-127,Pompa air bunyinya keras dan airnya naik turun,air,sedang
-63,Tembok berjamur lembab,kebersihan,sedang
-245,Tempat sampah penuh meluber,kebersihan,sedang
-79,Tangga ke lantai 2 ada yang keropos,lainnya,tinggi
-100,Pintu kamar gak bisa dikunci dari luar,furnitur,tinggi
-51,Air kran kuning keruh,air,sedang
-126,Toilet duduk goyang dan agak rembes,air,sedang
-183,Gorden kamar lepas satu kaitannya,furnitur,rendah
-260,Kamar mandi penuh belatung dari sampah,kebersihan,tinggi
-62,Pintu depan kos susah ditutup,lainnya,sedang
-177,Water heater nyetrum,listrik,tinggi
-198,Pintu kamar gak bisa dikunci,furnitur,tinggi
-70,WC gak bisa disiram airnya kecil,air,sedang
-37,Water heater gak panas,air,sedang
-41,Lampu lorong mati gelap banget malam,listrik,sedang
-146,Saklar kamar agak keras ditekan,listrik,rendah
-12,Toilet mampet gak bisa diflush,air,tinggi
-229,Wastafel bersama ada noda kerak,kebersihan,rendah
-235,Lantai kamar kurang bersih setelah disapu,kebersihan,rendah
-207,Rak dinding jatuh hampir kena kepala,furnitur,tinggi
-154,AC kamar kurang dingin,listrik,sedang
-240,Lantai kamar mandi licin dan kotor banget,kebersihan,sedang
-99,Rak piring di dapur mau jatuh,furnitur,sedang
-185,Pintu lemari gak bisa ditutup rapat,furnitur,sedang
-47,Laci lemari macet gak bisa dibuka,furnitur,sedang
-246,Bau tidak sedap dari saluran air,kebersihan,sedang
-116,Air di bak mandi kadang keruh sebentar,air,rendah
-241,Banyak nyamuk di lorong,kebersihan,sedang
-130,Kamar mandi banjir air gak mau turun,air,tinggi
-295,Gembok gerbang dirusak orang tadi malam,lainnya,tinggi
-129,"Pipa di bawah wastafel pecah, air muncrat",air,tinggi
-287,Bel tamu di depan tidak bunyi,lainnya,sedang
-16,Kursi belajar goyang mau patah,furnitur,sedang
-8,Air panas gak jalan di kamar mandi,air,sedang
-273,Cat pagar mengelupas,lainnya,rendah
-140,Air selokan masuk ke kamar,air,tinggi
-199,Kunci pintu kamar patah di dalam,furnitur,tinggi
-162,Colokan panas pas dipakai ngecas,listrik,tinggi
-195,Cermin kamar retak,furnitur,sedang
-90,Dinding kamar retak cukup lebar,lainnya,tinggi
-268,Semua kamar mandi jorok gak dibersihkan sebulan,kebersihan,tinggi
-98,Kasur ada kutu busuk,furnitur,tinggi
-9,Kipas angin bunyi berisik banget,listrik,sedang
-29,Plafon retak dan rembes air,lainnya,tinggi
-28,Genteng pecah ada bocor,lainnya,tinggi
-123,Kran wastafel bocor dan lantai jadi basah,air,sedang
-53,Selang shower putus,air,sedang
-264,Lantai toilet banjir kotor menyebar,kebersihan,tinggi
-59,Kasur bau apek perlu dijemur,furnitur,rendah
-236,Sampah di depan kamar belum diangkat dua hari,kebersihan,sedang
-188,Rak buku miring hampir lepas,furnitur,sedang
-262,Sampah kamar sebelah busuk banget sampai ke lorong,kebersihan,tinggi
-214,Pintu balkon rusak gak bisa dikunci,furnitur,tinggi
-32,CCTV di lorong mati udah seminggu,lainnya,sedang
-2,AC kamar 5 mati gak bisa dinyalain,listrik,sedang
-157,Kipas angin muter lambat banget,listrik,sedang
-14,Saklar lampu kamar rusak,listrik,sedang
-10,Meja belajar patah kakinya,furnitur,sedang
-278,Pot tanaman depan pecah,lainnya,rendah
-96,Lampu tidur di kamar mati,listrik,rendah
-35,Pompa air hidup terus gak mati-mati,air,sedang
-97,Kunci pintu belakang macet,lainnya,sedang
-291,Gerbang kos rusak gak bisa dikunci malam hari,lainnya,tinggi
-175,Listrik mati satu kos dari semalam,listrik,tinggi
-155,Listrik kamar sering turun sendiri,listrik,tinggi
-182,Kursi belajar bunyi berderit,furnitur,rendah
-46,Gantungan baju patah,furnitur,rendah
-299,Atap bocor deras sampai kasur basah,lainnya,tinggi
-33,Pagar depan kos rusak,lainnya,sedang
-78,Intercom kos rusak,lainnya,sedang
-215,Daun pintu kamar mandi copot,furnitur,tinggi
-134,Tidak ada air sama sekali di seluruh lantai 2,air,tinggi
-145,Lampu belajar kamar kedip sekali-sekali,listrik,rendah
-64,Lubang ventilasi tertutup,lainnya,sedang
-83,Steker listrik meleleh,listrik,tinggi
-216,Kamar mandi perlu disikat lumutnya,kebersihan,rendah
-209,Ranjang tingkat goyang berbahaya,furnitur,tinggi
-217,Debu tebal di koridor lantai atas,kebersihan,rendah
-42,Kipas exhaust kamar mandi rusak,listrik,sedang
-174,Colokan meleleh,listrik,tinggi
-110,Kran taman belakang agak longgar,air,rendah
-191,Meja belajar permukaannya retak,furnitur,sedang
-203,Pintu kamar lepas dari engselnya total,furnitur,tinggi
-122,Shower airnya kecil banget gak kayak biasanya,air,sedang
-52,Talang air pecah,air,sedang
-57,Setrika kos rusak,listrik,sedang
-254,Kamar mandi ada bau pesing,kebersihan,sedang
-159,Lampu kamar mandi kedap-kedip terus,listrik,sedang
-86,Jemuran di belakang patah,furnitur,sedang
-121,Air mati sebentar-sebentar dari tadi pagi,air,sedang
-284,Interkom pintu pagar gak berfungsi,lainnya,sedang
-286,Pintu pagar depan berderit keras dan seret,lainnya,sedang
-300,Dahan pohon patah menimpa atap kos,lainnya,tinggi
-213,Kaca lemari pecah berserakan di lantai,furnitur,tinggi
-271,Papan jadwal piket sudah usang,lainnya,rendah
-88,Keramik lantai pecah,lainnya,sedang
-166,Stop kontak berasap,listrik,tinggi
-106,Keran wastafel menetes pelan tapi masih bisa dipakai,air,rendah
-224,Lantai tangga licin berlumut sedikit,kebersihan,rendah
-50,Keset kamar mandi sudah bolong,lainnya,rendah
-275,Papan pengumuman miring,lainnya,rendah
-6,Kasur sudah kempes banget gak nyaman,furnitur,rendah
-18,Air PDAM mati dari pagi,air,tinggi
-227,Lorong bau lembab sedikit,kebersihan,rendah
-117,Kran dapur bersama menetes dikit,air,rendah
-243,"Kamar banyak kutu, gatal-gatal tiap malam",kebersihan,tinggi
-107,Air kran agak seret kalau pagi,air,rendah
-163,Listrik kamar mati total,listrik,tinggi
-135,Kran air patah dan air nyembur gak bisa dimatikan,air,tinggi
-228,Tempat jemuran kotor kena debu,kebersihan,rendah
-65,Sapu dan pel kos udah rusak,lainnya,rendah
-27,Lantai kamar mandi licin banget,kebersihan,sedang
-211,Kunci kamar hilang dan gak bisa masuk,furnitur,tinggi
-170,Kabel listrik menjuntai di kamar mandi,listrik,tinggi
-181,Kaki meja goyang sedikit,furnitur,rendah
-101,Dapur bersama kotor dan sampah menumpuk,kebersihan,sedang
-136,"Septic tank meluap, bau dan air keluar ke lantai",air,tinggi
-282,Wifi kos lambat banget,lainnya,sedang
-269,Papan nama kamar copot,lainnya,rendah
-118,Shower air panasnya cuma keluar air dingin,air,sedang
-167,Seluruh lantai 2 mati lampu,listrik,tinggi
-242,Toilet belum dibersihkan seminggu,kebersihan,sedang
-137,"Pipa air bocor di depan kamar, genangan besar",air,tinggi
-30,Saluran got mampet bau,kebersihan,sedang
-80,Kusen jendela lapuk dimakan rayap,lainnya,sedang
-141,Selang closet lepas air tumpah ke mana-mana,air,tinggi
-158,Token listrik cepat habis gak wajar,listrik,sedang
-132,Air bocor dari plafon kamar mandi deras,air,tinggi
-40,AC bocor airnya netes ke lantai,listrik,sedang
-237,Kamar mandi bersama kotor dan bau,kebersihan,sedang
-206,"Gagang pintu lepas, saya terkunci di kamar",furnitur,tinggi
-296,Pagar belakang jebol orang bisa masuk,lainnya,tinggi
-55,Mesin cuci listriknya sering konslet,listrik,tinggi
-201,Lemari hampir roboh menimpa kasur,furnitur,tinggi
-44,Spring bed pegas keluar,furnitur,sedang
-285,Gerbang geser macet kalau malam,lainnya,sedang
-49,Pintu kamar bunyi decit,lainnya,rendah
-36,Bak mandi retak ada rembesan,air,sedang
-60,Rak buku miring mau jatuh,furnitur,sedang
-144,Colokan di dekat meja kurang satu,listrik,rendah
-54,Keran wastafel patah,air,tinggi
-21,Rak sepatu di depan kamar lepas,furnitur,rendah
-125,Air dari kran bau amis,air,sedang
-143,Lampu teras kamar redup,listrik,rendah
-111,Tutup bak mandi hilang,air,rendah
-233,Dinding tangga ada coretan kecil,kebersihan,rendah
-77,Pintu pagar macet gak bisa dibuka,lainnya,sedang
-272,Tempat parkir sepeda perlu dicat ulang,lainnya,rendah
-108,Kran bak mandi agak susah diputar,air,rendah
-94,Rel gorden patah,furnitur,sedang
-13,WC mampet udah 2 hari,air,tinggi
-17,Gorden udah sobek perlu diganti,furnitur,rendah
-48,Cermin kamar mandi pecah,furnitur,sedang
-187,Kunci laci rusak gak bisa dibuka,furnitur,sedang
-204,Plafon kamar jebol dan jatuh,furnitur,tinggi
-257,Banyak tikus di kamar dan koridor,kebersihan,tinggi
-120,Saluran kamar mandi mampet sebagian,air,sedang
-22,Kunci kamar susah dibuka,lainnya,sedang
-147,Lampu tangga kurang terang,listrik,rendah
-179,Cat lemari mengelupas,furnitur,rendah
-84,Lampu emergency mati,listrik,sedang
-131,Toilet mampet total dan meluap,air,tinggi
-160,AC kamar bunyi keras dan gak dingin,listrik,sedang
-128,Air mati total sejak pagi,air,tinggi
-210,Pintu besi kamar bengkok gak bisa ditutup,furnitur,tinggi
-222,Jendela kamar berdebu perlu dilap,kebersihan,rendah
-74,Meja makan goyang,furnitur,rendah
-230,Gelas dan piring dapur bersama numpuk,kebersihan,rendah
-294,Pohon besar di halaman miring hampir tumbang,lainnya,tinggi
-31,Wifi kos lemot banget akhir-akhir ini,lainnya,sedang
-256,Sampah menumpuk berhari-hari bau menyengat,kebersihan,tinggi
-34,Kran dapur gak bisa ditutup rapat terus netes,air,sedang
-266,Ada bangkai tikus di depan pintu kamar,kebersihan,tinggi
-5,Stop kontak di kamar longgar dan percikan api,listrik,tinggi
-156,Stop kontak di kamar gak ada aliran,listrik,sedang
-20,Lampu taman depan mati,listrik,rendah
-226,Keset kamar mandi sudah lusuh,kebersihan,rendah
-220,Sarang laba-laba di sudut plafon,kebersihan,rendah
-124,"Bak mandi gak bisa nampung air, rembes",air,sedang
-297,Ada orang asing masuk ke area kos malam-malam,lainnya,tinggi
-150,Bohlam kamar mandi perlu diganti,listrik,rendah
-225,Halaman depan banyak daun kering,kebersihan,rendah
-248,Cicak dan kotorannya di dinding kamar,kebersihan,sedang
-267,Lalat banyak sekali dari tempat sampah belakang,kebersihan,tinggi
-152,Lampu luar kamar mati satu,listrik,rendah
-234,Rak sepatu depan berantakan,kebersihan,rendah
-11,Pipa air di bawah wastafel bocor parah,air,tinggi
-72,Kabel listrik terbuka bahaya,listrik,tinggi
-253,Jemuran bersama bau apek,kebersihan,sedang
-93,Gagang pintu lepas,lainnya,sedang
-193,Rel laci lemari macet,furnitur,sedang
-258,Kecoa banyak banget keluar dari lubang kamar mandi,kebersihan,tinggi
-292,Pagar depan roboh ke jalan,lainnya,tinggi
-196,Pintu kamar sering macet kalau ditutup,furnitur,sedang
-138,"Tolong cepat, air kamar mandi tidak berhenti mengalir",air,tinggi
-261,Septic bau busuk menyebar ke semua kamar,kebersihan,tinggi
-39,Colokan listrik di dapur mati,listrik,sedang
-202,Kaca jendela kamar pecah,furnitur,tinggi
-190,Jendela kamar susah dibuka tutup,furnitur,sedang
-252,Tumpukan kardus bekas di lorong,kebersihan,sedang
-113,Flush toilet agak berisik kalau ditekan,air,rendah
-184,Kasur sudah amblas bagian tengah,furnitur,sedang
-153,"Lampu kamar mati, udah diganti bohlam tetap gak nyala",listrik,sedang
-192,Rel gorden jatuh,furnitur,sedang
-45,Rak dinding lepas jatuh,furnitur,tinggi
-276,Plang kos luntur,lainnya,rendah
-7,Lemari pintu lepas dari engselnya,furnitur,sedang
-251,Dinding kamar berjamur dan bau apek,kebersihan,sedang
-76,Hanger di lemari patah semua,furnitur,rendah
-1,Kran air kamar saya bocor dari tadi malam,air,sedang
-69,Pipa PVC retak di kamar mandi,air,sedang
-168,MCB turun terus dan gak bisa dinaikkan,listrik,tinggi
-219,Lantai teras agak kotor,kebersihan,rendah
-43,Meja rias retak kacanya,furnitur,sedang
-73,Dispenser listrik rusak,listrik,sedang
-24,Pintu kamar mandi gak bisa dikunci,lainnya,sedang
-186,Engsel pintu kamar longgar,furnitur,sedang
-104,Kamar mandi umum bau dan lantai licin,kebersihan,sedang
-212,Dinding kayu partisi roboh,furnitur,tinggi
-68,Air PAM mati tiba-tiba,air,tinggi
-26,Cat dinding mengelupas,lainnya,rendah
-197,Ranjang bunyi keras tiap gerak,furnitur,sedang
-176,Panel listrik panas dan bau terbakar,listrik,tinggi
-L00001,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang
-L00002,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang
-L00004,saklar lampu agak longgar dan lampu meja redup,listrik,rendah
-L00005,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah
-L00006,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang
-L00007,pipa air utama pecah dan kran patah air banjir deras,air,tinggi
-L00008,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi
-L00009,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi
-L00010,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi
-L00012,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah
-L00015,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah
-L00018,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang
-L00054,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah
-L00057,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang
-L00061,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi
-LN0001,Tuas kran wastafel bunyi berdecit tiap diputar,air,rendah
-LN0002,Kepala shower ada kerak kapur di lubang lubangnya,air,rendah
-LN0003,Tutup saluran pembuangan kamar mandi lepas dari dudukannya,air,rendah
-LN0004,Gayung mandi di kamar pecah di bagian pinggirnya,air,rendah
-LN0005,Dudukan kloset duduk miring karena bautnya kendor,air,rendah
-LN0006,Sambungan selang shower basah tipis saat keran dibuka penuh,air,rendah
-LN0007,Saringan afur kamar mandi sudah berkarat dan longgar,air,rendah
-LN0008,Keran bak mandi seret waktu mau diputar ke kiri,air,rendah
-LN0009,Penutup lubang tandon atas tergeser kena angin,air,rendah
-LN0010,Tombol tekan flush toilet harus ditekan dua kali baru bunyi,air,rendah
-LN0011,Pipa pembuangan wastafel luar berembun di bagian sambungan,air,rendah
-LN0012,Keran cuci tangan di dapur kendor gagangnya,air,rendah
-LN0013,Karet seal keran kamar mandi sudah aus tapi belum bocor,air,rendah
-LN0014,Ember cucian di area belakang retak rambut di sisinya,air,rendah
-LN0015,Arah semprotan kepala shower miring ke satu sisi,air,rendah
-LN0016,Pegangan pembuka kran taman berkarat jadi kesat diputar,air,rendah
-LN0017,Penahan selang shower di tembok copot sekrupnya,air,rendah
-LN0018,Tutup bak penampungan air kamar 9 hilang satu sisi,air,rendah
-LN0019,Baut engsel penutup kloset sebelah kiri longgar,air,rendah
-LN0020,Saluran air cuci piring turunnya pelan tiap habis dipakai,air,rendah
-LN0021,Kran wudhu mushola gagangnya seret saat ditutup,air,rendah
-LN0022,Kepala kran dapur bersama kendor dratnya,air,rendah
-LN0023,Lapisan krom pada keran wastafel mulai mengelupas,air,rendah
-LN0024,Karet penutup lubang wastafel sudah getas dan lepas,air,rendah
-LN0025,Saringan rambut di lantai kamar mandi patah jerujinya,air,rendah
-LN0026,Tuas siram kloset baliknya lambat pas habis ditekan,air,rendah
-LN0027,Keran kmr mandi lt 1 keras bgt diputar,air,rendah
-LN0028,Ember cadangan di sudut kamar mandi gagangnya copot,air,rendah
-LN0029,Sambungan leher angsa wastafel miring dari posisinya,air,rendah
-LN0030,Posisi kepala shower tidak mau diam menunduk ke bawah,air,rendah
-LN0031,Tutup bak kontrol saluran air teras miring,air,rendah
-LN0032,Penutup kloset duduk engsel plastiknya retak halus,air,rendah
-LN0033,Pengait kepala shower di dinding kamar 7 longgar sekrupnya,air,rendah
-LN0034,Ring karet sambungan shower kaku dan mulai getas,air,rendah
-LN0035,Lubang pembuangan balkon lt 2 ada daun nyangkut,air,rendah
-LN0036,Kran jemuran seret bgt pas mau dibuka,air,rendah
-LN0037,Gagang flush toilet kendor tp msh bs nyiram,air,rendah
-LN0038,Kran kamar mandi netes terus walaupun sudah diputar mentok,air,sedang
-LN0039,Aliran shower di lantai dua pelan sekali dari kemarin sore,air,sedang
-LN0040,Air kran kamar mandi keluar warna kecokelatan sejak pagi,air,sedang
-LN0041,Wastafel kamar mampet airnya menggenang lama baru surut,air,sedang
-LN0042,Selang jet washer toilet bocor di bagian tengah saat dipakai,air,sedang
-LN0043,Air keran di dapur bersama berbau besi dan keruh,air,sedang
-LN0044,Pompa pendorong air menyala terus menerus tiap lima menit,air,sedang
-LN0045,Bak mandi kamar 12 airnya selalu berkurang sendiri karena rembes,air,sedang
-LN0046,Water heater menyala lampunya tapi air keluar tetap dingin,air,sedang
-LN0047,Kloset kamar mandi susah turun saat disiram harus pakai ember,air,sedang
-LN0048,Kran shower patah tuas pengalih air panas dinginnya,air,sedang
-LN0049,Tekanan air lantai 2 melemah drastis pas jam mandi pagi,air,sedang
-LN0050,Pipa pembuangan bawah wastafel menetes membasahi lantai,air,sedang
-LN0051,Selang fleksibel menuju tangki toilet merembes sepanjang hari,air,sedang
-LN0052,Air kran dapur bersama mengalir sangat kecil saat keran lain dibuka,air,sedang
-LN0053,Saluran pembuangan kamar mandi tersumbat air turun sangat lambat,air,sedang
-LN0054,Kran wudhu bocor terus membuat lantai sekitar becek,air,sedang
-LN0055,Pompa sumur berbunyi dengung keras tiap kali hidup,air,sedang
-LN0056,Tangki flush kloset gak mau penuh jd siraman lemah,air,sedang
-LN0057,Air kmr mandi bau lumpur hbs ujan semalem,air,sedang
-LN0058,Kran bak mandi bocor dr lehernya tiap dibuka,air,sedang
-LN0059,Shower kmr 14 cm netes dua lubang sisanya mampet,air,sedang
-LN0060,Kloset duduk goyang sm rembes air di pinggir,air,sedang
-LN0061,Air panas water heater cuma anget bentar trs dingin,air,sedang
-LN0062,Pipa talang samping kamar mandi bocor menetes ke teras,air,sedang
-LN0063,Mesin pendorong air bunyi cetak cetek hidup mati berulang,air,sedang
-LN0064,Pipa air di balik dinding kamar mandi pecah air menyembur keluar,air,tinggi
-LN0065,Keran utama kamar mandi patah air terus mengucur tidak bisa ditutup,air,tinggi
-LN0066,Lantai kamar mandi kebanjiran dan air meluber masuk ke area kasur,air,tinggi
-LN0067,Air di seluruh kamar lantai 1 dan 2 mati total sejak subuh,air,tinggi
-LN0068,Tangki tandon atas habis kosong dan kran tidak mengeluarkan air sama sekali,air,tinggi
-LN0069,Toilet mampet total dan kotoran meluap keluar ke lantai kamar mandi,air,tinggi
-LN0070,Pipa bawah wastafel terlepas sambungannya air menyemprot ke seluruh ruangan,air,tinggi
-LN0071,Plafon kamar mandi bocor air mengucur deras seperti keran terbuka,air,tinggi
-LN0072,Saluran pembuangan utama tersumbat total air kotor naik kembali ke lantai,air,tinggi
-LN0073,Pompa air sumur mati total penghuni tidak bisa mandi dan cuci,air,tinggi
-LN0074,Selang menuju tangki kloset putus air menyembur nonstop membasahi kamar,air,tinggi
-LN0075,Kamar 6 tidak ada air sama sekali sejak kemarin malam padahal keran penuh,air,tinggi
-LN0076,Pipa induk depan lorong pecah menggenangi jalan masuk kamar,air,tinggi
-LN0077,Air hujan dari talang jebol mengalir deras masuk ke lorong kamar,air,tinggi
-LN0078,Kran shower patah pangkalnya air muncrat gak berhenti,air,tinggi
-LN0079,Septic tank penuh meluap ngeluarin air keruh ke blkg,air,tinggi
-LN0080,Air atap kmr mandi bocor deres kena deket colokan,air,tinggi
-LN0081,PDAM mati total tandon kering ga ada air sm sekali,air,tinggi
-LN0082,Wastafel kmr mandi copot dr tembok pipa bawah bocor deres,air,tinggi
-LN0083,Pipa pembuangan lt atas jebol air kotor netes deres ke bawah,air,tinggi
-LN0084,Kran dapur patah total air banjir seisi lantai dapur,air,tinggi
-LN0085,Kmr mandi 11 banjir semata kaki air ga mau surut,air,tinggi
-LN0086,Selokan blkg meluap masuk sampe depan pintu kamar bawah,air,tinggi
-LN0087,Jet washer toilet meledak copot air nyembur ke dinding,air,tinggi
-LN0088,Gagang tarikan laci meja belajar copot sekrupnya,furnitur,rendah
-LN0089,Bantal kamar sudah sangat kempes dan tipis,furnitur,rendah
-LN0090,Cat permukaan pintu lemari mulai mengelupas di bagian bawah,furnitur,rendah
-LN0091,Gorden jendela lepas dua pengait besinya,furnitur,rendah
-LN0092,Engsel pintu lemari bagian bawah berdecit halus saat dibuka,furnitur,rendah
-LN0093,Hanger gantungan baju di dalam lemari patah dua buah,furnitur,rendah
-LN0094,Permukaan meja belajar tergores dan catnya pudar,furnitur,rendah
-LN0095,Lapisan stiker kayu pada meja rias terkelupas di sudutnya,furnitur,rendah
-LN0096,Kursi belajar berderit pelan saat diduduki,furnitur,rendah
-LN0097,Guling di kamar isinya sudah menggumpal dan tipis,furnitur,rendah
-LN0098,Rak sepatu plastik di depan kamar miring satu sisinya,furnitur,rendah
-LN0099,Kain gorden kamar warnanya sudah pudar dan sobek di ujung bawah,furnitur,rendah
-LN0100,Baut pegangan lemari baju sebelah kanan kendor,furnitur,rendah
-LN0101,Nakas samping kasur lecet permukaannya dan laci seret,furnitur,rendah
-LN0102,Rel gorden jendela bengkok tipis di bagian tengah,furnitur,rendah
-LN0103,Tutup sudut meja belajar plastik pelindungnya copot,furnitur,rendah
-LN0104,Papan ambalan kecil di dalam lemari miring penahannya,furnitur,rendah
-LN0105,Gantungan handuk plastik di belakang pintu kamar copot,furnitur,rendah
-LN0106,Karet alas kaki kursi belajar hilang satu jadi bunyi saat digeser,furnitur,rendah
-LN0107,Cermin kecil di meja rias bingkai kayunya lecet mengelupas,furnitur,rendah
-LN0108,Handle pintu lemari baju sebelah kiri hilang bautnya,furnitur,rendah
-LN0109,Rak sabun sudut di kamar mandi miring satu sekrupnya,furnitur,rendah
-LN0110,Kaitan pengikat gorden di dinding sebelah kiri lepas,furnitur,rendah
-LN0111,Gantungan baju tempel di balik pintu jatuh lemnya kering,furnitur,rendah
-LN0112,Laci kecil meja belajar bunyi berdecit saat ditarik,furnitur,rendah
-LN0113,Kaki meja kecil di samping ranjang kendor sekrupnya,furnitur,rendah
-LN0114,Sarung bantal bawaan kos sobek di bagian resleting,furnitur,rendah
-LN0115,Sudut papan meja belajar mengelupas pelapisnya,furnitur,rendah
-LN0116,Tutup engsel lemari plastik patah pengaitnya,furnitur,rendah
-LN0117,Gantungan kunci kayu di dekat pintu kamar copot,furnitur,rendah
-LN0118,Sekrup gagang laci bawah lemari kendor saat ditarik,furnitur,rendah
-LN0119,Rak buku kecil di atas meja catnya ngelupas,furnitur,rendah
-LN0120,Gorden kmr mandi lepas dua cincin pengaitnya,furnitur,rendah
-LN0121,Cat laci meja rias lecet di pojokan,furnitur,rendah
-LN0122,Pintu lemari baju tidak bisa ditutup rapat karena engselnya bengkok,furnitur,sedang
-LN0123,Satu kaki kursi belajar patah jadi tidak bisa diduduki,furnitur,sedang
-LN0124,Meja belajar patah penyangga kakinya sehingga miring,furnitur,sedang
-LN0125,Kasur bagian tengah sudah amblas dalam dan per nya terasa menusuk,furnitur,sedang
-LN0126,Kunci laci lemari rusak macet padahal barang penting ada di dalam,furnitur,sedang
-LN0127,Cermin kamar mandi retak memanjang di bagian tengah,furnitur,sedang
-LN0128,Rak piring di dapur bersama miring dan sekrup dindingnya hampir lepas,furnitur,sedang
-LN0129,Pintu kamar sering nyangkut di lantai dan susah ditutup,furnitur,sedang
-LN0130,Jendela kamar engselnya seret susah dibuka untuk sirkulasi udara,furnitur,sedang
-LN0131,Rel laci lemari baju macet total tidak bisa ditarik keluar,furnitur,sedang
-LN0132,Daun pintu lemari sebelah kiri copot dari engsel atasnya,furnitur,sedang
-LN0133,Ranjang kayu bunyi keras setiap kali bergerak saat tidur,furnitur,sedang
-LN0134,Jemuran besi di area belakang patah satu batang penyangganya,furnitur,sedang
-LN0135,Sandaran kursi belajar lepas bautnya dan patah kayunya,furnitur,sedang
-LN0136,Rak buku gantung di dinding miring satu sisi hampir lepas,furnitur,sedang
-LN0137,Spring bed keluar kawat pegasnya di bagian pinggir kasur,furnitur,sedang
-LN0138,Permukaan papan meja belajar retak terbelah di bagian tengah,furnitur,sedang
-LN0139,Engsel pintu kamar longgar membuat pintu miring ke bawah,furnitur,sedang
-LN0140,Rel gorden jendela jatuh lepas dari dinding sebelah kanan,furnitur,sedang
-LN0141,Cermin dinding kmr pecah di sudut bawahnya,furnitur,sedang
-LN0142,Gagang pintu lemari baju patah ga bs ditarik,furnitur,sedang
-LN0143,Meja makan dapur goyang keras kakinya mau lepas,furnitur,sedang
-LN0144,Kaki dipan ranjang kanan retak dan goyang,furnitur,sedang
-LN0145,Rel besi laci meja belajar patah jatuh pas ditarik,furnitur,sedang
-LN0146,Kunci pintu kamar patah tertinggal di dalam lubang tidak bisa dibuka,furnitur,tinggi
-LN0147,Pintu kamar rusak total tidak bisa dikunci dari dalam maupun luar,furnitur,tinggi
-LN0148,Dipan tempat tidur patah ambruk ke lantai saat ditiduri,furnitur,tinggi
-LN0149,Kaca jendela kamar pecah berserakan tajam di lantai dekat kasur,furnitur,tinggi
-LN0150,Teralis besi jendela kamar copot sehingga orang mudah masuk dari luar,furnitur,tinggi
-LN0151,Lemari pakaian roboh miring hampir menimpa tempat tidur,furnitur,tinggi
-LN0152,Rak dinding kayu lepas jatuh dari tembok nyaris mengenai kepala,furnitur,tinggi
-LN0153,Gagang dan kunci pintu kamar macet total saya terkunci di dalam kamar,furnitur,tinggi
-LN0154,Daun pintu kamar lepas total dari semua engselnya jatuh ke lantai,furnitur,tinggi
-LN0155,Kaca pintu lemari pecah berkeping-keping mengenai lantai kamar,furnitur,tinggi
-LN0156,Plafon kamar jebol berlubang dan potongannya jatuh menimpa meja,furnitur,tinggi
-LN0157,Pintu balkon belakang bengkok rusak tidak bisa ditutup atau dikunci,furnitur,tinggi
-LN0158,Rangka ranjang tingkat goyang keras dan sambungannya mau patah,furnitur,tinggi
-LN0159,Dinding partisi kayu antar kamar jebol terlepas dari rangkanya,furnitur,tinggi
-LN0160,Daun pintu kamar mandi copot jatuh hampir menimpa saat mandi,furnitur,tinggi
-LN0161,Kunci kamar hilang dan pintu terkunci otomatis tidak bisa masuk,furnitur,tinggi
-LN0162,Paku dan sekrup mencuat tajam dari papan ranjang yang patah,furnitur,tinggi
-LN0163,Kaca jendela kamar retak lebar hampir lepas jatuh ke luar,furnitur,tinggi
-LN0164,Slot kunci utama pintu kamar jebol tidak bisa mengunci malam hari,furnitur,tinggi
-LN0165,Rangka kasur patah menembus kain dan kawatnya mencuat tajam,furnitur,tinggi
-LN0166,Lemari gantung dapur jatuh terlepas dari dinding beserta isinya,furnitur,tinggi
-LN0167,Pintu besi kamar depan bengkok patah engsel tidak bisa dirapatkan,furnitur,tinggi
-LN0168,Papan plafon kmr mandi ambrol jatuh ke bak mandi,furnitur,tinggi
-LN0169,Meja kaca pecah hancur berkeping di tengah kamar,furnitur,tinggi
-LN0170,Kusen pintu kmr lepas dr tembok pintu ga bs ditutup,furnitur,tinggi
-LN0171,Rangka dipan patah di tengah kasur langsung jatuh,furnitur,tinggi
-LN0172,Slot pengunci pintu utama kmr patah ga ada pengaman,furnitur,tinggi
-LN0173,Koridor lantai 2 banyak debu di sepanjang pinggir tembok,kebersihan,rendah
-LN0174,Kaca pintu masuk depan tampak buram penuh sidik jari,kebersihan,rendah
-LN0175,Halaman depan kos banyak daun kering gugur dari pohon,kebersihan,rendah
-LN0176,Kolong tangga menuju lantai atas berdebu belum disapu,kebersihan,rendah
-LN0177,Sudut plafon kamar ada sarang laba-laba,kebersihan,rendah
-LN0178,Keset di depan kamar mandi sudah lusuh dan kusam,kebersihan,rendah
-LN0179,Wastafel dapur bersama ada noda kerak sabun di pinggirnya,kebersihan,rendah
-LN0180,Dinding tangga ada bekas coretan pensil dan noda sepatu,kebersihan,rendah
-LN0181,Rak sepatu bersama di teras berantakan belum dirapikan,kebersihan,rendah
-LN0182,Kantong plastik tempat sampah depan kamar belum diganti baru,kebersihan,rendah
-LN0183,Kaca jendela lorong berdebu kena cipratan hujan,kebersihan,rendah
-LN0184,Area jemuran lantai atas berdebu di tiang talinya,kebersihan,rendah
-LN0185,Lantai teras depan ada bekas jejak sandal kotor,kebersihan,rendah
-LN0186,Piring dan gelas kotor di bak cuci dapur menumpuk belum dicuci,kebersihan,rendah
-LN0187,Karpet ruang TV berdebu butuh disedot vacum,kebersihan,rendah
-LN0188,Lantai kamar masih berpasir halus setelah disapu,kebersihan,rendah
-LN0189,Sudut lantai kamar mandi mulai tumbuh lumut tipis,kebersihan,rendah
-LN0190,Dapur bersama tampak berantakan botol bumbu tidak pada tempatnya,kebersihan,rendah
-LN0191,Jendela kamar bagian luar kusam berdebu,kebersihan,rendah
-LN0192,Meja ruang tamu berdebu karena jarang dilap,kebersihan,rendah
-LN0193,Noda bekas kopi kering menempel di lantai lorong,kebersihan,rendah
-LN0194,Kerak air menempel di pinggir kaca cermin wastafel,kebersihan,rendah
-LN0195,Sapu di depan tangga penuh rambut belum dibersihkan,kebersihan,rendah
-LN0196,Teras parkiran motor ada bekas pasir terbawa ban,kebersihan,rendah
-LN0197,Pot bunga di teras banyak gulma dan daun layu,kebersihan,rendah
-LN0198,Gagang pintu ruang TV lengket bekas tangan berminyak,kebersihan,rendah
-LN0199,Plafon teras ada jaring laba-laba dkt lampu,kebersihan,rendah
-LN0200,Lantai balkon jemuran berdebu kena angin jalan,kebersihan,rendah
-LN0201,Plastik tempat sampah ruang tamu sobek di pinggir,kebersihan,rendah
-LN0202,Tempat sampah dapur bersama penuh meluber belum diangkut,kebersihan,sedang
-LN0203,Lantai dapur bersama lengket berminyak di sekitar kompor,kebersihan,sedang
-LN0204,Kamar mandi umum bau pesing dan lantainya licin berlumut,kebersihan,sedang
-LN0205,Ada kecoa berkeliaran di dapur dan kamar mandi bersama,kebersihan,sedang
-LN0206,Banyak semut hitam masuk ke meja makan dan kamar,kebersihan,sedang
-LN0207,Got depan kos bau tidak sedap tiap sore hari,kebersihan,sedang
-LN0208,Sampah di lorong depan kamar belum dibuang selama dua hari,kebersihan,sedang
-LN0209,Dinding kamar sebelah kamar mandi berjamur dan bau apek,kebersihan,sedang
-LN0210,Banyak nyamuk bersarang di lorong lantai satu tiap malam,kebersihan,sedang
-LN0211,Terlihat tikus kecil melintas di area dapur bersama tadi malam,kebersihan,sedang
-LN0212,Saluran pembuangan kamar mandi mengeluarkan bau tidak sedap,kebersihan,sedang
-LN0213,Karpet dan tirai kamar mandi bau lembap berjamur,kebersihan,sedang
-LN0214,Toilet bersama sudah seminggu tidak disikat jadi kuning dan kotor,kebersihan,sedang
-LN0215,Lantai dapur bersama kotor bekas tumpahan kuah dan minyak,kebersihan,sedang
-LN0216,Tumpukan kardus dan botol bekas di lorong menghalangi jalan,kebersihan,sedang
-LN0217,Area jemuran bersama bau apek karena saluran di dekatnya mampet,kebersihan,sedang
-LN0218,Kotoran cicak numpuk di jendela sm dinding lorong,kebersihan,sedang
-LN0219,Bak cuci piring dapur mampet sisa makanan dan bau,kebersihan,sedang
-LN0220,Lantai kmr mandi lt 2 licin bgt krn kerak sabun,kebersihan,sedang
-LN0221,Kulkas barengan kotor ada tumpahan sayur basi,kebersihan,sedang
-LN0222,Ada bangkai tikus di atas plafon kamar menimbulkan bau busuk menyengat,kebersihan,tinggi
-LN0223,Tempat sampah belakang penuh belatung dan dikerubungi lalat sangat banyak,kebersihan,tinggi
-LN0224,Got belakang meluap mengeluarkan air hitam kotor dan bau busuk masuk teras,kebersihan,tinggi
-LN0225,Kamar mandi umum penuh belatung di sudut saluran pembuangan,kebersihan,tinggi
-LN0226,Septic tank mengeluarkan bau kotoran menyengat sampai masuk ke kamar,kebersihan,tinggi
-LN0227,Ada bangkai tikus tergeletak di depan pintu kamar dan mulai membusuk,kebersihan,tinggi
-LN0228,Tikus berkeliaran banyak sekali di dalam kamar dan menggerogoti makanan,kebersihan,tinggi
-LN0229,Kamar dipenuhi kutu busuk badan penghuni bentol gatal setiap tidur,kebersihan,tinggi
-LN0230,Sampah menumpuk berhari-hari membusuk mengeluarkan cairan hitam berbau tajam,kebersihan,tinggi
-LN0231,Lantai toilet umum tergenang air kotoran yang meluap menyebar ke lorong,kebersihan,tinggi
-LN0232,Kecoa keluar dalam jumlah sangat banyak dari lubang pembuangan kamar mandi,kebersihan,tinggi
-LN0233,Lalat hijau mengerubungi area dapur akibat sampah busuk yang tidak dibuang,kebersihan,tinggi
-LN0234,Kamar mandi lantai 1 penuh lumut hitam tebal berlendir dan bau busuk menyengat,kebersihan,tinggi
-LN0235,Bangkai kucing di dekat selokan samping kos mengeluarkan bau menyengat sekali,kebersihan,tinggi
-LN0236,Air limbah dapur bersama meluap kotor dan berbau busuk ke lantai lorong,kebersihan,tinggi
-LN0237,Kulkas dapur bersama penuh makanan membusuk berulat dan baunya menyebar,kebersihan,tinggi
-LN0238,Kamar mandi kamar 4 bau bangkai menyengat dari dalam lubang pembuangan,kebersihan,tinggi
-LN0239,Sarang tikus ditemukan di lemari dapur bersama banyak kotoran tikus berserakan,kebersihan,tinggi
-LN0240,Saluran toilet mampet membuat kotoran menggenang dan bau busuk di seluruh lantai,kebersihan,tinggi
-LN0241,Banyak belatung merayap keluar dari tong sampah lorong yang sudah membusuk,kebersihan,tinggi
-LN0242,Ruang jemuran dipenuhi kotoran burung dan bau tajam tidak higienis,kebersihan,tinggi
-LN0243,Kotoran hewan liar berserakan di depan pintu masuk dan berbau busuk,kebersihan,tinggi
-LN0244,Air got mampet meluber membawa sampah busuk masuk ke area parkiran,kebersihan,tinggi
-LN0245,Seluruh dapur bersama penuh lalat dan belatung dari saluran cuci piring,kebersihan,tinggi
-LN0246,Kutu busuk menyebar di kasur dan bantal membuat kulit merah gatal semua,kebersihan,tinggi
-LN0247,Sampah busuk kmr sebelah dibiarin berminggu bau memenuhi lorong,kebersihan,tinggi
-LN0248,Toilet barengan dipenuhi kotoran meluap bau busuk tidak bisa dipakai,kebersihan,tinggi
-LN0249,Bangkai tikus blkg kulkas baunya nyebar satu lantai,kebersihan,tinggi
-LN0250,Saluran kmr mandi keluar cacing sm belatung pas disiram,kebersihan,tinggi
-LN0251,Limbah septic tank rembes ke lantai blkg bau tajam bgt,kebersihan,tinggi
-LN0252,Kmr mandi penuh sampah pembalut sm air kotor menggenang,kebersihan,tinggi
-LN0253,Tikus gede masuk kmr malem2 ngerusak barang sm berak,kebersihan,tinggi
-LN0254,Lalat sm ulat muncul dr tumpukan sampah basah di pojok koridor,kebersihan,tinggi
-LN0255,Dapur bau busuk bgt dr saluran pembuangan yg meluap,kebersihan,tinggi
-LN0256,Bak sampah belakang berbelatung dan membusuk bikin mual satu lantai,kebersihan,tinggi
-LN0257,Cat tembok luar kamar mulai mengelupas pudar,lainnya,rendah
-LN0258,Papan petunjuk lantai di tangga catnya mulai memudar,lainnya,rendah
-LN0259,Papan nama dan plang kos di depan warnanya sudah luntur,lainnya,rendah
-LN0260,Keset di depan pintu kamar hilang tidak ada di tempatnya,lainnya,rendah
-LN0261,Papan pengumuman di lorong posisinya miring,lainnya,rendah
-LN0262,Gembok area jemuran hilang dari rantainya,lainnya,rendah
-LN0263,Pot tanaman hias di teras depan pecah pinggirannya,lainnya,rendah
-LN0264,Bel pintu gerbang suaranya sangat pelan tidak terdengar ke dalam,lainnya,rendah
-LN0265,Sapu dan kain pel bersama gagangnya patah sudah usang,lainnya,rendah
-LN0266,Papan jadwal piket di dapur tulisannya sudah pudar,lainnya,rendah
-LN0267,Engsel gerbang depan berdecit halus tiap digeser,lainnya,rendah
-LN0268,Cat pagar besi depan mulai berkarat dan mengelupas,lainnya,rendah
-LN0269,Garis cat tempat parkir motor sudah pudar tidak terlihat,lainnya,rendah
-LN0270,Keset kamar mandi bersama pinggirannya sudah sobek bolong,lainnya,rendah
-LN0271,Pagar depan miring di bagian engsel bawah,lainnya,rendah
-LN0272,Stiker aturan kos di tembok lorong mulai lepas sudutnya,lainnya,rendah
-LN0273,Kait gantungan kunci cadangan di pos penjaga lepas,lainnya,rendah
-LN0274,Cat plafon teras mulai kusam dan ada noda bekas hujan lama,lainnya,rendah
-LN0275,Lonceng pagar depan kendor baut pegangannya,lainnya,rendah
-LN0276,Tempat parkir motor susunannya kurang rapi saat sore,lainnya,rendah
-LN0277,Tali jemuran plastik di lantai atas sudah kendor,lainnya,rendah
-LN0278,Papan penunjuk arah parkiran miring ke samping,lainnya,rendah
-LN0279,Nomor loker paket di teras terkelupas stikernya,lainnya,rendah
-LN0280,Cat dinding lorong lantai 2 lecet tergores koper,lainnya,rendah
-LN0281,Kaca papan informasi kos retak halus di sudut atas,lainnya,rendah
-LN0282,Gagang pel lantai bersama kendor ulirnya,lainnya,rendah
-LN0283,Pot bunga samping tangga catnya mulai ngelupas,lainnya,rendah
-LN0284,Karpet alas dpn pintu utama pinggirannya ngegulung,lainnya,rendah
-LN0285,Tanda larangan merokok di teras warnanya udh pudar,lainnya,rendah
-LN0286,Engsel kotak surat dpn kos karatan bunyi decit,lainnya,rendah
-LN0287,Cat pintu pagar blkg kusam ngelupas,lainnya,rendah
-LN0288,Plang alamat kos dpn miring kena angin,lainnya,rendah
-LN0289,WiFi kos di lantai 2 sering putus nyambung sejak kemarin,lainnya,sedang
-LN0290,Koneksi WiFi sangat lambat tidak bisa dipakai kelas online,lainnya,sedang
-LN0291,Atap teras depan bocor menetes tiap kali turun hujan,lainnya,sedang
-LN0292,Gerbang pagar depan macet dan berat saat digeser malam hari,lainnya,sedang
-LN0293,Kunci pintu belakang kos macet susah diputar,lainnya,sedang
-LN0294,Interkom di pintu gerbang tidak berfungsi sama sekali,lainnya,sedang
-LN0295,CCTV di lorong lantai 2 mati lampunya tidak menyala seminggu,lainnya,sedang
-LN0296,Parkiran motor penuh dan ada yang parkir melintang menghalangi keluar,lainnya,sedang
-LN0297,Penghuni kamar sebelah menyetel musik keras sekali saat tengah malam,lainnya,sedang
-LN0298,Jendela kamar tidak bisa ditutup rapat masih ada celah masuk nyamuk,lainnya,sedang
-LN0299,Bel tamu di pagar depan mati tidak berbunyi waktu ditekan,lainnya,sedang
-LN0300,Keramik lantai lorong ada dua ubin yang pecah retak,lainnya,sedang
-LN0301,Pintu depan kos seret susah ditutup harus didorong kuat,lainnya,sedang
-LN0302,Gagang pintu kamar mandi lepas saat ditarik dari dalam,lainnya,sedang
-LN0303,Grendel pintu kamar mandi seret susah digeser dari dalam,lainnya,sedang
-LN0304,Kusen jendela kayu mulai keropos dimakan rayap,lainnya,sedang
-LN0305,Kunci kamar seret sekali susah dibuka saat pulang kuliah,lainnya,sedang
-LN0306,Lubang ventilasi kamar tertutup sehingga ruangan pengap panas,lainnya,sedang
-LN0307,Pagar depan kos rodanya macet dan berderit keras saat digeser,lainnya,sedang
-LN0308,Router WiFi lantai 1 mati lampunya sinyal hilang di beberapa kamar,lainnya,sedang
-LN0309,Suara keributan dari kamar sebelah mengganggu jam istirahat malam,lainnya,sedang
-LN0310,Kunci gembok pintu gerbang seret macet saat mau dibuka pagi,lainnya,sedang
-LN0311,Pagar besi samping engselnya patah satu jadi susah digeser,lainnya,sedang
-LN0312,Keramik depan kmr mandi ngangkat sm pecah pinggirnya,lainnya,sedang
-LN0313,Atap parkiran motor bocor jok basah kl ujan,lainnya,sedang
-LN0314,Sinyal wifi ga nyampe ke kmr pojok lt 2,lainnya,sedang
-LN0315,Ada orang asing tidak dikenal masuk ke lorong kos saat tengah malam,lainnya,tinggi
-LN0316,Seseorang mencoba mencongkel gagang pintu kamar malam tadi,lainnya,tinggi
-LN0317,Gembok gerbang utama dirusak orang tidak dikenal tadi malam,lainnya,tinggi
-LN0318,Gerbang depan kos rusak patah tidak bisa dikunci saat malam hari,lainnya,tinggi
-LN0319,Pagar tembok belakang jebol cukup lebar orang luar bisa masuk,lainnya,tinggi
-LN0320,Pagar besi depan roboh jatuh ke arah jalan,lainnya,tinggi
-LN0321,CCTV depan mati total padahal baru saja terjadi kehilangan helm dan sepatu,lainnya,tinggi
-LN0322,Atap kamar bocor deras waktu hujan sampai kasur dan buku basah kuyup,lainnya,tinggi
-LN0323,Genteng kamar pecah besar air hujan masuk membanjiri lantai kamar,lainnya,tinggi
-LN0324,Plafon kamar retak panjang dan melengkung ke bawah seperti mau ambrol,lainnya,tinggi
-LN0325,Tangga menuju lantai 2 ada anak tangga yang keropos hampir patah saat diinjak,lainnya,tinggi
-LN0326,Pohon besar di halaman samping miring keras ke arah atap kos,lainnya,tinggi
-LN0327,Dahan pohon besar patah menimpa genteng kos saat angin kencang,lainnya,tinggi
-LN0328,Kanopi teras depan patah rangkanya nyaris ambruk ke area parkir,lainnya,tinggi
-LN0329,Pagar samping kos dirusak paksa orang asing malam tadi,lainnya,tinggi
-LN0330,Dinding kamar retak lebar memanjang dari plafon sampai ke lantai,lainnya,tinggi
-LN0331,Terjadi adu mulut dan keributan hebat di lorong kos tengah malam,lainnya,tinggi
-LN0332,Kunci gerbang malam hilang dan gerbang dibiarkan terbuka tanpa gembok,lainnya,tinggi
-LN0333,Atap plafon lorong ambrol sebagian jatuh ke jalur lewat penghuni,lainnya,tinggi
-LN0334,Ada pria mencurigakan mengintip dari jendela belakang kos malam hari,lainnya,tinggi
-LN0335,Railing pegangan tangga lantai 2 lepas copot berisiko membuat jatuh,lainnya,tinggi
-LN0336,Pintu gerbang utama kos engselnya jebol sehingga tidak bisa ditutup malam hari,lainnya,tinggi
-LN0337,Kaca pintu masuk depan pecah berkeping-keping di lantai teras,lainnya,tinggi
-LN0338,Air hujan masuk deras lewat genteng jebol tepat di atas tempat tidur,lainnya,tinggi
-LN0339,Tembok pembatas belakang kos retak besar dan miring ke dalam halaman,lainnya,tinggi
-LN0340,Barang penghuni ilang di lorong tp CCTV mati semua,lainnya,tinggi
-LN0341,Gembok gerbang blkg ilang pintu pagar gabisa dikunci sm sekali,lainnya,tinggi
-LN0342,Tangga besi jemuran patah lasannya goyang parah pas dinaikin,lainnya,tinggi
-LN0343,Plafon kmr 8 rembes ujan trs kayunya lapuk mau ambrol,lainnya,tinggi
-LN0344,Pohon gede dpn pagar miring nimpa kabel sm atap,lainnya,tinggi
-LN0345,Orang asing masuk halaman kos nyuri barang di parkiran,lainnya,tinggi
-LN0346,Atap genteng belakang bolong lebar air hujan langsung banjir masuk lorong,lainnya,tinggi
-LN0347,Plafon tangga lantai dua melengkung retak besar hampir ambrol,lainnya,tinggi
-LN0348,Lampu tidur dinding kamar nyalanya mulai redup,listrik,rendah
-LN0349,Baterai remote AC di kamar 4 sudah habis tidak terbaca,listrik,rendah
-LN0350,Saklar lampu kamar posisinya miring dari bingkai tembok,listrik,rendah
-LN0351,Penutup plastik stop kontak di dekat meja belajar copot,listrik,rendah
-LN0352,Lampu taman di depan gerbang mati satu bohlamnya,listrik,rendah
-LN0353,Lampu tangga menuju lantai 2 cahayanya redup sekali,listrik,rendah
-LN0354,Tombol saklar kamar mandi terasa keras saat ditekan,listrik,rendah
-LN0355,Kipas angin berdiri di ruang TV bunyi dengung halus,listrik,rendah
-LN0356,Colokan dekat meja belajar cuma satu butuh tambahan,listrik,rendah
-LN0357,Lampu meja belajar di kamar berkedip sesekali saat baru dinyalakan,listrik,rendah
-LN0358,Frame luar saklar lampu kamar 8 retak di ujungnya,listrik,rendah
-LN0359,Bohlam teras depan kamar mulai meredup kekuningan,listrik,rendah
-LN0360,Lampu hias di area ruang tamu satu sisi tidak menyala,listrik,rendah
-LN0361,Baterai jam dinding ruang bersama sudah mati,listrik,rendah
-LN0362,Remote TV ruang bersama tombol volumenya tidak merespons,listrik,rendah
-LN0363,Lampu sudut parkiran motor redup kalau malam,listrik,rendah
-LN0364,Penutup rumah sekring di luar kamar engselnya kendor,listrik,rendah
-LN0365,Saklar kipas angin di dinding longgar saat digeser,listrik,rendah
-LN0366,Lampu lemari kecil tidak menyala padahal jarang dipakai,listrik,rendah
-LN0367,Bohlam lampu lorong paling ujung cahayanya redup,listrik,rendah
-LN0368,Kabel antena TV di ruang bersama kendor jadi gambar semut,listrik,rendah
-LN0369,Lampu indikator dispenser tetap redup walau dicolok,listrik,rendah
-LN0370,Lampu dinding balkon luar kamar mati satu buah,listrik,rendah
-LN0371,Tombol power setrika bersama longgar pas ditekan tp msh panas,listrik,rendah
-LN0372,Lampu teras samping posisinya miring dan kurang terang,listrik,rendah
-LN0373,Klip penjepit kabel listrik di tembok lepas dua buah,listrik,rendah
-LN0374,Colokan tambahan di ruang TV tutup lubangnya miring,listrik,rendah
-LN0375,Bohlam kmr mandi mulai redup bgt dr kemarin,listrik,rendah
-LN0376,Lampu garasi motor blkg mati satu titik,listrik,rendah
-LN0377,Saklar lampu belajar hrs dipencet dua kali br klik,listrik,rendah
-LN0378,Lampu kecil dpn papan pengumuman ga nyala,listrik,rendah
-LN0379,Tutup stop kontak kmr 10 baut sampingnya kendor,listrik,rendah
-LN0380,Lampu dpn jemuran redup pas malem,listrik,rendah
-LN0381,Tombol kipas angka 1 ga jalan tp 2 sm 3 normal,listrik,rendah
-LN0382,Karet kaki dispenser listrik lepas satu,listrik,rendah
-LN0383,Bingkai plastik saklar ruang tamu kendor bautnya,listrik,rendah
-LN0384,Bohlam lampu utama kamar mati padahal baru diganti minggu lalu,listrik,sedang
-LN0385,AC kamar tidak dingin sama sekali cuma keluar angin biasa,listrik,sedang
-LN0386,Kipas angin kamar putarannya sangat lambat meski di angka tiga,listrik,sedang
-LN0387,Stop kontak dekat tempat tidur tidak mengalirkan arus listrik,listrik,sedang
-LN0388,Lampu kamar mandi berkedip terus menerus sejak semalam,listrik,sedang
-LN0389,AC kamar 3 meneteskan air terus dari unit indoor ke lantai,listrik,sedang
-LN0390,Exhaust fan kamar mandi mati tidak mau berputar,listrik,sedang
-LN0391,Lampu lorong lantai 2 mati sehingga lorong gelap saat malam,listrik,sedang
-LN0392,Saklar lampu utama kamar macet tidak bisa dimatikan,listrik,sedang
-LN0393,AC mengeluarkan bunyi berisik keras setiap kompresornya menyala,listrik,sedang
-LN0394,Colokan listrik di dapur bersama mati tidak bisa dipakai rice cooker,listrik,sedang
-LN0395,Token listrik kamar berkurang sangat cepat padahal pemakaian normal,listrik,sedang
-LN0396,Dispenser di dapur bersama tidak mau memanaskan air,listrik,sedang
-LN0397,Kipas exhaust dapur macet dan berbunyi kasar saat dihidupkan,listrik,sedang
-LN0398,Bohlam kamar mandi putus padam membuat ruangan gelap malam ini,listrik,sedang
-LN0399,Stop kontak kulkas bersama kendor hingga kulkas sering mati sendiri,listrik,sedang
-LN0400,AC kamar mati mendadak dan lampu timernya berkedip merah,listrik,sedang
-LN0401,Kipas angin dinding kamar 15 bunyi decit keras mengganggu tidur,listrik,sedang
-LN0402,Lampu emergency di tangga tidak menyala waktu listrik padam,listrik,sedang
-LN0403,Saklar ganda di kamar hanya satu tombol yang bisa menyalakan lampu,listrik,sedang
-LN0404,Colokan deket meja belajar longgar casan sering putus,listrik,sedang
-LN0405,Lampu parkiran motor padam jadi gelap saat malam,listrik,sedang
-LN0406,AC bau apek bgt tiap kali baru dinyalain,listrik,sedang
-LN0407,Mesin cuci blkg ga muter pdhl lampu power nyala,listrik,sedang
-LN0408,Lampu teras dpn kos mati semua udh dua malem,listrik,sedang
-LN0409,Fitting lampu kmr longgar lampu sering padam sendiri,listrik,sedang
-LN0410,Stop kontak dinding kmr 6 tidak nyala dua lubang sekaligus,listrik,sedang
-LN0411,Stop kontak kamar 7 keluar percikan api saat mencolok charger,listrik,tinggi
-LN0412,Kabel di dekat kasur terkelupas tembaganya terlihat terbuka,listrik,tinggi
-LN0413,Tercium bau gosong menyengat dari dalam kotak MCB lorong,listrik,tinggi
-LN0414,Steker kulkas bersama meleleh dan menghitam di bagian colokan,listrik,tinggi
-LN0415,Listrik satu kamar mati total dan MCB tidak mau dinaikkan lagi,listrik,tinggi
-LN0416,Saya kena setrum saat menyentuh saklar lampu kamar mandi,listrik,tinggi
-LN0417,Kabel listrik di atas plafon lorong mengeluarkan bunyi letupan dan asap,listrik,tinggi
-LN0418,MCB kamar turun terus setiap lima menit padahal alat dimatikan,listrik,tinggi
-LN0419,Colokan dinding di kamar terasa panas sekali saat dipakai menanak nasi,listrik,tinggi
-LN0420,Unit AC kamar mengeluarkan asap tipis dan bau kabel terbakar,listrik,tinggi
-LN0421,Stop kontak kamar mandi basah kena rembesan dan menyetrum,listrik,tinggi
-LN0422,Panel listrik utama lantai 2 berdengung keras dan berbau hangus,listrik,tinggi
-LN0423,Seluruh listrik lantai 1 padam total sejak tadi malam,listrik,tinggi
-LN0424,Kabel mesin cuci sobek terbuka dan terasa menyetrum di bodi besi,listrik,tinggi
-LN0425,Lampu kamar pecah di fitting dan kabel dalamnya menjuntai terbuka,listrik,tinggi
-LN0426,Meteran PLN berbunyi keras lalu timbul percikan dari terminal kabel,listrik,tinggi
-LN0427,Water heater kamar mandi menyetrum ketika keran disentuh,listrik,tinggi
-LN0428,Stop kontak dekat meja mengeluarkan asap putih lalu listrik padam,listrik,tinggi
-LN0429,Kabel charger dan lubang stop kontak kamar 2 meleleh lengket,listrik,tinggi
-LN0430,Listrik seluruh kos padam mendadak disertai suara ledakan dari panel,listrik,tinggi
-LN0431,Kabel kipas dinding terkelupas pas di deket besi ranjang,listrik,tinggi
-LN0432,MCB induk jepret trs tiap lampu lorong dinyalain,listrik,tinggi
-LN0433,Saklar kmr mandi keluar percikan api pas dipencet,listrik,tinggi
-LN0434,Kotak panel listrik tangga panas bgt bau plastik kebakar,listrik,tinggi
-LN0435,Colokan kmr 5 bau gosong trs langsung korslet mati semua,listrik,tinggi
+L0001,Ada tikus kecil lewat di dapur,kebersihan,sedang
+L0002,Sandaran kursi patah,furnitur,sedang
+L0003,Colokan kamar agak kendor,listrik,rendah
+L0004,Kecoa masuk dari lubang pipa,kebersihan,sedang
+L0005,Pegangan keran udah longgar dikit,air,rendah
+L0006,Pagar depan agak miring sedikit,lainnya,rendah
+L0007,Kaca jendela retak parah bisa jatuh kapan aja,furnitur,tinggi
+L0008,Karpet kamar apek bau jamur,kebersihan,sedang
+L0009,MCB kamar sering turun sendiri,listrik,tinggi
+L0010,Percikan api dari kabel di atas plafon,listrik,tinggi
+L0011,Closet retak perlu diganti,air,sedang
+L0012,Ada kecoa di kamar mandi,kebersihan,sedang
+L0013,Keset depan pintu kamar hilang,lainnya,rendah
+L0014,Saluran air wastafel agak lambat turun,air,rendah
+L0015,Gembok jemuran hilang,lainnya,rendah
+L0016,Dapur bersama agak berantakan,kebersihan,rendah
+L0017,Shower rusak airnya gak keluar,air,tinggi
+L0018,Saluran air kamar mandi tersumbat,air,sedang
+L0019,CCTV depan mati semua dan sering ada kehilangan,lainnya,tinggi
+L0020,Gagang laci copot,furnitur,rendah
+L0021,Shower mati air gak keluar sama sekali,air,tinggi
+L0022,AC kamar bau gak enak,listrik,sedang
+L0023,Lemari gak ada gantungan baju,furnitur,rendah
+L0024,Parkiran motor kurang rapi,lainnya,rendah
+L0025,Bantal dan guling sudah kempes,furnitur,rendah
+L0026,Ada orang mencoba membuka kunci pintu kamar di malam hari,lainnya,tinggi
+L0027,Kipas angin bunyinya agak berisik,listrik,rendah
+L0028,Area memasak bersama kotor dari minyak goreng,kebersihan,sedang
+L0029,Ada semut banyak di kamar,kebersihan,sedang
+L0030,Sampah di lorong kos tidak dibuang dua hari,kebersihan,sedang
+L0031,Kunci gembok kamar hilang,lainnya,tinggi
+L0032,Listrik sering mati sendiri di kamar 3,listrik,tinggi
+L0033,Tandon air kosong dan pompa bunyi terus,air,tinggi
+L0034,Dispenser mati total gak ada listrik,listrik,sedang
+L0035,Kabel di dinding terkelupas dekat kasur,listrik,tinggi
+L0036,Bel pintu pagar bunyinya kecil,lainnya,rendah
+L0037,Lampu kamar mandi berkedip terus,listrik,sedang
+L0038,Baterai remote AC habis,listrik,rendah
+L0039,TV di ruang tamu mati,listrik,sedang
+L0040,AC mengeluarkan percikan api,listrik,tinggi
+L0041,Wifi sering putus di lantai 2,lainnya,sedang
+L0042,Got depan kos bau,kebersihan,sedang
+L0043,Atap teras bocor waktu hujan,lainnya,sedang
+L0044,Ember penampung di kamar mandi bocor halus,air,rendah
+L0045,Lemari es dapur bersama bau dan tidak higienis,kebersihan,sedang
+L0046,"Teralis jendela copot, kamar jadi gak aman",furnitur,tinggi
+L0047,"Pompa air mati, penghuni gak bisa mandi",air,tinggi
+L0048,"Korsleting, ada bunyi letupan dan bau gosong",listrik,tinggi
+L0049,Jendela kaca pecah,furnitur,tinggi
+L0050,"Tempat tidur patah, kasurnya ambruk",furnitur,tinggi
+L0051,Pompa air bunyi tapi air gak keluar,air,tinggi
+L0052,Ada semut banyak di dapur bersama,kebersihan,sedang
+L0053,Tombol lampu gak responsif,listrik,rendah
+L0054,Parkiran motor sempit dan sering ada yang parkir sembarangan,lainnya,sedang
+L0055,Nomor kamar di pintu lepas satu angka,lainnya,rendah
+L0056,Lampu pecah dan kabelnya terbuka,listrik,tinggi
+L0057,Kolong tangga banyak debu,kebersihan,rendah
+L0058,Got meluap bau dan kotor masuk ke teras,kebersihan,tinggi
+L0059,Tempat sampah depan kamar belum diganti plastiknya,kebersihan,rendah
+L0060,Meteran listrik berbunyi dan keluar asap,listrik,tinggi
+L0061,Jendela gak bisa ditutup rapat,lainnya,sedang
+L0062,Karpet koridor perlu dibersihkan,kebersihan,rendah
+L0063,"Kamar penuh kutu busuk, badan saya bentol semua",kebersihan,tinggi
+L0064,Dapur bersama lengket dan kotor,kebersihan,sedang
+L0065,"Pipa dinding bocor, tembok basah kuyup",air,tinggi
+L0066,"Tikus mati di bawah plafon, bau menyengat",kebersihan,tinggi
+L0067,Kursi patah satu kakinya,furnitur,sedang
+L0068,Pompa air mati total,air,tinggi
+L0069,Wc susah disiram airnya pelan banget,air,sedang
+L0070,Exhaust fan dapur mati,listrik,sedang
+L0071,Gerbang pagar susah dibuka,lainnya,sedang
+L0072,Ada sarang tawon kecil di teras,kebersihan,sedang
+L0073,Selang shower sedikit rembes,air,rendah
+L0074,Kena setrum waktu pegang saklar,listrik,tinggi
+L0075,Nakas samping tempat tidur engselnya lepas,furnitur,rendah
+L0076,Kaca pintu depan buram,kebersihan,rendah
+L0077,Atap bocor kalau hujan deras,lainnya,tinggi
+L0078,Pompa air bunyinya keras dan airnya naik turun,air,sedang
+L0079,Tembok berjamur lembab,kebersihan,sedang
+L0080,Tempat sampah penuh meluber,kebersihan,sedang
+L0081,Tangga ke lantai 2 ada yang keropos,lainnya,tinggi
+L0082,Pintu kamar gak bisa dikunci dari luar,furnitur,tinggi
+L0083,Air kran kuning keruh,air,sedang
+L0084,Toilet duduk goyang dan agak rembes,air,sedang
+L0085,Gorden kamar lepas satu kaitannya,furnitur,rendah
+L0086,Kamar mandi penuh belatung dari sampah,kebersihan,tinggi
+L0087,Pintu depan kos susah ditutup,lainnya,sedang
+L0088,Water heater nyetrum,listrik,tinggi
+L0089,Pintu kamar gak bisa dikunci,furnitur,tinggi
+L0090,WC gak bisa disiram airnya kecil,air,sedang
+L0091,Water heater gak panas,air,sedang
+L0092,Lampu lorong mati gelap banget malam,listrik,sedang
+L0093,Saklar kamar agak keras ditekan,listrik,rendah
+L0094,Toilet mampet gak bisa diflush,air,tinggi
+L0095,Wastafel bersama ada noda kerak,kebersihan,rendah
+L0096,Lantai kamar kurang bersih setelah disapu,kebersihan,rendah
+L0097,Rak dinding jatuh hampir kena kepala,furnitur,tinggi
+L0098,AC kamar kurang dingin,listrik,sedang
+L0099,Lantai kamar mandi licin dan kotor banget,kebersihan,sedang
+L0100,Rak piring di dapur mau jatuh,furnitur,sedang
+L0101,Pintu lemari gak bisa ditutup rapat,furnitur,sedang
+L0102,Laci lemari macet gak bisa dibuka,furnitur,sedang
+L0103,Bau tidak sedap dari saluran air,kebersihan,sedang
+L0104,Air di bak mandi kadang keruh sebentar,air,rendah
+L0105,Banyak nyamuk di lorong,kebersihan,sedang
+L0106,Kamar mandi banjir air gak mau turun,air,tinggi
+L0107,Gembok gerbang dirusak orang tadi malam,lainnya,tinggi
+L0108,"Pipa di bawah wastafel pecah, air muncrat",air,tinggi
+L0109,Bel tamu di depan tidak bunyi,lainnya,sedang
+L0110,Kursi belajar goyang mau patah,furnitur,sedang
+L0111,Air panas gak jalan di kamar mandi,air,sedang
+L0112,Cat pagar mengelupas,lainnya,rendah
+L0113,Air selokan masuk ke kamar,air,tinggi
+L0114,Kunci pintu kamar patah di dalam,furnitur,tinggi
+L0115,Colokan panas pas dipakai ngecas,listrik,tinggi
+L0116,Cermin kamar retak,furnitur,sedang
+L0117,Dinding kamar retak cukup lebar,lainnya,tinggi
+L0118,Semua kamar mandi jorok gak dibersihkan sebulan,kebersihan,tinggi
+L0119,Kasur ada kutu busuk,furnitur,tinggi
+L0120,Kipas angin bunyi berisik banget,listrik,sedang
+L0121,Plafon retak dan rembes air,lainnya,tinggi
+L0122,Genteng pecah ada bocor,lainnya,tinggi
+L0123,Kran wastafel bocor dan lantai jadi basah,air,sedang
+L0124,Selang shower putus,air,sedang
+L0125,Lantai toilet banjir kotor menyebar,kebersihan,tinggi
+L0126,Kasur bau apek perlu dijemur,furnitur,rendah
+L0127,Sampah di depan kamar belum diangkat dua hari,kebersihan,sedang
+L0128,Rak buku miring hampir lepas,furnitur,sedang
+L0129,Sampah kamar sebelah busuk banget sampai ke lorong,kebersihan,tinggi
+L0130,Pintu balkon rusak gak bisa dikunci,furnitur,tinggi
+L0131,CCTV di lorong mati udah seminggu,lainnya,sedang
+L0132,AC kamar 5 mati gak bisa dinyalain,listrik,sedang
+L0133,Kipas angin muter lambat banget,listrik,sedang
+L0134,Saklar lampu kamar rusak,listrik,sedang
+L0135,Meja belajar patah kakinya,furnitur,sedang
+L0136,Pot tanaman depan pecah,lainnya,rendah
+L0137,Lampu tidur di kamar mati,listrik,rendah
+L0138,Pompa air hidup terus gak mati-mati,air,sedang
+L0139,Kunci pintu belakang macet,lainnya,sedang
+L0140,Gerbang kos rusak gak bisa dikunci malam hari,lainnya,tinggi
+L0141,Listrik mati satu kos dari semalam,listrik,tinggi
+L0142,Listrik kamar sering turun sendiri,listrik,tinggi
+L0143,Kursi belajar bunyi berderit,furnitur,rendah
+L0144,Gantungan baju patah,furnitur,rendah
+L0145,Atap bocor deras sampai kasur basah,lainnya,tinggi
+L0146,Pagar depan kos rusak,lainnya,sedang
+L0147,Intercom kos rusak,lainnya,sedang
+L0148,Daun pintu kamar mandi copot,furnitur,tinggi
+L0149,Tidak ada air sama sekali di seluruh lantai 2,air,tinggi
+L0150,Lampu belajar kamar kedip sekali-sekali,listrik,rendah
+L0151,Lubang ventilasi tertutup,lainnya,sedang
+L0152,Steker listrik meleleh,listrik,tinggi
+L0153,Kamar mandi perlu disikat lumutnya,kebersihan,rendah
+L0154,Ranjang tingkat goyang berbahaya,furnitur,tinggi
+L0155,Debu tebal di koridor lantai atas,kebersihan,rendah
+L0156,Kipas exhaust kamar mandi rusak,listrik,sedang
+L0157,Colokan meleleh,listrik,tinggi
+L0158,Kran taman belakang agak longgar,air,rendah
+L0159,Meja belajar permukaannya retak,furnitur,sedang
+L0160,Pintu kamar lepas dari engselnya total,furnitur,tinggi
+L0161,Shower airnya kecil banget gak kayak biasanya,air,sedang
+L0162,Talang air pecah,air,sedang
+L0163,Setrika kos rusak,listrik,sedang
+L0164,Kamar mandi ada bau pesing,kebersihan,sedang
+L0165,Lampu kamar mandi kedap-kedip terus,listrik,sedang
+L0166,Jemuran di belakang patah,furnitur,sedang
+L0167,Air mati sebentar-sebentar dari tadi pagi,air,sedang
+L0168,Interkom pintu pagar gak berfungsi,lainnya,sedang
+L0169,Pintu pagar depan berderit keras dan seret,lainnya,sedang
+L0170,Dahan pohon patah menimpa atap kos,lainnya,tinggi
+L0171,Kaca lemari pecah berserakan di lantai,furnitur,tinggi
+L0172,Papan jadwal piket sudah usang,lainnya,rendah
+L0173,Keramik lantai pecah,lainnya,sedang
+L0174,Stop kontak berasap,listrik,tinggi
+L0175,Keran wastafel menetes pelan tapi masih bisa dipakai,air,rendah
+L0176,Lantai tangga licin berlumut sedikit,kebersihan,rendah
+L0177,Keset kamar mandi sudah bolong,lainnya,rendah
+L0178,Papan pengumuman miring,lainnya,rendah
+L0179,Kasur sudah kempes banget gak nyaman,furnitur,rendah
+L0180,Air PDAM mati dari pagi,air,tinggi
+L0181,Lorong bau lembab sedikit,kebersihan,rendah
+L0182,Kran dapur bersama menetes dikit,air,rendah
+L0183,"Kamar banyak kutu, gatal-gatal tiap malam",kebersihan,tinggi
+L0184,Air kran agak seret kalau pagi,air,rendah
+L0185,Listrik kamar mati total,listrik,tinggi
+L0186,Kran air patah dan air nyembur gak bisa dimatikan,air,tinggi
+L0187,Tempat jemuran kotor kena debu,kebersihan,rendah
+L0188,Sapu dan pel kos udah rusak,lainnya,rendah
+L0189,Lantai kamar mandi licin banget,kebersihan,sedang
+L0190,Kunci kamar hilang dan gak bisa masuk,furnitur,tinggi
+L0191,Kabel listrik menjuntai di kamar mandi,listrik,tinggi
+L0192,Kaki meja goyang sedikit,furnitur,rendah
+L0193,Dapur bersama kotor dan sampah menumpuk,kebersihan,sedang
+L0194,"Septic tank meluap, bau dan air keluar ke lantai",air,tinggi
+L0195,Wifi kos lambat banget,lainnya,sedang
+L0196,Papan nama kamar copot,lainnya,rendah
+L0197,Shower air panasnya cuma keluar air dingin,air,sedang
+L0198,Seluruh lantai 2 mati lampu,listrik,tinggi
+L0199,Toilet belum dibersihkan seminggu,kebersihan,sedang
+L0200,"Pipa air bocor di depan kamar, genangan besar",air,tinggi
+L0201,Saluran got mampet bau,kebersihan,sedang
+L0202,Kusen jendela lapuk dimakan rayap,lainnya,sedang
+L0203,Selang closet lepas air tumpah ke mana-mana,air,tinggi
+L0204,Token listrik cepat habis gak wajar,listrik,sedang
+L0205,Air bocor dari plafon kamar mandi deras,air,tinggi
+L0206,AC bocor airnya netes ke lantai,listrik,sedang
+L0207,Kamar mandi bersama kotor dan bau,kebersihan,sedang
+L0208,"Gagang pintu lepas, saya terkunci di kamar",furnitur,tinggi
+L0209,Pagar belakang jebol orang bisa masuk,lainnya,tinggi
+L0210,Mesin cuci listriknya sering konslet,listrik,tinggi
+L0211,Lemari hampir roboh menimpa kasur,furnitur,tinggi
+L0212,Spring bed pegas keluar,furnitur,sedang
+L0213,Gerbang geser macet kalau malam,lainnya,sedang
+L0214,Pintu kamar bunyi decit,lainnya,rendah
+L0215,Bak mandi retak ada rembesan,air,sedang
+L0216,Rak buku miring mau jatuh,furnitur,sedang
+L0217,Colokan di dekat meja kurang satu,listrik,rendah
+L0218,Keran wastafel patah,air,tinggi
+L0219,Rak sepatu di depan kamar lepas,furnitur,rendah
+L0220,Air dari kran bau amis,air,sedang
+L0221,Lampu teras kamar redup,listrik,rendah
+L0222,Tutup bak mandi hilang,air,rendah
+L0223,Dinding tangga ada coretan kecil,kebersihan,rendah
+L0224,Pintu pagar macet gak bisa dibuka,lainnya,sedang
+L0225,Tempat parkir sepeda perlu dicat ulang,lainnya,rendah
+L0226,Kran bak mandi agak susah diputar,air,rendah
+L0227,Rel gorden patah,furnitur,sedang
+L0228,WC mampet udah 2 hari,air,tinggi
+L0229,Gorden udah sobek perlu diganti,furnitur,rendah
+L0230,Cermin kamar mandi pecah,furnitur,sedang
+L0231,Kunci laci rusak gak bisa dibuka,furnitur,sedang
+L0232,Plafon kamar jebol dan jatuh,furnitur,tinggi
+L0233,Banyak tikus di kamar dan koridor,kebersihan,tinggi
+L0234,Saluran kamar mandi mampet sebagian,air,sedang
+L0235,Kunci kamar susah dibuka,lainnya,sedang
+L0236,Lampu tangga kurang terang,listrik,rendah
+L0237,Cat lemari mengelupas,furnitur,rendah
+L0238,Lampu emergency mati,listrik,sedang
+L0239,Toilet mampet total dan meluap,air,tinggi
+L0240,AC kamar bunyi keras dan gak dingin,listrik,sedang
+L0241,Air mati total sejak pagi,air,tinggi
+L0242,Pintu besi kamar bengkok gak bisa ditutup,furnitur,tinggi
+L0243,Jendela kamar berdebu perlu dilap,kebersihan,rendah
+L0244,Meja makan goyang,furnitur,rendah
+L0245,Gelas dan piring dapur bersama numpuk,kebersihan,rendah
+L0246,Pohon besar di halaman miring hampir tumbang,lainnya,tinggi
+L0247,Wifi kos lemot banget akhir-akhir ini,lainnya,sedang
+L0248,Sampah menumpuk berhari-hari bau menyengat,kebersihan,tinggi
+L0249,Kran dapur gak bisa ditutup rapat terus netes,air,sedang
+L0250,Ada bangkai tikus di depan pintu kamar,kebersihan,tinggi
+L0251,Stop kontak di kamar longgar dan percikan api,listrik,tinggi
+L0252,Stop kontak di kamar gak ada aliran,listrik,sedang
+L0253,Lampu taman depan mati,listrik,rendah
+L0254,Keset kamar mandi sudah lusuh,kebersihan,rendah
+L0255,Sarang laba-laba di sudut plafon,kebersihan,rendah
+L0256,"Bak mandi gak bisa nampung air, rembes",air,sedang
+L0257,Ada orang asing masuk ke area kos malam-malam,lainnya,tinggi
+L0258,Bohlam kamar mandi perlu diganti,listrik,rendah
+L0259,Halaman depan banyak daun kering,kebersihan,rendah
+L0260,Cicak dan kotorannya di dinding kamar,kebersihan,sedang
+L0261,Lalat banyak sekali dari tempat sampah belakang,kebersihan,tinggi
+L0262,Lampu luar kamar mati satu,listrik,rendah
+L0263,Rak sepatu depan berantakan,kebersihan,rendah
+L0264,Pipa air di bawah wastafel bocor parah,air,tinggi
+L0265,Kabel listrik terbuka bahaya,listrik,tinggi
+L0266,Jemuran bersama bau apek,kebersihan,sedang
+L0267,Gagang pintu lepas,lainnya,sedang
+L0268,Rel laci lemari macet,furnitur,sedang
+L0269,Kecoa banyak banget keluar dari lubang kamar mandi,kebersihan,tinggi
+L0270,Pagar depan roboh ke jalan,lainnya,tinggi
+L0271,Pintu kamar sering macet kalau ditutup,furnitur,sedang
+L0272,"Tolong cepat, air kamar mandi tidak berhenti mengalir",air,tinggi
+L0273,Septic bau busuk menyebar ke semua kamar,kebersihan,tinggi
+L0274,Colokan listrik di dapur mati,listrik,sedang
+L0275,Kaca jendela kamar pecah,furnitur,tinggi
+L0276,Jendela kamar susah dibuka tutup,furnitur,sedang
+L0277,Tumpukan kardus bekas di lorong,kebersihan,sedang
+L0278,Flush toilet agak berisik kalau ditekan,air,rendah
+L0279,Kasur sudah amblas bagian tengah,furnitur,sedang
+L0280,"Lampu kamar mati, udah diganti bohlam tetap gak nyala",listrik,sedang
+L0281,Rel gorden jatuh,furnitur,sedang
+L0282,Rak dinding lepas jatuh,furnitur,tinggi
+L0283,Plang kos luntur,lainnya,rendah
+L0284,Lemari pintu lepas dari engselnya,furnitur,sedang
+L0285,Dinding kamar berjamur dan bau apek,kebersihan,sedang
+L0286,Hanger di lemari patah semua,furnitur,rendah
+L0287,Kran air kamar saya bocor dari tadi malam,air,sedang
+L0288,Pipa PVC retak di kamar mandi,air,sedang
+L0289,MCB turun terus dan gak bisa dinaikkan,listrik,tinggi
+L0290,Lantai teras agak kotor,kebersihan,rendah
+L0291,Meja rias retak kacanya,furnitur,sedang
+L0292,Dispenser listrik rusak,listrik,sedang
+L0293,Pintu kamar mandi gak bisa dikunci,lainnya,sedang
+L0294,Engsel pintu kamar longgar,furnitur,sedang
+L0295,Kamar mandi umum bau dan lantai licin,kebersihan,sedang
+L0296,Dinding kayu partisi roboh,furnitur,tinggi
+L0297,Air PAM mati tiba-tiba,air,tinggi
+L0298,Cat dinding mengelupas,lainnya,rendah
+L0299,Ranjang bunyi keras tiap gerak,furnitur,sedang
+L0300,Panel listrik panas dan bau terbakar,listrik,tinggi
+L0301,engsel pintu lemari lepas dan meja belajar goyang patah,furnitur,sedang
+L0302,dapur bersama kotor penuh sisa minyak goreng dan sampah berserakan,kebersihan,sedang
+L0303,saklar lampu agak longgar dan lampu meja redup,listrik,rendah
+L0304,lorong kos berdebu dan keset kotor butuh dicuci,kebersihan,rendah
+L0305,kran air wastafel menetes terus dan saluran air agak mampet,air,sedang
+L0306,pipa air utama pecah dan kran patah air banjir deras,air,tinggi
+L0307,kamar mandi umum bau bangkai kotor parah dan belatung menumpuk darurat,kebersihan,tinggi
+L0308,stop kontak korslet mengeluarkan asap bau gosong dan mcb turun darurat,listrik,tinggi
+L0309,dipan kasur patah jebol dan ada paku mencuat sangat bahaya,furnitur,tinggi
+L0310,cat tembok mengelupas dan gagang pintu bunyi berdecit,lainnya,rendah
+L0311,gantungan baju patah dan laci meja seret susah ditarik,furnitur,rendah
+L0312,lampu kamar dan kipas exhaust mati berkedip,listrik,sedang
+L0313,air kran agak keruh dan shower mengalir sedikit kecil,air,rendah
+L0314,kunci gembok pintu gerbang macet dan jendela tidak rapat,lainnya,sedang
+L0315,genteng pecah atap bocor parah air merembes ke plafon kamar,lainnya,tinggi
+L0316,Tuas kran wastafel bunyi berdecit tiap diputar,air,rendah
+L0317,Kepala shower ada kerak kapur di lubang lubangnya,air,rendah
+L0318,Tutup saluran pembuangan kamar mandi lepas dari dudukannya,air,rendah
+L0319,Gayung mandi di kamar pecah di bagian pinggirnya,air,rendah
+L0320,Dudukan kloset duduk miring karena bautnya kendor,air,rendah
+L0321,Sambungan selang shower basah tipis saat keran dibuka penuh,air,rendah
+L0322,Saringan afur kamar mandi sudah berkarat dan longgar,air,rendah
+L0323,Keran bak mandi seret waktu mau diputar ke kiri,air,rendah
+L0324,Penutup lubang tandon atas tergeser kena angin,air,rendah
+L0325,Tombol tekan flush toilet harus ditekan dua kali baru bunyi,air,rendah
+L0326,Pipa pembuangan wastafel luar berembun di bagian sambungan,air,rendah
+L0327,Keran cuci tangan di dapur kendor gagangnya,air,rendah
+L0328,Karet seal keran kamar mandi sudah aus tapi belum bocor,air,rendah
+L0329,Ember cucian di area belakang retak rambut di sisinya,air,rendah
+L0330,Arah semprotan kepala shower miring ke satu sisi,air,rendah
+L0331,Pegangan pembuka kran taman berkarat jadi kesat diputar,air,rendah
+L0332,Penahan selang shower di tembok copot sekrupnya,air,rendah
+L0333,Tutup bak penampungan air kamar 9 hilang satu sisi,air,rendah
+L0334,Baut engsel penutup kloset sebelah kiri longgar,air,rendah
+L0335,Saluran air cuci piring turunnya pelan tiap habis dipakai,air,rendah
+L0336,Kran wudhu mushola gagangnya seret saat ditutup,air,rendah
+L0337,Kepala kran dapur bersama kendor dratnya,air,rendah
+L0338,Lapisan krom pada keran wastafel mulai mengelupas,air,rendah
+L0339,Karet penutup lubang wastafel sudah getas dan lepas,air,rendah
+L0340,Saringan rambut di lantai kamar mandi patah jerujinya,air,rendah
+L0341,Tuas siram kloset baliknya lambat pas habis ditekan,air,rendah
+L0342,Keran kmr mandi lt 1 keras bgt diputar,air,rendah
+L0343,Ember cadangan di sudut kamar mandi gagangnya copot,air,rendah
+L0344,Sambungan leher angsa wastafel miring dari posisinya,air,rendah
+L0345,Posisi kepala shower tidak mau diam menunduk ke bawah,air,rendah
+L0346,Tutup bak kontrol saluran air teras miring,air,rendah
+L0347,Penutup kloset duduk engsel plastiknya retak halus,air,rendah
+L0348,Pengait kepala shower di dinding kamar 7 longgar sekrupnya,air,rendah
+L0349,Ring karet sambungan shower kaku dan mulai getas,air,rendah
+L0350,Lubang pembuangan balkon lt 2 ada daun nyangkut,air,rendah
+L0351,Kran jemuran seret bgt pas mau dibuka,air,rendah
+L0352,Gagang flush toilet kendor tp msh bs nyiram,air,rendah
+L0353,Kran kamar mandi netes terus walaupun sudah diputar mentok,air,sedang
+L0354,Aliran shower di lantai dua pelan sekali dari kemarin sore,air,sedang
+L0355,Air kran kamar mandi keluar warna kecokelatan sejak pagi,air,sedang
+L0356,Wastafel kamar mampet airnya menggenang lama baru surut,air,sedang
+L0357,Selang jet washer toilet bocor di bagian tengah saat dipakai,air,sedang
+L0358,Air keran di dapur bersama berbau besi dan keruh,air,sedang
+L0359,Pompa pendorong air menyala terus menerus tiap lima menit,air,sedang
+L0360,Bak mandi kamar 12 airnya selalu berkurang sendiri karena rembes,air,sedang
+L0361,Water heater menyala lampunya tapi air keluar tetap dingin,air,sedang
+L0362,Kloset kamar mandi susah turun saat disiram harus pakai ember,air,sedang
+L0363,Kran shower patah tuas pengalih air panas dinginnya,air,sedang
+L0364,Tekanan air lantai 2 melemah drastis pas jam mandi pagi,air,sedang
+L0365,Pipa pembuangan bawah wastafel menetes membasahi lantai,air,sedang
+L0366,Selang fleksibel menuju tangki toilet merembes sepanjang hari,air,sedang
+L0367,Air kran dapur bersama mengalir sangat kecil saat keran lain dibuka,air,sedang
+L0368,Saluran pembuangan kamar mandi tersumbat air turun sangat lambat,air,sedang
+L0369,Kran wudhu bocor terus membuat lantai sekitar becek,air,sedang
+L0370,Pompa sumur berbunyi dengung keras tiap kali hidup,air,sedang
+L0371,Tangki flush kloset gak mau penuh jd siraman lemah,air,sedang
+L0372,Air kmr mandi bau lumpur hbs ujan semalem,air,sedang
+L0373,Kran bak mandi bocor dr lehernya tiap dibuka,air,sedang
+L0374,Shower kmr 14 cm netes dua lubang sisanya mampet,air,sedang
+L0375,Kloset duduk goyang sm rembes air di pinggir,air,sedang
+L0376,Air panas water heater cuma anget bentar trs dingin,air,sedang
+L0377,Pipa talang samping kamar mandi bocor menetes ke teras,air,sedang
+L0378,Mesin pendorong air bunyi cetak cetek hidup mati berulang,air,sedang
+L0379,Pipa air di balik dinding kamar mandi pecah air menyembur keluar,air,tinggi
+L0380,Keran utama kamar mandi patah air terus mengucur tidak bisa ditutup,air,tinggi
+L0381,Lantai kamar mandi kebanjiran dan air meluber masuk ke area kasur,air,tinggi
+L0382,Air di seluruh kamar lantai 1 dan 2 mati total sejak subuh,air,tinggi
+L0383,Tangki tandon atas habis kosong dan kran tidak mengeluarkan air sama sekali,air,tinggi
+L0384,Toilet mampet total dan kotoran meluap keluar ke lantai kamar mandi,air,tinggi
+L0385,Pipa bawah wastafel terlepas sambungannya air menyemprot ke seluruh ruangan,air,tinggi
+L0386,Plafon kamar mandi bocor air mengucur deras seperti keran terbuka,air,tinggi
+L0387,Saluran pembuangan utama tersumbat total air kotor naik kembali ke lantai,air,tinggi
+L0388,Pompa air sumur mati total penghuni tidak bisa mandi dan cuci,air,tinggi
+L0389,Selang menuju tangki kloset putus air menyembur nonstop membasahi kamar,air,tinggi
+L0390,Kamar 6 tidak ada air sama sekali sejak kemarin malam padahal keran penuh,air,tinggi
+L0391,Pipa induk depan lorong pecah menggenangi jalan masuk kamar,air,tinggi
+L0392,Air hujan dari talang jebol mengalir deras masuk ke lorong kamar,air,tinggi
+L0393,Kran shower patah pangkalnya air muncrat gak berhenti,air,tinggi
+L0394,Septic tank penuh meluap ngeluarin air keruh ke blkg,air,tinggi
+L0395,Air atap kmr mandi bocor deres kena deket colokan,air,tinggi
+L0396,PDAM mati total tandon kering ga ada air sm sekali,air,tinggi
+L0397,Wastafel kmr mandi copot dr tembok pipa bawah bocor deres,air,tinggi
+L0398,Pipa pembuangan lt atas jebol air kotor netes deres ke bawah,air,tinggi
+L0399,Kran dapur patah total air banjir seisi lantai dapur,air,tinggi
+L0400,Kmr mandi 11 banjir semata kaki air ga mau surut,air,tinggi
+L0401,Selokan blkg meluap masuk sampe depan pintu kamar bawah,air,tinggi
+L0402,Jet washer toilet meledak copot air nyembur ke dinding,air,tinggi
+L0403,Gagang tarikan laci meja belajar copot sekrupnya,furnitur,rendah
+L0404,Bantal kamar sudah sangat kempes dan tipis,furnitur,rendah
+L0405,Cat permukaan pintu lemari mulai mengelupas di bagian bawah,furnitur,rendah
+L0406,Gorden jendela lepas dua pengait besinya,furnitur,rendah
+L0407,Engsel pintu lemari bagian bawah berdecit halus saat dibuka,furnitur,rendah
+L0408,Hanger gantungan baju di dalam lemari patah dua buah,furnitur,rendah
+L0409,Permukaan meja belajar tergores dan catnya pudar,furnitur,rendah
+L0410,Lapisan stiker kayu pada meja rias terkelupas di sudutnya,furnitur,rendah
+L0411,Kursi belajar berderit pelan saat diduduki,furnitur,rendah
+L0412,Guling di kamar isinya sudah menggumpal dan tipis,furnitur,rendah
+L0413,Rak sepatu plastik di depan kamar miring satu sisinya,furnitur,rendah
+L0414,Kain gorden kamar warnanya sudah pudar dan sobek di ujung bawah,furnitur,rendah
+L0415,Baut pegangan lemari baju sebelah kanan kendor,furnitur,rendah
+L0416,Nakas samping kasur lecet permukaannya dan laci seret,furnitur,rendah
+L0417,Rel gorden jendela bengkok tipis di bagian tengah,furnitur,rendah
+L0418,Tutup sudut meja belajar plastik pelindungnya copot,furnitur,rendah
+L0419,Papan ambalan kecil di dalam lemari miring penahannya,furnitur,rendah
+L0420,Gantungan handuk plastik di belakang pintu kamar copot,furnitur,rendah
+L0421,Karet alas kaki kursi belajar hilang satu jadi bunyi saat digeser,furnitur,rendah
+L0422,Cermin kecil di meja rias bingkai kayunya lecet mengelupas,furnitur,rendah
+L0423,Handle pintu lemari baju sebelah kiri hilang bautnya,furnitur,rendah
+L0424,Rak sabun sudut di kamar mandi miring satu sekrupnya,furnitur,rendah
+L0425,Kaitan pengikat gorden di dinding sebelah kiri lepas,furnitur,rendah
+L0426,Gantungan baju tempel di balik pintu jatuh lemnya kering,furnitur,rendah
+L0427,Laci kecil meja belajar bunyi berdecit saat ditarik,furnitur,rendah
+L0428,Kaki meja kecil di samping ranjang kendor sekrupnya,furnitur,rendah
+L0429,Sarung bantal bawaan kos sobek di bagian resleting,furnitur,rendah
+L0430,Sudut papan meja belajar mengelupas pelapisnya,furnitur,rendah
+L0431,Tutup engsel lemari plastik patah pengaitnya,furnitur,rendah
+L0432,Gantungan kunci kayu di dekat pintu kamar copot,furnitur,rendah
+L0433,Sekrup gagang laci bawah lemari kendor saat ditarik,furnitur,rendah
+L0434,Rak buku kecil di atas meja catnya ngelupas,furnitur,rendah
+L0435,Gorden kmr mandi lepas dua cincin pengaitnya,furnitur,rendah
+L0436,Cat laci meja rias lecet di pojokan,furnitur,rendah
+L0437,Pintu lemari baju tidak bisa ditutup rapat karena engselnya bengkok,furnitur,sedang
+L0438,Satu kaki kursi belajar patah jadi tidak bisa diduduki,furnitur,sedang
+L0439,Meja belajar patah penyangga kakinya sehingga miring,furnitur,sedang
+L0440,Kasur bagian tengah sudah amblas dalam dan per nya terasa menusuk,furnitur,sedang
+L0441,Kunci laci lemari rusak macet padahal barang penting ada di dalam,furnitur,sedang
+L0442,Cermin kamar mandi retak memanjang di bagian tengah,furnitur,sedang
+L0443,Rak piring di dapur bersama miring dan sekrup dindingnya hampir lepas,furnitur,sedang
+L0444,Pintu kamar sering nyangkut di lantai dan susah ditutup,furnitur,sedang
+L0445,Jendela kamar engselnya seret susah dibuka untuk sirkulasi udara,furnitur,sedang
+L0446,Rel laci lemari baju macet total tidak bisa ditarik keluar,furnitur,sedang
+L0447,Daun pintu lemari sebelah kiri copot dari engsel atasnya,furnitur,sedang
+L0448,Ranjang kayu bunyi keras setiap kali bergerak saat tidur,furnitur,sedang
+L0449,Jemuran besi di area belakang patah satu batang penyangganya,furnitur,sedang
+L0450,Sandaran kursi belajar lepas bautnya dan patah kayunya,furnitur,sedang
+L0451,Rak buku gantung di dinding miring satu sisi hampir lepas,furnitur,sedang
+L0452,Spring bed keluar kawat pegasnya di bagian pinggir kasur,furnitur,sedang
+L0453,Permukaan papan meja belajar retak terbelah di bagian tengah,furnitur,sedang
+L0454,Engsel pintu kamar longgar membuat pintu miring ke bawah,furnitur,sedang
+L0455,Rel gorden jendela jatuh lepas dari dinding sebelah kanan,furnitur,sedang
+L0456,Cermin dinding kmr pecah di sudut bawahnya,furnitur,sedang
+L0457,Gagang pintu lemari baju patah ga bs ditarik,furnitur,sedang
+L0458,Meja makan dapur goyang keras kakinya mau lepas,furnitur,sedang
+L0459,Kaki dipan ranjang kanan retak dan goyang,furnitur,sedang
+L0460,Rel besi laci meja belajar patah jatuh pas ditarik,furnitur,sedang
+L0461,Kunci pintu kamar patah tertinggal di dalam lubang tidak bisa dibuka,furnitur,tinggi
+L0462,Pintu kamar rusak total tidak bisa dikunci dari dalam maupun luar,furnitur,tinggi
+L0463,Dipan tempat tidur patah ambruk ke lantai saat ditiduri,furnitur,tinggi
+L0464,Kaca jendela kamar pecah berserakan tajam di lantai dekat kasur,furnitur,tinggi
+L0465,Teralis besi jendela kamar copot sehingga orang mudah masuk dari luar,furnitur,tinggi
+L0466,Lemari pakaian roboh miring hampir menimpa tempat tidur,furnitur,tinggi
+L0467,Rak dinding kayu lepas jatuh dari tembok nyaris mengenai kepala,furnitur,tinggi
+L0468,Gagang dan kunci pintu kamar macet total saya terkunci di dalam kamar,furnitur,tinggi
+L0469,Daun pintu kamar lepas total dari semua engselnya jatuh ke lantai,furnitur,tinggi
+L0470,Kaca pintu lemari pecah berkeping-keping mengenai lantai kamar,furnitur,tinggi
+L0471,Plafon kamar jebol berlubang dan potongannya jatuh menimpa meja,furnitur,tinggi
+L0472,Pintu balkon belakang bengkok rusak tidak bisa ditutup atau dikunci,furnitur,tinggi
+L0473,Rangka ranjang tingkat goyang keras dan sambungannya mau patah,furnitur,tinggi
+L0474,Dinding partisi kayu antar kamar jebol terlepas dari rangkanya,furnitur,tinggi
+L0475,Daun pintu kamar mandi copot jatuh hampir menimpa saat mandi,furnitur,tinggi
+L0476,Kunci kamar hilang dan pintu terkunci otomatis tidak bisa masuk,furnitur,tinggi
+L0477,Paku dan sekrup mencuat tajam dari papan ranjang yang patah,furnitur,tinggi
+L0478,Kaca jendela kamar retak lebar hampir lepas jatuh ke luar,furnitur,tinggi
+L0479,Slot kunci utama pintu kamar jebol tidak bisa mengunci malam hari,furnitur,tinggi
+L0480,Rangka kasur patah menembus kain dan kawatnya mencuat tajam,furnitur,tinggi
+L0481,Lemari gantung dapur jatuh terlepas dari dinding beserta isinya,furnitur,tinggi
+L0482,Pintu besi kamar depan bengkok patah engsel tidak bisa dirapatkan,furnitur,tinggi
+L0483,Papan plafon kmr mandi ambrol jatuh ke bak mandi,furnitur,tinggi
+L0484,Meja kaca pecah hancur berkeping di tengah kamar,furnitur,tinggi
+L0485,Kusen pintu kmr lepas dr tembok pintu ga bs ditutup,furnitur,tinggi
+L0486,Rangka dipan patah di tengah kasur langsung jatuh,furnitur,tinggi
+L0487,Slot pengunci pintu utama kmr patah ga ada pengaman,furnitur,tinggi
+L0488,Koridor lantai 2 banyak debu di sepanjang pinggir tembok,kebersihan,rendah
+L0489,Kaca pintu masuk depan tampak buram penuh sidik jari,kebersihan,rendah
+L0490,Halaman depan kos banyak daun kering gugur dari pohon,kebersihan,rendah
+L0491,Kolong tangga menuju lantai atas berdebu belum disapu,kebersihan,rendah
+L0492,Sudut plafon kamar ada sarang laba-laba,kebersihan,rendah
+L0493,Keset di depan kamar mandi sudah lusuh dan kusam,kebersihan,rendah
+L0494,Wastafel dapur bersama ada noda kerak sabun di pinggirnya,kebersihan,rendah
+L0495,Dinding tangga ada bekas coretan pensil dan noda sepatu,kebersihan,rendah
+L0496,Rak sepatu bersama di teras berantakan belum dirapikan,kebersihan,rendah
+L0497,Kantong plastik tempat sampah depan kamar belum diganti baru,kebersihan,rendah
+L0498,Kaca jendela lorong berdebu kena cipratan hujan,kebersihan,rendah
+L0499,Area jemuran lantai atas berdebu di tiang talinya,kebersihan,rendah
+L0500,Lantai teras depan ada bekas jejak sandal kotor,kebersihan,rendah
+L0501,Piring dan gelas kotor di bak cuci dapur menumpuk belum dicuci,kebersihan,rendah
+L0502,Karpet ruang TV berdebu butuh disedot vacum,kebersihan,rendah
+L0503,Lantai kamar masih berpasir halus setelah disapu,kebersihan,rendah
+L0504,Sudut lantai kamar mandi mulai tumbuh lumut tipis,kebersihan,rendah
+L0505,Dapur bersama tampak berantakan botol bumbu tidak pada tempatnya,kebersihan,rendah
+L0506,Jendela kamar bagian luar kusam berdebu,kebersihan,rendah
+L0507,Meja ruang tamu berdebu karena jarang dilap,kebersihan,rendah
+L0508,Noda bekas kopi kering menempel di lantai lorong,kebersihan,rendah
+L0509,Kerak air menempel di pinggir kaca cermin wastafel,kebersihan,rendah
+L0510,Sapu di depan tangga penuh rambut belum dibersihkan,kebersihan,rendah
+L0511,Teras parkiran motor ada bekas pasir terbawa ban,kebersihan,rendah
+L0512,Pot bunga di teras banyak gulma dan daun layu,kebersihan,rendah
+L0513,Gagang pintu ruang TV lengket bekas tangan berminyak,kebersihan,rendah
+L0514,Plafon teras ada jaring laba-laba dkt lampu,kebersihan,rendah
+L0515,Lantai balkon jemuran berdebu kena angin jalan,kebersihan,rendah
+L0516,Plastik tempat sampah ruang tamu sobek di pinggir,kebersihan,rendah
+L0517,Tempat sampah dapur bersama penuh meluber belum diangkut,kebersihan,sedang
+L0518,Lantai dapur bersama lengket berminyak di sekitar kompor,kebersihan,sedang
+L0519,Kamar mandi umum bau pesing dan lantainya licin berlumut,kebersihan,sedang
+L0520,Ada kecoa berkeliaran di dapur dan kamar mandi bersama,kebersihan,sedang
+L0521,Banyak semut hitam masuk ke meja makan dan kamar,kebersihan,sedang
+L0522,Got depan kos bau tidak sedap tiap sore hari,kebersihan,sedang
+L0523,Sampah di lorong depan kamar belum dibuang selama dua hari,kebersihan,sedang
+L0524,Dinding kamar sebelah kamar mandi berjamur dan bau apek,kebersihan,sedang
+L0525,Banyak nyamuk bersarang di lorong lantai satu tiap malam,kebersihan,sedang
+L0526,Terlihat tikus kecil melintas di area dapur bersama tadi malam,kebersihan,sedang
+L0527,Saluran pembuangan kamar mandi mengeluarkan bau tidak sedap,kebersihan,sedang
+L0528,Karpet dan tirai kamar mandi bau lembap berjamur,kebersihan,sedang
+L0529,Toilet bersama sudah seminggu tidak disikat jadi kuning dan kotor,kebersihan,sedang
+L0530,Lantai dapur bersama kotor bekas tumpahan kuah dan minyak,kebersihan,sedang
+L0531,Tumpukan kardus dan botol bekas di lorong menghalangi jalan,kebersihan,sedang
+L0532,Area jemuran bersama bau apek karena saluran di dekatnya mampet,kebersihan,sedang
+L0533,Kotoran cicak numpuk di jendela sm dinding lorong,kebersihan,sedang
+L0534,Bak cuci piring dapur mampet sisa makanan dan bau,kebersihan,sedang
+L0535,Lantai kmr mandi lt 2 licin bgt krn kerak sabun,kebersihan,sedang
+L0536,Kulkas barengan kotor ada tumpahan sayur basi,kebersihan,sedang
+L0537,Ada bangkai tikus di atas plafon kamar menimbulkan bau busuk menyengat,kebersihan,tinggi
+L0538,Tempat sampah belakang penuh belatung dan dikerubungi lalat sangat banyak,kebersihan,tinggi
+L0539,Got belakang meluap mengeluarkan air hitam kotor dan bau busuk masuk teras,kebersihan,tinggi
+L0540,Kamar mandi umum penuh belatung di sudut saluran pembuangan,kebersihan,tinggi
+L0541,Septic tank mengeluarkan bau kotoran menyengat sampai masuk ke kamar,kebersihan,tinggi
+L0542,Ada bangkai tikus tergeletak di depan pintu kamar dan mulai membusuk,kebersihan,tinggi
+L0543,Tikus berkeliaran banyak sekali di dalam kamar dan menggerogoti makanan,kebersihan,tinggi
+L0544,Kamar dipenuhi kutu busuk badan penghuni bentol gatal setiap tidur,kebersihan,tinggi
+L0545,Sampah menumpuk berhari-hari membusuk mengeluarkan cairan hitam berbau tajam,kebersihan,tinggi
+L0546,Lantai toilet umum tergenang air kotoran yang meluap menyebar ke lorong,kebersihan,tinggi
+L0547,Kecoa keluar dalam jumlah sangat banyak dari lubang pembuangan kamar mandi,kebersihan,tinggi
+L0548,Lalat hijau mengerubungi area dapur akibat sampah busuk yang tidak dibuang,kebersihan,tinggi
+L0549,Kamar mandi lantai 1 penuh lumut hitam tebal berlendir dan bau busuk menyengat,kebersihan,tinggi
+L0550,Bangkai kucing di dekat selokan samping kos mengeluarkan bau menyengat sekali,kebersihan,tinggi
+L0551,Air limbah dapur bersama meluap kotor dan berbau busuk ke lantai lorong,kebersihan,tinggi
+L0552,Kulkas dapur bersama penuh makanan membusuk berulat dan baunya menyebar,kebersihan,tinggi
+L0553,Kamar mandi kamar 4 bau bangkai menyengat dari dalam lubang pembuangan,kebersihan,tinggi
+L0554,Sarang tikus ditemukan di lemari dapur bersama banyak kotoran tikus berserakan,kebersihan,tinggi
+L0555,Saluran toilet mampet membuat kotoran menggenang dan bau busuk di seluruh lantai,kebersihan,tinggi
+L0556,Banyak belatung merayap keluar dari tong sampah lorong yang sudah membusuk,kebersihan,tinggi
+L0557,Ruang jemuran dipenuhi kotoran burung dan bau tajam tidak higienis,kebersihan,tinggi
+L0558,Kotoran hewan liar berserakan di depan pintu masuk dan berbau busuk,kebersihan,tinggi
+L0559,Air got mampet meluber membawa sampah busuk masuk ke area parkiran,kebersihan,tinggi
+L0560,Seluruh dapur bersama penuh lalat dan belatung dari saluran cuci piring,kebersihan,tinggi
+L0561,Kutu busuk menyebar di kasur dan bantal membuat kulit merah gatal semua,kebersihan,tinggi
+L0562,Sampah busuk kmr sebelah dibiarin berminggu bau memenuhi lorong,kebersihan,tinggi
+L0563,Toilet barengan dipenuhi kotoran meluap bau busuk tidak bisa dipakai,kebersihan,tinggi
+L0564,Bangkai tikus blkg kulkas baunya nyebar satu lantai,kebersihan,tinggi
+L0565,Saluran kmr mandi keluar cacing sm belatung pas disiram,kebersihan,tinggi
+L0566,Limbah septic tank rembes ke lantai blkg bau tajam bgt,kebersihan,tinggi
+L0567,Kmr mandi penuh sampah pembalut sm air kotor menggenang,kebersihan,tinggi
+L0568,Tikus gede masuk kmr malem2 ngerusak barang sm berak,kebersihan,tinggi
+L0569,Lalat sm ulat muncul dr tumpukan sampah basah di pojok koridor,kebersihan,tinggi
+L0570,Dapur bau busuk bgt dr saluran pembuangan yg meluap,kebersihan,tinggi
+L0571,Bak sampah belakang berbelatung dan membusuk bikin mual satu lantai,kebersihan,tinggi
+L0572,Cat tembok luar kamar mulai mengelupas pudar,lainnya,rendah
+L0573,Papan petunjuk lantai di tangga catnya mulai memudar,lainnya,rendah
+L0574,Papan nama dan plang kos di depan warnanya sudah luntur,lainnya,rendah
+L0575,Keset di depan pintu kamar hilang tidak ada di tempatnya,lainnya,rendah
+L0576,Papan pengumuman di lorong posisinya miring,lainnya,rendah
+L0577,Gembok area jemuran hilang dari rantainya,lainnya,rendah
+L0578,Pot tanaman hias di teras depan pecah pinggirannya,lainnya,rendah
+L0579,Bel pintu gerbang suaranya sangat pelan tidak terdengar ke dalam,lainnya,rendah
+L0580,Sapu dan kain pel bersama gagangnya patah sudah usang,lainnya,rendah
+L0581,Papan jadwal piket di dapur tulisannya sudah pudar,lainnya,rendah
+L0582,Engsel gerbang depan berdecit halus tiap digeser,lainnya,rendah
+L0583,Cat pagar besi depan mulai berkarat dan mengelupas,lainnya,rendah
+L0584,Garis cat tempat parkir motor sudah pudar tidak terlihat,lainnya,rendah
+L0585,Keset kamar mandi bersama pinggirannya sudah sobek bolong,lainnya,rendah
+L0586,Pagar depan miring di bagian engsel bawah,lainnya,rendah
+L0587,Stiker aturan kos di tembok lorong mulai lepas sudutnya,lainnya,rendah
+L0588,Kait gantungan kunci cadangan di pos penjaga lepas,lainnya,rendah
+L0589,Cat plafon teras mulai kusam dan ada noda bekas hujan lama,lainnya,rendah
+L0590,Lonceng pagar depan kendor baut pegangannya,lainnya,rendah
+L0591,Tempat parkir motor susunannya kurang rapi saat sore,lainnya,rendah
+L0592,Tali jemuran plastik di lantai atas sudah kendor,lainnya,rendah
+L0593,Papan penunjuk arah parkiran miring ke samping,lainnya,rendah
+L0594,Nomor loker paket di teras terkelupas stikernya,lainnya,rendah
+L0595,Cat dinding lorong lantai 2 lecet tergores koper,lainnya,rendah
+L0596,Kaca papan informasi kos retak halus di sudut atas,lainnya,rendah
+L0597,Gagang pel lantai bersama kendor ulirnya,lainnya,rendah
+L0598,Pot bunga samping tangga catnya mulai ngelupas,lainnya,rendah
+L0599,Karpet alas dpn pintu utama pinggirannya ngegulung,lainnya,rendah
+L0600,Tanda larangan merokok di teras warnanya udh pudar,lainnya,rendah
+L0601,Engsel kotak surat dpn kos karatan bunyi decit,lainnya,rendah
+L0602,Cat pintu pagar blkg kusam ngelupas,lainnya,rendah
+L0603,Plang alamat kos dpn miring kena angin,lainnya,rendah
+L0604,WiFi kos di lantai 2 sering putus nyambung sejak kemarin,lainnya,sedang
+L0605,Koneksi WiFi sangat lambat tidak bisa dipakai kelas online,lainnya,sedang
+L0606,Atap teras depan bocor menetes tiap kali turun hujan,lainnya,sedang
+L0607,Gerbang pagar depan macet dan berat saat digeser malam hari,lainnya,sedang
+L0608,Kunci pintu belakang kos macet susah diputar,lainnya,sedang
+L0609,Interkom di pintu gerbang tidak berfungsi sama sekali,lainnya,sedang
+L0610,CCTV di lorong lantai 2 mati lampunya tidak menyala seminggu,lainnya,sedang
+L0611,Parkiran motor penuh dan ada yang parkir melintang menghalangi keluar,lainnya,sedang
+L0612,Penghuni kamar sebelah menyetel musik keras sekali saat tengah malam,lainnya,sedang
+L0613,Jendela kamar tidak bisa ditutup rapat masih ada celah masuk nyamuk,lainnya,sedang
+L0614,Bel tamu di pagar depan mati tidak berbunyi waktu ditekan,lainnya,sedang
+L0615,Keramik lantai lorong ada dua ubin yang pecah retak,lainnya,sedang
+L0616,Pintu depan kos seret susah ditutup harus didorong kuat,lainnya,sedang
+L0617,Gagang pintu kamar mandi lepas saat ditarik dari dalam,lainnya,sedang
+L0618,Grendel pintu kamar mandi seret susah digeser dari dalam,lainnya,sedang
+L0619,Kusen jendela kayu mulai keropos dimakan rayap,lainnya,sedang
+L0620,Kunci kamar seret sekali susah dibuka saat pulang kuliah,lainnya,sedang
+L0621,Lubang ventilasi kamar tertutup sehingga ruangan pengap panas,lainnya,sedang
+L0622,Pagar depan kos rodanya macet dan berderit keras saat digeser,lainnya,sedang
+L0623,Router WiFi lantai 1 mati lampunya sinyal hilang di beberapa kamar,lainnya,sedang
+L0624,Suara keributan dari kamar sebelah mengganggu jam istirahat malam,lainnya,sedang
+L0625,Kunci gembok pintu gerbang seret macet saat mau dibuka pagi,lainnya,sedang
+L0626,Pagar besi samping engselnya patah satu jadi susah digeser,lainnya,sedang
+L0627,Keramik depan kmr mandi ngangkat sm pecah pinggirnya,lainnya,sedang
+L0628,Atap parkiran motor bocor jok basah kl ujan,lainnya,sedang
+L0629,Sinyal wifi ga nyampe ke kmr pojok lt 2,lainnya,sedang
+L0630,Ada orang asing tidak dikenal masuk ke lorong kos saat tengah malam,lainnya,tinggi
+L0631,Seseorang mencoba mencongkel gagang pintu kamar malam tadi,lainnya,tinggi
+L0632,Gembok gerbang utama dirusak orang tidak dikenal tadi malam,lainnya,tinggi
+L0633,Gerbang depan kos rusak patah tidak bisa dikunci saat malam hari,lainnya,tinggi
+L0634,Pagar tembok belakang jebol cukup lebar orang luar bisa masuk,lainnya,tinggi
+L0635,Pagar besi depan roboh jatuh ke arah jalan,lainnya,tinggi
+L0636,CCTV depan mati total padahal baru saja terjadi kehilangan helm dan sepatu,lainnya,tinggi
+L0637,Atap kamar bocor deras waktu hujan sampai kasur dan buku basah kuyup,lainnya,tinggi
+L0638,Genteng kamar pecah besar air hujan masuk membanjiri lantai kamar,lainnya,tinggi
+L0639,Plafon kamar retak panjang dan melengkung ke bawah seperti mau ambrol,lainnya,tinggi
+L0640,Tangga menuju lantai 2 ada anak tangga yang keropos hampir patah saat diinjak,lainnya,tinggi
+L0641,Pohon besar di halaman samping miring keras ke arah atap kos,lainnya,tinggi
+L0642,Dahan pohon besar patah menimpa genteng kos saat angin kencang,lainnya,tinggi
+L0643,Kanopi teras depan patah rangkanya nyaris ambruk ke area parkir,lainnya,tinggi
+L0644,Pagar samping kos dirusak paksa orang asing malam tadi,lainnya,tinggi
+L0645,Dinding kamar retak lebar memanjang dari plafon sampai ke lantai,lainnya,tinggi
+L0646,Terjadi adu mulut dan keributan hebat di lorong kos tengah malam,lainnya,tinggi
+L0647,Kunci gerbang malam hilang dan gerbang dibiarkan terbuka tanpa gembok,lainnya,tinggi
+L0648,Atap plafon lorong ambrol sebagian jatuh ke jalur lewat penghuni,lainnya,tinggi
+L0649,Ada pria mencurigakan mengintip dari jendela belakang kos malam hari,lainnya,tinggi
+L0650,Railing pegangan tangga lantai 2 lepas copot berisiko membuat jatuh,lainnya,tinggi
+L0651,Pintu gerbang utama kos engselnya jebol sehingga tidak bisa ditutup malam hari,lainnya,tinggi
+L0652,Kaca pintu masuk depan pecah berkeping-keping di lantai teras,lainnya,tinggi
+L0653,Air hujan masuk deras lewat genteng jebol tepat di atas tempat tidur,lainnya,tinggi
+L0654,Tembok pembatas belakang kos retak besar dan miring ke dalam halaman,lainnya,tinggi
+L0655,Barang penghuni ilang di lorong tp CCTV mati semua,lainnya,tinggi
+L0656,Gembok gerbang blkg ilang pintu pagar gabisa dikunci sm sekali,lainnya,tinggi
+L0657,Tangga besi jemuran patah lasannya goyang parah pas dinaikin,lainnya,tinggi
+L0658,Plafon kmr 8 rembes ujan trs kayunya lapuk mau ambrol,lainnya,tinggi
+L0659,Pohon gede dpn pagar miring nimpa kabel sm atap,lainnya,tinggi
+L0660,Orang asing masuk halaman kos nyuri barang di parkiran,lainnya,tinggi
+L0661,Atap genteng belakang bolong lebar air hujan langsung banjir masuk lorong,lainnya,tinggi
+L0662,Plafon tangga lantai dua melengkung retak besar hampir ambrol,lainnya,tinggi
+L0663,Lampu tidur dinding kamar nyalanya mulai redup,listrik,rendah
+L0664,Baterai remote AC di kamar 4 sudah habis tidak terbaca,listrik,rendah
+L0665,Saklar lampu kamar posisinya miring dari bingkai tembok,listrik,rendah
+L0666,Penutup plastik stop kontak di dekat meja belajar copot,listrik,rendah
+L0667,Lampu taman di depan gerbang mati satu bohlamnya,listrik,rendah
+L0668,Lampu tangga menuju lantai 2 cahayanya redup sekali,listrik,rendah
+L0669,Tombol saklar kamar mandi terasa keras saat ditekan,listrik,rendah
+L0670,Kipas angin berdiri di ruang TV bunyi dengung halus,listrik,rendah
+L0671,Colokan dekat meja belajar cuma satu butuh tambahan,listrik,rendah
+L0672,Lampu meja belajar di kamar berkedip sesekali saat baru dinyalakan,listrik,rendah
+L0673,Frame luar saklar lampu kamar 8 retak di ujungnya,listrik,rendah
+L0674,Bohlam teras depan kamar mulai meredup kekuningan,listrik,rendah
+L0675,Lampu hias di area ruang tamu satu sisi tidak menyala,listrik,rendah
+L0676,Baterai jam dinding ruang bersama sudah mati,listrik,rendah
+L0677,Remote TV ruang bersama tombol volumenya tidak merespons,listrik,rendah
+L0678,Lampu sudut parkiran motor redup kalau malam,listrik,rendah
+L0679,Penutup rumah sekring di luar kamar engselnya kendor,listrik,rendah
+L0680,Saklar kipas angin di dinding longgar saat digeser,listrik,rendah
+L0681,Lampu lemari kecil tidak menyala padahal jarang dipakai,listrik,rendah
+L0682,Bohlam lampu lorong paling ujung cahayanya redup,listrik,rendah
+L0683,Kabel antena TV di ruang bersama kendor jadi gambar semut,listrik,rendah
+L0684,Lampu indikator dispenser tetap redup walau dicolok,listrik,rendah
+L0685,Lampu dinding balkon luar kamar mati satu buah,listrik,rendah
+L0686,Tombol power setrika bersama longgar pas ditekan tp msh panas,listrik,rendah
+L0687,Lampu teras samping posisinya miring dan kurang terang,listrik,rendah
+L0688,Klip penjepit kabel listrik di tembok lepas dua buah,listrik,rendah
+L0689,Colokan tambahan di ruang TV tutup lubangnya miring,listrik,rendah
+L0690,Bohlam kmr mandi mulai redup bgt dr kemarin,listrik,rendah
+L0691,Lampu garasi motor blkg mati satu titik,listrik,rendah
+L0692,Saklar lampu belajar hrs dipencet dua kali br klik,listrik,rendah
+L0693,Lampu kecil dpn papan pengumuman ga nyala,listrik,rendah
+L0694,Tutup stop kontak kmr 10 baut sampingnya kendor,listrik,rendah
+L0695,Lampu dpn jemuran redup pas malem,listrik,rendah
+L0696,Tombol kipas angka 1 ga jalan tp 2 sm 3 normal,listrik,rendah
+L0697,Karet kaki dispenser listrik lepas satu,listrik,rendah
+L0698,Bingkai plastik saklar ruang tamu kendor bautnya,listrik,rendah
+L0699,Bohlam lampu utama kamar mati padahal baru diganti minggu lalu,listrik,sedang
+L0700,AC kamar tidak dingin sama sekali cuma keluar angin biasa,listrik,sedang
+L0701,Kipas angin kamar putarannya sangat lambat meski di angka tiga,listrik,sedang
+L0702,Stop kontak dekat tempat tidur tidak mengalirkan arus listrik,listrik,sedang
+L0703,Lampu kamar mandi berkedip terus menerus sejak semalam,listrik,sedang
+L0704,AC kamar 3 meneteskan air terus dari unit indoor ke lantai,listrik,sedang
+L0705,Exhaust fan kamar mandi mati tidak mau berputar,listrik,sedang
+L0706,Lampu lorong lantai 2 mati sehingga lorong gelap saat malam,listrik,sedang
+L0707,Saklar lampu utama kamar macet tidak bisa dimatikan,listrik,sedang
+L0708,AC mengeluarkan bunyi berisik keras setiap kompresornya menyala,listrik,sedang
+L0709,Colokan listrik di dapur bersama mati tidak bisa dipakai rice cooker,listrik,sedang
+L0710,Token listrik kamar berkurang sangat cepat padahal pemakaian normal,listrik,sedang
+L0711,Dispenser di dapur bersama tidak mau memanaskan air,listrik,sedang
+L0712,Kipas exhaust dapur macet dan berbunyi kasar saat dihidupkan,listrik,sedang
+L0713,Bohlam kamar mandi putus padam membuat ruangan gelap malam ini,listrik,sedang
+L0714,Stop kontak kulkas bersama kendor hingga kulkas sering mati sendiri,listrik,sedang
+L0715,AC kamar mati mendadak dan lampu timernya berkedip merah,listrik,sedang
+L0716,Kipas angin dinding kamar 15 bunyi decit keras mengganggu tidur,listrik,sedang
+L0717,Lampu emergency di tangga tidak menyala waktu listrik padam,listrik,sedang
+L0718,Saklar ganda di kamar hanya satu tombol yang bisa menyalakan lampu,listrik,sedang
+L0719,Colokan deket meja belajar longgar casan sering putus,listrik,sedang
+L0720,Lampu parkiran motor padam jadi gelap saat malam,listrik,sedang
+L0721,AC bau apek bgt tiap kali baru dinyalain,listrik,sedang
+L0722,Mesin cuci blkg ga muter pdhl lampu power nyala,listrik,sedang
+L0723,Lampu teras dpn kos mati semua udh dua malem,listrik,sedang
+L0724,Fitting lampu kmr longgar lampu sering padam sendiri,listrik,sedang
+L0725,Stop kontak dinding kmr 6 tidak nyala dua lubang sekaligus,listrik,sedang
+L0726,Stop kontak kamar 7 keluar percikan api saat mencolok charger,listrik,tinggi
+L0727,Kabel di dekat kasur terkelupas tembaganya terlihat terbuka,listrik,tinggi
+L0728,Tercium bau gosong menyengat dari dalam kotak MCB lorong,listrik,tinggi
+L0729,Steker kulkas bersama meleleh dan menghitam di bagian colokan,listrik,tinggi
+L0730,Listrik satu kamar mati total dan MCB tidak mau dinaikkan lagi,listrik,tinggi
+L0731,Saya kena setrum saat menyentuh saklar lampu kamar mandi,listrik,tinggi
+L0732,Kabel listrik di atas plafon lorong mengeluarkan bunyi letupan dan asap,listrik,tinggi
+L0733,MCB kamar turun terus setiap lima menit padahal alat dimatikan,listrik,tinggi
+L0734,Colokan dinding di kamar terasa panas sekali saat dipakai menanak nasi,listrik,tinggi
+L0735,Unit AC kamar mengeluarkan asap tipis dan bau kabel terbakar,listrik,tinggi
+L0736,Stop kontak kamar mandi basah kena rembesan dan menyetrum,listrik,tinggi
+L0737,Panel listrik utama lantai 2 berdengung keras dan berbau hangus,listrik,tinggi
+L0738,Seluruh listrik lantai 1 padam total sejak tadi malam,listrik,tinggi
+L0739,Kabel mesin cuci sobek terbuka dan terasa menyetrum di bodi besi,listrik,tinggi
+L0740,Lampu kamar pecah di fitting dan kabel dalamnya menjuntai terbuka,listrik,tinggi
+L0741,Meteran PLN berbunyi keras lalu timbul percikan dari terminal kabel,listrik,tinggi
+L0742,Water heater kamar mandi menyetrum ketika keran disentuh,listrik,tinggi
+L0743,Stop kontak dekat meja mengeluarkan asap putih lalu listrik padam,listrik,tinggi
+L0744,Kabel charger dan lubang stop kontak kamar 2 meleleh lengket,listrik,tinggi
+L0745,Listrik seluruh kos padam mendadak disertai suara ledakan dari panel,listrik,tinggi
+L0746,Kabel kipas dinding terkelupas pas di deket besi ranjang,listrik,tinggi
+L0747,MCB induk jepret trs tiap lampu lorong dinyalain,listrik,tinggi
+L0748,Saklar kmr mandi keluar percikan api pas dipencet,listrik,tinggi
+L0749,Kotak panel listrik tangga panas bgt bau plastik kebakar,listrik,tinggi
+L0750,Colokan kmr 5 bau gosong trs langsung korslet mati semua,listrik,tinggi
+L0751,tutup tangki closet retak kecil,air,rendah
+L0752,semalam aku perhatiin saluran bak cuci piring baunya samar.,air,rendah
+L0753,"kak, lubang pembuangan kamar mandi baunya samar kalo pagi. mohon dicek kalau ada waktu.",air,rendah
+L0754,keran cuci baju ada rembesan tpis,air,rendah
+L0755,saluran wastafel baunya samar,air,rendah
+L0756,waktu bangun tiddur ternyata air kran kurang kenceng,air,rendah
+L0757,tombol siram closet di kamar paling ujung ada kerak putih tipis,air,rendah
+L0758,ember cuci retak kecil di pinggirnya baru muncul hari ini. bisa dicek kalau sempat ya.,air,rendah
+L0759,Tutup tangki closet ada kerak putih tipis baru kemarin sih,air,rendah
+L0760,keran cuci baju kadang seret,air,rendah
+L0761,air bersih dari tandon kurang kenceng nih,air,rendah
+L0762,gayung kamar mandi retak kecil,air,rendah
+L0763,keran wastafel netes pelan,air,rendah
+L0764,keran dapur bersama kadang seret,air,rendah
+L0765,keran dapur bersama ada rembesan tipis...,air,rendah
+L0766,gayung kmr mandi ada kerak putih tipis,air,rendah
+L0767,Keran kamar mandi luar ada rembesan tipis di sambungannya,air,rendah
+L0768,penghuni kamar 8 cerita kalau lubang pembuangan shower baunya samar kalau pagi baru kmrn sih.,air,rendah
+L0769,penutup lubang bak retak keccil baru kmrn sih,air,rendah
+L0770,air di kamar mandi kurang kenceng,air,rendah
+L0771,aku baru sadar bak mandi ada bercak sabun kring,kebersihan,rendah
+L0772,area parkir ada plastik kecil nyangkut dari tadi pagi,kebersihan,rendah
+L0773,nyamuk gak terlalu banyak,kebersihan,rendah
+L0774,semut lewat bgt dua kali di kamar.,kebersihan,rendah
+L0775,Laba-laba gak terlalu banyak ya,kebersihan,rendah
+L0776,"bukan masalah besar tp, cermin kamar mandi berbercak air",kebersihan,rendah
+L0777,dinding kamar mandi berbercak air,kebersihan,rendah
+L0778,"Buat catatan aja, halaman depan ada plastik kecil nyangkut, masih aman",kebersihan,rendah
+L0779,semalam aku perhatiin tempat sampah dapur ada plastik kecil nyangkut.,kebersihan,rendah
+L0780,nyamuk ada beberapa baru muncul hari ini...,kebersihan,rendah
+L0781,"Bukan masalah besar tp, semut terlihat sekilas.",kebersihan,rendah
+L0782,Pas balik dari kampus ternyata semut ga telalu bnyk,kebersihan,rendah
+L0783,"kak, laba-laba ada beberapa. mohon dicek kalau ada waktu ya",kebersihan,rendah
+L0784,taman kecil kos ada plastik kecil nyangkut,kebersihan,rendah
+L0785,laba-laba terlihat sekilas baru mucnul hari ini,kebersihan,rendah
+L0786,Laba-laba lewat sekali dua kali,kebersihan,rendah
+L0787,"barusan ada yg lapor, katanya cicak gk terlalu banyak",kebersihan,rendah
+L0788,"cermin kamar mandi ada bercak sabun kering baru kemarin sih, ga terlalu mengganggu.",kebersihan,rendah
+L0789,Tong sampah belakang ada plastik kecil nyangkut.,kebersihan,rendah
+L0790,cicak ada beberapa.,kebersihan,rendah
+L0791,kipas dinding lampu indikatornya mati baru muncul hari ini,listrik,rendah
+L0792,anak kamar sebelah ngeluh lampu halaman belakang mati satu,listrik,rendah
+L0793,Kabel ekstensi ruang tengah ada satu lubang yang gak kepake lagi,listrik,rendah
+L0794,"kak, lampu tangga kurang terang kalau hujan. mohon dicek kalau ada waktu",listrik,rendah
+L0795,"Kak, lampu lorong bohlamnya mulai menguning. bisa dicek kalau sempat ya",listrik,rendah
+L0796,"kak, lampu gerbang kurang tearng klo hujan. bisa dicek klo sempat ya",listrik,rendah
+L0797,lampu dapur bohlamnya mulai menguning dari tadi pagi,listrik,rendah
+L0798,kipas angin kadang bnyi dengung tipis.,listrik,rendah
+L0799,Lampu halaman belakang kurang terang kalo hujan.,listrik,rendah
+L0800,lampu parkiran kurang terang nih.,listrik,rendah
+L0801,Saklar lampu lorong buyni klik-nya kurang enak kak,listrik,rendah
+L0802,lampu belajar di kamar paling ujung kadang berkedip sekali-sekali,listrik,rendah
+L0803,"barusan ada yang laor, katanya lampu kamar mandi bohlamnya mulai menguning, kalo ada waktu aja dicek.",listrik,rendah
+L0804,"Kak, stop kontak dekat meja bunyi klik-nya kurang enak",listrik,rendah
+L0805,Coloakn dapur bunyi klik-nya kurang enak...,listrik,rendah
+L0806,"Pas lg masak aku lihat dispenser kadang bunyi dengung tipis, masih aman",listrik,rendah
+L0807,Lampu belajar di kamar nomor 5 bohlamnya mulai menguning,listrik,rendah
+L0808,"kak, AC kaar lampu indikatornya mati tapi fungsinya normal. bisa dicek kalau sempat ya",listrik,rendah
+L0809,kipas dinding kadang bunyi dengung tipis,listrik,rendah
+L0810,"kalau sempat dicek ya, colokan di dekat kasur ada satu lubang yg gak kepake lg.",listrik,rendah
+L0811,Rak sepatu tertutup di kamar belakang gagangnya copot satu,furnitur,rendah
+L0812,semalam aku perhatiin bingkai foto kamar ada bercak.,furnitur,rendah
+L0813,"kak, meja lipat pelindung kakinya lepas satu. bisa dicek klo sempat ya",furnitur,rendah
+L0814,"iseng lapor, banatl kos ada noda kecil",furnitur,rendah
+L0815,Lemari pakaian lantai 2 kuncinya kadang macet sebentar,furnitur,rendah
+L0816,loker kamar di kamar 12 gagangnya copot satu,furnitur,rendah
+L0817,kasur kamar ada noda kecil,furnitur,rendah
+L0818,rak sepatu tertutup catnya pudar,furnitur,rendah
+L0819,"penghuni kamar 8 cerita kalau rak dinding kecil ada bercak di suudtnya, masih aman",furnitur,rendah
+L0820,Kursi ruang tamu pelindung kakinya lepas satu,furnitur,rendah
+L0821,"Kalau sempat dicek ya, gantungan baju ada bercak.",furnitur,rendah
+L0822,dipan kamar dikkit gak simetris.,furnitur,rendah
+L0823,Aku sm temen sekamar lihat lemari dapur catnya pudar,furnitur,rendah
+L0824,Busa kasur ada noda kceil baru sekali ini,furnitur,rendah
+L0825,Waktu bangun tdiur ternyata lemari pakaian lantai 2 catnya pudar.,furnitur,rendah
+L0826,Kursi belajar pelindung kakinya lepas satu.,furnitur,rendah
+L0827,kursi plastik di teras ada goresan.,furnitur,rendah
+L0828,meja lipat ada goresan.,furnitur,rendah
+L0829,"kak, guling kos ada noda kceil",furnitur,rendah
+L0830,kasur lipat tamu ada noda kecil.,furnitur,rendah
+L0831,pot bunga depan ada daun yg menguning,lainnya,rendah
+L0832,Tanaman di halaman ada daun yang menguning,lainnya,rendah
+L0833,Keset depan kamar pakunya copot satu.,lainnya,rendah
+L0834,Jemuran lantai atas kurang rapi aja.,lainnya,rendah
+L0835,"klo sempat dicek ya, cat dinding lorong catnya mulai pudar",lainnya,rendah
+L0836,"lapor, tepmat sepeda kurang rapi aja",lainnya,rendah
+L0837,penghuni kamar 8 cerita kalau jaringan internet kos kadang putus sebentar lalu nyambung lg,lainnya,rendah
+L0838,Papan nama kos catnya mulai pduar.,lainnya,rendah
+L0839,anak kamar sebelah ngeluh nomor kamar stikenrya mengelupas...,lainnya,rendah
+L0840,Tembok depan stikernya mengelupas.,lainnya,rendah
+L0841,"Lapor, rak sepatu depan marka garisnya muai pudar ya",lainnya,rendah
+L0842,sinyal WiFi di kamar belakang kadang putus sebentar lalu nyambung lagi ya,lainnya,rendah
+L0843,pagar depan catnya mulai pudar dari tadi pagi,lainnya,rendah
+L0844,rak sandal depan hilang satu,lainnya,rendah
+L0845,"info aja ya, papan nama kos stikernya mengelupas, kalau ada waktu aja dicek",lainnya,rendah
+L0846,tembok depan catnya mulai pudar,lainnya,rendah
+L0847,Tanaman gantung di kamar depan ada daun yang menguning,lainnya,rendah
+L0848,Nomor kamar catnya muai pudar,lainnya,rendah
+L0849,"iseng lapor, nomor kamar hurufnya mulai luntur.",lainnya,rendah
+L0850,tempat speeda marka garisnya mulai pudar.,lainnya,rendah
+L0851,loker besi roboh,furnitur,tinggi
+L0852,"kak, meja lipat kakinya patah dan semua barang terguling",furnitur,tinggi
+L0853,kursi belajar ambruk saat diduduki,furnitur,tinggi
+L0854,Kata penghuni lantai 2 meja belajar terbelah,furnitur,tinggi
+L0855,tiang peyangga ranjang ambles total ke lantai,furnitur,tinggi
+L0856,"lapor, kursi plastik teras kakinya ammbrol",furnitur,tinggi
+L0857,Loker besi lepas dan nyaris menimpa kepala.,furnitur,tinggi
+L0858,Lemari baju besar miring dan hampir menimpa penghuni,furnitur,tinggi
+L0859,semalam aku perhatin kaca pintu kmr runcing di tepinya dan bisa melukai.,furnitur,tinggi
+L0860,kursi ruang tamu ambruk saat didudkui dan hampir melukai.,furnitur,tinggi
+L0861,Kaca lemari runcing di tepinya dan bisa mlukai.,furnitur,tinggi
+L0862,Kursi belajar kakinya ambrol.,furnitur,tinggi
+L0863,Dipan kayu patah dan jebol pas dinaiki,furnitur,tinggi
+L0864,"kak, kaca pintu kamar jatuh dan hampir mengenai penghuni. tolong cepat datang.",furnitur,tinggi
+L0865,rak dinding jatuh dengan bunyi keras dan paku-pakunya keluar.,furnitur,tinggi
+L0866,meja belajar di sebelah kamarku terbelah dan serpihannya tajam,furnitur,tinggi
+L0867,rak dinding di lantai 3 lepas dan nayris menimpa kepala.,furnitur,tinggi
+L0868,lemari baju besar roboh...,furnitur,tinggi
+L0869,lemari kamar rubuh saat dibuka.,furnitur,tinggi
+L0870,daun jendela jatuh dan hampir mengenai penghuni,furnitur,tinggi
+L0871,"limbah kamar mandi dipenuhi lalat dan belatung, bikin mual.",kebersihan,tinggi
+L0872,jamur hitam tumbuh makin luas tiap hari.,kebersihan,tinggi
+L0873,bangkai binatang di slauran belum diangkat dan mulai berbelatung,kebersihan,tinggi
+L0874,"tolong bgt kak, selokan depan kos dipenuhi kecoa dan bau busuk.",kebersihan,tinggi
+L0875,pas mau mandi ternyata nyamuk bnyk banget dan bikin penghuni ga bisa tdur.,kebersihan,tinggi
+L0876,toilet lantai 1 tidak layak dipakai.,kebersihan,tinggi
+L0877,Limbah kamar mandi menyebar dan bikin bnyk penghuni mual,kebersihan,tinggi
+L0878,toilet lantai 1 meluap isinya dan baunya menyengat.,kebersihan,tinggi
+L0879,dapur bersama meluap isinya dan baunya menyngat,kebersihan,tinggi
+L0880,kecoa terbang jumlahnya meledak.,kebersihan,tinggi
+L0881,kamar mandi dalam diipenuhi kecoa dan bau busuk.,kebersihan,tinggi
+L0882,langit-langit berjamur tumbuh makin luas tiap hari.,kebersihan,tinggi
+L0883,Toilet lantai 1 dipenhui kecoa dan bau busuk.,kebersihan,tinggi
+L0884,Kecoa terbang sudah di mana-mana dan gk terkendali,kebersihan,tinggi
+L0885,tempat sampah utama menyebar dan bikin banyak penghhuni mual,kebersihan,tinggi
+L0886,kamar mandi bersama dipenuhi kecoa dan bau busuk,kebersihan,tinggi
+L0887,"kak, dinding berjamur tumbuh makin luas tiap hari. tolong cepat datang.",kebersihan,tinggi
+L0888,Kamar mandi bresama ga layak dipakai,kebersihan,tinggi
+L0889,sampah di lorong meluber ke lorong dan bau menyengat,kebersihan,tinggi
+L0890,belatung jumlahnya meledak,kebersihan,tinggi
+L0891,kabel ekstensi dapur panas banegt dan baunya hangus...,listrik,tinggi
+L0892,AC kmr kabelnya terbakar,listrik,tinggi
+L0893,temen kos bilang water heater kabelnya trebakar,listrik,tinggi
+L0894,kotak sekering lantai 1 meledak sejak jam 2 pagi.,listrik,tinggi
+L0895,Temen kos bilang kulkas berama nyetrum,listrik,tinggi
+L0896,kbel ekstensi dapur terbakar,listrik,tinggi
+L0897,kabel di dinding kamar panas bgt dan baunya hangus.,listrik,tinggi
+L0898,listrik satu lantai mati sejak tadi pagi dan makanan di kulkas mulai basi.,listrik,tinggi
+L0899,Water heater mengeluarkan percikan,listrik,tinggi
+L0900,kulkas bersama menyetrum waktu dientuh sejak tadi pagi,listrik,tinggi
+L0901,AC kamar nyetrum ya,listrik,tinggi
+L0902,kipas dinding kabelnya terbakar sejak tadi pagi,listrik,tinggi
+L0903,kulkas bersama bau hangus sejak jam 2 pagi,listrik,tinggi
+L0904,terminal listrik di lorong meledak.,listrik,tinggi
+L0905,dispenser bau hangus,listrik,tinggi
+L0906,setrika bersmaa nyetrum,listrik,tinggi
+L0907,kabel di dinding kamar mengeluarkan percikan api.,listrik,tinggi
+L0908,AC kamar di kamar depan bau hangus dan panas berlebihan sejak subuh. tolong cepat datang.,listrik,tinggi
+L0909,kotak sekering lantai 1 panas dan ada bau hangus,listrik,tinggi
+L0910,waetr heater menyetrum waktu disentuh,listrik,tinggi
+L0911,pagar samping kos jebol,lainnya,tinggi
+L0912,pagar belakang dibobol,lainnya,tinggi
+L0913,pagar balkon goyang paarh,lainnya,tinggi
+L0914,"gawat nih, keributan besar di depan kos dan jendela dilempari batu barusan tadi, takut ada kecelakaan...",lainnya,tinggi
+L0915,pagar balkon pegangannya copot dan rawan jatuh,lainnya,tinggi
+L0916,orang mabuk menggedor pintu kos tnegah malam ya.,lainnya,tinggi
+L0917,pria asing mencoba membuka pintu kamar tengah malam,lainnya,tinggi
+L0918,maling masuk lewat pagar dan mondar-mandir dekat kamar,lainnya,tinggi
+L0919,CCTV mati semua padahal baru ada kehilangan laptop.,lainnya,tinggi
+L0920,orang mabuk menggedor pintu kos tngah malam barusan tadi.,lainnya,tinggi
+L0921,pagar balkon ambrol sebagian,lainnya,tinggi
+L0922,ada yang mengikuti penghuni sampai depan gerbang kos...,lainnya,tinggi
+L0923,"pintu gerbang rusak dan gak bisa dikunci, rawan maling sejak tadi pagi, gak bisa dipakai sama bgt.",lainnya,tinggi
+L0924,maling mencoba membuka pintu kmr tengah malam nih,lainnya,tinggi
+L0925,ular masuk ke kamar dan penghuni takut keluar,lainnya,tinggi
+L0926,plafon kamar ambrol,lainnya,tinggi
+L0927,plafon kamar hampir runtuh,lainnya,tinggi
+L0928,laki-laki tak dikenal terlihat membawa barang penghuni dan kabur...,lainnya,tinggi
+L0929,plafon kamar menggantung dan bisa jatuh kapan aja.,lainnya,tinggi
+L0930,atap dapur hampir runtuh,lainnya,tinggi
+L0931,"pipa utama kos pecah dan airnya muncrat kemana-mana barusan tadi, bahhaya banget",air,tinggi
+L0932,halaman dan teras kebanjiran.,air,tinggi
+L0933,atap tandon bocor deras dan hampir roboh,air,tinggi
+L0934,Air bersih seluruh kos nggak keluar sama sekali dua hari penuh,air,tinggi
+L0935,pipa pembuangan utama pecah,air,tinggi
+L0936,"Gawat nih, lorong lantai bawah kebanjiran.",air,tinggi
+L0937,pipa air di dinding kamar pceah.,air,tinggi
+L0938,Langit-langit lorong jebol,air,tinggi
+L0939,Pipa pembuangan utama patah dan air gak berhenti keluar.,air,tinggi
+L0940,plafon kamar mandi atas bocor deras dan hammpir roboh,air,tinggi
+L0941,langit-langit lorong menggembung penuh air dan takut jebol,air,tinggi
+L0942,"lapor, pipa air bersih lantai atas pecah...",air,tinggi
+L0943,atap tandon jebol,air,tinggi
+L0944,"kak, area dekat colokan listrik kebanjiran. tolong cepat datang...",air,tinggi
+L0945,"mohon batnuan segera, lantai kamar tergenang dekat kabel dan bikin was-was kesetrum.",air,tinggi
+L0946,halaman dan treas kebanjiran sejak subuh,air,tinggi
+L0947,"gawat nih, pipa air di dinding kamar pecah.",air,tinggi
+L0948,Tadi pagi aku lihat plafon kamar mandi atas menetes ke kasur sampe kamar gk bisa ditempati sejak subuh,air,tinggi
+L0949,"Mohon sgra ditangani hari ini, kamar mandi dalam banjir setinggi mata kaki",air,tinggi
+L0950,halaman dan treas banjir setinggi mata kaki nih,air,tinggi
+L0951,terminal listrik di ruang tengah pernah anget.,listrik,sedang
+L0952,listrik kamar kadang trip,listrik,sedang
+L0953,"Kak, colokan dapur pernah anget. bisa dicek dalam beberapa hari ini?",listrik,sedang
+L0954,AC lantai 2 gak dingin lagi.,listrik,sedang
+L0955,listrik kamar sering padam sendiri tiap sore,listrik,sedang
+L0956,Semalam aku perhatiin lampu kamar mandi berkedip terus bikin pusing udah 2 hari ini,listrik,sedang
+L0957,kipas angin hanya jalan.,listrik,sedang
+L0958,"Pas mau mandi aku lihat stop konttak kamar tutupnya pecah dan perlu diganti, udah beberapa hari begini.",listrik,sedang
+L0959,stop kontak lorong longgar bgt,listrik,sedang
+L0960,"terminal listrik di ruang tengah longgar bgt, tolong dijadwalkan perbaikan",listrik,sedang
+L0961,Lampu daupr sering putus tiap minggu nih.,listrik,sedang
+L0962,"kak, lampu kamar mandi sering putus tiap minggu...",listrik,sedang
+L0963,"kak, kipas langit-langit bunyi grek-grek tiap diputar. bisa dicek dalam beberapa hari ini?",listrik,sedang
+L0964,lampu teras sering putus tiap minggu,listrik,sedang
+L0965,"laporan hari ini, mesin cuci kos bunyi kasar terus-menerus",listrik,sedang
+L0966,AC kamar di kamar nomor 15 remote gak merespon sama sekali dr kemarin lusa. bisa dicek dalam beberapa hari ini?,listrik,sedang
+L0967,kulkas bersama listriknya kadang mati sendiri...,listrik,sedang
+L0968,kipas exhaust kamar mandi putarannya lambat bgt dan berisik,listrik,sedang
+L0969,colokan dapur tutupnya pecah dan perlu diganti udh seminggu.,listrik,sedang
+L0970,"kak tolong dicek, kipas dinding di kamar 12 goyang kencang...",listrik,sedang
+L0971,cloest kamar mandi lengket.,kebersihan,sedang
+L0972,dinding kamar mandi bau pesing,kebersihan,sedang
+L0973,kamar mandi bersama lengket,kebersihan,sedang
+L0974,Sampah di dapur menumpuk dua hari,kebersihan,sedang
+L0975,kata penghuni lantai 2 closet kamar mandi bau pesing dan lantainya licin kotor sejak 3 hari lalu.,kebersihan,sedang
+L0976,nyamuk udah masuk ke beberapa kamar,kebersihan,sedang
+L0977,lantai kamar mandi kotor banget,kebersihan,sedang
+L0978,ruang tamu kos lantainya legket dan licin dari kmrn lusa. tolong dijadwalkan perbaikannya minggu ini ya,kebersihan,sedang
+L0979,"lorong lantai 2 berjamur, udh beberapa hari begini ya",kebersihan,sedang
+L0980,sampah depan kamar terlalu bayak,kebersihan,sedang
+L0981,lorong lantai 2 lantainya lengket dan licin.,kebersihan,sedang
+L0982,"tolong ditindaklanjuti, tempat sampah luar bikin lingkungan",kebersihan,sedang
+L0983,ruang makan bersama latnainya lengket,kebersihan,sedang
+L0984,closet kamar mandi berjamur hitam menyebar pelan-pelan,kebersihan,sedang
+L0985,Ciak sering muncul malam hari,kebersihan,sedang
+L0986,kecoa bikin tidur gak nyenyak,kebersihan,sedang
+L0987,lantai kamar mandi bau gak enak,kebersihan,sedang
+L0988,Pas pulang kuliah ternyata kamar mandi bersama berjamur hitam menyebar pelan-pelan dari kemarin lusa ya,kebersihan,sedang
+L0989,semalam aku perhatiin nyamuk nambah bnyk dr minggu lalu udah seminggu,kebersihan,sedang
+L0990,kamar mandi bersama kotor bgt udah hampir seminggu begini ya,kebersihan,sedang
+L0991,jendela kamar susah dikunci,furnitur,sedang
+L0992,"Jendela lorong engselnya lepas satu, sebaiknya seegra diperbaiki.",furnitur,sedang
+L0993,dipan kayu di kamar 7 satu sisi miring dan perlu dibetulkan,furnitur,sedang
+L0994,"kak tolong dicek, meja lipat salah satu kakinya longgar.",furnitur,sedang
+L0995,kasur bawaan kos lembap karena sering kena bocor sejak 3 hari lalu. kapan bisa diperbaiki?,furnitur,sedang
+L0996,jendela kamar mandi gagang kuncinya patah,furnitur,sedang
+L0997,"Laporan hari ini, kasur baaan kos keras banget.",furnitur,sedang
+L0998,jendela kamar nomor 9 ga bisa ditutup rapat,furnitur,sedang
+L0999,semalam aku perhatiin kasur lpiat bau apek,furnitur,sedang
+L1000,"Laporan hari ini, gorden kamar mandi sobek lebar",furnitur,sedang
+L1001,"pas mau mandi aku lihat tirai jendela jatuh dari rel dan blm ada yang pasang, perlu segera diangani",furnitur,sedang
+L1002,"Kak, kursi belajar sandarannya lepas separuh. tolong ditindaklanjuti ya kak ya",furnitur,sedang
+L1003,meja kecil kamar engsel lipatannya macet,furnitur,sedang
+L1004,tadi pagi aku lihat kasur kaamar busanya sobek,furnitur,sedang
+L1005,kursi lipat dudukannya sobek bikin gak nymaan,furnitur,sedang
+L1006,pas balik dari kampus ternyata rak buku rangkanya bengkok dan susah dipakai udh 2 hari ini,furnitur,sedang
+L1007,"kak, kasur lantai keras banet. tlg ditindaklanjuti ya kak",furnitur,sedang
+L1008,"kursi plastik teras sandarannya lepas separuh, tolong dijadwalkan perbaikan",furnitur,sedang
+L1009,meja lipat di kmr 21 permukaannya bergelombang dan terkelupas,furnitur,sedang
+L1010,ranjang tingkat sambungan kayunya renggang dari kmrn lusa.,furnitur,sedang
+L1011,CCTV parkiran gambarnya buram,lainnya,sedang
+L1012,"lapor ya kak, gembok pagar susah dibuka dan berkarat sejak 3 hari lalu, udah beberapa hari begini.",lainnya,sedang
+L1013,anak kamar sebelah ngeluh area parkir belakang lampunya kurang,lainnya,sedang
+L1014,pas mau mandi ternyata dinding lorong retak rambut memanjang,lainnya,sedang
+L1015,temen kos bilang area parkir belakang paving-nya rusak ya,lainnya,sedang
+L1016,jaringan internet kos gak bisa connect,lainnya,sedang
+L1017,WiFi kos sering putus pas jam belajar,lainnya,sedang
+L1018,kunci kamar mandi macet dan susah diuptar,lainnya,sedang
+L1019,"Jalan masuk kos paving-nya rusak, udah beberapa hari begnii.",lainnya,sedang
+L1020,udah beberapa hari begini: pintu gerrbang susah dibuka.,lainnya,sedang
+L1021,penghuni kamar 8 cerita kalau dinding lorong ada noda coklat yang melebar,lainnya,sedang
+L1022,Jariingan internet kos mati udah 2 hari ini,lainnya,sedang
+L1023,"Lapor, gembok pagar sering nyangkut tiap dibuka",lainnya,sedang
+L1024,CCTV parkiran sering gk merekam,lainnya,sedang
+L1025,"kak tlg dicek, knuci kamar mandi sering nyangkut tiap dibuka udah hampir seminggu begini, tolong dijadwalkan perbaikan",lainnya,sedang
+L1026,"udh beberapa hari nih, CCTV lorong sering gak merekam",lainnya,sedang
+L1027,halaman depan paving-nya rusak,lainnya,sedang
+L1028,anak kamar sebelah ngeluh alat pemadam api belum dicek udah lama,lainnya,sedang
+L1029,pintu gerbang hampir patah di dalam lubang.,lainnya,sedang
+L1030,"semalam aku perhatiin WiFi kos ga bisa connect di kmr belakang, tolong dijadwalkan perbaikan.",lainnya,sedang
+L1031,"kak, air lantai atas kadang mati seharian. tolong dijadwalkan perbaikannya minggu ini ya",air,sedang
+L1032,pipa air dapur bocor pelan.,air,sedang
+L1033,aku baru sadar keran wastafel gagangnya rusak,air,sedang
+L1034,"kak, pipa di bawah wastafel retak dan harus segera diganti. tolong ditindaklanjuti ya kak.",air,sedang
+L1035,sabmungan pipa kamar mandi bocor pelan dr kmrn lusa,air,sedang
+L1036,"mohon perhatiannya, saluran bak cuci piring sering mampet tiap habis mandi",air,sedang
+L1037,"lapor, selang shower airnya cuma menetes",air,sedang
+L1038,flush closet tersumbat setengah,air,sedang
+L1039,"aliran air lantai 2 bau kaporit menyengat dan bikin gatal dari kmrn lusa, kami jadi repot",air,sedang
+L1040,sambungan pipa kamar mandi rembes terus bikin lantai basah,air,sedang
+L1041,shower kamar mandi luar ga bisa diatur lagi arahyna,air,sedang
+L1042,"kak, saluran wastafel menggenang",air,sedang
+L1043,pipa di bawah wastafel bocor dari kmrn lusa.,air,sedang
+L1044,"barusan ada yg lapor, katanya tombol siram closet flush-nya maccet",air,sedang
+L1045,sambungan shower sambungannya sering lepas udh sminggu.,air,sedang
+L1046,Kami jadi repot: closet kmr mandi dudukannya goyang,air,sedang
+L1047,saluran air dapur mampet ya,air,sedang
+L1048,"kak, keran wastafel susah ditutup rapat. kapan bisa diperbaiki?",air,sedang
+L1049,"mau lapor nih, shower kamar mandi sambungannya sering lepas",air,sedang
+L1050,sambungan shower bocor.,air,sedang

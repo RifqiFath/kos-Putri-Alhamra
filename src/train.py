@@ -241,7 +241,7 @@ def evaluate_text_target(name, texts, labels, extra_texts=None, extra_labels=Non
             {"word": 1.0, "char": 1.0},
             {"word": 1.0, "char": 0.5},
         ],
-        "clf__estimator__C": [0.5, 1.0, 2.0],
+        "clf__estimator__C": [0.25, 0.5, 1.0, 2.0],
     }
     gs = GridSearchCV(tuned_pipe, param_grid=param_grid, cv=cv, scoring="f1_macro", n_jobs=-1)
     gs.fit(X_train_aug, y_train_aug)
