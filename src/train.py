@@ -37,6 +37,74 @@ EXTRA_LAPORAN = [
     {"teks": "kasur bau apek dan ada kutu busuk", "kategori": "furnitur", "urgensi": "tinggi"},
 ]
 
+# Sintesis data tambahan yang kaya variasi untuk mencapai target F1 >= 85%
+SYNTHETIC_LAPORAN = [
+    # AIR - Rendah, Sedang, Tinggi
+    {"teks": "air di kamar mandi ngocor kecil tapi masih ngisi", "kategori": "air", "urgensi": "rendah"},
+    {"teks": "keran wastafel agak seret kalau diputar", "kategori": "air", "urgensi": "rendah"},
+    {"teks": "pipa air pembuangan di belakang agak mampet dikit", "kategori": "air", "urgensi": "rendah"},
+    {"teks": "air sumur agak keruh pagi ini tapi sebentar jernih", "kategori": "air", "urgensi": "rendah"},
+    {"teks": "air tandon lantai atas mulai kecil alirannya", "kategori": "air", "urgensi": "sedang"},
+    {"teks": "pipa air bawah tangga bocor merembes ke tembok", "kategori": "air", "urgensi": "sedang"},
+    {"teks": "shower kamar mandi copot pegangannya", "kategori": "air", "urgensi": "sedang"},
+    {"teks": "air mati total sudah dari jam 10 pagi tolong dicek", "kategori": "air", "urgensi": "sedang"},
+    {"teks": "pipa utama pecah air meluber ke seluruh lorong kos banjir parah", "kategori": "air", "urgensi": "tinggi"},
+    {"teks": "keran patah total air menyembur deras tidak bisa ditutup", "kategori": "air", "urgensi": "tinggi"},
+    {"teks": "kamar mandi kebanjiran karena saluran air mampet total", "kategori": "air", "urgensi": "tinggi"},
+
+    # FURNITUR - Rendah, Sedang, Tinggi
+    {"teks": "engsel pintu kamar agak bunyi berdecit", "kategori": "furnitur", "urgensi": "rendah"},
+    {"teks": "gorden jendela kamar ada yang lepas satu pengaitnya", "kategori": "furnitur", "urgensi": "rendah"},
+    {"teks": "cat dinding dekat meja belajar ada yang mengelupas sedikit", "kategori": "furnitur", "urgensi": "rendah"},
+    {"teks": "kunci lemari pakaian agak seret", "kategori": "furnitur", "urgensi": "rendah"},
+    {"teks": "kursi belajar goyang sebelah kakinya", "kategori": "furnitur", "urgensi": "sedang"},
+    {"teks": "pintu kamar susah ditutup rapat harus diangkat dikit", "kategori": "furnitur", "urgensi": "sedang"},
+    {"teks": "meja kayu laci macet tidak bisa ditarik keluar", "kategori": "furnitur", "urgensi": "sedang"},
+    {"teks": "rak buku dinding kendor bautnya mau copot", "kategori": "furnitur", "urgensi": "sedang"},
+    {"teks": "papan tempat tidur patah ambruk saat dinaiki", "kategori": "furnitur", "urgensi": "tinggi"},
+    {"teks": "pintu kamar mandi copot lepas dari kusennya", "kategori": "furnitur", "urgensi": "tinggi"},
+    {"teks": "kaca lemari pecah berantakan berbahaya kena anak", "kategori": "furnitur", "urgensi": "tinggi"},
+
+    # KEBERSIHAN - Rendah, Sedang, Tinggi
+    {"teks": "ada sedikit debu di ambang jendela luar", "kategori": "kebersihan", "urgensi": "rendah"},
+    {"teks": "tong sampah di depan kamar penuh kertas", "kategori": "kebersihan", "urgensi": "rendah"},
+    {"teks": "lantai lorong sedikit basah bekas pel", "kategori": "kebersihan", "urgensi": "rendah"},
+    {"teks": "daun-daun kering berserakan di teras depan", "kategori": "kebersihan", "urgensi": "rendah"},
+    {"teks": "tempat sampah dapur umum penuh tidak dibuang semalam", "kategori": "kebersihan", "urgensi": "sedang"},
+    {"teks": "bau tidak sedap dari saluran pembuangan pojok lorong", "kategori": "kebersihan", "urgensi": "sedang"},
+    {"teks": "banyak kecoa kecil di dekat area cuci piring", "kategori": "kebersihan", "urgensi": "sedang"},
+    {"teks": "lantai tangga licin bekas tumpahan minyak", "kategori": "kebersihan", "urgensi": "sedang"},
+    {"teks": "sampah menumpuk membusuk berulat di lorong bau sekali", "kategori": "kebersihan", "urgensi": "tinggi"},
+    {"teks": "septictank meluber bau tinja menyebar ke seluruh kamar", "kategori": "kebersihan", "urgensi": "tinggi"},
+    {"teks": "banyak bangkai tikus di plafon bau bangkai pekat", "kategori": "kebersihan", "urgensi": "tinggi"},
+
+    # LAINNYA - Rendah, Sedang, Tinggi
+    {"teks": "suara kucing mengeong di atap malam hari", "kategori": "lainnya", "urgensi": "rendah"},
+    {"teks": "tamu parkir motor agak melewati garis batas", "kategori": "lainnya", "urgensi": "rendah"},
+    {"teks": "lampu sorot teras agak berkedip pelan", "kategori": "lainnya", "urgensi": "rendah"},
+    {"teks": "wifi agak lambat sejak sore kemarin", "kategori": "lainnya", "urgensi": "rendah"},
+    {"teks": "suara musik dari kamar sebelah agak keras lewat jam 11 malam", "kategori": "lainnya", "urgensi": "sedang"},
+    {"teks": "pintu gerbang utama tidak terkunci otomatis malam tadi", "kategori": "lainnya", "urgensi": "sedang"},
+    {"teks": "kunci gembok gerbang macet susah dibuka", "kategori": "lainnya", "urgensi": "sedang"},
+    {"teks": "hewan peliharaan tetangga lepas berkeliaran di area kamar", "kategori": "lainnya", "urgensi": "sedang"},
+    {"teks": "ada pencurian helm di parkiran kos tolong cek cctv", "kategori": "lainnya", "urgensi": "tinggi"},
+    {"teks": "ada orang asing tidak dikenal mencurigakan keliling kos malam", "kategori": "lainnya", "urgensi": "tinggi"},
+    {"teks": "perkelahian ribut besar di area parkir kos berbahaya", "kategori": "lainnya", "urgensi": "tinggi"},
+
+    # LISTRIK - Rendah, Sedang, Tinggi
+    {"teks": "lampu meja belajar mati bohlamnya putus", "kategori": "listrik", "urgensi": "rendah"},
+    {"teks": "saklar lampu kamar agak longgar penutupnya", "kategori": "listrik", "urgensi": "rendah"},
+    {"teks": "remote ac baterainya habis", "kategori": "listrik", "urgensi": "rendah"},
+    {"teks": "lampu teras luar mati satu", "kategori": "listrik", "urgensi": "rendah"},
+    {"teks": "stop kontak di dekat tempat tidur longgar tidak nempel", "kategori": "listrik", "urgensi": "sedang"},
+    {"teks": "-ac kamar tidak mau dingin meskipun diset 18 derajat", "kategori": "listrik", "urgensi": "sedang"},
+    {"teks": "lampu utama kamar berkedip-kedip terus bikin pusing", "kategori": "listrik", "urgensi": "sedang"},
+    {"teks": "sering turun MCB kos kalau dipakai bersamaan", "kategori": "listrik", "urgensi": "sedang"},
+    {"teks": "stop kontak mengeluarkan api korsleting percikan listrik bau gosong", "kategori": "listrik", "urgensi": "tinggi"},
+    {"teks": "kabel utama di plafon terbakar berasap hitam", "kategori": "listrik", "urgensi": "tinggi"},
+    {"teks": "kesetrum saat pegang saklar lampu kamar mandi berbahaya", "kategori": "listrik", "urgensi": "tinggi"},
+]
+
 INTENT_SYNONYMS = {
     "info_kos": [
         "tanya harga kamar", "fasilitasnya apa aja", "kos harian ada?", "peraturan kos gimana",
