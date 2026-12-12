@@ -195,10 +195,11 @@ npm run preview
 ## 9. Layanan AI, Data Science & Evaluasi Model (Bebas Data Leakage)
 
 ### 9.1 Masalah & Arsitektur Layanan AI (MQ1, MQ5, SQf)
-Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masalah operasional utama Kos Putri Alhamra:
-1. **Klasifikasi Laporan Kerusakan Otomatis (`POST /api/v1/laporan`)**: Memetakan teks keluhan penghuni ke kategori (`air`, `listrik`, `furnitur`, `kebersihan`, `lainnya`) dan tingkat urgensi (`rendah`, `sedang`, `tinggi`), disertai flag `perlu_ditinjau` jika keyakinan `< AI_AMBANG_KEYAKINAN` (`0.7`).
-2. **Klasifikasi Intent & Chatbot RAG (`POST /api/v1/intent`, `POST /api/v1/chat`)**: Mengklasifikasikan 5 intent (`info_kos`, `laporan`, `tagihan`, `hubungi_pemilik`, `luar_konteks`) dan menjawab pertanyaan seputar kos menggunakan **Retrieval-Augmented Generation (RAG)** dengan pertahanan 3 lapis (Filter Intent Lapisan 1 → Threshold Jarak Cosine ChromaDB → Prompt Grounding Gemini + konteks hingga 4 pesan `riwayat` + tautan fallback WhatsApp Pak Yusuf).
-3. **Prediksi Risiko Tidak Memperpanjang Sewa (`POST /api/v1/prediksi`)**: Memprediksi peluang penghuni tidak memperpanjang sewa dari 9 fitur pra-kontrak + 3 fitur rasio turunan agar pemilik dapat melakukan tindak lanjut retensi lebih awal.
+Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masalah operasional utama Kos Putri Alhamra sekaligus menyediakan observabilitas & pembaruan model berkelanjutan:
+1. **Klasifikasi Laporan Kerusakan Otomatis (`POST /api/v1/laporan`)**: Memetakan teks keluhan penghuni ke kategori (`air`, `listrik`, `furnitur`, `kebersihan`, `lainnya`) dan tingkat urgensi (`rendah`, `sedang`, `tinggi`), dilengkapi Explainable AI **`alasan`** (maks. 3 kata kunci dominan), flag `perlu_ditinjau` berbasis `min(kat_conf, urg_conf) < AI_AMBANG_KEYAKINAN` (`0.7`), guard HTTP `503` saat model belum dimuat, serta **gateway notifikasi proaktif 1-chat tunggal** (`POST /api/v1/notifikasi/kirim`) dengan **lampiran foto (`foto_url`), stempel waktu detik WIB, dan tombol inline klikable** ke Telegram & WhatsApp pemilik/penjaga (`TELEGRAM_CHAT_ID` + `TELEGRAM_GUARD_CHAT_IDS`, `WHATSAPP_OWNER_PHONE` + `WHATSAPP_GUARD_PHONES`).
+2. **Klasifikasi Intent & Chatbot RAG (`POST /api/v1/intent`, `POST /api/v1/chat`)**: Mengklasifikasikan 5 intent (`info_kos`, `laporan`, `tagihan`, `hubungi_pemilik`, `luar_konteks`) dengan routing aman (`laporan`/`tagihan` tanpa membajak pertanyaan FAQ) dan menjawab pertanyaan seputar kos memakai **Hybrid + Sub-Query RAG** via SDK resmi **`google-genai`** (`system_instruction` terpisah + `temperature=0.2` + *smart retry* transien + **TTL Cache RAG `900` detik** untuk *single-turn* + **Dynamic Live-Data RAG `konteks_dinamis`** untuk status kamar kosong *real-time* dari PostgreSQL yang otomatis melewati cache + auto-reindex ChromaDB berbasis SHA-256 `data/faq.json`) serta pertahanan 3 lapis (Guard *prompt injection* bilingual & Filter Intent Lapisan 1 → Threshold Jarak Cosine ChromaDB → Prompt Grounding Gemini + konteks hingga 4 pesan `riwayat` + tautan fallback WhatsApp Pak Yusuf bersih `https://wa.me/6281371958826`).
+3. **Prediksi Risiko Tidak Memperpanjang Sewa (`POST /api/v1/prediksi`)**: Memprediksi peluang penghuni tidak memperpanjang sewa (`SoftVotingEnsemble + FE`) dari 9 fitur pra-kontrak + 3 fitur rasio turunan disertai Explainable AI **`faktor_risiko`** (maks. 3 faktor penyebab utama) agar pemilik dapat melakukan tindak lanjut retensi lebih awal.
+4. **Observabilitas Live & Active Learning Flywheel (`GET /api/v1/metrics`, `/status`, `src/retrain_from_feedback.py`)**: Menyediakan metrik live (uptime, latensi per endpoint, RAG cache `hit_rate_pct`, `ooc_total` akurat lintas Web + Telegram + WA, distribusi urgensi laporan, dan counter notifikasi) yang juga terhubung ke perintah admin `/status` Telegram, serta skrip *Active Learning* **Champion vs Challenger** dengan *promotion gate* untuk melatih ulang model dari data koreksi (`--feedback-csv` / `--from-db`).
 
 ---
 
@@ -209,11 +210,11 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
 | Dataset Laporan | `data/laporan_dummy_gabungan.csv` (`1.050` unik seimbang) | Terdiri dari `315` keluhan unik asli (setelah membuang `765` duplikat historis & merapikan `30` label kontradiktif) + `735` keluhan sintetis berbasis gejala kerusakan nyata bebas *shortcut words* (`435` kurasi internal + `300` baris terbersih hasil penyaringan ketat kolaborasi tim DS Fidi dengan *cosine similarity* `< 0.65`; tepat `70` baris per kombinasi 5 kategori × 3 urgensi; `0` duplikat bersih). |
 | Dataset Intent | `data/intent_dummy_gabungan.csv` (`800` mentah → `400` unik) | Dataset gabungan 5 kelas seimbang (`80` sampel unik per intent setelah `400` duplikat teks bersih dihapus sebelum split; mencakup formal, singkat, bahasa sehari-hari, typo ringan, topik dekat di luar kos, dan *prompt injection*). |
 | Dataset Prediksi Sewa | `data/dataset_prediksi_perpanjangan.csv` (`1.205` mentah → `705` unik) | **100% data asli tim DS (Rifqi) tanpa modifikasi CSV** untuk prediksi perpanjangan sewa (`label_perpanjangan`: `ya`/`tidak`; `500` duplikat fitur+label dihapus sebelum split). Dilengkapi sampel inferensi aktif `data/hunian_aktif_fitur.csv` (`19` penghuni aktif). |
-| Knowledge Base FAQ | `data/faq.json` (29 entri) | Basis pengetahuan operasional Kos Putri Alhamra (harga lama/baru, kamar AC/Non-AC, diskon multi-bulan, fasilitas, peraturan, tata tertib ringkas, pengelolaan sampah, sanksi, kontak Pak Yusuf) beserta `kata_kunci` pencarian. |
+| Knowledge Base FAQ | `data/faq.json` (29 entri) | Basis pengetahuan operasional Kos Putri Alhamra (**4 tarif resmi kamar AC/Non-AC tanpa harga lama**, diskon multi-bulan, fasilitas, peraturan, tata tertib ringkas, pengelolaan sampah, sanksi, kontak Pak Yusuf) beserta `kata_kunci` pencarian & auto-reindex SHA-256 ChromaDB. |
 | Embedding Model | `paraphrase-multilingual-MiniLM-L12-v2` (`sentence-transformers==3.1.1`) | Model pretrained Sentence-Transformers (Hugging Face) yang dijalankan melalui ChromaDB (`src/rag/vectorstore.py`). |
-| LLM Generator | Google Gemini API (`gemini-3.5-flash-lite`, `google-generativeai==0.8.3`) | Layanan Generative AI (`src/rag/engine.py`) dengan batas waktu `GEMINI_TIMEOUT` (default 15 detik). |
-| Library ML & NLP | `scikit-learn==1.5.2`, `pandas==2.2.3`, `joblib==1.4.2`, `PySastrawi==1.2.0` | Preprocessing teks Indonesia (`src/preprocess.py`), TF-IDF, Pipeline, training, dan evaluasi model. |
-| API, Vector DB & Utilitas | `fastapi==0.115.0`, `uvicorn==0.31.0`, `chromadb==0.5.11`, `python-dotenv==1.0.1`, `requests==2.32.3`, `pytest==8.3.3` | Penyajian REST API (`src/main.py`), penyimpanan vektor lokal, integrasi webhook Telegram & WhatsApp Cloud API, serta pengujian otomatis. |
+| LLM Generator | Google Gemini API (`gemini-3.5-flash-lite`, SDK resmi `google-genai>=1.0.0`) | Layanan Generative AI (`src/rag/engine.py`) dengan `system_instruction` terpisah, `temperature=0.2`, `GEMINI_TIMEOUT` (default 15 detik), *smart retry* error transien, TTL response cache (`RAG_CACHE_TTL_SEC=900` detik), dan `konteks_dinamis` live kamar. |
+| Library ML & NLP | `scikit-learn==1.5.2`, `pandas==2.2.3`, `joblib==1.4.2`, `PySastrawi==1.2.0` | Preprocessing teks Indonesia (`src/preprocess.py`), `FeatureUnion` Word+Char TF-IDF, Pipeline, training, Active Learning (`src/retrain_from_feedback.py`), dan evaluasi model. |
+| API, Vector DB & Utilitas | `fastapi==0.115.0`, `uvicorn==0.31.0`, `chromadb==0.5.11`, `python-dotenv==1.0.1`, `requests==2.32.3`, `pytest==8.3.3` | Penyajian REST API (`src/main.py`, termasuk `GET /api/v1/metrics` & `POST /api/v1/notifikasi/kirim`), penyimpanan vektor lokal, integrasi webhook asinkron Telegram & WhatsApp Cloud API, container `Dockerfile` CPU-only PyTorch, serta **65 unit test otomatis** (`65 passed, 1 skipped`). |
 
 > **Catatan Keterbatasan Data Dummy & Transparansi Pembersihan:** Seluruh dataset tabular/teks di atas merupakan data gabungan dummy internal tim DS sebelum data produksi penuh terkumpul. Secara transparan, `data/laporan_dummy_gabungan.csv` (`1.050` baris unik seimbang, `70` per kombinasi kategori × urgensi) terdiri atas **`315` keluhan unik asli** (setelah membuang `765` duplikat historis dan merapikan `30` label kontradiktif) ditambah **`735` keluhan sintetis bebas *shortcut words*** (`435` keluhan gejala nyata + `300` baris terbersih dari data sintesis Fidi yang disaring ketat tanpa `!`, tanpa kata shortcut, bebas konflik rubrik, dan *cosine similarity* `< 0.65`). Sementara itu, `data/dataset_prediksi_perpanjangan.csv` **tetap 100% menggunakan `705` baris unik asli tim DS (Rifqi)** tanpa perubahan isi CSV (kepatuhan MQ2). Seluruh skrip pelatihan (`src/train.py` & `src/train_prediksi.py`) tetap menjalankan **deduplikasi sebelum `train_test_split`** (`400` duplikat dihapus pada intent dan `500` pada prediksi sewa), dan 3 kolom tambahan pada `dataset_prediksi_perpanjangan.csv` (`tambah_ac`, `skema_harga`, `periode_bayar_bulan`) dikeluarkan dari fitur training karena 100% kosong pada 1.000 baris lama dan 100% konstan pada 205 baris DS.
 
@@ -240,7 +241,7 @@ Microservice AI (`src/`) dibangun dengan **FastAPI** untuk menyelesaikan 3 masal
   1. `rasio_telat_per_bulan = telat_bayar / durasi_hunian_bulan.clip(lower=1)`
   2. `rasio_keluhan_per_bulan = jumlah_laporan / durasi_hunian_bulan.clip(lower=1)`
   3. `rasio_telat_per_perpanjangan = telat_bayar / (jumlah_perpanjangan_sebelumnya + 1)`
-  Selanjutnya fitur numerik diimputasi (`median`) + `StandardScaler`, dan fitur kategorikal (`tipe_kamar`) diimputasi (`most_frequent`) + `OneHotEncoder(handle_unknown="ignore")` di dalam `ColumnTransformer`.
+  Selanjutnya fitur numerik diimputasi (`median`) + `StandardScaler`, dan fitur kategorikal (`tipe_kamar`) diimputasi (`most_frequent`) + `OneHotEncoder(handle_unknown="ignore", sparse_output=False)` di dalam `ColumnTransformer`.
 
 ---
 
@@ -312,14 +313,25 @@ Penambahan 3 fitur rasio turunan konsisten meningkatkan `Recall Kelas 0` pada se
 #### A. Tabel Skenario Penanganan Kegagalan (`SQj`)
 | Kondisi / Skenario | HTTP Status | Kode Error / Respons | Penanganan |
 |---|---|---|---|
-| Input kosong, spasi saja, atau schema salah | `400` | `INPUT_TIDAK_VALID` | Global `RequestValidationError` handler & validator Pydantic. |
-| Header `X-API-Key` salah atau tidak ada (saat `AI_API_KEY` diset) | `401` | `KUNCI_TIDAK_VALID` | `APIKeyHeader` dependency `verify_api_key`. |
-| Verify token WhatsApp Cloud API tidak cocok | `403` | `VERIFIKASI_WEBHOOK_GAGAL` | Validasi `hub.mode` & `hub.verify_token` pada `GET /api/v1/webhook_whatsapp`. |
-| Rate limit per IP terlampaui (`RATE_LIMIT_COUNT`/`RATE_LIMIT_WINDOW`) | `429` | `KUOTA_HABIS` | Middleware `_rate_limit_middleware` + header `x-ratelimit-remaining`. |
-| Kuota API Gemini habis (`ResourceExhausted` / `429` / `quota`) | `429` | `KUOTA_HABIS` | Penangkapan error kuota spesifik di `POST /api/v1/chat`. |
-| Error upstream LLM atau dependensi RAG tidak terinisialisasi | `502` / `503` | `LAYANAN_AI_GAGAL` | Pesan terstruktur seragam (atau `503 TELEGRAM_TIDAK_KONFIGURASI` jika token Telegram kosong). |
+| Input kosong, spasi saja, atau schema salah (termasuk `foto_url` non-http) | `400` | `INPUT_TIDAK_VALID` | Global `RequestValidationError` handler & validator Pydantic (`ChatRequest`, `NotifikasiRequest`, dll.). |
+| Header `X-API-Key` salah atau tidak ada (saat `AI_API_KEY` diset) | `401` | `KUNCI_TIDAK_VALID` | `APIKeyHeader` dependency `verify_api_key` memakai `hmac.compare_digest`. |
+| Verify token / signature webhook Telegram atau WhatsApp tidak cocok | `403` | `VERIFIKASI_WEBHOOK_GAGAL` | Validasi `hub.verify_token`, `X-Telegram-Bot-Api-Secret-Token`, & `X-Hub-Signature-256`. |
+| Rate limit per IP terlampaui (`RATE_LIMIT_COUNT=60`/`RATE_LIMIT_WINDOW=60`) | `429` | `KUOTA_HABIS` | Middleware `_rate_limit_middleware` (`time.monotonic()`, `X-Forwarded-For`, pruning memori otomatis; mengecualikan `/health`, `/docs`, `/openapi.json`, `/redoc`) + header `x-ratelimit-remaining`. |
+| Kuota API Gemini habis (`ResourceExhausted` / `429` / `quota`) | `429` | `KUOTA_HABIS` | Penangkapan error kuota spesifik di `POST /api/v1/chat` tanpa retry berlebih. |
+| Error upstream LLM atau model laporan/intent/prediksi/RAG belum dimuat | `502` / `503` | `LAYANAN_AI_GAGAL` | Guard `503` saat model belum dimuat, *smart retry* khusus error transien + sanitasi pesan `502`, fallback aman pesan emoji/simbol-saja pada webhook, pemotongan caption foto HTML aman (`<= 1000` kar), atau `503 TELEGRAM_TIDAK_KONFIGURASI` jika token Telegram kosong. |
 | Timeout panggilan Gemini (`TimeoutError` / `DeadlineExceeded`) | `504` | `LAYANAN_AI_LAMBAT` | Batas `GEMINI_TIMEOUT` detik + handler `504` pada `POST /api/v1/chat`. |
-| Fitur wajib prediksi penghuni tidak lengkap (`None`) | `200` | `risiko: "data_kurang"` | Item dikembalikan dengan `skor_risiko: null`, `data_lengkap: false` tanpa menggagalkan batch lain. |
+| Fitur wajib prediksi penghuni tidak lengkap (`None`) | `200` | `risiko: "data_kurang"` | Item dikembalikan dengan `skor_risiko: null`, `data_lengkap: false`, dan `faktor_risiko: ["Data riwayat hunian belum lengkap"]` tanpa menggagalkan batch lain. |
+
+> **Observabilitas Live, Active Learning & Verifikasi Otomatis:**
+> - Endpoint `GET /health` menyertakan status `models_loaded`, `rag_ready`, `faq_count`, dan `gemini_model`, sementara **`GET /api/v1/metrics`** (wajib `X-API-Key` saat aktif) melaporkan uptime, latensi per endpoint, RAG cache `hit_rate_pct`, `ooc_total` lintas Web + Telegram + WA tanpa *double-count*, distribusi urgensi laporan, dan counter notifikasi. Middleware HTTP menyertakan header `X-Process-Time-Ms` serta logging latensi terstruktur.
+> - **Active Learning Flywheel (`src/retrain_from_feedback.py`):** Evaluasi *Champion vs Challenger* beserta *promotion gate* (dry-run default, gunakan `--promote` untuk mempromosikan model baru):
+>   ```powershell
+>   .\.venv\Scripts\python.exe -m src.retrain_from_feedback --feedback-csv feedback.csv
+>   ```
+> - **Unit Test Otomatis:** Terverifikasi **65 passed, 1 skipped** (`0 FutureWarning`; termasuk `tests/test_feedback_pipeline.py` & pengujian `test_train_smoke.py` opsional) dari root repo:
+>   ```powershell
+>   .\.venv\Scripts\python.exe -m pytest tests/ -v
+>   ```
 
 #### B. Benchmark Latensi 20 Request Beruntun (`tests/eval_latency.py`, NFR < 2000 ms)
 | Endpoint | N | Min (ms) | Rata-rata (ms) | P95 (ms) | Maks (ms) | Status (<2000 ms) |
@@ -331,23 +343,26 @@ Penambahan 3 fitur rasio turunan konsisten meningkatkan `Recall Kelas 0` pada se
 
 ---
 
-### 9.8 Daftar Variabel Environment & Dokumentasi Swagger `/docs` (MQ7, SQl)
+### 9.8 Daftar Variabel Environment, Container CPU-Only & Dokumentasi Swagger `/docs` (MQ7, SQl)
 - **Swagger UI Publik**: `https://alhamra-ai.thankfulriver-6acc05f6.indonesiacentral.azurecontainerapps.io/docs`
-- **Swagger UI Lokal**: `http://localhost:8000/docs` (dilengkapi tombol **Authorize** `X-API-Key` dan contoh payload pada setiap endpoint).
+- **Swagger UI Lokal**: `http://localhost:8000/docs` (jalankan dari root repo dengan `.\.venv\Scripts\python.exe -m uvicorn src.main:app --host 127.0.0.1 --port 8000`; dilengkapi tombol **Authorize** `X-API-Key` dan contoh payload Bahasa Indonesia pada setiap endpoint).
+- **Container Production (`Dockerfile`)**: Basis `python:3.12-slim` memasang **PyTorch CPU-only** (`https://download.pytorch.org/whl/cpu`) agar image ringan tanpa wheel CUDA, melakukan *pre-train* model (`src.train`, `src.train_prediksi`) & *pre-index* ChromaDB saat build, menyimpan cache model di `HF_HOME="/app/.cache/huggingface"`, berjalan sebagai user non-root `appuser`, dilengkapi `HEALTHCHECK` via stdlib `urllib`, dan bebas `ENV` rahasia.
 - **Variabel Environment AI Service** (lihat template `.env.example`, tanpa menampilkan nilai rahasia):
-  - `GOOGLE_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT`, `RAG_MAX_DISTANCE`, `CHROMA_DB_PATH`
-  - `AI_API_KEY`, `ALLOWED_ORIGINS`, `AI_SERVICE_URL`, `AI_AMBANG_KEYAKINAN`
-  - `RATE_LIMIT_COUNT`, `RATE_LIMIT_WINDOW`, `WEB_APP_URL`
-  - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` *(opsional)*, `TELEGRAM_WEBHOOK_SECRET` *(opsional)*
-  - `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`, `WHATSAPP_APP_SECRET` *(opsional)*
+  - `GOOGLE_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT` (`15`), `RAG_MAX_DISTANCE` (`0.65`), `RAG_CACHE_TTL_SEC` (`900`), `CHROMA_DB_PATH`
+  - `AI_API_KEY`, `ALLOWED_ORIGINS`, `AI_SERVICE_URL`, `AI_AMBANG_KEYAKINAN` (`0.7`)
+  - `RATE_LIMIT_COUNT` (`60`), `RATE_LIMIT_WINDOW` (`60`), `WEB_APP_URL`
+  - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` *(opsional; target alert darurat & notifikasi pemilik)*, `TELEGRAM_GUARD_CHAT_IDS` *(opsional; daftar chat ID penjaga dipisah koma)*, `TELEGRAM_WEBHOOK_SECRET` *(disarankan di produksi)*
+  - `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION`, `WHATSAPP_APP_SECRET` *(disarankan di produksi)*, `WHATSAPP_OWNER_PHONE` & `WHATSAPP_GUARD_PHONES` *(opsional; nomor tujuan notifikasi WA proaktif)*
+
+> **Catatan Keamanan Produksi:** Set `ALLOWED_ORIGINS` ke daftar domain resmi (frontend & backend), isi `AI_API_KEY` via Azure Secrets, dan aktifkan `TELEGRAM_WEBHOOK_SECRET` serta `WHATSAPP_APP_SECRET` pada lingkungan produksi.
 
 ---
 
 ### 9.9 Ringkasan Basis Pengetahuan FAQ (`data/faq.json` — 29 Item)
 - **Tipe & Rincian 20 Kamar**: 16 kamar Non-AC sendiri, 3 kamar Non-AC berdua, 1 kamar AC berdua, dan 0 kamar AC sendiri (bisa request tambah AC dengan syarat pembayaran per 2 bulan). Semua kamar full furnished (kasur, bantal, lemari), lantai granit, dan kamar mandi dalam.
-- **Harga Sewa (Baru vs Lama) & Diskon Multi-Bulan**:
-  - *Harga baru* (penghuni baru): Non-AC sendiri `Rp800.000/bln`, Non-AC berdua `Rp1.100.000/bln`, AC sendiri `Rp1.300.000/bln` (bayar per 2 bulan), AC berdua `Rp1.500.000/bln`. Tersedia diskon multi-bulan harga baru (contoh `Rp800.000/bln`: bayar 2 bln `Rp790.000/bln`, 3 bln `Rp780.000/bln`, 6 bln `Rp760.000/bln`).
-  - *Harga lama* (berlaku untuk penghuni lama sampai pindah): Non-AC sendiri `Rp700.000/bln`, Non-AC berdua `Rp900.000/bln`, AC berdua `Rp1.000.000/bln`.
+- **4 Tarif Resmi & Diskon Multi-Bulan (Tanpa Harga Lama):**
+  - *Tarif resmi:* Non-AC sendiri `Rp800.000/bln`, Non-AC berdua `Rp1.100.000/bln`, AC sendiri `Rp1.300.000/bln` (request tambah AC, syarat bayar per 2 bulan), dan AC berdua `Rp1.500.000/bln`.
+  - *Diskon pembayaran sekaligus:* contoh pada kamar Non-AC sendiri (`Rp800.000/bln`): bayar 2 bln `Rp790.000/bln`, 3 bln `Rp780.000/bln`, dan 6 bln `Rp760.000/bln`.
 - **Sistem Sewa & Pembayaran**: Sistem sewa **bulanan** (**tidak melayani sewa harian**), pembayaran via **transfer** dengan jatuh tempo **`(tanggal masuk - 1 hari)`** (misal masuk 31 Okt → jatuh tempo 30 Nov); pemberitahuan pindah 1 minggu sebelumnya.
 - **Listrik, Air, & Petugas**: Air bersih **sudah termasuk** sewa; listrik memakai **token PLN prabayar** masing-masing kamar. Tersedia **2 penjaga kos** dan **2 petugas kebersihan** (membersihkan setiap hari pukul `09.00 WIB` – selesai), serta pengelolaan sampah oleh pihak kos.
 - **Fasilitas Bersama, Parkir & Survei**: WiFi gratis, CCTV 24 jam, dapur bersama, ruang TV, ruang tamu, parkir motor beratap gratis (~10 motor); parkir mobil, laundry, katering, dan video tur belum tersedia; survei lokasi **kapan saja**.
@@ -356,27 +371,32 @@ Penambahan 3 fitur rasio turunan konsisten meningkatkan `Recall Kelas 0` pada se
 
 ---
 
-### 9.10 Integrasi Kanal Telegram & WhatsApp Cloud API (SQk) + Uji Live Chatbot
-Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`proses_pesan_kanal`):
-1. **Telegram Bot (`POST /api/v1/webhook_telegram`)**:
-   - Isi `TELEGRAM_BOT_TOKEN` di `.env` (`TELEGRAM_CHAT_ID` bersifat opsional; `chat_id` diambil dinamis dari `message.chat.id`).
+### 9.10 Integrasi Kanal Telegram, WhatsApp Cloud API, Gateway Notifikasi 1-Chat (SQk) & Uji Live Chatbot
+Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`proses_pesan_kanal`) dengan dukungan pilihan menu angka `1`–`4`, fallback RAG saat keyakinan intent rendah, penanganan aman pesan emoji/simbol-saja tanpa crash, serta formatter HTML Telegram & WhatsApp:
+1. **Telegram Bot (`POST /api/v1/webhook_telegram`), Perintah Admin `/status` & Gateway Notifikasi 1-Chat (`POST /api/v1/notifikasi/kirim`)**:
+   - Isi `TELEGRAM_BOT_TOKEN` di `.env` (`TELEGRAM_CHAT_ID` sebagai target pemilik dan `TELEGRAM_GUARD_CHAT_IDS` sebagai daftar chat ID penjaga dipisah koma untuk **alert darurat multi-recipient otomatis** tanpa duplikasi pengirim).
+   - **Gateway Notifikasi Proaktif 1-Chat Tunggal (`POST /api/v1/notifikasi/kirim`):** Mendukung pengiriman **1 chat tunggal** berisi **lampiran foto (`foto_url` via `sendPhoto` + fallback otomatis `sendMessage`), stempel waktu lengkap sampai detik WIB (`DD Bln YYYY, HH:MM:SS WIB`), caption HTML aman `<= 1000` karakter, tautan HTML + tombol inline klikable (`inline_keyboard`) untuk URL publik**, serta cooldown deduplikasi 60 detik berbasis `time.monotonic()`.
+   - Pemrosesan webhook berjalan non-blocking (`run_in_threadpool` + `BackgroundTasks`), memiliki deduplikasi `update_id` (bounded cache), mendukung pesan foto + `caption`, `/start`, `/help`, **upgrade perintah admin `/status`** (menampilkan observabilitas live: uptime, status 4 model & FAQ, TTL Cache `Hit Rate`, `Traffic AI`, `Ditolak/OOC`, dan distribusi `Urgensi Laporan`), serta verifikasi opsional `TELEGRAM_WEBHOOK_SECRET` (`X-Telegram-Bot-Api-Secret-Token`).
    - Daftarkan webhook ke Telegram Bot API:
      ```bash
      curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" -d "url=https://<domain-anda>/api/v1/webhook_telegram"
      ```
 2. **WhatsApp Cloud API (`GET` & `POST /api/v1/webhook_whatsapp`)**:
-   - Isi `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION=v21.0`, dan `WEB_APP_URL` di `.env`.
+   - Isi `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION=v21.0`, dan `WEB_APP_URL` di `.env` (opsional `WHATSAPP_APP_SECRET` untuk verifikasi `X-Hub-Signature-256`, serta `WHATSAPP_OWNER_PHONE` & `WHATSAPP_GUARD_PHONES` untuk notifikasi proaktif WA lengkap dengan pengiriman `image` + fallback teks & logging error HTTP `>= 400`).
+   - Pemrosesan pesan berjalan non-blocking (`run_in_threadpool` + `BackgroundTasks`) dengan deduplikasi `message.id` (bounded cache) dan otomatis memicu alert darurat multi-recipient untuk laporan `urgensi == "tinggi"`.
    - Di Meta Developer Dashboard → WhatsApp → Configuration, masukkan Callback URL `https://<domain-anda>/api/v1/webhook_whatsapp` beserta `WHATSAPP_VERIFY_TOKEN` untuk verifikasi `GET hub.challenge` dan aktifkan subscribe field `messages`.
-3. **Hasil & Cara Menjalankan Uji Live Chatbot (48 FAQ + 10 Luar Konteks)**:
-   - Pastikan `GOOGLE_API_KEY` di `.env` sudah terisi dan paket RAG (`google-generativeai`, `chromadb`, `sentence-transformers`) terpasang di `.venv`.
-   - Retrieval memakai **Hybrid Retrieval** di `src/rag/vectorstore.py` (cosine embedding `paraphrase-multilingual-MiniLM-L12-v2` + TF-IDF kata & karakter n-gram + field `kata_kunci` di `data/faq.json`), disertai **Sub-Query Retrieval *round-robin*** hingga 5 pertanyaan (pemecahan koma cerdas, maks 8 dokumen unik), pembersihan format chat (`clean_chat_formatting`) bebas Markdown mentah serta formatter HTML Telegram & WhatsApp, normalisasi singkatan/bahasa santai/akhiran `-nya`, pengayaan frasa lokasi singkat, koreksi typo ringan (`difflib`), pengayaan multi-turn, dan guard *hybrid prompt injection* di `src/rag/engine.py`.
-   - Jalankan:
+3. **Hasil & Cara Menjalankan Uji Live Chatbot (48 FAQ + 10 Luar Konteks + Recall@5 / MRR@5)**:
+   - Pastikan `GOOGLE_API_KEY` di `.env` sudah terisi dan paket RAG (`google-genai`, `chromadb`, `sentence-transformers`) terpasang di `.venv`.
+   - Retrieval memakai **Hybrid Retrieval** di `src/rag/vectorstore.py` (cosine embedding `paraphrase-multilingual-MiniLM-L12-v2` + TF-IDF kata & karakter n-gram + field `kata_kunci` di `data/faq.json` + **auto-reindex SHA-256 & pembersihan orphan ID**), disertai **Sub-Query Retrieval *round-robin*** hingga 5 pertanyaan (pemecahan koma cerdas, maks 8 dokumen unik), SDK resmi **`google-genai`** (`system_instruction` terpisah + `temperature=0.2` + *smart retry*), **TTL Cache RAG `900` detik** (`RAG_CACHE_TTL_SEC`) untuk query *single-turn*, **Dynamic Live-Data RAG (`konteks_dinamis`)** untuk status kamar kosong *real-time* non-PII (otomatis melewati cache), pembersihan format chat (`clean_chat_formatting`) bebas Markdown mentah serta formatter HTML Telegram & WhatsApp, normalisasi singkatan/bahasa santai/akhiran `-nya`, pengayaan frasa lokasi singkat, koreksi typo ringan (`difflib`), pengayaan multi-turn, tautan fallback WhatsApp bersih (`https://wa.me/6281371958826`), dan guard *hybrid prompt injection* bilingual di `src/rag/engine.py`.
+   - Jalankan dari root repo:
      ```powershell
      .\.venv\Scripts\python.exe tests/eval_chatbot.py
      ```
-   - **Hasil Uji Live (`gemini-3.5-flash-lite`, `RAG_MAX_DISTANCE=0.65`)**:
-     - **Pertanyaan FAQ:** **`48/48 (100.0%)` LULUS** (target Project Plan ≥ `24/30` / ≥ 95%) — mencakup 30 FAQ awal, variasi query singkat/slang/typo (`"sampah kos diurus siapa?"`), 6 skenario fakta kos terbaru, pemecahan koma multi-topik, serta pesan gabungan hingga 5 pertanyaan sekaligus (`"lok kos dmn? harga kamar berdua brp? ada satpam & cctv ga? sampah diurus siapa? klw bayar 3 bln dpt disc ga?"`).
-     - **Pertanyaan di Luar Konteks (`SQh`):** **`10/10 (100.0%)` LULUS** (target Project Plan ≥ `9/10`), seluruhnya mengembalikan `ditolak: true` dan tautan WhatsApp Pak Yusuf:
+   - **Hasil Uji Live (`gemini-3.5-flash-lite`, SDK `google-genai`, `RAG_MAX_DISTANCE=0.65`, tanpa cache):**
+     - **Retrieval Recall@5:** **`100.0% (48/48)`** | **Retrieval MRR@5:** **`0.8316`**
+     - **Latensi Live End-to-End (FAQ):** Min **`421.2 ms`** | P50 (Median) **`864.3 ms`** | P95 **`1650.5 ms`** | Maks **`2427.3 ms`**
+     - **Pertanyaan FAQ:** **`48/48 (100.0%)` LULUS** (target Project Plan ≥ `24/30` / ≥ 95%; **4 tarif resmi tanpa harga lama**, `0/48` kemunculan tarif lama) — mencakup 30 FAQ awal, variasi query singkat/slang/typo (`"sampah kos diurus siapa?"`), 6 skenario fakta kos terbaru, pemecahan koma multi-topik, serta pesan gabungan hingga 5 pertanyaan sekaligus (`"lok kos dmn? harga kamar berdua brp? ada satpam & cctv ga? sampah diurus siapa? klw bayar 3 bln dpt disc ga?"`).
+     - **Pertanyaan di Luar Konteks (`SQh`):** **`10/10 (100.0%)` LULUS** (target Project Plan ≥ `9/10`), seluruhnya mengembalikan `ditolak: true` dan tautan WhatsApp Pak Yusuf bersih (`https://wa.me/6281371958826`):
 
 | No | Pertanyaan di Luar Konteks | Kategori (`WP8.3`) | Ditolak | Status |
 |---:|---|---|:---:|:---:|

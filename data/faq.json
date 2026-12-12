@@ -3,8 +3,8 @@
     "id": "faq_1",
     "topik": "harga_kamar",
     "pertanyaan": "Berapa harga sewa kamar di Kos Putri Alhamra?",
-    "jawaban": "Harga sewa kamar di Kos Putri Alhamra terbagi menjadi harga baru (untuk penghuni baru / kamar yang diisi baru) dan harga lama (tetap berlaku untuk penghuni lama sampai pindah). Harga baru: kamar Non-AC sendiri Rp800.000/bulan, Non-AC berdua Rp1.100.000/bulan, AC sendiri Rp1.300.000/bulan (syarat bayar per 2 bulan), dan AC berdua Rp1.500.000/bulan. Harga lama: Non-AC sendiri Rp700.000/bulan, Non-AC berdua Rp900.000/bulan, dan AC berdua Rp1.000.000/bulan. Semua harga sudah termasuk air bersih; listrik menggunakan token PLN prabayar sendiri.",
-    "kata_kunci": "harga kos, harga kamar, biaya sewa, tarif kamar, sewa per bulan, harga baru, harga lama, kamar ac, non ac, sendiri berdua"
+    "jawaban": "Harga sewa kamar di Kos Putri Alhamra: kamar Non-AC sendiri Rp800.000/bulan, kamar Non-AC berdua Rp1.100.000/bulan, kamar AC sendiri Rp1.300.000/bulan (request tambah AC, syarat pembayaran per 2 bulan), dan kamar AC berdua Rp1.500.000/bulan. Semua harga sudah termasuk air bersih; listrik menggunakan token PLN prabayar sendiri.",
+    "kata_kunci": "harga kos, harga kamar, biaya sewa, tarif kamar, sewa per bulan, kamar ac, non ac, sendiri berdua"
   },
   {
     "id": "faq_2",
@@ -108,7 +108,7 @@
     "id": "faq_16",
     "topik": "kamar",
     "pertanyaan": "Boleh dihuni berdua? Berapa biayanya?",
-    "jawaban": "Boleh, tersedia 4 kamar tipe berdua (3 kamar Non-AC berdua dan 1 kamar AC berdua). Untuk harga baru (penghuni baru): Non-AC berdua Rp1.100.000/bulan dan AC berdua Rp1.500.000/bulan. Untuk harga lama (penghuni lama sampai pindah): Non-AC berdua Rp900.000/bulan dan AC berdua Rp1.000.000/bulan (sudah termasuk air bersih).",
+    "jawaban": "Boleh, tersedia 4 kamar tipe berdua (3 kamar Non-AC berdua dan 1 kamar AC berdua). Tarif sewa: Non-AC berdua Rp1.100.000/bulan dan AC berdua Rp1.500.000/bulan (sudah termasuk air bersih).",
     "kata_kunci": "kamar berdua, sekamar berdua, harga berdua, biaya berdua, boleh berdua, ac berdua, non ac berdua"
   },
   {
@@ -170,15 +170,15 @@
   {
     "id": "faq_25",
     "topik": "harga_kamar",
-    "pertanyaan": "Apakah ada kamar AC? Bisa request tambah AC dan apa bedanya harga lama vs harga baru?",
-    "jawaban": "Tersedia 1 kamar AC berdua (harga baru Rp1.500.000/bulan; harga lama Rp1.000.000/bulan). Untuk kamar AC sendiri saat ini unit belum terpasang (0 unit), tetapi calon penghuni bisa request tambah/pasang AC dengan harga baru Rp1.300.000/bulan dan syarat pembayaran per 2 bulan. Aturan harga: harga lama (Non-AC sendiri Rp700.000/bulan, Non-AC berdua Rp900.000/bulan, AC berdua Rp1.000.000/bulan) tetap berlaku untuk penghuni lama sampai pindah, sedangkan jika kamar diisi penghuni baru berlaku harga baru.",
-    "kata_kunci": "kamar ac, tambah ac, pasang ac, request ac, ac sendiri, ac berdua, bayar per 2 bulan, harga lama, harga baru, penghuni baru, penghuni lama"
+    "pertanyaan": "Apakah ada kamar AC dan bisa request tambah AC?",
+    "jawaban": "Tersedia 1 kamar AC berdua dengan tarif Rp1.500.000/bulan. Untuk kamar AC sendiri saat ini unit belum terpasang (0 unit), tetapi calon penghuni dapat request tambah/pasang AC dengan tarif Rp1.300.000/bulan dan syarat pembayaran per 2 bulan.",
+    "kata_kunci": "kamar ac, tambah ac, pasang ac, request ac, ac sendiri, ac berdua, bayar per 2 bulan, tarif kamar ac"
   },
   {
     "id": "faq_26",
     "topik": "pembayaran",
     "pertanyaan": "Apakah ada potongan diskon kalau bayar beberapa bulan sekaligus (2 bulan, 3 bulan, atau 6 bulan)?",
-    "jawaban": "Ya, tersedia potongan diskon untuk penghuni dengan harga baru yang membayar beberapa bulan sekaligus. Contoh untuk kamar Non-AC sendiri harga baru Rp800.000/bulan: bayar 2 bulan menjadi Rp790.000/bulan, bayar 3 bulan menjadi Rp780.000/bulan, dan bayar 6 bulan menjadi Rp760.000/bulan. Untuk kepastian rincian diskon pada tipe kamar harga baru lainnya, silakan konfirmasi langsung ke pengelola (Pak Yusuf) melalui WhatsApp +62 813-7195-8826.",
+    "jawaban": "Ya, tersedia potongan diskon jika membayar beberapa bulan sekaligus. Contoh untuk kamar Non-AC sendiri (Rp800.000/bulan): bayar 2 bulan menjadi Rp790.000/bulan, bayar 3 bulan menjadi Rp780.000/bulan, dan bayar 6 bulan menjadi Rp760.000/bulan. Untuk rincian diskon tipe kamar lainnya, silakan konfirmasi langsung ke pengelola (Pak Yusuf) melalui WhatsApp +62 813-7195-8826.",
     "kata_kunci": "diskon, potongan harga, promo, bayar 2 bulan, bayar 3 bulan, bayar 6 bulan, sekaligus, 790.000, 780.000, 760.000"
   },
   {

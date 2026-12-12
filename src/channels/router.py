@@ -2,7 +2,6 @@
 
 import html
 import re
-from urllib.parse import quote
 
 from src.rag.engine import WHATSAPP_BASE_URL, build_whatsapp_fallback
 
@@ -21,17 +20,32 @@ def _extract_intent(res) -> tuple[str, float]:
     return str(res.intent), float(res.keyakinan)
 
 
+def _extract_laporan(res) -> tuple[str, str, float]:
+    if isinstance(res, dict):
+        return (
+            str(res.get("kategori", "lainnya")).strip().lower(),
+            str(res.get("urgensi", "rendah")).strip().lower(),
+            float(res.get("keyakinan", 0.0)),
+        )
+    return (
+        str(res.kategori).strip().lower(),
+        str(res.urgensi).strip().lower(),
+        float(res.keyakinan),
+    )
+
+
 def proses_pesan_kanal(
     teks: str,
     intent_fn,
     rag_engine=None,
     ambang_keyakinan: float = 0.7,
     web_app_url: str = "",
+    laporan_fn=None,
 ) -> dict:
     """Klasifikasikan intent pesan dari kanal eksternal dan arahkan ke balasan yang sesuai."""
     bersih = (teks or "").strip()
     base_url = (web_app_url or "").strip().rstrip("/")
-    wa_link = f"{WHATSAPP_BASE_URL}?text={quote(f'Halo Pak Yusuf, {bersih}'.strip())}"
+    wa_link = WHATSAPP_BASE_URL
 
     menu_match = _MENU_CHOICE_RE.match(bersih)
     if menu_match:
@@ -43,18 +57,23 @@ def proses_pesan_kanal(
                 "balasan": (
                     "Silakan ketik langsung pertanyaan seputar Kos Putri Alhamra yang ingin Anda ketahui!\n"
                     "Contohnya:\n"
-                    "- Harga kamar baru/lama & kamar AC/Non-AC\n"
+                    "- Harga kamar AC & Non-AC (sendiri/berdua)\n"
                     "- Diskon bayar beberapa bulan sekaligus\n"
                     "- Alamat lengkap & lokasi dekat kampus\n"
                     "- Fasilitas kamar, WiFi, parkir, jam malam, & aturan kos"
                 ),
                 "ditolak": False,
+                "darurat": False,
             }
         intent = _MENU_INTENT_MAP[pilihan]
         keyakinan = 1.0
     else:
-        intent_res = intent_fn(bersih)
-        intent, keyakinan = _extract_intent(intent_res)
+        try:
+            intent_res = intent_fn(bersih)
+            intent, keyakinan = _extract_intent(intent_res)
+        except Exception:
+            intent = "luar_konteks"
+            keyakinan = 0.0
 
     if keyakinan < ambang_keyakinan:
         if rag_engine is not None and intent != "luar_konteks":
@@ -66,6 +85,7 @@ def proses_pesan_kanal(
                         "keyakinan": round(keyakinan, 4),
                         "balasan": chat_res["jawaban"],
                         "ditolak": False,
+                        "darurat": False,
                     }
             except Exception:
                 pass
@@ -80,6 +100,7 @@ def proses_pesan_kanal(
                 f"4. Hubungi Pengelola (Pak Yusuf via WhatsApp {WHATSAPP_DISPLAY_NUMBER}: {wa_link})"
             ),
             "ditolak": False,
+            "darurat": False,
         }
 
     if intent == "info_kos":
@@ -91,6 +112,7 @@ def proses_pesan_kanal(
                     "keyakinan": round(keyakinan, 4),
                     "balasan": chat_res["jawaban"],
                     "ditolak": bool(chat_res.get("ditolak", False)),
+                    "darurat": False,
                 }
             except Exception:
                 pass
@@ -99,19 +121,49 @@ def proses_pesan_kanal(
             "keyakinan": round(keyakinan, 4),
             "balasan": build_whatsapp_fallback(bersih),
             "ditolak": False,
+            "darurat": False,
         }
 
     if intent == "laporan":
+        darurat = False
+        ringkasan_laporan = None
+        catatan_ai = ""
+        if laporan_fn is not None and not menu_match:
+            try:
+                lap_res = laporan_fn(bersih)
+                kategori, urgensi, lap_conf = _extract_laporan(lap_res)
+                darurat = urgensi == "tinggi"
+                ringkasan_laporan = {
+                    "kategori": kategori,
+                    "urgensi": urgensi,
+                    "keyakinan": round(lap_conf, 4),
+                }
+                catatan_ai = (
+                    f" Terdeteksi sebagai laporan kategori {kategori.capitalize()} "
+                    f"dengan tingkat urgensi {urgensi.upper()}."
+                )
+                if darurat:
+                    catatan_ai += (
+                        " Karena terdeteksi darurat, notifikasi prioritas juga diteruskan "
+                        "ke pengelola kos (Pak Yusuf)."
+                    )
+            except Exception:
+                pass
+
         tautan_laporan = f" di {base_url}/penghuni/lapor-kerusakan" if base_url else ""
-        return {
+        res_laporan = {
             "intent": intent,
             "keyakinan": round(keyakinan, 4),
             "balasan": (
                 f"Untuk melaporkan kerusakan fasilitas, silakan isi formulir laporan pada website Kos Putri Alhamra{tautan_laporan} "
-                "agar foto kondisi awal dan progres perbaikan terdokumentasi dengan rapi."
+                f"agar foto kondisi awal dan progres perbaikan terdokumentasi dengan rapi.{catatan_ai}"
             ),
             "ditolak": False,
+            "darurat": darurat,
         }
+        if ringkasan_laporan is not None:
+            res_laporan["ringkasan_laporan"] = ringkasan_laporan
+        return res_laporan
 
     if intent == "tagihan":
         tautan_tagihan = f" ({base_url}/penghuni/tagihan)" if base_url else ""
@@ -123,6 +175,7 @@ def proses_pesan_kanal(
                 "dan mengunggah bukti pembayaran Anda."
             ),
             "ditolak": False,
+            "darurat": False,
         }
 
     if intent == "hubungi_pemilik":
@@ -134,6 +187,7 @@ def proses_pesan_kanal(
                 f"{wa_link}"
             ),
             "ditolak": False,
+            "darurat": False,
         }
 
     return {
@@ -141,6 +195,7 @@ def proses_pesan_kanal(
         "keyakinan": round(keyakinan, 4),
         "balasan": build_whatsapp_fallback(bersih),
         "ditolak": True,
+        "darurat": False,
     }
 
 
