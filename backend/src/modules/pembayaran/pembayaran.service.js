@@ -1,5 +1,6 @@
 const { ambilTagihan, AWALAN_BUKTI } = require('../../services/tagihanService');
 const { kirimNotifikasi, akunPemilik, akunPenghuniKamar } = require('../../services/notifikasiService');
+const { kirimNotifikasiKanal } = require('../../services/aiService');
 const { hariIniWIB, labelPeriode } = require('../../utils/tanggal');
 const repo = require('./pembayaran.repository');
 
@@ -43,9 +44,16 @@ const unggahBukti = async ({ tagihanId, body, user }) => {
     if (catatan.length > 500) throw new GalatBisnis(400, 'Catatan maksimal 500 karakter');
     const berkas = periksaBukti(bukti);
 
+    let infoTagihan = null;
     await repo.dalamTransaksi(async (client) => {
       const t = await repo.kunciTagihan(client, id);
       if (!t) throw new GalatBisnis(404, 'Tagihan tidak ditemukan');
+      infoTagihan = {
+        nomor_kamar: t.nomor_kamar,
+        periode: t.periode,
+        jumlah_bulan: t.jumlah_bulan,
+        jumlah: t.jumlah,
+      };
 
       const milik = await repo.cekMilikKamar(client, user.akun_id, t.kamar_id);
       if (!milik) throw new GalatBisnis(403, 'Tagihan ini bukan milik kamar kamu');
@@ -80,6 +88,33 @@ const unggahBukti = async ({ tagihanId, body, user }) => {
     });
 
     const [data] = await ambilTagihan(repo.pool, { akunId: user.akun_id, role: user.role, id, sertakanBukti: true });
+
+    // Pemicu #3: Bukti pembayaran baru masuk diteruskan ke Telegram/WA pemilik (fire-and-forget)
+    const nomorKamar = data?.nomor_kamar || infoTagihan?.nomor_kamar;
+    const periodeTeks = labelPeriode(
+      data?.periode || infoTagihan?.periode,
+      data?.jumlah_bulan || infoTagihan?.jumlah_bulan
+    );
+    const nominalAngka = Number(data?.jumlah ?? infoTagihan?.jumlah ?? 0);
+    const nominalTeks = Number.isFinite(nominalAngka) && nominalAngka > 0
+      ? `Rp${nominalAngka.toLocaleString('id-ID')}`
+      : '-';
+    void kirimNotifikasiKanal({
+      jenis: 'pembayaran_baru',
+      target: 'pemilik',
+      judul: '💸 PEMBAYARAN BARU — Kos Putri Alhamra',
+      pesan: [
+        `• Kamar: ${nomorKamar ? `Kamar ${nomorKamar}` : '-'}`,
+        `• Periode: ${periodeTeks}`,
+        `• Nominal: ${nominalTeks}`,
+        '• Status: Menunggu verifikasi pemilik',
+        '',
+        'Silakan periksa bukti transfer dan lakukan verifikasi di website.',
+      ].join('\n'),
+      tautanPath: '/pemilik/verifikasi',
+      kunciDedup: `bayar-baru-${id}-${hariIniWIB()}`,
+    });
+
     return data;
   } catch (err) {
     if (pathBukti) await repo.hapusFileBukti(pathBukti); // jangan tinggalkan berkas yatim

@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Eye,
   X,
+  Send,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -23,9 +24,10 @@ import {
   CartesianGrid,
   Tooltip,
 } from 'recharts';
-import { ambilPrediksiRetensi } from '../services/prediksiService';
+import { ambilPrediksiRetensi, kirimRingkasanRetensiKanal } from '../services/prediksiService';
 import { labelTipeKamar, adalahBerdua } from '../../kamar/utils/ketersediaanKamar';
 import SkeletonLoader from '../../../shared/components/feedback/SkeletonLoader';
+import { useToast } from '../../../shared/context/ToastContext';
 
 const TAB_FILTER = [
   { kunci: 'semua', label: 'Semua' },
@@ -167,17 +169,19 @@ const BarSkorRisiko = ({ skor, risiko }) => {
 };
 
 export const AnalitikPrediksiChurn = () => {
+  const { tampilkanToast } = useToast();
   const [data, setData] = useState(null);
   const [sedangMemuat, setSedangMemuat] = useState(true);
+  const [sedangKirimRingkasan, setSedangKirimRingkasan] = useState(false);
   const [galat, setGalat] = useState('');
   const [filterRisiko, setFilterRisiko] = useState('semua');
   const [kataCari, setKataCari] = useState('');
 
-  const muatPrediksi = useCallback(async () => {
+  const muatPrediksi = useCallback(async (paksa = false) => {
     setSedangMemuat(true);
     setGalat('');
     try {
-      const hasil = await ambilPrediksiRetensi();
+      const hasil = await ambilPrediksiRetensi(paksa);
       setData(hasil);
     } catch (err) {
       setGalat(err.message || 'Gagal memuat prediksi retensi penghuni. Silakan coba kembali.');
@@ -187,8 +191,30 @@ export const AnalitikPrediksiChurn = () => {
   }, []);
 
   useEffect(() => {
-    muatPrediksi();
+    muatPrediksi(false);
   }, [muatPrediksi]);
+
+  const tanganiKirimRingkasan = async () => {
+    if (sedangKirimRingkasan || sedangMemuat || data?.ai_tersedia !== true) return;
+    setSedangKirimRingkasan(true);
+    try {
+      const hasil = await kirimRingkasanRetensiKanal();
+      if (hasil?.duplikat) {
+        tampilkanToast('Ringkasan baru saja dikirim dalam 1 menit terakhir.', 'info');
+      } else if ((hasil?.terkirim_telegram || 0) > 0 || (hasil?.terkirim_whatsapp || 0) > 0) {
+        tampilkanToast('Ringkasan retensi berhasil dikirim ke Telegram/WA pemilik.', 'sukses');
+      } else {
+        tampilkanToast('Kanal Telegram/WA belum dikonfigurasi pada layanan AI.', 'peringatan');
+      }
+    } catch (err) {
+      tampilkanToast(
+        err.message || 'Gagal mengirim ringkasan retensi ke Telegram/WA.',
+        'galat',
+      );
+    } finally {
+      setSedangKirimRingkasan(false);
+    }
+  };
 
   const ringkasan = data?.ringkasan || {
     total_penghuni: 0,
@@ -292,7 +318,7 @@ export const AnalitikPrediksiChurn = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {data?.diperbarui_pada && !sedangMemuat && (
             <span className="text-xs text-cokelat-tua/60 hidden sm:inline">
               Diperbarui: {formatWaktuSingkat(data.diperbarui_pada)}
@@ -300,7 +326,16 @@ export const AnalitikPrediksiChurn = () => {
           )}
           <button
             type="button"
-            onClick={muatPrediksi}
+            onClick={tanganiKirimRingkasan}
+            disabled={sedangMemuat || sedangKirimRingkasan || !aiTersedia}
+            className="tombol-marun py-2 px-4 text-xs font-bold gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Send className={`w-3.5 h-3.5 ${sedangKirimRingkasan ? 'animate-pulse' : ''}`} />
+            <span>{sedangKirimRingkasan ? 'Mengirim…' : 'Kirim Ringkasan ke Telegram'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => muatPrediksi(true)}
             disabled={sedangMemuat}
             className="tombol-garis py-2 px-4 text-xs font-bold gap-2"
           >
@@ -324,7 +359,7 @@ export const AnalitikPrediksiChurn = () => {
           </div>
           <button
             type="button"
-            onClick={muatPrediksi}
+            onClick={() => muatPrediksi(true)}
             className="tombol-marun py-2 px-4 text-xs font-bold gap-1.5 shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -349,7 +384,7 @@ export const AnalitikPrediksiChurn = () => {
           </div>
           <button
             type="button"
-            onClick={muatPrediksi}
+            onClick={() => muatPrediksi(true)}
             className="tombol-kuning py-2 px-4 text-xs font-bold gap-1.5 shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" />
