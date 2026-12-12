@@ -803,7 +803,9 @@ JAWABAN:"""
                 response = self._call_llm(user_prompt, system_instruction=SYSTEM_INSTRUCTION)
                 text = clean_chat_formatting(getattr(response, "text", "") or "")
                 lower_text = text.lower()
-                is_short_or_pure_refusal = (len(text) < 220) or lower_text.startswith("maaf, saya tidak")
+                is_short_or_pure_refusal = (len(text) < 280) or lower_text.startswith(
+                    ("maaf, saya tidak", "maaf, informasi")
+                )
                 ditolak = is_short_or_pure_refusal and any(
                     marker in lower_text for marker in REFUSAL_MARKERS
                 )

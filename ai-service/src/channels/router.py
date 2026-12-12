@@ -57,7 +57,7 @@ def proses_pesan_kanal(
                 "balasan": (
                     "Silakan ketik langsung pertanyaan seputar Kos Putri Alhamra yang ingin Anda ketahui!\n"
                     "Contohnya:\n"
-                    "- Harga kamar baru/lama & kamar AC/Non-AC\n"
+                    "- Harga kamar AC & Non-AC (sendiri/berdua)\n"
                     "- Diskon bayar beberapa bulan sekaligus\n"
                     "- Alamat lengkap & lokasi dekat kampus\n"
                     "- Fasilitas kamar, WiFi, parkir, jam malam, & aturan kos"

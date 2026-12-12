@@ -24,9 +24,9 @@ const SARAN_PERTANYAAN = [
 // Basis pengetahuan di bawah hanya CADANGAN kalau layanan AI sedang tidak bisa dihubungi.
 const BASIS_PENGETAHUAN = [
   {
-    kunci: ['harga', 'sewa', 'tarif', 'biaya', 'bayar', 'pembayaran', 'transfer'],
+    kunci: ['harga', 'sewa', 'tarif', 'biaya', 'bayar', 'pembayaran', 'transfer', 'diskon', 'ac'],
     jawab:
-      'Untuk masuk sampai 31 Desember 2026: Tipe Sendiri Rp700.000 dan Tipe Berdua Rp900.000 per bulan. Mulai 1 Januari 2027: Tipe Sendiri Rp800.000 dan Tipe Berdua Rp1.100.000 per bulan. Sudah termasuk air bersih. Kamar ber-AC tarifnya berbeda, silakan tanyakan ke pengelola. Pembayaran di muka via transfer bank, jatuh tempo bulan berikutnya sehari sebelum tanggal masuk. Bayar beberapa bulan sekaligus bisa lebih hemat.',
+      'Tarif sewa kamar Kos Putri Alhamra: Non-AC Sendiri Rp800.000/bln, Non-AC Berdua Rp1.100.000/bln, AC Sendiri Rp1.300.000/bln (request tambah AC, syarat bayar per 2 bulan), dan AC Berdua Rp1.500.000/bln. Sudah termasuk air bersih; listrik memakai token PLN sendiri. Pembayaran via transfer dengan jatuh tempo tanggal masuk dikurangi 1 hari, serta tersedia diskon untuk pembayaran 2, 3, atau 6 bulan sekaligus.',
   },
   {
     kunci: ['fasilitas', 'wifi', 'kamar mandi', 'kasur', 'lemari', 'dapur', 'parkir', 'cctv', 'lantai'],

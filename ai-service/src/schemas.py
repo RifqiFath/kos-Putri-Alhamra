@@ -72,7 +72,7 @@ class ChatRequest(BaseModel):
                     "pesan": "Apakah harga sewa kamar sudah termasuk air dan listrik?",
                     "riwayat": [
                         {"peran": "pengguna", "teks": "Berapa harga kamar sendiri?"},
-                        {"peran": "asisten", "teks": "Harga kamar Non-AC tipe sendiri untuk penghuni baru Rp800.000 per bulan (penghuni lama Rp700.000 per bulan)."},
+                        {"peran": "asisten", "teks": "Harga kamar Non-AC tipe sendiri Rp800.000 per bulan."},
                     ],
                 }
             ]

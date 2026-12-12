@@ -132,8 +132,13 @@ def test_faq_json_integrity():
     by_id = {item["id"]: item for item in faqs}
 
     faq_1 = by_id["faq_1"]["jawaban"]
-    for nominal in ("800.000", "1.100.000", "1.300.000", "1.500.000", "700.000"):
+    for nominal in ("800.000", "1.100.000", "1.300.000", "1.500.000"):
         assert nominal in faq_1
+
+    # Pastikan tidak ada lagi penyebutan harga lama / tarif historis di seluruh faq.json
+    full_faq_text = json.dumps(faqs, ensure_ascii=False).lower()
+    for forbidden in ("harga lama", "penghuni lama", "700.000", "900.000", "1.000.000"):
+        assert forbidden not in full_faq_text, f"Ditemukan frasa tarif lama '{forbidden}' di data/faq.json"
 
     faq_3 = by_id["faq_3"]["jawaban"].lower()
     assert "air" in faq_3 and "token" in faq_3
