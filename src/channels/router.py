@@ -57,7 +57,7 @@ def proses_pesan_kanal(
                 "balasan": (
                     "Silakan ketik langsung pertanyaan seputar Kos Putri Alhamra yang ingin Anda ketahui!\n"
                     "Contohnya:\n"
-                    "- Harga kamar baru/lama & kamar AC/Non-AC\n"
+                    "- Harga kamar AC & Non-AC (sendiri/berdua)\n"
                     "- Diskon bayar beberapa bulan sekaligus\n"
                     "- Alamat lengkap & lokasi dekat kampus\n"
                     "- Fasilitas kamar, WiFi, parkir, jam malam, & aturan kos"
@@ -68,8 +68,12 @@ def proses_pesan_kanal(
         intent = _MENU_INTENT_MAP[pilihan]
         keyakinan = 1.0
     else:
-        intent_res = intent_fn(bersih)
-        intent, keyakinan = _extract_intent(intent_res)
+        try:
+            intent_res = intent_fn(bersih)
+            intent, keyakinan = _extract_intent(intent_res)
+        except Exception:
+            intent = "luar_konteks"
+            keyakinan = 0.0
 
     if keyakinan < ambang_keyakinan:
         if rag_engine is not None and intent != "luar_konteks":
