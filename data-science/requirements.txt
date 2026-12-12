@@ -5,6 +5,7 @@ matplotlib==3.11.2
 scikit-learn==1.9.1
 joblib==1.6.0
 openpyxl==3.1.5
+streamlit==1.68.0
 jupyterlab
 nbformat==5.11.1
 nbconvert==7.17.2
