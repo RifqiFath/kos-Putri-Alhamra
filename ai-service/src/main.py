@@ -6,6 +6,7 @@ import html
 import json
 import logging
 import os
+import re
 import time
 from collections import OrderedDict
 from contextlib import asynccontextmanager
@@ -53,6 +54,7 @@ def _new_metrics_store() -> dict:
         "laporan_perlu_ditinjau": 0,
         "chat_total": 0,
         "chat_ditolak": 0,
+        "chat_guard_ditolak": 0,
         "notifikasi": {"telegram": 0, "whatsapp": 0, "duplikat": 0},
     }
 
@@ -147,7 +149,7 @@ async def _rate_limit_middleware(request: Request, call_next):
         return response
 
     ip = _get_client_ip(request)
-    now = datetime.now().timestamp()
+    now = time.monotonic()
     _prune_rate_limit(now)
 
     entry = _rate_limit.get(ip)
@@ -264,17 +266,22 @@ def load_models():
         intent_clf = load(os.path.join(MODEL_DIR, "intent.joblib"))
         prediksi_clf = load(os.path.join(MODEL_DIR, "prediksi.joblib"))
         
-        # Inisialisasi & index FAQ RAG (skip upsert bila jumlah dokumen ChromaDB sudah sinkron)
+        # Inisialisasi & index FAQ RAG (cek jumlah dokumen & hash SHA-256 isi faq.json)
         try:
             from src.rag.engine import RAGEngine
             rag_engine = RAGEngine()
             faq_path = os.path.join(os.path.dirname(MODEL_DIR), "data", "faq.json")
-            expected_count = 0
             if os.path.exists(faq_path):
-                with open(faq_path, "r", encoding="utf-8") as f:
-                    expected_count = len(json.load(f))
-            if expected_count and rag_engine.vs.collection.count() != expected_count:
-                rag_engine.vs.add_documents_from_json(faq_path)
+                if hasattr(rag_engine.vs, "needs_reindex"):
+                    should_reindex = rag_engine.vs.needs_reindex(faq_path)
+                else:
+                    with open(faq_path, "r", encoding="utf-8") as f:
+                        expected_count = len(json.load(f))
+                    should_reindex = bool(
+                        expected_count and rag_engine.vs.collection.count() != expected_count
+                    )
+                if should_reindex:
+                    rag_engine.vs.add_documents_from_json(faq_path)
         except Exception as exc:
             logger.warning("RAG engine tidak tersedia: %s", exc)
             rag_engine = None
@@ -333,8 +340,8 @@ def verify_api_key(key: str | None = Depends(api_key_header)):
 
 # ---------- Endpoints ----------
 
-@app.get("/health", response_model=HealthResponse, tags=["System"])
-def health():
+def _get_runtime_health_summary() -> tuple[bool, bool, int]:
+    """Kembalikan status (models_loaded, rag_ready, faq_count) saat runtime."""
     models_loaded = all(
         m is not None
         for m in (
@@ -353,6 +360,12 @@ def health():
             faq_count = int(rag_engine.vs.collection.count())
         except Exception:
             faq_count = 0
+    return models_loaded, rag_ready, faq_count
+
+
+@app.get("/health", response_model=HealthResponse, tags=["System"])
+def health():
+    models_loaded, rag_ready, faq_count = _get_runtime_health_summary()
 
     return HealthResponse(
         status="ok",
@@ -380,7 +393,7 @@ _ALASAN_STOPWORDS = {
     "yang", "dan", "dari", "pada", "untuk", "dengan", "atau", "karena",
     "sudah", "belum", "tidak", "bisa", "ada", "jadi", "saat", "tapi",
     "juga", "saya", "kami", "ini", "itu", "nya", "nih", "deh", "sih",
-    "aja", "bgt", "kak", "tolong", "mohon", "lapor", "laporan", "nya",
+    "aja", "bgt", "kak", "tolong", "mohon", "lapor", "laporan",
 }
 
 
@@ -468,6 +481,12 @@ def _buat_alasan_laporan(
     summary="Klasifikasi laporan kerusakan",
 )
 def classify_laporan(body: LaporanRequest):
+    if not (laporan_vec and laporan_kat_clf and laporan_urg_clf):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "Model klasifikasi laporan belum dimuat."},
+        )
+
     cleaned = preprocessor.clean(body.teks)
     if not cleaned:
         raise HTTPException(
@@ -509,6 +528,12 @@ def classify_laporan(body: LaporanRequest):
     summary="Klasifikasi intent pesan",
 )
 def classify_intent(body: IntentRequest):
+    if not (intent_vec and intent_clf):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"kode": "LAYANAN_AI_GAGAL", "pesan": "Model klasifikasi intent belum dimuat."},
+        )
+
     cleaned = preprocessor.clean(body.teks)
     if not cleaned:
         raise HTTPException(
@@ -707,6 +732,7 @@ def chat_rag(body: ChatRequest):
     # Lapisan 1 pertahanan luar konteks & anti hybrid prompt injection (WP8.1)
     if is_prompt_injection(body.pesan):
         _metrics["chat_ditolak"] += 1
+        _metrics["chat_guard_ditolak"] += 1
         return ChatResponse(
             jawaban=build_whatsapp_fallback(body.pesan),
             sumber=[],
@@ -726,6 +752,7 @@ def chat_rag(body: ChatRequest):
 
             if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN and not has_kos_domain_cue:
                 _metrics["chat_ditolak"] += 1
+                _metrics["chat_guard_ditolak"] += 1
                 return ChatResponse(
                     jawaban=build_whatsapp_fallback(body.pesan),
                     sumber=[],
@@ -858,7 +885,7 @@ def _is_duplicate_webhook_id(cache: OrderedDict, item_id) -> bool:
     if key in cache:
         cache.move_to_end(key)
         return True
-    cache[key] = time.time()
+    cache[key] = time.monotonic()
     while len(cache) > _WEBHOOK_DEDUP_MAX:
         cache.popitem(last=False)
     return False
@@ -869,7 +896,7 @@ def _is_duplicate_notification(key: str, cooldown_sec: float = 60.0) -> bool:
     clean_key = (key or "").strip()
     if not clean_key:
         return False
-    now = time.time()
+    now = time.monotonic()
     # Bersihkan entri kedaluwarsa secara ringan bila mendekati kapasitas
     if len(_notifikasi_dedup) >= _WEBHOOK_DEDUP_MAX:
         expired = [k for k, ts in _notifikasi_dedup.items() if (now - ts) >= cooldown_sec]
@@ -937,7 +964,7 @@ def _send_whatsapp_reply(
 ) -> None:
     """Kirim balasan ke Meta WhatsApp Cloud API secara sinkron melalui BackgroundTasks."""
     try:
-        requests.post(
+        resp = requests.post(
             f"https://graph.facebook.com/{api_version}/{phone_number_id}/messages",
             headers={
                 "Authorization": f"Bearer {access_token}",
@@ -951,6 +978,9 @@ def _send_whatsapp_reply(
             },
             timeout=8,
         )
+        status_code = getattr(resp, "status_code", None)
+        if isinstance(status_code, int) and status_code >= 400:
+            logger.warning("WhatsApp Graph API gagal (HTTP %s)", status_code)
     except Exception:
         logger.warning("WhatsApp Graph API sendMessage mengalami pengecualian jaringan.")
 
@@ -1051,13 +1081,50 @@ def _build_full_web_url(tautan_path: str | None = None) -> str:
     return ""
 
 
-def _compose_notification_body(pesan: str, tautan_path: str | None = None) -> str:
-    """Susun isi notifikasi teks biasa disertai stempel WIB dan tautan website bila tersedia."""
-    isi = _ensure_wib_timestamp(pesan)
-    full_url = _build_full_web_url(tautan_path)
+def _build_telegram_link_html(full_url: str, is_public_url: bool) -> str:
+    """Susun blok tautan HTML penutup untuk notifikasi Telegram (hyperlink jika URL publik)."""
+    if full_url and is_public_url:
+        return f'\n\n🔗 <a href="{html.escape(full_url, quote=True)}">Buka di Website</a>'
     if full_url:
-        isi = f"{isi}\n\nBuka di Website: {full_url}"
-    return isi
+        return f"\n\nBuka di Website: {html.escape(full_url)}"
+    return ""
+
+
+_TG_TRAILING_LINK_RE = re.compile(r'(\n\n🔗 <a href="[^"]+">Buka di Website</a>)\s*$')
+_PLAIN_TRAILING_LINK_RE = re.compile(r"\n\nBuka di Website: \S+\s*$")
+
+
+def _build_safe_photo_caption_html(
+    text_html: str,
+    text_plain: str,
+    limit: int = 1000,
+) -> str:
+    """Bangun caption HTML sendPhoto <= limit tanpa pernah memutus tag HTML atau entitas &amp;."""
+    if len(text_html) <= limit:
+        return text_html
+
+    suffix = ""
+    plain_body = (text_plain or "").strip()
+    match = _TG_TRAILING_LINK_RE.search(text_html)
+    if match:
+        suffix = match.group(1)
+        plain_body = _PLAIN_TRAILING_LINK_RE.sub("", plain_body).strip()
+
+    ellipsis = "..."
+    available = limit - len(suffix) - len(ellipsis)
+    if available <= 0:
+        suffix = ""
+        available = max(limit - len(ellipsis), 0)
+
+    raw_cut = plain_body[:available]
+    escaped_cut = html.escape(raw_cut)
+    while len(escaped_cut) > available and raw_cut:
+        overflow = len(escaped_cut) - available
+        step = max(overflow // 4, 1)
+        raw_cut = raw_cut[:-step]
+        escaped_cut = html.escape(raw_cut)
+
+    return f"{escaped_cut.rstrip()}{ellipsis}{suffix}"
 
 
 def _send_telegram_notification(
@@ -1075,10 +1142,11 @@ def _send_telegram_notification(
 
     if clean_foto:
         try:
+            safe_caption = _build_safe_photo_caption_html(text_html, text_plain, limit=1000)
             photo_payload: dict = {
                 "chat_id": chat_id,
                 "photo": clean_foto,
-                "caption": text_html[:1000],
+                "caption": safe_caption,
                 "parse_mode": "HTML",
             }
             if reply_markup:
@@ -1165,7 +1233,7 @@ def _send_whatsapp_notification(
         formatted_text = f"{formatted_text}\n\nFoto: {clean_foto}"
 
     try:
-        requests.post(
+        resp = requests.post(
             url,
             headers=headers,
             json={
@@ -1176,6 +1244,9 @@ def _send_whatsapp_notification(
             },
             timeout=8,
         )
+        status_code = getattr(resp, "status_code", None)
+        if isinstance(status_code, int) and status_code >= 400:
+            logger.warning("WhatsApp Graph API gagal (HTTP %s)", status_code)
     except Exception:
         logger.warning("WhatsApp Graph API sendMessage notifikasi mengalami pengecualian jaringan.")
 
@@ -1248,6 +1319,7 @@ def _build_metrics_snapshot() -> dict:
             **rag_stats,
             "chat_endpoint_total": chat_total,
             "chat_endpoint_ditolak": chat_ditolak,
+            "ooc_total": int(_metrics["chat_guard_ditolak"]) + int(rag_stats["rejected_count"]),
             "ooc_rate_pct": ooc_rate_pct,
         },
         "laporan": {
@@ -1272,31 +1344,14 @@ def get_service_metrics():
 
 def _build_admin_status_message() -> str:
     """Bangun laporan kesehatan & observabilitas live untuk perintah admin /status di Telegram."""
-    models_loaded = all(
-        m is not None
-        for m in (
-            laporan_vec,
-            laporan_kat_clf,
-            laporan_urg_clf,
-            intent_vec,
-            intent_clf,
-            prediksi_clf,
-        )
-    )
-    rag_ready = rag_engine is not None
-    faq_count = 0
-    if rag_engine is not None:
-        try:
-            faq_count = int(rag_engine.vs.collection.count())
-        except Exception:
-            faq_count = 0
+    models_loaded, rag_ready, faq_count = _get_runtime_health_summary()
 
     snap = _build_metrics_snapshot()
     uptime_str = _format_uptime(snap["uptime_seconds"])
     rag_s = snap["rag"]
     lap_s = snap["laporan"]
     urg_s = lap_s["urgensi"]
-    ooc_total = max(int(rag_s["chat_endpoint_ditolak"]), int(rag_s["rejected_count"]))
+    ooc_total = int(rag_s["ooc_total"])
 
     return (
         "STATUS ALHAMRA AI SERVICE\n\n"
@@ -1339,12 +1394,7 @@ def _send_owner_emergency_alert(
     reply_markup = _build_telegram_inline_url_markup(tautan_perbaikan)
 
     if tg_recipients:
-        if tautan_perbaikan and is_public_url:
-            tautan_html = f'\n\n🔗 <a href="{html.escape(tautan_perbaikan, quote=True)}">Buka di Website</a>'
-        elif tautan_perbaikan:
-            tautan_html = f"\n\nBuka di Website: {html.escape(tautan_perbaikan)}"
-        else:
-            tautan_html = ""
+        tautan_html = _build_telegram_link_html(tautan_perbaikan, is_public_url)
 
         pesan_html = (
             "<b>ALERT DARURAT — Kos Putri Alhamra</b>\n\n"
@@ -1438,12 +1488,7 @@ async def kirim_notifikasi_kanal(body: NotifikasiRequest, background_tasks: Back
     plain_text = f"{judul}\n\n{isi_plain}"
 
     tg_body_html = format_telegram_html(pesan_berwaktu)
-    if full_url and is_public_url:
-        tg_link_html = f'\n\n🔗 <a href="{html.escape(full_url, quote=True)}">Buka di Website</a>'
-    elif full_url:
-        tg_link_html = f"\n\nBuka di Website: {html.escape(full_url)}"
-    else:
-        tg_link_html = ""
+    tg_link_html = _build_telegram_link_html(full_url, is_public_url)
     tg_html = f"<b>{html.escape(judul)}</b>\n\n{tg_body_html}{tg_link_html}"
 
     for cid in tg_recips:

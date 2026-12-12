@@ -592,3 +592,111 @@ def test_rag_cache_stats_hits_misses_llm_calls_and_rejected():
     assert engine.get_cache_stats()["misses"] == 0
     assert engine.get_cache_stats()["llm_calls"] == 0
     assert engine.get_cache_stats()["rejected_count"] == 0
+
+
+def test_rag_empty_llm_response_rejected_and_not_cached():
+    """Empty/whitespace LLM output returns polite WA fallback with ditolak=True and is never cached."""
+    mock_vs = MagicMock()
+    mock_vs.query.return_value = {
+        "distances": [[0.20]],
+        "documents": [["Pertanyaan: WiFi?\nJawaban: Ada WiFi gratis."]],
+        "metadatas": [[{"id": "faq_22"}]],
+    }
+    mock_model = MagicMock()
+    mock_model.generate_content.side_effect = [
+        MagicMock(text=""),
+        MagicMock(text="   \n  "),
+    ]
+
+    engine = RAGEngine(vectorstore=mock_vs, model=mock_model)
+
+    res1 = engine.generate_response("Ada WiFi gratis?")
+    assert res1["ditolak"] is True
+    assert res1["sumber"] == []
+    assert WHATSAPP_BASE_URL in res1["jawaban"]
+    assert len(engine._response_cache) == 0
+
+    res2 = engine.generate_response("Ada WiFi gratis?")
+    assert res2["ditolak"] is True
+    assert WHATSAPP_BASE_URL in res2["jawaban"]
+    assert len(engine._response_cache) == 0
+    assert engine.get_cache_stats()["rejected_count"] == 2
+    assert mock_model.generate_content.call_count == 2
+
+
+def test_vectorstore_needs_reindex_sha256_and_orphan_id_cleanup(tmp_path):
+    """VectorStore detects same-count content edits via SHA-256 and deletes orphan FAQ IDs on re-index."""
+    from src.rag.vectorstore import VectorStore
+
+    class FakeCollection:
+        def __init__(self):
+            self.store: dict[str, tuple[str, dict]] = {}
+            self.deleted_calls: list[list[str]] = []
+
+        def count(self):
+            return len(self.store)
+
+        def get(self, include=None):
+            ids = list(self.store.keys())
+            res = {"ids": ids}
+            if include and "documents" in include:
+                res["documents"] = [self.store[i][0] for i in ids]
+            if include and "metadatas" in include:
+                res["metadatas"] = [self.store[i][1] for i in ids]
+            return res
+
+        def upsert(self, ids, documents, metadatas):
+            for doc_id, doc, meta in zip(ids, documents, metadatas):
+                self.store[doc_id] = (doc, meta)
+
+        def delete(self, ids):
+            self.deleted_calls.append(list(ids))
+            for doc_id in ids:
+                self.store.pop(doc_id, None)
+
+    vs = VectorStore.__new__(VectorStore)
+    vs.db_path = str(tmp_path / "chroma_db")
+    vs.dense_weight = 0.90
+    vs.lexical_weight = 0.10
+    vs.collection = FakeCollection()
+    vs._lexical_ids = []
+    vs._lexical_docs = []
+    vs._lexical_metas = []
+    vs._word_vectorizer = None
+    vs._word_matrix = None
+    vs._char_vectorizer = None
+    vs._char_matrix = None
+
+    faq_file = tmp_path / "faq.json"
+    initial_faqs = [
+        {"id": "faq_1", "topik": "harga", "pertanyaan": "Harga?", "jawaban": "Rp800.000/bulan"},
+        {"id": "faq_2", "topik": "kamar", "pertanyaan": "Total kamar?", "jawaban": "20 kamar"},
+    ]
+    faq_file.write_text(json.dumps(initial_faqs), encoding="utf-8")
+
+    # 1. Koleksi kosong -> butuh re-index
+    assert vs.needs_reindex(str(faq_file)) is True
+    vs.add_documents_from_json(str(faq_file))
+    assert vs.collection.count() == 2
+    assert vs.needs_reindex(str(faq_file)) is False
+
+    # 2. Isi diubah dengan jumlah baris TETAP SAMA (2 == 2) -> SHA-256 mendeteksi perubahan!
+    edited_faqs = [
+        {"id": "faq_1", "topik": "harga", "pertanyaan": "Harga?", "jawaban": "Rp850.000/bulan"},
+        {"id": "faq_2", "topik": "kamar", "pertanyaan": "Total kamar?", "jawaban": "20 kamar"},
+    ]
+    faq_file.write_text(json.dumps(edited_faqs), encoding="utf-8")
+    assert vs.needs_reindex(str(faq_file)) is True
+    vs.add_documents_from_json(str(faq_file))
+    assert "Rp850.000/bulan" in vs.collection.store["faq_1"][0]
+    assert vs.needs_reindex(str(faq_file)) is False
+
+    # 3. 1 FAQ dihapus -> needs_reindex True, lalu add_documents_from_json menghapus orphan ID faq_2
+    reduced_faqs = [edited_faqs[0]]
+    faq_file.write_text(json.dumps(reduced_faqs), encoding="utf-8")
+    assert vs.needs_reindex(str(faq_file)) is True
+    vs.add_documents_from_json(str(faq_file))
+    assert vs.collection.count() == 1
+    assert set(vs.collection.store.keys()) == {"faq_1"}
+    assert vs.collection.deleted_calls == [["faq_2"]]
+    assert vs.needs_reindex(str(faq_file)) is False

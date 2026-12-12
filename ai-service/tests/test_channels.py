@@ -823,3 +823,39 @@ def test_webhook_telegram_admin_status_command(client, monkeypatch):
     assert body_guest["intent"] == "command"
     assert body_guest["balasan"] == main.TELEGRAM_WELCOME_MESSAGE
     assert "STATUS ALHAMRA AI SERVICE" not in body_guest["balasan"]
+
+
+def test_emoji_and_symbol_only_messages_do_not_crash_router_or_webhook(client, monkeypatch):
+    """Emoji/symbol-only messages never crash router/webhook, skip RAG, and return clarification menu 1-4."""
+    mock_rag = MagicMock()
+
+    def failing_intent(_):
+        raise ValueError("Teks kosong setelah pembersihan")
+
+    for simbol in ("👍", "???", "..."):
+        res = proses_pesan_kanal(simbol, intent_fn=failing_intent, rag_engine=mock_rag)
+        assert res["intent"] == "luar_konteks"
+        assert res["keyakinan"] == 0.0
+        assert res["ditolak"] is False
+        assert "1. Info Kos" in res["balasan"]
+        assert "4. Hubungi Pengelola" in res["balasan"]
+    mock_rag.generate_response.assert_not_called()
+
+    # End-to-end di /api/v1/webhook_telegram dengan classify_intent asli (yang melempar HTTP 400 untuk emoji/simbol)
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-emoji")
+    monkeypatch.setattr(main, "rag_engine", mock_rag)
+    mock_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    for idx, simbol in enumerate(("👍", "???"), start=1):
+        res_tg = client.post(
+            "/api/v1/webhook_telegram",
+            json={"update_id": 91000 + idx, "message": {"chat": {"id": 54321}, "text": simbol}},
+        )
+        assert res_tg.status_code == 200
+        body = res_tg.json()
+        assert body["ok"] is True
+        assert "1. Info Kos" in body["balasan"]
+
+    mock_rag.generate_response.assert_not_called()
+    assert mock_post.call_count == 2

@@ -832,6 +832,13 @@ JAWABAN:"""
                 response = self._call_llm(user_prompt, system_instruction=SYSTEM_INSTRUCTION)
                 self._llm_calls += 1
                 text = clean_chat_formatting(getattr(response, "text", "") or "")
+                if not text:
+                    self._rejected_count += 1
+                    return {
+                        "jawaban": build_whatsapp_fallback(user_query),
+                        "sumber": [],
+                        "ditolak": True,
+                    }
                 lower_text = text.lower()
                 is_short_or_pure_refusal = (len(text) < 280) or lower_text.startswith(
                     ("maaf, saya tidak", "maaf, informasi")

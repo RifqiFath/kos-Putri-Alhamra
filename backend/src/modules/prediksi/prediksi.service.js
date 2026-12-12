@@ -250,7 +250,7 @@ const kirimRingkasanRetensiKanal = async () => {
     judul: '⚠️ RINGKASAN RETENSI AI — Kos Putri Alhamra',
     pesan: baris.join('\n'),
     tautanPath: '/pemilik/prediksi-churn',
-    kunciDedup: `ringkasan-retensi-${Math.floor(Date.now() / 60000)}`,
+    kunciDedup: 'ringkasan-retensi-pemilik',
   });
 
   if (!hasilKirim) {

@@ -65,7 +65,7 @@ const BASIS_PENGETAHUAN = [
   {
     kunci: ['tersedia', 'kosong', 'ketersediaan', 'sisa', 'masih ada', 'total kamar', 'jumlah kamar'],
     jawab:
-      'Total ada 20 kamar (16 Tipe Sendiri dan 4 Tipe Berdua). Saat ini tersedia 1 kamar kosong. Untuk kepastian terbaru, tanya Pak Yusuf lewat WhatsApp ya.',
+      'Total ada 20 kamar (16 Tipe Sendiri dan 4 Tipe Berdua). Untuk informasi ketersediaan kamar kosong terkini, silakan hubungi Pak Yusuf lewat WhatsApp ya.',
   },
   {
     kunci: ['tipe', 'sendiri', 'berdua', 'sharing', 'dua orang'],

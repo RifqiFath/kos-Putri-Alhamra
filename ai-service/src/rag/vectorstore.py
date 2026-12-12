@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import chromadb
@@ -9,6 +10,15 @@ from sklearn.metrics.pairwise import cosine_similarity
 EMBED_MODEL_NAME = "paraphrase-multilingual-MiniLM-L12-v2"
 
 
+def compute_file_sha256(file_path: str) -> str:
+    """Hitung hash SHA-256 isi file untuk mendeteksi perubahan konten FAQ."""
+    digest = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 class VectorStore:
     def __init__(
         self,
@@ -17,6 +27,7 @@ class VectorStore:
         lexical_weight: float = 0.10,
     ):
         resolved_path = db_path or os.getenv("CHROMA_DB_PATH", "data/chroma_db")
+        self.db_path = resolved_path
         self.dense_weight = dense_weight
         self.lexical_weight = lexical_weight
         self.client = chromadb.PersistentClient(path=resolved_path)
@@ -67,8 +78,30 @@ class VectorStore:
         )
         self._char_matrix = self._char_vectorizer.fit_transform(self._lexical_docs)
 
+    def needs_reindex(self, json_path: str) -> bool:
+        """True jika jumlah dokumen berbeda atau hash SHA-256 file faq.json berubah."""
+        if not os.path.exists(json_path):
+            return False
+
+        with open(json_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        expected_count = len(data)
+        if self.collection.count() != expected_count:
+            return True
+
+        hash_file = os.path.join(self.db_path, ".faq_hash")
+        if not os.path.exists(hash_file):
+            return True
+        try:
+            with open(hash_file, "r", encoding="utf-8") as hf:
+                stored_hash = hf.read().strip()
+        except OSError:
+            return True
+
+        return stored_hash != compute_file_sha256(json_path)
+
     def add_documents_from_json(self, json_path: str):
-        """Indeks ulang data FAQ (beserta kata_kunci bila ada) ke ChromaDB."""
+        """Indeks ulang data FAQ (hapus orphan ID, upsert, simpan hash SHA-256, & refresh TF-IDF)."""
         if not os.path.exists(json_path):
             return
 
@@ -88,11 +121,26 @@ class VectorStore:
             documents.append(doc_text)
             metadatas.append({"topik": item["topik"], "id": item["id"]})
 
-        self.collection.upsert(
-            ids=ids,
-            documents=documents,
-            metadatas=metadatas,
-        )
+        existing_ids = set((self.collection.get(include=[]) or {}).get("ids") or [])
+        stale_ids = existing_ids - set(ids)
+        if stale_ids:
+            self.collection.delete(ids=list(stale_ids))
+
+        if ids:
+            self.collection.upsert(
+                ids=ids,
+                documents=documents,
+                metadatas=metadatas,
+            )
+
+        try:
+            os.makedirs(self.db_path, exist_ok=True)
+            hash_file = os.path.join(self.db_path, ".faq_hash")
+            with open(hash_file, "w", encoding="utf-8") as hf:
+                hf.write(compute_file_sha256(json_path))
+        except OSError:
+            pass
+
         self._refresh_lexical_index()
 
     def query(self, text: str, n_results: int = 3):

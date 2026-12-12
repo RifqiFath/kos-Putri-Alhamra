@@ -83,6 +83,13 @@ class ChatRequest(BaseModel):
     riwayat: List[dict] = Field(default_factory=list)
     konteks_dinamis: Optional[str] = Field(default=None, max_length=1500)
 
+    @field_validator("pesan")
+    @classmethod
+    def pesan_tidak_kosong(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("pesan tidak boleh kosong")
+        return v
+
 
 class ChatResponse(BaseModel):
     jawaban: str

@@ -27,7 +27,7 @@ const PETA_KATEGORI = {
 };
 const BATAS_TIMEOUT = Number(process.env.AI_SERVICE_TIMEOUT_MS) || 10000;
 
-// Cache singkat: teks yang sama (pratinjau saat mengetik lalu disimpan) tidak memanggil Gemini dua kali
+// Cache singkat: teks yang sama (pratinjau saat mengetik lalu disimpan) tidak memanggil layanan klasifikasi AI dua kali
 const CACHE_MAKS = 200;
 const CACHE_UMUR_MS = 10 * 60 * 1000;
 const cache = new Map(); // teks -> { hasil, waktu }
