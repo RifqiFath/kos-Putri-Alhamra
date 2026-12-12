@@ -626,6 +626,10 @@ class RAGEngine:
         self._response_cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
         self.cache_ttl_sec: float = RAG_CACHE_TTL_SEC
         self.cache_max_size: int = RAG_CACHE_MAX_SIZE
+        self._cache_hits: int = 0
+        self._cache_misses: int = 0
+        self._llm_calls: int = 0
+        self._rejected_count: int = 0
         if model is not None:
             self.model = model
         else:
@@ -642,9 +646,30 @@ class RAGEngine:
             )
             self.model = None
 
-    def clear_cache(self) -> None:
-        """Bersihkan seluruh entri TTL response cache pada instance ini."""
+    def clear_cache(self, reset_stats: bool = False) -> None:
+        """Bersihkan seluruh entri TTL response cache pada instance ini (opsional reset statistik)."""
         self._response_cache.clear()
+        if reset_stats:
+            self._cache_hits = 0
+            self._cache_misses = 0
+            self._llm_calls = 0
+            self._rejected_count = 0
+
+    def get_cache_stats(self) -> dict:
+        """Kembalikan statistik TTL cache, panggilan LLM, dan penolakan RAG di memori."""
+        total_lookups = self._cache_hits + self._cache_misses
+        hit_rate_pct = (
+            round((self._cache_hits / total_lookups) * 100.0, 1) if total_lookups > 0 else 0.0
+        )
+        return {
+            "entries": len(self._response_cache),
+            "hits": self._cache_hits,
+            "misses": self._cache_misses,
+            "hit_rate_pct": hit_rate_pct,
+            "llm_calls": self._llm_calls,
+            "rejected_count": self._rejected_count,
+            "ttl_sec": self.cache_ttl_sec,
+        }
 
     def _get_cached_response(self, cache_key: str) -> dict | None:
         if not cache_key or self.cache_ttl_sec <= 0:
@@ -708,6 +733,7 @@ class RAGEngine:
     ):
         # 0. Guard cepat anti hybrid prompt injection / jailbreak sebelum cache/retrieval/LLM
         if is_prompt_injection(user_query):
+            self._rejected_count += 1
             return {
                 "jawaban": build_whatsapp_fallback(user_query),
                 "sumber": [],
@@ -721,7 +747,9 @@ class RAGEngine:
         if is_single_turn:
             cached = self._get_cached_response(cache_key)
             if cached is not None:
+                self._cache_hits += 1
                 return cached
+            self._cache_misses += 1
 
         # 1. Retrieval: 1 pertanyaan -> top-5; multi-topik -> Sub-Query Retrieval (maks 7 dokumen unik)
         subqueries = _split_subqueries(user_query, riwayat)
@@ -769,6 +797,7 @@ class RAGEngine:
 
         # Ambang kemiripan: jika jarak terbaik > threshold (dan tidak ada data live), tolak di luar konteks
         if not live_context and (not docs or (distances and min(distances) > RAG_MAX_DISTANCE)):
+            self._rejected_count += 1
             return {
                 "jawaban": build_whatsapp_fallback(user_query),
                 "sumber": [],
@@ -801,6 +830,7 @@ JAWABAN:"""
         for attempt in range(len(retry_delays) + 1):
             try:
                 response = self._call_llm(user_prompt, system_instruction=SYSTEM_INSTRUCTION)
+                self._llm_calls += 1
                 text = clean_chat_formatting(getattr(response, "text", "") or "")
                 lower_text = text.lower()
                 is_short_or_pure_refusal = (len(text) < 280) or lower_text.startswith(
@@ -810,6 +840,7 @@ JAWABAN:"""
                     marker in lower_text for marker in REFUSAL_MARKERS
                 )
                 if ditolak:
+                    self._rejected_count += 1
                     if WHATSAPP_BASE_URL not in text:
                         text = build_whatsapp_fallback(user_query)
                     return {

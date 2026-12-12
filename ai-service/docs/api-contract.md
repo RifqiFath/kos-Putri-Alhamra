@@ -1,7 +1,7 @@
 # Kontrak API Gen AI - Kos Putri Alhamra
 
 Base URL: `https://<deployed-url>`
-Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/intent`, `/api/v1/prediksi`, `/api/v1/chat`, dan gateway `/api/v1/notifikasi/kirim`)
+Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/intent`, `/api/v1/prediksi`, `/api/v1/chat`, observabilitas `/api/v1/metrics`, dan gateway `/api/v1/notifikasi/kirim`)
 
 ## 1. Klasifikasi Laporan
 `POST /api/v1/laporan`
@@ -85,7 +85,7 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
   2. **Lapisan 2 (Threshold Jarak Cosine RAG)**: Pencarian Hybrid ChromaDB (`data/faq.json`) + TF-IDF; jika `min(distances) > RAG_MAX_DISTANCE`, permintaan ditolak sebelum memanggil Gemini.
   3. **Lapisan 3 (Prompt Grounding + Fallback)**: Prompt Gemini (`google-genai` SDK) meneruskan maksimal 4 pesan terakhir dari `riwayat` dan menolak pertanyaan di luar konteks dengan tautan WhatsApp Pak Yusuf bersih (`https://wa.me/6281371958826`). Memakai timeout `GEMINI_TIMEOUT` detik serta *smart retry* hanya untuk error *transient*.
 
-## 5. Health Check
+## 5. Health Check & Observabilitas Live
 `GET /health`
 - Response (disertai header `X-Process-Time-Ms` pada setiap respons HTTP):
   ```json
@@ -99,13 +99,49 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
   }
   ```
 
+`GET /api/v1/metrics`
+- Auth: Header `X-API-Key`
+- Fungsi: Mengembalikan metrik observabilitas *live* dari memori (uptime, total request & error, rata-rata/maks latensi per endpoint, TTL cache hit rate & jumlah panggilan Gemini, rasio OOC chatbot, distribusi urgensi laporan, serta counter notifikasi).
+- Response ringkas:
+  ```json
+  {
+    "status": "ok",
+    "waktu_wib": "12 Des 2026, 15:40:00 WIB",
+    "uptime_seconds": 750.2,
+    "requests_total": 42,
+    "errors_total": 1,
+    "avg_latency_ms": 18.4,
+    "endpoints": {
+      "/api/v1/laporan": { "count": 10, "errors": 0, "avg_ms": 15.2, "max_ms": 34.8 }
+    },
+    "rag": {
+      "entries": 12,
+      "hits": 18,
+      "misses": 12,
+      "hit_rate_pct": 60.0,
+      "llm_calls": 12,
+      "rejected_count": 3,
+      "ttl_sec": 900.0,
+      "chat_endpoint_total": 33,
+      "chat_endpoint_ditolak": 3,
+      "ooc_rate_pct": 9.1
+    },
+    "laporan": {
+      "total": 10,
+      "urgensi": { "rendah": 4, "sedang": 4, "tinggi": 2 },
+      "perlu_ditinjau": 1
+    },
+    "notifikasi": { "telegram": 5, "whatsapp": 0, "duplikat": 1 }
+  }
+  ```
+
 ## 6. Webhook Telegram (SQk)
 `POST /api/v1/webhook_telegram`
 - Request: Telegram Update object `{ "update_id": 123, "message": { "chat": { "id": 42 }, "text": "Halo" } }` (atau pesan foto dengan `message.caption`).
 - Response: `{ "ok": true, "intent": "string", "balasan": "string" }` (atau `{ "ok": true, "duplikat": true }` bila `update_id` sudah pernah diproses).
 - **Catatan**:
   - Menggunakan router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan pengiriman balasan asinkron lewat `BackgroundTasks`. Mendukung pesan teks maupun **foto + `caption`**.
-  - Perintah admin **`/status`**: jika dikirim dari `chat_id` pemilik/penjaga terdaftar (`TELEGRAM_CHAT_ID` / `TELEGRAM_GUARD_CHAT_IDS`), membalas status kesehatan layanan (`STATUS ALHAMRA AI SERVICE`, stempel waktu lengkap `WIB` sampai detik, status 4 model ML, jumlah FAQ RAG, model Gemini, & entri TTL cache) dengan `intent: "admin_status"`; pengirim non-admin hanya menerima sapaan standar tanpa membocorkan info internal.
+  - Perintah admin **`/status`**: jika dikirim dari `chat_id` pemilik/penjaga terdaftar (`TELEGRAM_CHAT_ID` / `TELEGRAM_GUARD_CHAT_IDS`), membalas status kesehatan & observabilitas live (`STATUS ALHAMRA AI SERVICE`, stempel waktu `WIB`, Uptime, status 4 model ML, jumlah FAQ RAG, model Gemini, `Hit Rate` & panggilan Gemini TTL cache, `Traffic AI` + OOC, serta distribusi `Urgensi Laporan`) dengan `intent: "admin_status"`; pengirim non-admin hanya menerima sapaan standar tanpa membocorkan info internal.
   - Laporan `urgensi == "tinggi"` otomatis memicu alert darurat multi-recipient ke Telegram pemilik+penjaga (mengecualikan pengirim, lengkap dengan stempel waktu `WIB`, tautan HTML klikable + tombol inline `🔗 Buka di Website` untuk URL publik) serta ke WhatsApp (`WHATSAPP_OWNER_PHONE` + `WHATSAPP_GUARD_PHONES`) bila WA Cloud API aktif.
 
 ## 7. Webhook WhatsApp Cloud API (SQk)

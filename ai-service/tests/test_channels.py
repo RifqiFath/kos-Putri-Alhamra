@@ -25,16 +25,20 @@ def reset_channel_state(monkeypatch):
     """Reset runtime globals and webhook dedup cache before each channel test."""
     main._rate_limit.clear()
     main.reset_webhook_dedup_cache()
+    main.reset_metrics()
     monkeypatch.setattr(main, "API_KEY", "")
     monkeypatch.setattr(main, "RATE_LIMIT_COUNT", 20)
     monkeypatch.setattr(main, "TELEGRAM_TOKEN", "")
     monkeypatch.setattr(main, "TELEGRAM_CHAT_ID", "")
+    monkeypatch.setattr(main, "TELEGRAM_GUARD_CHAT_IDS", "")
     monkeypatch.setattr(main, "TELEGRAM_WEBHOOK_SECRET", "")
     monkeypatch.setattr(main, "WHATSAPP_VERIFY_TOKEN", "")
     monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "")
     monkeypatch.setattr(main, "WHATSAPP_PHONE_NUMBER_ID", "")
     monkeypatch.setattr(main, "WHATSAPP_API_VERSION", "v21.0")
     monkeypatch.setattr(main, "WHATSAPP_APP_SECRET", "")
+    monkeypatch.setattr(main, "WHATSAPP_OWNER_PHONE", "")
+    monkeypatch.setattr(main, "WHATSAPP_GUARD_PHONES", "")
     monkeypatch.setattr(main, "WEB_APP_URL", "https://alhamra.example.com")
 
 
@@ -795,6 +799,9 @@ def test_webhook_telegram_admin_status_command(client, monkeypatch):
     assert re.search(r"• Waktu: \d{2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2}:\d{2} WIB", body_owner["balasan"])
     assert "29 FAQ" in body_owner["balasan"]
     assert "TTL Cache RAG: 1" in body_owner["balasan"]
+    assert "Hit Rate:" in body_owner["balasan"]
+    assert "Traffic AI:" in body_owner["balasan"]
+    assert "Urgensi Laporan:" in body_owner["balasan"]
 
     # 2. Penjaga terdaftar (888001) juga menerima /status
     res_guard = client.post(

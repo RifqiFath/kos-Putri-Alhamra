@@ -96,12 +96,14 @@ Dokumentasi kontrak lengkap tersedia di [docs/api-contract.md](docs/api-contract
 | Method | Path | Auth | Fungsi |
 |---|---|---|---|
 | `GET` | `/health` | Publik (bebas rate limit) | Status layanan, timestamp, `models_loaded`, `rag_ready`, `faq_count`, `gemini_model` (+ header `X-Process-Time-Ms`) |
+| `GET` | `/api/v1/metrics` | Header `X-API-Key` | Observabilitas live: uptime, latensi per endpoint, RAG cache hit rate & OOC, distribusi urgensi laporan, dan counter notifikasi |
 | `GET` | `/docs` | Publik (tombol Authorize) | Swagger UI interaktif + contoh payload Bahasa Indonesia |
 | `POST` | `/api/v1/laporan` | Header `X-API-Key` | Klasifikasi kategori & urgensi keluhan + explainable `alasan` & review `min(kat_conf, urg_conf)` |
 | `POST` | `/api/v1/intent` | Header `X-API-Key` | Klasifikasi 5 intent pesan pengguna |
 | `POST` | `/api/v1/prediksi` | Header `X-API-Key` | Prediksi risiko retensi (batch maks. 100 penghuni) + explainable `faktor_risiko` |
 | `POST` | `/api/v1/chat` | Header `X-API-Key` | Chatbot RAG (`google-genai`, `system_instruction`, TTL cache, `konteks_dinamis` live kamar, pertahanan 3 lapis + routing aman) |
-| `POST` | `/api/v1/webhook_telegram` | Opsional `X-Telegram-Bot-Api-Secret-Token` | Webhook Telegram asinkron (dedup `update_id`, HTML, alert darurat ke `TELEGRAM_CHAT_ID` + `TELEGRAM_GUARD_CHAT_IDS`) |
+| `POST` | `/api/v1/notifikasi/kirim` | Header `X-API-Key` | Gateway notifikasi proaktif Telegram & WhatsApp (waktu `WIB`, `foto_url`, tombol inline publik, cooldown dedup 60 detik) |
+| `POST` | `/api/v1/webhook_telegram` | Opsional `X-Telegram-Bot-Api-Secret-Token` | Webhook Telegram asinkron (dedup `update_id`, foto+caption, perintah admin `/status` live metrics, alert darurat multi-recipient) |
 | `GET`/`POST` | `/api/v1/webhook_whatsapp` | `WHATSAPP_VERIFY_TOKEN` & opsional `X-Hub-Signature-256` | Webhook Meta WhatsApp Cloud API asinkron (dedup `message.id`, alert darurat multi-recipient Telegram) |
 
 ### A. Tabel Skenario Penanganan Kegagalan (`SQj`)
@@ -276,7 +278,7 @@ Laporan lengkap setiap kasus (termasuk kutipan jawaban aktual dan jarak kemiripa
 Kedua kanal berbagi router percakapan yang sama di `src/channels/router.py` (`proses_pesan_kanal`) dengan dukungan pilihan menu angka `1`–`4`, fallback RAG saat keyakinan intent rendah, tautan WhatsApp bersih (`https://wa.me/6281371958826`), serta formatter `format_telegram_html` & `format_whatsapp_text`:
 
 1. **Telegram Bot (`POST /api/v1/webhook_telegram`):**
-   - Isi `TELEGRAM_BOT_TOKEN` di `.env` (`TELEGRAM_CHAT_ID` sebagai chat ID pemilik dan `TELEGRAM_GUARD_CHAT_IDS` sebagai daftar chat ID penjaga dipisah koma menjadi target **alert darurat multi-recipient otomatis** saat laporan terdeteksi `urgensi == "tinggi"`, dengan deduplikasi dan pengecualian pengirim agar tidak terkirim ganda; `chat_id` balasan diambil dinamis dari `message.chat.id`). Pemrosesan berjalan non-blocking (`run_in_threadpool` + `BackgroundTasks` + deduplikasi `update_id`), mendukung `/start` & `/help`, pengiriman `parse_mode="HTML"` dengan fallback otomatis plain text jika HTTP `400`, serta verifikasi header `X-Telegram-Bot-Api-Secret-Token` jika `TELEGRAM_WEBHOOK_SECRET` diset.
+   - Isi `TELEGRAM_BOT_TOKEN` di `.env` (`TELEGRAM_CHAT_ID` sebagai chat ID pemilik dan `TELEGRAM_GUARD_CHAT_IDS` sebagai daftar chat ID penjaga dipisah koma menjadi target **alert darurat multi-recipient otomatis** saat laporan terdeteksi `urgensi == "tinggi"`, dengan deduplikasi dan pengecualian pengirim agar tidak terkirim ganda; `chat_id` balasan diambil dinamis dari `message.chat.id`). Pemrosesan berjalan non-blocking (`run_in_threadpool` + `BackgroundTasks` + deduplikasi `update_id`), mendukung foto + `caption`, `/start`, `/help`, perintah admin `/status` (menampilkan observabilitas live: uptime, TTL cache `Hit Rate`, `Traffic AI`, & distribusi `Urgensi Laporan`), pengiriman `parse_mode="HTML"` + tombol inline URL publik dengan fallback otomatis plain text jika HTTP `400`, serta verifikasi header `X-Telegram-Bot-Api-Secret-Token` jika `TELEGRAM_WEBHOOK_SECRET` diset.
    - Daftarkan webhook ke Telegram Bot API:
      ```bash
      curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \

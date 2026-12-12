@@ -38,6 +38,75 @@ RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))                   
 _RATE_LIMIT_EXEMPT_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
 _RATE_LIMIT_MAX_ENTRIES = 1000
 
+_SERVICE_STARTED_AT = time.time()
+_METRICS_MAX_ENDPOINTS = 50
+_METRICS_EXEMPT_PATHS = {"/health", "/api/v1/metrics", "/docs", "/openapi.json", "/redoc"}
+
+
+def _new_metrics_store() -> dict:
+    return {
+        "requests_total": 0,
+        "errors_total": 0,
+        "total_latency_ms": 0.0,
+        "endpoints": {},
+        "laporan_urgensi": {"rendah": 0, "sedang": 0, "tinggi": 0},
+        "laporan_perlu_ditinjau": 0,
+        "chat_total": 0,
+        "chat_ditolak": 0,
+        "notifikasi": {"telegram": 0, "whatsapp": 0, "duplikat": 0},
+    }
+
+
+_metrics: dict = _new_metrics_store()
+
+
+def reset_metrics() -> None:
+    """Reset seluruh counter metrik observabilitas di memori (untuk unit test)."""
+    _metrics.clear()
+    _metrics.update(_new_metrics_store())
+
+
+def _record_request_metric(path: str, status_code: int, elapsed_ms: float) -> None:
+    """Rekam metrik request, error HTTP >= 400, dan latensi secara bounded (maks 50 path)."""
+    if path in _METRICS_EXEMPT_PATHS:
+        return
+    ms = max(float(elapsed_ms), 0.0)
+    is_err = int(status_code) >= 400
+    _metrics["requests_total"] += 1
+    _metrics["total_latency_ms"] += ms
+    if is_err:
+        _metrics["errors_total"] += 1
+
+    endpoints = _metrics["endpoints"]
+    ep = endpoints.get(path)
+    if ep is None:
+        if len(endpoints) >= _METRICS_MAX_ENDPOINTS:
+            return
+        ep = {"count": 0, "errors": 0, "total_ms": 0.0, "max_ms": 0.0}
+        endpoints[path] = ep
+
+    ep["count"] += 1
+    if is_err:
+        ep["errors"] += 1
+    ep["total_ms"] += ms
+    if ms > ep["max_ms"]:
+        ep["max_ms"] = ms
+
+
+def _format_uptime(seconds: float) -> str:
+    """Format durasi uptime secara ringkas Bahasa Indonesia (mis. '12m 30d' atau '1j 15m')."""
+    total_sec = max(int(seconds), 0)
+    days, rem = divmod(total_sec, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, secs = divmod(rem, 60)
+    if days > 0:
+        return f"{days}h {hours}j {minutes}m"
+    if hours > 0:
+        return f"{hours}j {minutes}m"
+    if minutes > 0:
+        return f"{minutes}m {secs}d"
+    return f"{secs}d"
+
 
 def _get_client_ip(request: Request) -> str:
     """Ambil IP klien dengan dukungan reverse proxy (X-Forwarded-For), fallback ke client.host."""
@@ -95,6 +164,7 @@ async def _rate_limit_middleware(request: Request, call_next):
                 )
                 response.headers["x-ratelimit-remaining"] = "0"
                 response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+                _record_request_metric(path, 429, elapsed_ms)
                 logger.info(
                     "request method=%s path=%s status=429 duration_ms=%.2f ip=%s",
                     request.method,
@@ -111,6 +181,7 @@ async def _rate_limit_middleware(request: Request, call_next):
     elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
     response.headers["x-ratelimit-remaining"] = str(max(RATE_LIMIT_COUNT - _rate_limit.get(ip, {}).get("count", 0), 0))
     response.headers["X-Process-Time-Ms"] = f"{elapsed_ms:.2f}"
+    _record_request_metric(path, response.status_code, elapsed_ms)
     logger.info(
         "request method=%s path=%s status=%s duration_ms=%.2f",
         request.method,
@@ -411,13 +482,20 @@ def classify_laporan(body: LaporanRequest):
     kat_conf = float(laporan_kat_clf.predict_proba(X)[0].max())
     urg_conf = float(laporan_urg_clf.predict_proba(X)[0].max())
     keyakinan = round((kat_conf + urg_conf) / 2, 4)
+    perlu_ditinjau = min(kat_conf, urg_conf) < AMBANG_KEYAKINAN
     alasan = _buat_alasan_laporan(cleaned, kategori, urgensi, kat_conf, urg_conf)
+
+    urg_key = str(urgensi).strip().lower()
+    if urg_key in _metrics["laporan_urgensi"]:
+        _metrics["laporan_urgensi"][urg_key] += 1
+    if perlu_ditinjau:
+        _metrics["laporan_perlu_ditinjau"] += 1
 
     return LaporanResponse(
         kategori=kategori,
         urgensi=urgensi,
         keyakinan=keyakinan,
-        perlu_ditinjau=min(kat_conf, urg_conf) < AMBANG_KEYAKINAN,
+        perlu_ditinjau=perlu_ditinjau,
         versi_model=metadata.get("version", "laporan-v1"),
         alasan=alasan,
     )
@@ -624,8 +702,11 @@ _PERSONAL_TAGIHAN_CUES = (
     summary="Chatbot Tanya Jawab Berbasis RAG",
 )
 def chat_rag(body: ChatRequest):
+    _metrics["chat_total"] += 1
+
     # Lapisan 1 pertahanan luar konteks & anti hybrid prompt injection (WP8.1)
     if is_prompt_injection(body.pesan):
+        _metrics["chat_ditolak"] += 1
         return ChatResponse(
             jawaban=build_whatsapp_fallback(body.pesan),
             sumber=[],
@@ -644,6 +725,7 @@ def chat_rag(body: ChatRequest):
             has_personal_tagihan_cue = any(cue in lower_msg for cue in _PERSONAL_TAGIHAN_CUES)
 
             if pred_intent == "luar_konteks" and pred_conf >= AMBANG_KEYAKINAN and not has_kos_domain_cue:
+                _metrics["chat_ditolak"] += 1
                 return ChatResponse(
                     jawaban=build_whatsapp_fallback(body.pesan),
                     sumber=[],
@@ -703,6 +785,8 @@ def chat_rag(body: ChatRequest):
             )
         else:
             res = rag_engine.generate_response(body.pesan, riwayat=body.riwayat)
+        if res.get("ditolak"):
+            _metrics["chat_ditolak"] += 1
         return ChatResponse(
             jawaban=res["jawaban"],
             sumber=res["sumber"],
@@ -1096,8 +1180,98 @@ def _send_whatsapp_notification(
         logger.warning("WhatsApp Graph API sendMessage notifikasi mengalami pengecualian jaringan.")
 
 
+def _get_rag_cache_stats() -> dict:
+    """Ambil statistik cache/LLM dari rag_engine secara aman (tahan terhadap None maupun mock)."""
+    default = {
+        "entries": 0,
+        "hits": 0,
+        "misses": 0,
+        "hit_rate_pct": 0.0,
+        "llm_calls": 0,
+        "rejected_count": 0,
+        "ttl_sec": 0.0,
+    }
+    if rag_engine is None:
+        return default
+    try:
+        raw = rag_engine.get_cache_stats() if hasattr(rag_engine, "get_cache_stats") else None
+        if isinstance(raw, dict):
+            return {
+                "entries": int(raw.get("entries", 0)),
+                "hits": int(raw.get("hits", 0)),
+                "misses": int(raw.get("misses", 0)),
+                "hit_rate_pct": round(float(raw.get("hit_rate_pct", 0.0)), 1),
+                "llm_calls": int(raw.get("llm_calls", 0)),
+                "rejected_count": int(raw.get("rejected_count", 0)),
+                "ttl_sec": float(raw.get("ttl_sec", 0.0)),
+            }
+    except Exception:
+        pass
+    try:
+        cache_obj = getattr(rag_engine, "_response_cache", None)
+        if isinstance(cache_obj, dict):
+            default["entries"] = len(cache_obj)
+    except Exception:
+        pass
+    return default
+
+
+def _build_metrics_snapshot() -> dict:
+    """Susun ringkasan metrik observabilitas live untuk GET /api/v1/metrics & perintah /status."""
+    req_total = int(_metrics["requests_total"])
+    avg_latency_ms = round(_metrics["total_latency_ms"] / req_total, 2) if req_total > 0 else 0.0
+    endpoints_summary = {}
+    for ep_path, ep_val in _metrics["endpoints"].items():
+        cnt = int(ep_val["count"])
+        endpoints_summary[ep_path] = {
+            "count": cnt,
+            "errors": int(ep_val["errors"]),
+            "avg_ms": round(ep_val["total_ms"] / cnt, 2) if cnt > 0 else 0.0,
+            "max_ms": round(float(ep_val["max_ms"]), 2),
+        }
+
+    rag_stats = _get_rag_cache_stats()
+    chat_total = int(_metrics["chat_total"])
+    chat_ditolak = int(_metrics["chat_ditolak"])
+    ooc_rate_pct = round((chat_ditolak / chat_total) * 100.0, 1) if chat_total > 0 else 0.0
+
+    urg_dict = dict(_metrics["laporan_urgensi"])
+    return {
+        "status": "ok",
+        "waktu_wib": _format_waktu_wib(),
+        "uptime_seconds": round(max(time.time() - _SERVICE_STARTED_AT, 0.0), 1),
+        "requests_total": req_total,
+        "errors_total": int(_metrics["errors_total"]),
+        "avg_latency_ms": avg_latency_ms,
+        "endpoints": endpoints_summary,
+        "rag": {
+            **rag_stats,
+            "chat_endpoint_total": chat_total,
+            "chat_endpoint_ditolak": chat_ditolak,
+            "ooc_rate_pct": ooc_rate_pct,
+        },
+        "laporan": {
+            "total": sum(urg_dict.values()),
+            "urgensi": urg_dict,
+            "perlu_ditinjau": int(_metrics["laporan_perlu_ditinjau"]),
+        },
+        "notifikasi": dict(_metrics["notifikasi"]),
+    }
+
+
+@app.get(
+    "/api/v1/metrics",
+    tags=["Sistem"],
+    dependencies=[Depends(verify_api_key)],
+    summary="Metrik observabilitas live AI Service (latensi, cache hit rate, OOC, distribusi urgensi)",
+)
+def get_service_metrics():
+    """Kembalikan metrik observabilitas live AI Service dari memori (wajib X-API-Key saat aktif)."""
+    return _build_metrics_snapshot()
+
+
 def _build_admin_status_message() -> str:
-    """Bangun laporan kesehatan singkat untuk perintah admin /status di Telegram."""
+    """Bangun laporan kesehatan & observabilitas live untuk perintah admin /status di Telegram."""
     models_loaded = all(
         m is not None
         for m in (
@@ -1111,25 +1285,31 @@ def _build_admin_status_message() -> str:
     )
     rag_ready = rag_engine is not None
     faq_count = 0
-    cache_count = 0
     if rag_engine is not None:
         try:
             faq_count = int(rag_engine.vs.collection.count())
         except Exception:
             faq_count = 0
-        try:
-            cache_count = len(getattr(rag_engine, "_response_cache", {}) or {})
-        except Exception:
-            cache_count = 0
+
+    snap = _build_metrics_snapshot()
+    uptime_str = _format_uptime(snap["uptime_seconds"])
+    rag_s = snap["rag"]
+    lap_s = snap["laporan"]
+    urg_s = lap_s["urgensi"]
+    ooc_total = max(int(rag_s["chat_endpoint_ditolak"]), int(rag_s["rejected_count"]))
 
     return (
         "STATUS ALHAMRA AI SERVICE\n\n"
-        f"• Waktu: {_format_waktu_wib()}\n"
-        "• Status Layanan: AKTIF\n"
+        f"• Waktu: {snap['waktu_wib']}\n"
+        f"• Status Layanan: AKTIF (Uptime: {uptime_str})\n"
         f"• Model ML (4 model): {'Terpasang' if models_loaded else 'Belum lengkap'}\n"
         f"• Chatbot RAG: {'Siap' if rag_ready else 'Tidak aktif'} ({faq_count} FAQ terindeks)\n"
         f"• Model Gemini: {DEFAULT_GEMINI_MODEL}\n"
-        f"• Entri TTL Cache RAG: {cache_count}"
+        f"• TTL Cache RAG: {rag_s['entries']} entri | Hit Rate: {rag_s['hit_rate_pct']}% "
+        f"({rag_s['hits']} hit / {rag_s['misses']} miss) | Gemini: {rag_s['llm_calls']}x\n"
+        f"• Traffic AI: {snap['requests_total']} req (Rata-rata: {snap['avg_latency_ms']} ms | Ditolak/OOC: {ooc_total})\n"
+        f"• Urgensi Laporan: Tinggi {urg_s['tinggi']} | Sedang {urg_s['sedang']} | Rendah {urg_s['rendah']} "
+        f"(Tinjau: {lap_s['perlu_ditinjau']})"
     )
 
 
@@ -1241,6 +1421,7 @@ async def kirim_notifikasi_kanal(body: NotifikasiRequest, background_tasks: Back
         dedup_key = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
 
     if _is_duplicate_notification(dedup_key, cooldown_sec=60.0):
+        _metrics["notifikasi"]["duplikat"] += 1
         return NotifikasiResponse(
             ok=True,
             terkirim_telegram=0,
@@ -1250,6 +1431,8 @@ async def kirim_notifikasi_kanal(body: NotifikasiRequest, background_tasks: Back
 
     tg_recips = _get_telegram_recipients_by_target(body.target) if TELEGRAM_TOKEN else []
     wa_recips = _get_whatsapp_recipients_by_target(body.target)
+    _metrics["notifikasi"]["telegram"] += len(tg_recips)
+    _metrics["notifikasi"]["whatsapp"] += len(wa_recips)
 
     isi_plain = f"{pesan_berwaktu}\n\nBuka di Website: {full_url}" if full_url else pesan_berwaktu
     plain_text = f"{judul}\n\n{isi_plain}"
