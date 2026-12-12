@@ -20,6 +20,7 @@ import { BATAS_FOTO_ASLI } from '../../../shared/utils/kompresFoto';
 import { useToast } from '../../../shared/context/ToastContext';
 import { buatTiketBaru, klasifikasiKerusakanAI } from '../services/kerusakanService';
 import { LencanaKategori, LencanaUrgensi } from '../components/LencanaStatusKerusakan';
+import Reveal from '../../../shared/components/common/Reveal';
 
 export const FormLaporKerusakan = () => {
   const { pengguna } = useAuth();
@@ -173,8 +174,8 @@ export const FormLaporKerusakan = () => {
 
   // Form Utama
   return (
-    <div className="space-y-8 max-w-3xl mx-auto">
-      <header className="pb-5 border-b border-garis space-y-1">
+    <div className="space-y-8">
+      <header className="pb-6 border-b border-garis space-y-1">
         <h1 className="text-2xl sm:text-3xl font-black text-marun tracking-tight">
           Lapor Kerusakan Fasilitas
         </h1>
@@ -184,7 +185,8 @@ export const FormLaporKerusakan = () => {
       </header>
 
       {/* Form Utama */}
-      <form onSubmit={tanganiKirimLaporan} className="space-y-6">
+      <Reveal>
+        <form onSubmit={tanganiKirimLaporan} className="space-y-6">
         <div className="kartu-bento p-6 sm:p-8 space-y-6 bg-permukaan">
           {/* 1. Lokasi Fasilitas */}
           <div>
@@ -279,30 +281,37 @@ export const FormLaporKerusakan = () => {
             />
           </div>
 
-          {/* Banner Live Hasil Analisis Klasifikasi AI */}
+          {/* Ringkasan Klasifikasi Otomatis */}
           {hasilAI && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-latar border border-kuning-mas/60 space-y-3 animate-fadeIn">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-marun flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-kuning-mas fill-kuning-mas" />
-                  {hasilAI.sumber === 'ai' ? 'Hasil Klasifikasi Model AI:' : 'Perkiraan Otomatis:'}
+            <div className="p-4 sm:p-5 rounded-2xl bg-latar border border-garis border-l-4 border-l-marun space-y-2.5 animate-fadeIn">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold uppercase tracking-wider text-terakota">
+                  {hasilAI.sumber === 'ai' ? 'Klasifikasi Otomatis' : 'Perkiraan Otomatis'}
                 </span>
-                <div className="flex items-center gap-2">
-                  <LencanaKategori kategori={hasilAI.kategori_ai} />
-                  <LencanaUrgensi urgensi={hasilAI.tingkat_urgensi} skor={hasilAI.skor_urgensi} />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-marun">
+                  <span>
+                    Kategori:{' '}
+                    <strong className="capitalize">
+                      {hasilAI.kategori_ai || 'Lainnya'}
+                    </strong>
+                  </span>
+                  <span className="text-cokelat-tua/30">·</span>
+                  <span>
+                    Prioritas:{' '}
+                    <strong className="capitalize">
+                      {hasilAI.tingkat_urgensi || 'Sedang'}
+                    </strong>
+                  </span>
                 </div>
               </div>
               {hasilAI.alasan_ai && (
-                <p className="text-xs text-cokelat-tua/80 leading-relaxed bg-permukaan p-3 rounded-xl border border-garis">
-                  <strong className="text-terakota">
-                    {hasilAI.sumber === 'ai' ? 'Alasan Penilaian AI: ' : 'Keterangan: '}
-                  </strong>
+                <p className="text-xs sm:text-sm text-cokelat-tua/80 leading-relaxed">
                   {hasilAI.alasan_ai}
                 </p>
               )}
               {hasilAI.sumber !== 'ai' && (
                 <p className="text-[11px] text-cokelat-tua/60">
-                  Model AI sedang tidak tersedia, jadi ini perkiraan dari kata kunci. Penjaga tetap akan memeriksa laporanmu.
+                  Layanan AI sedang tidak tersedia, perkiraan diambil dari kata kunci. Penjaga tetap akan memeriksa laporanmu.
                 </p>
               )}
             </div>
@@ -379,7 +388,8 @@ export const FormLaporKerusakan = () => {
             <span>{sedangKirim ? 'Mengirim Tiket...' : 'Kirim Laporan Kerusakan'}</span>
           </button>
         </div>
-      </form>
+        </form>
+      </Reveal>
     </div>
   );
 };

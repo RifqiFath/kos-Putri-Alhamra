@@ -11,10 +11,13 @@ import { useAuth } from "../../auth/context/AuthContext";
 import { ambilSemuaTiket } from "../../laporan/services/kerusakanService";
 import DaftarTiketKerusakan from "../../laporan/components/DaftarTiketKerusakan";
 import RingkasanKebersihanHariIni from "../../kebersihan/components/RingkasanKebersihanHariIni";
+import LoncengNotifikasi from "../../notifikasi/components/LoncengNotifikasi";
+import Reveal from "../../../shared/components/common/Reveal";
 
 export const DasborPenjaga = () => {
   const { pengguna } = useAuth();
   const [semuaTiket, setSemuaTiket] = useState([]);
+
   useEffect(() => {
     ambilSemuaTiket().then((data) => setSemuaTiket(data || []));
   }, []);
@@ -33,51 +36,29 @@ export const DasborPenjaga = () => {
       ["menunggu", "diproses"].includes(t.status),
   ).length;
 
-  const kartuMetrik = [
-    {
-      label: "Tiket Menunggu",
-      nilai: totalMenunggu,
-      keterangan: "Perlu pengecekan awal",
-      ikon: Clock,
-    },
-    {
-      label: "Sedang Diproses",
-      nilai: totalDiproses,
-      keterangan: "Dalam penanganan perbaikan",
-      ikon: Wrench,
-    },
-    {
-      label: "Selesai Dikerjakan",
-      nilai: totalSelesai,
-      keterangan: "Terdokumentasi foto sesudah",
-      ikon: CheckCircle2,
-    },
-    {
-      label: "Prioritas Tinggi",
-      nilai: totalUrgensiTinggi,
-      keterangan: "Perlu tindakan segera",
-      ikon: AlertOctagon,
-    },
-  ];
+  const adaAntrean = totalMenunggu > 0 || totalUrgensiTinggi > 0;
 
   return (
     <div className="space-y-10">
-      {/* Header Bersih Selaras dengan Dasbor Penghuni */}
+      {/* Header Editorial Bersih */}
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-garis">
         <div className="space-y-1">
           <h1 className="text-2xl sm:text-3xl font-black text-marun tracking-tight">
             Halo, {pengguna?.nama_lengkap || "Penjaga Kos"}
           </h1>
-          <p className="text-sm text-cokelat-tua/75">
+          <p className="text-sm text-cokelat-tua/75 leading-relaxed">
             Kelola antrean perbaikan fasilitas dan kontrol kebersihan harian kos
             di sini.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="hidden md:block">
+            <LoncengNotifikasi varian="ikon" />
+          </div>
           <Link
             to="/penjaga/pengeluaran"
-            className="tombol-marun py-3 px-5 text-sm gap-2 shadow-sm"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-marun hover:bg-marun/90 text-permukaan text-xs sm:text-sm font-bold shadow-sm transition-colors"
           >
             <Wallet className="w-4 h-4 text-kuning-mas" />
             <span>Catat Pengeluaran</span>
@@ -85,41 +66,110 @@ export const DasborPenjaga = () => {
         </div>
       </header>
 
-      {/* Ringkasan 4 Metrik Operasional Seragam */}
-      <section
-        aria-label="Ringkasan Tiket Perbaikan"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
-      >
-        {kartuMetrik.map((m) => {
-          const Ikon = m.ikon;
-          return (
-            <div
-              key={m.label}
-              className="rounded-2xl bg-permukaan border border-garis p-6 space-y-3 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-terakota">
-                  {m.label}
-                </span>
-                <Ikon className="w-4 h-4 text-marun/70" />
-              </div>
-              <p className="text-3xl font-black text-marun">{m.nilai}</p>
-              <p className="text-xs text-cokelat-tua/65">{m.keterangan}</p>
+      {/* Ringkasan Asimetris (5 : 7) */}
+      <Reveal>
+        <section
+          aria-label="Ringkasan Tiket Perbaikan"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+        >
+          {/* Kiri (5 Kolom): Fokus Antrean & Prioritas Tinggi */}
+          <div
+            className={`lg:col-span-5 rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-5 border transition-colors ${
+              adaAntrean
+                ? "bg-marun text-permukaan border-marun shadow-lg shadow-marun/15"
+                : "bg-permukaan text-cokelat-tua border-garis"
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span
+                className={`text-xs font-bold uppercase tracking-widest ${
+                  adaAntrean ? "text-kuning-mas" : "text-terakota"
+                }`}
+              >
+                Perlu Tindakan
+              </span>
+              <AlertOctagon
+                className={`w-4 h-4 ${
+                  adaAntrean ? "text-kuning-mas" : "text-marun/60"
+                }`}
+              />
             </div>
-          );
-        })}
-      </section>
+
+            <div className="space-y-1.5">
+              <p
+                className={`text-3xl sm:text-4xl font-black tracking-tight tabular-nums ${
+                  adaAntrean ? "text-permukaan" : "text-marun"
+                }`}
+              >
+                {totalMenunggu} Menunggu
+              </p>
+              <p
+                className={`text-xs sm:text-sm ${
+                  adaAntrean ? "text-permukaan/80" : "text-cokelat-tua/70"
+                }`}
+              >
+                {totalUrgensiTinggi > 0
+                  ? `${totalUrgensiTinggi} tiket berprioritas tinggi / darurat.`
+                  : "Tidak ada tiket darurat saat ini."}
+              </p>
+            </div>
+          </div>
+
+          {/* Kanan (7 Kolom): Strip Metrik Pelengkap */}
+          <div className="lg:col-span-7 rounded-3xl bg-permukaan border border-garis p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-terakota">
+                <Wrench className="w-3.5 h-3.5" />
+                Diproses
+              </span>
+              <p className="text-3xl font-black text-marun tabular-nums">
+                {totalDiproses}
+              </p>
+              <p className="text-xs text-cokelat-tua/65">Sedang ditangani</p>
+            </div>
+
+            <div className="space-y-1.5 sm:border-l sm:border-garis sm:pl-6">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-terakota">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Selesai
+              </span>
+              <p className="text-3xl font-black text-marun tabular-nums">
+                {totalSelesai}
+              </p>
+              <p className="text-xs text-cokelat-tua/65">Terdokumentasi</p>
+            </div>
+
+            <div className="space-y-1.5 sm:border-l sm:border-garis sm:pl-6">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-terakota">
+                <Clock className="w-3.5 h-3.5" />
+                Total Tiket
+              </span>
+              <p className="text-3xl font-black text-marun tabular-nums">
+                {semuaTiket.length}
+              </p>
+              <p className="text-xs text-cokelat-tua/65">Semua laporan</p>
+            </div>
+          </div>
+        </section>
+      </Reveal>
 
       {/* Kebersihan hari ini: diisi petugas kebersihan, penjaga cukup memantau */}
-      <RingkasanKebersihanHariIni judul="Kebersihan Area Bersama Hari Ini" />
+      <Reveal delay={80}>
+        <RingkasanKebersihanHariIni judul="Kebersihan Area Bersama Hari Ini" />
+      </Reveal>
 
       {/* Daftar Antrean Tiket Perbaikan Fasilitas */}
-      <section aria-label="Daftar Antrean Tiket Perbaikan">
-        <DaftarTiketKerusakan
-          peranPengguna="staff"
-          judulBagian="Daftar Antrean Tiket Perbaikan"
-        />
-      </section>
+      <Reveal delay={120}>
+        <section
+          aria-label="Daftar Antrean Tiket Perbaikan"
+          className="pt-4 border-t border-garis"
+        >
+          <DaftarTiketKerusakan
+            peranPengguna="staff"
+            judulBagian="Daftar Antrean Tiket Perbaikan"
+          />
+        </section>
+      </Reveal>
     </div>
   );
 };

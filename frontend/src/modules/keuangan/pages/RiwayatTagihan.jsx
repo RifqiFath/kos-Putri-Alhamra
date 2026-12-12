@@ -28,6 +28,7 @@ import {
   LencanaStatusTagihan,
   LencanaPengingatJatuhTempo,
 } from '../components/LencanaStatusTagihan';
+import Reveal from '../../../shared/components/common/Reveal';
 import SkeletonLoader from '../../../shared/components/feedback/SkeletonLoader';
 import formatMataUang from '../../../shared/utils/formatMataUang';
 import formatTanggal from '../../../shared/utils/formatTanggal';
@@ -175,6 +176,8 @@ export const RiwayatTagihan = () => {
           </span>
         </div>
       </div>
+
+      <Reveal className="space-y-8">
 
       {sedangMemuat ? (
         <div className="space-y-4">
@@ -575,6 +578,7 @@ export const RiwayatTagihan = () => {
           </div>
         </div>
       )}
+      </Reveal>
     </div>
   );
 };

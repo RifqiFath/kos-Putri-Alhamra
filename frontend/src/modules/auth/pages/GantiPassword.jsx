@@ -3,6 +3,7 @@ import { KeyRound, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useToast } from "../../../shared/context/ToastContext";
 import { useAuth } from "../context/AuthContext";
 import { gantiPassword } from "../services/akunService";
+import Reveal from "../../../shared/components/common/Reveal";
 
 const kelasInput =
   "w-full px-3 py-2.5 pr-10 rounded-xl border border-garis bg-latar/60 text-sm text-cokelat-tua focus:outline-none focus:border-marun focus:ring-2 focus:ring-marun/15";
@@ -74,21 +75,23 @@ export const GantiPassword = () => {
   };
 
   return (
-    <div className="max-w-lg space-y-8">
+    <div className="space-y-8">
       <header className="space-y-1 pb-6 border-b border-garis">
         <h1 className="text-2xl sm:text-3xl font-black text-marun tracking-tight">
           Ganti Password
         </h1>
         <p className="text-sm text-cokelat-tua/75">
-          Akun: <span className="font-semibold">{pengguna?.email}</span>
+          Perbarui kata sandi akun{' '}
+          <span className="font-semibold text-marun">{pengguna?.email}</span>
         </p>
       </header>
 
-      <form
-        onSubmit={simpan}
-        className="rounded-2xl bg-permukaan border border-garis p-6 space-y-5"
-        noValidate
-      >
+      <Reveal>
+        <form
+          onSubmit={simpan}
+          className="rounded-3xl bg-permukaan border border-garis p-6 sm:p-8 space-y-5"
+          noValidate
+        >
         <InputSandi
           id="sandi-lama"
           label="Password lama"
@@ -123,7 +126,7 @@ export const GantiPassword = () => {
         <button
           type="submit"
           disabled={sedangMenyimpan}
-          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-marun text-permukaan text-sm font-bold hover:bg-marun/90 disabled:opacity-60 cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-full bg-marun text-permukaan text-sm font-bold hover:bg-marun/90 disabled:opacity-60 transition-colors cursor-pointer"
         >
           {sedangMenyimpan ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -132,7 +135,8 @@ export const GantiPassword = () => {
           )}
           {sedangMenyimpan ? "Menyimpan..." : "Simpan Password Baru"}
         </button>
-      </form>
+        </form>
+      </Reveal>
     </div>
   );
 };

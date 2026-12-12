@@ -4,8 +4,9 @@
 //   POST {AI_SERVICE_URL}/api/v1/laporan   header X-API-Key
 //        body { teks } -> { kategori, urgensi, keyakinan, perlu_ditinjau, versi_model }
 //        kategori: air | listrik | furnitur | kebersihan | lainnya
-//   POST {AI_SERVICE_URL}/api/v1/chat      body { pesan, riwayat } -> { jawaban, sumber, ditolak }
+//   POST {AI_SERVICE_URL}/api/v1/chat      body { pesan, riwayat, konteks_dinamis? } -> { jawaban, sumber, ditolak }
 //   POST {AI_SERVICE_URL}/api/v1/prediksi  body { penghuni: [...] } -> { hasil: [...], versi_model }
+//   POST {AI_SERVICE_URL}/api/v1/notifikasi/kirim body { jenis, target, judul, pesan, tautan_path?, kunci_dedup?, foto_url? }
 //   GET  {AI_SERVICE_URL}/health
 // Nama lama juga tetap diterima: prioritas, confidence, skor.
 //
@@ -26,7 +27,7 @@ const PETA_KATEGORI = {
 };
 const BATAS_TIMEOUT = Number(process.env.AI_SERVICE_TIMEOUT_MS) || 10000;
 
-// Cache singkat: teks yang sama (pratinjau saat mengetik lalu disimpan) tidak memanggil Gemini dua kali
+// Cache singkat: teks yang sama (pratinjau saat mengetik lalu disimpan) tidak memanggil layanan klasifikasi AI dua kali
 const CACHE_MAKS = 200;
 const CACHE_UMUR_MS = 10 * 60 * 1000;
 const cache = new Map(); // teks -> { hasil, waktu }
@@ -147,6 +148,7 @@ const cekStatusAI = async () => {
 
 const BATAS_TIMEOUT_CHAT = Number(process.env.AI_CHAT_TIMEOUT_MS) || 30000;
 const BATAS_TIMEOUT_PREDIKSI = Number(process.env.AI_PREDIKSI_TIMEOUT_MS) || 30000;
+const BATAS_TIMEOUT_NOTIFIKASI = Number(process.env.AI_NOTIFIKASI_TIMEOUT_MS) || 8000;
 const RISIKO_PREDIKSI_VALID = ['rendah', 'sedang', 'tinggi', 'data_kurang'];
 
 /**
@@ -219,17 +221,22 @@ const prediksiPerpanjangan = async (daftarPenghuni) => {
 
 /**
  * Tanya chatbot RAG. riwayat: [{ peran: 'user'|'bot', pesan }] (pesan-pesan sebelumnya di sesi ini).
+ * konteksDinamis (opsional): ringkasan data live non-PII dari PostgreSQL (mis. ketersediaan kamar kosong terkini).
  * Mengembalikan { jawaban, sumber, ditolak } atau null kalau layanan AI tidak bisa dipakai.
  */
-const tanyaAsisten = async (pesan, riwayat = []) => {
+const tanyaAsisten = async (pesan, riwayat = [], konteksDinamis = null) => {
   const { url, apiKey } = konfigurasi();
   if (!url || !apiKey) return null;
 
   try {
+    const payload = { pesan, riwayat };
+    if (typeof konteksDinamis === 'string' && konteksDinamis.trim()) {
+      payload.konteks_dinamis = konteksDinamis.trim().slice(0, 1500);
+    }
     const res = await fetch(`${url}/api/v1/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
-      body: JSON.stringify({ pesan, riwayat }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(BATAS_TIMEOUT_CHAT),
     });
     if (!res.ok) throw new Error(`Layanan AI membalas status ${res.status}`);
@@ -248,11 +255,71 @@ const tanyaAsisten = async (pesan, riwayat = []) => {
   }
 };
 
+/**
+ * Kirim notifikasi proaktif ke Telegram & WhatsApp pemilik/penjaga melalui gateway AI Service.
+ * Gagal jaringan / env belum diset selalu ditangani secara diam-diam (mengembalikan null, tidak pernah throw).
+ */
+const kirimNotifikasiKanal = async ({
+  jenis = 'umum',
+  target = 'pemilik',
+  judul,
+  pesan,
+  tautanPath = null,
+  kunciDedup = null,
+  fotoUrl = null,
+} = {}) => {
+  const { url, apiKey } = konfigurasi();
+  const judulBersih = typeof judul === 'string' ? judul.trim().slice(0, 200) : '';
+  const pesanBersih = typeof pesan === 'string' ? pesan.trim().slice(0, 2500) : '';
+  if (!url || !apiKey || !judulBersih || !pesanBersih) return null;
+
+  try {
+    const payload = {
+      jenis,
+      target,
+      judul: judulBersih,
+      pesan: pesanBersih,
+    };
+    if (typeof tautanPath === 'string' && tautanPath.trim()) {
+      payload.tautan_path = tautanPath.trim().slice(0, 200);
+    }
+    if (typeof kunciDedup === 'string' && kunciDedup.trim()) {
+      payload.kunci_dedup = kunciDedup.trim().slice(0, 120);
+    }
+    if (typeof fotoUrl === 'string' && /^https?:\/\//i.test(fotoUrl.trim())) {
+      payload.foto_url = fotoUrl.trim().slice(0, 2000);
+    }
+
+    const res = await fetch(`${url}/api/v1/notifikasi/kirim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': apiKey },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(BATAS_TIMEOUT_NOTIFIKASI),
+    });
+    if (!res.ok) throw new Error(`Layanan AI membalas status ${res.status}`);
+
+    const isi = await res.json();
+    return {
+      ok: isi?.ok === true,
+      terkirim_telegram: Number(isi?.terkirim_telegram || 0),
+      terkirim_whatsapp: Number(isi?.terkirim_whatsapp || 0),
+      duplikat: isi?.duplikat === true,
+    };
+  } catch (err) {
+    const alasan = err.name === 'TimeoutError'
+      ? `tidak menjawab dalam ${BATAS_TIMEOUT_NOTIFIKASI} ms`
+      : err.message;
+    console.warn('Gagal mengirim notifikasi kanal via layanan AI:', alasan);
+    return null;
+  }
+};
+
 module.exports = {
   prediksiLaporan,
   prediksiPerpanjangan,
   cekStatusAI,
   tanyaAsisten,
+  kirimNotifikasiKanal,
   rapikanHasil,
   PRIORITAS_VALID,
   KATEGORI_SISTEM,

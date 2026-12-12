@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   Wrench,
   Search,
@@ -582,51 +583,30 @@ export const DaftarTiketKerusakan = ({
         </div>
       </div>
 
-      {/* Tab Filter Status Berwarna */}
-      <div className="flex flex-wrap gap-2 pb-1 border-b border-garis">
-        <button
-          type="button"
-          onClick={() => setTabStatus("aktif")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "aktif"
-              ? "bg-marun text-permukaan shadow-sm"
-              : "bg-permukaan border border-garis text-cokelat-tua/70 hover:bg-latar"
-            }`}
-        >
-          Laporan Aktif ({jumlahAktif})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabStatus("menunggu")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "menunggu"
-              ? "bg-amber-600 text-white shadow-sm"
-              : "bg-permukaan border border-amber-200 text-amber-900 hover:bg-amber-50"
-            }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Menunggu ({jumlahMenunggu})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabStatus("diproses")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "diproses"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-permukaan border border-blue-200 text-blue-900 hover:bg-blue-50"
-            }`}
-        >
-          <Wrench className="w-3.5 h-3.5" />
-          <span>Diproses ({jumlahDiproses})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabStatus("riwayat")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${tabStatus === "riwayat"
-              ? "bg-emerald-700 text-white shadow-sm"
-              : "bg-permukaan border border-emerald-200 text-emerald-900 hover:bg-emerald-50"
-            }`}
-        >
-          <History className="w-3.5 h-3.5" />
-          <span>Riwayat ({jumlahRiwayat})</span>
-        </button>
+      {/* Tab Filter Status */}
+      <div className="flex flex-wrap gap-2 pb-4 border-b border-garis">
+        {[
+          { id: "aktif", label: "Laporan Aktif", jumlah: jumlahAktif },
+          { id: "menunggu", label: "Menunggu", jumlah: jumlahMenunggu },
+          { id: "diproses", label: "Diproses", jumlah: jumlahDiproses },
+          { id: "riwayat", label: "Riwayat", jumlah: jumlahRiwayat },
+        ].map((tab) => {
+          const aktif = tabStatus === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setTabStatus(tab.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer tabular-nums ${
+                aktif
+                  ? "bg-marun text-permukaan shadow-sm"
+                  : "bg-latar border border-garis text-cokelat-tua/75 hover:border-marun/40 hover:text-marun"
+              }`}
+            >
+              {tab.label} ({tab.jumlah})
+            </button>
+          );
+        })}
       </div>
 
       {/* Filter Tambahan: Kategori, Urgensi, & Pencarian */}
@@ -716,22 +696,26 @@ export const DaftarTiketKerusakan = ({
       )}
 
       {/* Modal Detail Laporan (muncul saat baris diklik) */}
-      {tiketDetail && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Detail laporan ${tiketDetail.judul_masalah}`}
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm animate-fadeIn overflow-y-auto"
-          onClick={() => setTiketDetail(null)}
-        >
+      {tiketDetail &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Detail laporan ${tiketDetail.judul_masalah}`}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md animate-fadeIn overflow-y-auto"
+            onClick={() => setTiketDetail(null)}
+          >
           {/* min-h-full + centering di wadah dalam: isi pendek tetap di tengah,
               isi panjang bisa di-scroll sampai ke tombol Tutup di atas */}
           <div className="min-h-full flex items-start sm:items-center justify-center p-4">
             <div
-              className="relative max-w-3xl w-full my-4"
+              className="relative max-w-3xl w-full my-4 rounded-3xl bg-permukaan border border-garis shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex justify-end mb-2">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-garis bg-latar/70">
+                <h3 className="text-sm font-black text-marun uppercase tracking-wider">
+                  Detail Laporan #{tiketDetail.id}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setTiketDetail(null)}
@@ -742,6 +726,7 @@ export const DaftarTiketKerusakan = ({
                   <span>Tutup</span>
                 </button>
               </div>
+              <div className="p-5 sm:p-6 space-y-6">
               <KartuTiketKerusakan
                 tiket={tiketDetail}
                 peranPengguna={peranPengguna}
@@ -771,16 +756,18 @@ export const DaftarTiketKerusakan = ({
                   peranPengguna === "tenant" ? setTiketBatal : undefined
                 }
               />
-              <section className="mt-3 kartu-bento p-5 sm:p-6 bg-permukaan border-garis space-y-4">
+              <section className="pt-6 border-t border-garis space-y-4">
                 <h4 className="text-sm font-bold text-marun flex items-center gap-2">
                   <History className="w-4 h-4" /> Riwayat Laporan
                 </h4>
                 <TimelineLaporan riwayat={tiketDetail.riwayat} />
               </section>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Modal Tugaskan ke Penjaga (khusus Pemilik) */}
       {tiketDitugaskan && (

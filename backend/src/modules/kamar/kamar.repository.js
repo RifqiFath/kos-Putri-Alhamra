@@ -29,4 +29,25 @@ const ambilDaftarKamar = async () => {
   return rows;
 };
 
-module.exports = { ambilDaftarKamar };
+// Mengambil ringkasan non-PII kamar yang berstatus kosong/tersedia beserta total kamar keseluruhan untuk konteks real-time chatbot RAG.
+// Tidak menerima parameter. Mengembalikan objek { total_kamar, kamar_tersedia }.
+const ambilRingkasanKamarTersedia = async () => {
+  const [resTotal, resTersedia] = await Promise.all([
+    pool.query('SELECT COUNT(*)::int AS total_kamar FROM kamar'),
+    pool.query(
+      `SELECT k.nomor_kamar, k.tipe, k.harga_bulanan,
+              (to_jsonb(k) ->> 'lantai')::int AS lantai,
+              COALESCE((to_jsonb(k) ->> 'ac')::boolean, false) AS ac,
+              k.status
+         FROM kamar k
+        WHERE LOWER(k.status) IN ('kosong', 'tersedia')
+        ORDER BY k.nomor_kamar`
+    ),
+  ]);
+  return {
+    total_kamar: Number(resTotal.rows[0]?.total_kamar || 0),
+    kamar_tersedia: resTersedia.rows,
+  };
+};
+
+module.exports = { ambilDaftarKamar, ambilRingkasanKamarTersedia };

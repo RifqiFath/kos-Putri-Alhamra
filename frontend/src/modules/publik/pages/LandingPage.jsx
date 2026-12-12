@@ -17,6 +17,7 @@ import {
   Check,
 } from 'lucide-react';
 import formatMataUang from '../../../shared/utils/formatMataUang';
+import Reveal from '../../../shared/components/common/Reveal';
 import { ambilDaftarFaq } from '../services/faqService';
 import fotoDepanKos from '../../../shared/assets/images/depan-kos-alhamra.webp';
 import fotoKamar from '../../../shared/assets/images/kamar.webp';
@@ -596,7 +597,7 @@ export const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
             {/* Kolom Kiri (4 Kolom - Sticky Editorial Anchor, Tanpa Kartu Generik) */}
-            <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
+            <Reveal className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
               <div className="space-y-3">
                 <span className="text-xs font-bold uppercase tracking-widest text-terakota">
                   Fasilitas &amp; Keamanan
@@ -626,13 +627,14 @@ export const LandingPage = () => {
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
               </div>
-            </div>
+            </Reveal>
 
             {/* Kolom Kanan (8 Kolom - Daftar Vertikal Panjang 01-08) */}
             <div className="lg:col-span-8 flex flex-col gap-8">
-              {daftarFasilitasEditorial.map((item) => (
-                <div
+              {daftarFasilitasEditorial.map((item, idx) => (
+                <Reveal
                   key={item.nomor}
+                  delay={Math.min(idx * 60, 240)}
                   className="group relative pt-7 pb-2 border-t-2 border-garis hover:border-marun transition-colors duration-200"
                 >
                   <div className="flex items-start justify-between gap-4 mb-3">
@@ -657,7 +659,7 @@ export const LandingPage = () => {
                       {item.deskripsi}
                     </p>
                   </div>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -673,16 +675,16 @@ export const LandingPage = () => {
         className="bg-permukaan py-20 lg:py-28 border-y border-garis/60"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-12">
+          <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-12">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
               Galeri Bangunan &amp; Ruang
             </h2>
             <p className="text-sm sm:text-base text-cokelat-tua/75 max-w-md">
               Pilih sudut ruangan di sebelah kanan untuk melihat foto asli kos.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <Reveal delay={100} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Panggung Foto Utama (Kiri - 7 Kolom) */}
             <div className="lg:col-span-7 rounded-3xl overflow-hidden relative group min-h-[360px] sm:min-h-[460px] bg-cokelat-tua shadow-xl">
               <img
@@ -765,7 +767,7 @@ export const LandingPage = () => {
                 );
               })}
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -780,8 +782,8 @@ export const LandingPage = () => {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Kiri (6 Kolom): Daftar Kampus Interaktif + Akses Harian */}
-            <div className="lg:col-span-6 space-y-7">
+            {/* Kiri (6 Kolom): Daftar Kampus Interaktif */}
+            <Reveal className="lg:col-span-6 space-y-7">
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight leading-tight">
                 Lokasi Tenang, Dekat Kampus Utama Pekanbaru
               </h2>
@@ -834,10 +836,10 @@ export const LandingPage = () => {
                   );
                 })}
               </div>
-            </div>
+            </Reveal>
 
             {/* Kanan (6 Kolom): Kartu Peta Google Maps + Salin Alamat + Rute Kampus */}
-            <div className="lg:col-span-6">
+            <Reveal delay={120} className="lg:col-span-6">
               <div className="rounded-3xl p-6 sm:p-8 bg-permukaan shadow-xl shadow-marun/8 border border-garis space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -909,7 +911,7 @@ export const LandingPage = () => {
                   </a>
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -923,16 +925,16 @@ export const LandingPage = () => {
         className="bg-permukaan py-24 lg:py-32 border-y border-garis/60"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
+          <Reveal className="text-center max-w-2xl mx-auto space-y-4 mb-16">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
               Peraturan & Ketentuan Sewa
             </h2>
             <p className="text-base text-cokelat-tua/75 leading-relaxed">
               Diterapkan demi ketenangan istirahat, keselamatan mahasiswi, dan keharmonisan bersama.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <Reveal delay={100} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-3 pb-6 border-b-2 border-garis hover:border-marun transition-colors">
               <span className="text-xs font-mono font-bold text-terakota uppercase">01 / Keamanan</span>
               <h3 className="text-lg font-bold text-marun">Jam Malam & Kunci</h3>
@@ -964,9 +966,9 @@ export const LandingPage = () => {
                 Bebas membawa kulkas mini, dispenser, kompor, atau setrika <strong>tanpa biaya tambahan</strong> (listrik memakai token mandiri kamar).
               </p>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="mt-16 p-8 rounded-3xl bg-latar border border-garis grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+          <Reveal delay={160} className="mt-16 p-8 rounded-3xl bg-latar border border-garis grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
             <div>
               <h4 className="font-bold text-marun uppercase tracking-wider text-xs">Jatuh Tempo Sewa</h4>
               <p className="text-cokelat-tua/75 mt-1.5 leading-relaxed">
@@ -985,7 +987,7 @@ export const LandingPage = () => {
                 Sistem sewa adalah <strong>bulanan</strong> (tidak melayani sewa harian).
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -998,16 +1000,16 @@ export const LandingPage = () => {
         className="bg-latar py-24 lg:py-32"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-4 mb-20">
+          <Reveal className="text-center max-w-2xl mx-auto space-y-4 mb-20">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
               Cara Memesan Kamar
             </h2>
             <p className="text-base text-cokelat-tua/75 leading-relaxed">
               Empat langkah sederhana mulai dari menanyakan kamar hingga serah terima kunci.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <Reveal delay={100} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-3">
               <span className="text-3xl font-black text-marun font-mono">01</span>
               <h4 className="font-bold text-base text-marun">Hubungi Pengelola</h4>
@@ -1039,7 +1041,7 @@ export const LandingPage = () => {
                 Dapatkan kunci kamar dari penjaga kos dan kamar siap ditempati dengan nyaman.
               </p>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -1051,16 +1053,16 @@ export const LandingPage = () => {
         className="bg-permukaan py-24 lg:py-32 border-y border-garis/60"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
+          <Reveal className="text-center max-w-2xl mx-auto space-y-4 mb-16">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
               Ulasan Penghuni Kos
             </h2>
             <p className="text-base text-cokelat-tua/75">
               Dikutip dari ulasan publik Google Maps Kos Putri Alhamra Pekanbaru.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <Reveal delay={100} className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="relative rounded-3xl p-8 sm:p-9 bg-latar border border-garis flex flex-col justify-between overflow-hidden">
               <span className="absolute top-2 right-5 text-8xl font-serif text-kuning-mas/30 select-none pointer-events-none leading-none">
                 “
@@ -1105,7 +1107,7 @@ export const LandingPage = () => {
                 <p className="text-xs text-cokelat-tua/60">Ulasan Google Maps</p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -1118,16 +1120,16 @@ export const LandingPage = () => {
         className="bg-latar py-24 lg:py-32"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-4 mb-16">
+          <Reveal className="text-center space-y-4 mb-16">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-marun tracking-tight">
               Pertanyaan yang Sering Diajukan
             </h2>
             <p className="text-base text-cokelat-tua/75">
               Informasi lengkap seputar operasional, fasilitas, dan ketentuan hunian.
             </p>
-          </div>
+          </Reveal>
 
-          <div className="divide-y divide-garis border-y border-garis">
+          <Reveal delay={100} className="divide-y divide-garis border-y border-garis">
             {daftarFaq === null && (
               <p className="py-8 text-center text-sm text-cokelat-tua/60">Memuat pertanyaan...</p>
             )}
@@ -1156,7 +1158,7 @@ export const LandingPage = () => {
                 </div>
               );
             })}
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>

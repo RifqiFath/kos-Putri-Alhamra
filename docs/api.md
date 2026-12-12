@@ -33,6 +33,8 @@ REST API Express dengan prefix `/api/v1`, disusun dari kode di `backend/src/modu
 | `PATCH /auth/password` | 5 percobaan per 15 menit |
 | `POST /chat` | 15 per menit dan 150 per hari per IP |
 | `GET /faq` | 60 per menit per IP |
+| `GET /prediksi/retensi` | 30 per menit per IP (dengan TTL cache server 3 menit; `?paksa=1` untuk bypass cache) |
+| `POST /prediksi/kirim-ringkasan` | 5 per 5 menit per IP |
 | Unggah foto | maks 5 MB per file; body JSON maks 8 MB |
 
 ## 2. Auth & Health
@@ -71,8 +73,8 @@ Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik d
 | GET | `/laporan/ai/status` | `pemilik` | Cek koneksi ke layanan AI |
 
 - **Nilai:** status `menunggu`, `diproses`, `selesai`, `ditolak`, `dibatalkan`; kategori `plumbing`, `listrik`, `furnitur`, `kebersihan`, `lainnya`; prioritas `rendah`, `sedang`, `tinggi`, `darurat`.
-- **Buat laporan:** `judul` (wajib, ≤100), `deskripsi` (wajib, 10–2000), `lokasi_detail`, `kamar_id` (opsional). AI mengisi kategori & prioritas; jika AI gagal, laporan tetap tersimpan dengan `perlu_ditinjau = true`.
-- **Foto:** `multipart/form-data`, field `foto` (JPEG/PNG/WebP ≤5 MB) dan `jenis` (`kerusakan`, `proses`, `hasil_perbaikan`). Foto `proses` dan `hasil_perbaikan` hanya untuk penjaga yang ditugaskan.
+- **Buat laporan:** `judul` (wajib, ≤100), `deskripsi` (wajib, 10–2000), `lokasi_detail`, `kamar_id` (opsional). AI mengisi kategori & prioritas; jika AI gagal, laporan tetap tersimpan dengan `perlu_ditinjau = true`. Laporan dengan prioritas `tinggi` maupun `darurat` otomatis mengirim notifikasi in-app ke pemilik dan seluruh penjaga aktif.
+- **Foto:** `multipart/form-data`, field `foto` (JPEG/PNG/WebP ≤5 MB) dan `jenis` (`kerusakan`, `proses`, `hasil_perbaikan`). Foto `proses` dan `hasil_perbaikan` hanya untuk penjaga yang ditugaskan. Unggahan foto `kerusakan` pada laporan prioritas `tinggi`/`darurat` dan foto `hasil_perbaikan` otomatis diteruskan sebagai lampiran gambar (`foto_url`) ke Telegram/WhatsApp pengelola secara *fire-and-forget*.
 - **Ubah status (penjaga):** `status` + `catatan`, `biaya_realisasi`, dan `alasan` (wajib jika `ditolak`). Laporan `selesai`, `ditolak`, `dibatalkan` terkunci.
 - **Periksa hasil (pemilik):** `keputusan` `terima` atau `ulang` (`ulang` wajib `catatan`); `ulang` mengembalikan status ke `diproses`.
 - **Koreksi / tinjau kategori:** hanya saat status `menunggu`.
@@ -140,7 +142,7 @@ Semua endpoint butuh token. Penghuni hanya melihat laporannya sendiri; pemilik d
 | PATCH | `/notifikasi/:id/baca` | Semua role login | Tandai satu notifikasi dibaca |
 | PATCH | `/notifikasi/baca-semua` | Semua role login | Tandai semua dibaca |
 
-- **Chat:** body `{ "pesan", "session_id" }` (pesan ≤1000, session_id 16–64 karakter) → `data: { jawaban, sumber, ditolak }`. `503` jika AI tidak tersedia.
+- **Chat:** body `{ "pesan", "session_id" }` (pesan ≤1000, session_id 16–64 karakter) → `data: { jawaban, sumber, ditolak }`. Bila pesan menanyakan ketersediaan kamar kosong, backend otomatis menyuntikkan ringkasan kamar kosong *real-time* non-PII dari PostgreSQL ke field `konteks_dinamis` pada layanan AI (gagal query DB tidak menggagalkan chat). `503` jika AI tidak tersedia.
 - **Notifikasi:** `data: { notifikasi[] (judul, pesan, tipe, is_read, created_at, tautan), jumlah_belum_dibaca }`, dibuat otomatis oleh backend.
 
 ## 8. Layanan AI (FastAPI)
@@ -150,9 +152,10 @@ Backend memanggil layanan AI terpisah dengan header `X-API-Key` (`AI_SERVICE_KEY
 | Endpoint AI | Dipanggil dari | Kegunaan |
 | --- | --- | --- |
 | `GET /health` | `GET /laporan/ai/status` | Cek layanan hidup (`models_loaded`, `rag_ready`, `faq_count`, `gemini_model`) |
-| `POST /api/v1/laporan` | `POST /laporan`, `POST /laporan/prediksi` | Klasifikasi kategori & urgensi |
-| `POST /api/v1/chat` | `POST /chat` | Jawaban chatbot RAG + routing aman `intent:laporan` / `intent:tagihan` |
-| `POST /api/v1/intent` | Tidak dipakai backend | Niat pesan untuk WhatsApp/Telegram (+ alert darurat Telegram pemilik saat `urgensi=tinggi`) |
-| `POST /api/v1/prediksi` | `GET /prediksi/retensi` (`pemilik`) | Prediksi risiko retensi / perpanjangan sewa penghuni aktif beserta `faktor_risiko` |
+| `POST /api/v1/laporan` | `POST /laporan`, `POST /laporan/prediksi` | Klasifikasi kategori & urgensi + explainable `alasan` |
+| `POST /api/v1/chat` | `POST /chat` | Jawaban chatbot RAG (termasuk `konteks_dinamis` kamar kosong real-time) + routing aman `intent:laporan` / `intent:tagihan` |
+| `POST /api/v1/intent` | Tidak dipakai backend | Niat pesan untuk WhatsApp/Telegram (dukung foto+caption, perintah admin `/status`, & alert darurat Telegram+WA saat `urgensi=tinggi`) |
+| `POST /api/v1/prediksi` | `GET /prediksi/retensi` (`pemilik`) | Prediksi risiko retensi penghuni aktif beserta `faktor_risiko` (cache TTL 3 menit, `?paksa=1` untuk muat segar) |
+| `POST /api/v1/notifikasi/kirim` | `POST /laporan`, `POST /laporan/:id/foto`, `PATCH /laporan/:id/status`, `POST /pembayaran/:tagihanId/bukti`, `POST /prediksi/kirim-ringkasan` | Gateway notifikasi proaktif non-blocking ke Telegram & WhatsApp (mendukung `foto_url`, stempel waktu otomatis `WIB` sampai detik, tombol inline Telegram untuk URL publik, & cooldown deduplikasi 60 detik) |
 
-Backend memetakan jawaban AI: `air` → `plumbing`, `urgensi` → `prioritas`, `keyakinan` → `confidence`. Endpoint `GET /prediksi/retensi` (khusus `pemilik`) menggabungkan fitur penghuni aktif dari PostgreSQL dengan skor risiko batch (`skor_risiko`, `risiko`, `perlu_ditinjau`, `data_lengkap`, `faktor_risiko`, serta `ringkasan` & status `ai_tersedia`). Pengaturan `.env`: `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `AI_SERVICE_TIMEOUT_MS` (disarankan 30000), `AI_CHAT_TIMEOUT_MS`, `AI_PREDIKSI_TIMEOUT_MS` (default 30000).
+Backend memetakan jawaban AI: `air` → `plumbing`, `urgensi` → `prioritas`, `keyakinan` → `confidence`. Endpoint `GET /prediksi/retensi` (khusus `pemilik`, mendukung `?paksa=1` untuk melewati cache 3 menit dan menyertakan `dari_cache`) menggabungkan fitur penghuni aktif dari PostgreSQL dengan skor risiko batch (`skor_risiko`, `risiko`, `perlu_ditinjau`, `data_lengkap`, `faktor_risiko`, serta `ringkasan` & status `ai_tersedia`), sementara `POST /prediksi/kirim-ringkasan` (khusus `pemilik`) mengirim ringkasan penghuni berisiko tinggi ke Telegram/WA pemilik. Pengaturan `.env`: `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `AI_SERVICE_TIMEOUT_MS` (disarankan 30000), `AI_CHAT_TIMEOUT_MS`, `AI_PREDIKSI_TIMEOUT_MS` (default 30000).

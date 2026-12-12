@@ -31,13 +31,14 @@ ai-service/
 │   ├── features.py                      # Normalisasi tipe_kamar & 3 fitur rasio turunan
 │   ├── train.py                         # Pelatihan model teks bebas leakage (Pipeline + GridSearchCV)
 │   ├── train_prediksi.py                # Pelatihan 7 kandidat model prediksi sewa (CV-only selection)
+│   ├── retrain_from_feedback.py         # Active Learning flywheel (Champion vs Challenger + promotion gate)
 │   ├── main.py                          # FastAPI app, observabilitas, rate limit 60, endpoints & webhooks
-│   ├── schemas.py                       # Pydantic v2 schemas (termasuk alasan & faktor_risiko)
+│   ├── schemas.py                       # Pydantic v2 schemas (alasan, faktor_risiko, konteks_dinamis)
 │   ├── channels/router.py               # Router bersama Telegram & WhatsApp + formatter HTML/WA
 │   └── rag/
 │       ├── vectorstore.py               # Hybrid Retrieval (ChromaDB + TF-IDF kata/char n-gram)
-│       └── engine.py                    # RAGEngine, Sub-Query Retrieval, google-genai & TTL cache
-├── tests/                               # 46 unit test + test_train_smoke.py + eval_chatbot + eval_latency
+│       └── engine.py                    # RAGEngine, Sub-Query Retrieval, google-genai, TTL cache & live konteks_dinamis
+├── tests/                               # 53 unit test + test_train_smoke.py + eval_chatbot (Recall@5/MRR@5) + eval_latency
 ├── Dockerfile
 ├── .env.example
 └── requirements.txt
@@ -69,9 +70,9 @@ Copy-Item .env.example .env
 | `POST` | `/api/v1/laporan` | `{kategori, urgensi, keyakinan, perlu_ditinjau, versi_model, alasan}` |
 | `POST` | `/api/v1/intent` | `{intent, keyakinan, perlu_klarifikasi}` |
 | `POST` | `/api/v1/prediksi` | `{hasil: [{id, skor_risiko, risiko, perlu_ditinjau, data_lengkap, faktor_risiko}], versi_model}` |
-| `POST` | `/api/v1/chat` | `{jawaban, sumber, ditolak}` |
-| `POST` | `/api/v1/webhook_telegram` | `{ok, intent, balasan}` (asinkron + dedup `update_id` + alert darurat ke `TELEGRAM_CHAT_ID`) |
-| `GET`/`POST` | `/api/v1/webhook_whatsapp` | Verifikasi Meta `hub.challenge` / `{ok, intent, balasan}` (asinkron + dedup `message.id` + alert darurat) |
+| `POST` | `/api/v1/chat` | `{jawaban, sumber, ditolak}` (mendukung `konteks_dinamis` kamar kosong real-time) |
+| `POST` | `/api/v1/webhook_telegram` | `{ok, intent, balasan}` (asinkron + dedup `update_id` + alert darurat ke `TELEGRAM_CHAT_ID` & `TELEGRAM_GUARD_CHAT_IDS`) |
+| `GET`/`POST` | `/api/v1/webhook_whatsapp` | Verifikasi Meta `hub.challenge` / `{ok, intent, balasan}` (asinkron + dedup `message.id` + alert darurat multi-recipient) |
 
 ## 4. Ringkasan Metrik 4 Model Final 0.85+ (Bebas Data Leakage)
 
@@ -93,15 +94,16 @@ Copy-Item .env.example .env
 | GradientBoosting | `0.7728 (±0.0549)` | `0.9022` | `0.8080` | `0.9000` | `0.9183` |
 | **SoftVotingEnsemble (`prediksi-v2`)** | **`0.8042 (±0.0458)`** | **`0.8721`** | **`0.8549`** | **`0.9100`** | **`0.9344`** |
 
-## 5. Chatbot RAG (29 FAQ), Keamanan, Pengujian & CI
-- **Hasil Uji Live (`tests/eval_chatbot.py`, `gemini-3.5-flash-lite`, `RAG_MAX_DISTANCE=0.65`):** **`48/48 (100.0%)` FAQ LULUS** & **`10/10 (100.0%)` Luar Konteks LULUS** (`docs/management/hasil-uji-chatbot.md`).
+## 5. Chatbot RAG (29 FAQ Tarif Resmi), Keamanan, Pengujian & CI
+- **Hasil Uji Live (`tests/eval_chatbot.py`, `gemini-3.5-flash-lite`, SDK `google-genai`, `RAG_MAX_DISTANCE=0.65`, tanpa cache):** **`48/48 (100.0%)` FAQ LULUS** (**0/48** tarif lama; hanya 4 tarif resmi `Rp800.000`–`Rp1.500.000`), **`10/10 (100.0%)` Luar Konteks LULUS**, **Recall@5 `100.0%`**, **MRR@5 `0.8316`**, latensi FAQ P50 `864.3 ms` / P95 `1650.5 ms` (`docs/management/hasil-uji-chatbot.md`).
 - **Hardening Produksi:**
   - `RATE_LIMIT_COUNT=60` per `60` detik (dukungan `X-Forwarded-For` + pruning otomatis), `/health` & `/docs` dibebaskan.
-  - SDK resmi `google-genai>=1.0.0` (0 `FutureWarning`) dengan `SYSTEM_INSTRUCTION` terpisah, `temperature=0.2`, smart retry transient-only, guard *prompt injection* bilingual, dan in-memory TTL response cache (`RAG_CACHE_TTL_SEC=900`).
+  - SDK resmi `google-genai>=1.0.0` (0 `FutureWarning`) dengan `SYSTEM_INSTRUCTION` terpisah, `temperature=0.2`, smart retry transient-only, guard *prompt injection* bilingual, in-memory TTL response cache (`RAG_CACHE_TTL_SEC=900`), serta dukungan Dynamic Live-Data RAG (`konteks_dinamis`) tanpa bias cache.
   - Explainable AI `alasan` + `min(kat_conf, urg_conf) < 0.70` di `/api/v1/laporan` dan `faktor_risiko` di `/api/v1/prediksi`.
-  - Alert darurat otomatis ke Telegram pemilik (`TELEGRAM_CHAT_ID`) bila laporan kanal terdeteksi `urgensi == "tinggi"`.
-- **Pengujian & CI Otomatis:** **46/46 unit test lulus** (`pytest tests/ -v`) + `test_train_smoke.py`, benchmark latensi `< 45 ms` (`tests/eval_latency.py`), serta GitHub Actions CI di `.github/workflows/ai-ci.yml`.
+  - Alert darurat multi-recipient otomatis ke Telegram pemilik (`TELEGRAM_CHAT_ID`) & penjaga (`TELEGRAM_GUARD_CHAT_IDS`) bila laporan kanal terdeteksi `urgensi == "tinggi"`.
+  - Active Learning flywheel (`src/retrain_from_feedback.py`) dengan evaluasi Champion vs Challenger dan promotion gate dry-run default.
+- **Pengujian & CI Otomatis:** **53/53 unit test lulus** (`pytest tests/ -v`) + `test_train_smoke.py`, benchmark latensi `< 45 ms` (`tests/eval_latency.py`), serta GitHub Actions CI di `.github/workflows/ai-ci.yml`.
 
 ## 6. Deployment Azure Container Apps
 - **URL Aktif:** `https://alhamra-ai.thankfulriver-6acc05f6.indonesiacentral.azurecontainerapps.io` (`/health`, `/docs`).
-- **Variabel Produksi:** `AI_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `RAG_MAX_DISTANCE=0.65`, `RAG_CACHE_TTL_SEC=900`, `GEMINI_TIMEOUT=15`, `ALLOWED_ORIGINS=<domain-resmi>`, `AI_AMBANG_KEYAKINAN=0.7`, `RATE_LIMIT_COUNT=60`, `RATE_LIMIT_WINDOW=60`, `WEB_APP_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`, serta variabel opsional WhatsApp Cloud API (`WHATSAPP_*`).
+- **Variabel Produksi:** `AI_API_KEY`, `GOOGLE_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `RAG_MAX_DISTANCE=0.65`, `RAG_CACHE_TTL_SEC=900`, `GEMINI_TIMEOUT=15`, `ALLOWED_ORIGINS=<domain-resmi>`, `AI_AMBANG_KEYAKINAN=0.7`, `RATE_LIMIT_COUNT=60`, `RATE_LIMIT_WINDOW=60`, `WEB_APP_URL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_GUARD_CHAT_IDS`, `TELEGRAM_WEBHOOK_SECRET`, serta variabel opsional WhatsApp Cloud API (`WHATSAPP_*`).
