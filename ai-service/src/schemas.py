@@ -1,6 +1,6 @@
 """Pydantic schemas sesuai docs/api-contract.md."""
 
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -158,6 +158,59 @@ class HealthResponse(BaseModel):
     rag_ready: bool = False
     faq_count: int = 0
     gemini_model: str = ""
+
+
+# ---------- Notifikasi Gateway ----------
+
+class NotifikasiRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "jenis": "laporan_darurat",
+                    "target": "pemilik_dan_penjaga",
+                    "judul": "🚨 ALERT DARURAT — Kos Putri Alhamra",
+                    "pesan": "• Sumber: Website\n• Kamar: Kamar A-04\n• Kategori: Listrik\n• Urgensi: TINGGI (95%)",
+                    "tautan_path": "/pemilik/perbaikan",
+                    "kunci_dedup": "laporan-darurat-42",
+                }
+            ]
+        }
+    )
+
+    jenis: Literal["laporan_darurat", "pembayaran_baru", "ringkasan_retensi", "umum"] = "umum"
+    target: Literal["pemilik", "penjaga", "pemilik_dan_penjaga"] = "pemilik"
+    judul: str = Field(..., min_length=1, max_length=200)
+    pesan: str = Field(..., min_length=1, max_length=2500)
+    tautan_path: Optional[str] = Field(default=None, max_length=200)
+    kunci_dedup: Optional[str] = Field(default=None, max_length=120)
+    foto_url: Optional[str] = Field(default=None, max_length=2000)
+
+    @field_validator("judul", "pesan")
+    @classmethod
+    def teks_notifikasi_tidak_kosong(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("judul dan pesan notifikasi tidak boleh kosong")
+        return v
+
+    @field_validator("foto_url")
+    @classmethod
+    def validasi_foto_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        clean = v.strip()
+        if not clean:
+            return None
+        if not clean.lower().startswith(("http://", "https://")):
+            raise ValueError("foto_url harus diawali http:// atau https://")
+        return clean
+
+
+class NotifikasiResponse(BaseModel):
+    ok: bool
+    terkirim_telegram: int
+    terkirim_whatsapp: int
+    duplikat: bool = False
 
 
 # ---------- Error ----------

@@ -1,7 +1,7 @@
 # Kontrak API Gen AI - Kos Putri Alhamra
 
 Base URL: `https://<deployed-url>`
-Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/intent`, `/api/v1/prediksi`, `/api/v1/chat`)
+Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/intent`, `/api/v1/prediksi`, `/api/v1/chat`, dan gateway `/api/v1/notifikasi/kirim`)
 
 ## 1. Klasifikasi Laporan
 `POST /api/v1/laporan`
@@ -101,9 +101,12 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
 
 ## 6. Webhook Telegram (SQk)
 `POST /api/v1/webhook_telegram`
-- Request: Telegram Update object `{ "update_id": 123, "message": { "chat": { "id": 42 }, "text": "Halo" } }`
-- Response: `{ "ok": true, "intent": "string", "balasan": "string" }` (atau `{ "ok": true, "duplikat": true }` bila `update_id` sudah pernah diproses)
-- **Catatan**: Menggunakan router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan pengiriman balasan asinkron lewat `BackgroundTasks`. Hanya membutuhkan `TELEGRAM_BOT_TOKEN` di env; `TELEGRAM_CHAT_ID` (pemilik) dan `TELEGRAM_GUARD_CHAT_IDS` (daftar chat ID penjaga dipisah koma, opsional) dipakai sebagai target **alert darurat multi-recipient** ketika laporan terdeteksi `urgensi == "tinggi"` (mengecualikan `chat_id` pengirim agar tidak ganda). Intent non-`info_kos` tetap diproses meskipun `rag_engine` belum aktif.
+- Request: Telegram Update object `{ "update_id": 123, "message": { "chat": { "id": 42 }, "text": "Halo" } }` (atau pesan foto dengan `message.caption`).
+- Response: `{ "ok": true, "intent": "string", "balasan": "string" }` (atau `{ "ok": true, "duplikat": true }` bila `update_id` sudah pernah diproses).
+- **Catatan**:
+  - Menggunakan router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan pengiriman balasan asinkron lewat `BackgroundTasks`. Mendukung pesan teks maupun **foto + `caption`**.
+  - Perintah admin **`/status`**: jika dikirim dari `chat_id` pemilik/penjaga terdaftar (`TELEGRAM_CHAT_ID` / `TELEGRAM_GUARD_CHAT_IDS`), membalas status kesehatan layanan (`STATUS ALHAMRA AI SERVICE`, stempel waktu lengkap `WIB` sampai detik, status 4 model ML, jumlah FAQ RAG, model Gemini, & entri TTL cache) dengan `intent: "admin_status"`; pengirim non-admin hanya menerima sapaan standar tanpa membocorkan info internal.
+  - Laporan `urgensi == "tinggi"` otomatis memicu alert darurat multi-recipient ke Telegram pemilik+penjaga (mengecualikan pengirim, lengkap dengan stempel waktu `WIB`, tautan HTML klikable + tombol inline `🔗 Buka di Website` untuk URL publik) serta ke WhatsApp (`WHATSAPP_OWNER_PHONE` + `WHATSAPP_GUARD_PHONES`) bila WA Cloud API aktif.
 
 ## 7. Webhook WhatsApp Cloud API (SQk)
 ### Verifikasi Webhook Meta
@@ -115,11 +118,42 @@ Auth: Header `X-API-Key` (pada endpoint inferensi `/api/v1/laporan`, `/api/v1/in
 
 ### Penerima Pesan Masuk Meta
 `POST /api/v1/webhook_whatsapp`
-- Request: Payload webhook Meta Cloud API (`entry[0].changes[0].value.messages[0].text.body`).
+- Request: Payload webhook Meta Cloud API (`messages[0].text.body` atau foto dengan `messages[0].image.caption`).
 - Response:
-  - Jika pesan teks valid: `{ "ok": true, "intent": "string", "balasan": "string" }` — diproses melalui router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan dikirim balik lewat `BackgroundTasks` ke `https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages` apabila `WHATSAPP_ACCESS_TOKEN` dan `WHATSAPP_PHONE_NUMBER_ID` terisi. Bila terdeteksi laporan darurat (`urgensi == "tinggi"`), alert prioritas otomatis dikirim ke seluruh penerima Telegram (`TELEGRAM_CHAT_ID` + `TELEGRAM_GUARD_CHAT_IDS`).
+  - Jika pesan teks atau caption foto valid: `{ "ok": true, "intent": "string", "balasan": "string" }` — diproses melalui router percakapan bersama (`src/channels/router.py`) via `run_in_threadpool` dan dikirim balik lewat `BackgroundTasks` ke `https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages` apabila `WHATSAPP_ACCESS_TOKEN` dan `WHATSAPP_PHONE_NUMBER_ID` terisi. Bila terdeteksi laporan darurat (`urgensi == "tinggi"`), alert prioritas otomatis dikirim ke seluruh penerima Telegram (`TELEGRAM_CHAT_ID` + `TELEGRAM_GUARD_CHAT_IDS`) dan WhatsApp (`WHATSAPP_OWNER_PHONE` + `WHATSAPP_GUARD_PHONES`) bila aktif.
   - Jika `messages[0].id` sudah pernah diproses: `{ "ok": true, "duplikat": true }`.
   - Jika event non-pesan (misalnya status delivery tanpa `messages`): `{ "ok": true, "diabaikan": true }`.
+
+## 8. Gateway Notifikasi Proaktif Lintas-Kanal
+`POST /api/v1/notifikasi/kirim`
+- Auth: Header `X-API-Key`
+- Request:
+  ```json
+  {
+    "jenis": "laporan_darurat|pembayaran_baru|ringkasan_retensi|umum",
+    "target": "pemilik|penjaga|pemilik_dan_penjaga",
+    "judul": "🚨 ALERT DARURAT — Kos Putri Alhamra",
+    "pesan": "Isi notifikasi ringkas",
+    "tautan_path": "/pemilik/perbaikan",
+    "kunci_dedup": "laporan-darurat-42",
+    "foto_url": "https://storage.example.com/laporan/42/kerusakan.jpg"
+  }
+  ```
+- Response:
+  ```json
+  {
+    "ok": true,
+    "terkirim_telegram": 2,
+    "terkirim_whatsapp": 1,
+    "duplikat": false
+  }
+  ```
+- **Catatan**:
+  - Mengirim notifikasi non-blocking via `BackgroundTasks` ke penerima Telegram (`TELEGRAM_CHAT_ID` / `TELEGRAM_GUARD_CHAT_IDS`) dan WhatsApp Cloud API (`WHATSAPP_OWNER_PHONE` / `WHATSAPP_GUARD_PHONES`, dilewati diam-diam jika kosong/token WA belum diisi).
+  - **Stempel Waktu WIB Otomatis:** Seluruh notifikasi keluar otomatis menyertakan baris pertama `• Waktu: DD Bln YYYY, HH:MM:SS WIB` (zona UTC+7, akurat walau server container memakai UTC).
+  - **Lampiran Foto (`foto_url`, opsional, `http://`/`https://`, maks 2000 karakter):** Bila diisi, Telegram dikirim lewat `sendPhoto` (caption HTML maks 1000 karakter) dan WhatsApp lewat `type: "image"`, masing-masing dengan fallback otomatis ke pesan teks + tautan foto bila unggahan gambar gagal.
+  - **Tautan HTML & Tombol Inline Telegram:** Jika `tautan_path` diawali `"/"` dan `WEB_APP_URL` merupakan URL publik (bukan `localhost`/`127.0.0.1`), Telegram menampilkan tautan `<a href="...">Buka di Website</a>` sekaligus tombol `reply_markup.inline_keyboard` (`🔗 Buka di Website`); untuk `localhost`, tombol inline dinonaktifkan agar bebas error HTTP 400. WhatsApp selalu menampilkan URL utuh agar otomatis klikable.
+  - Dilengkapi cooldown deduplikasi **60 detik** berbasis `kunci_dedup` (atau hash otomatis `jenis|target|judul|pesan`): pengiriman berulang dalam 60 detik mengembalikan `duplikat: true` dengan `terkirim_telegram: 0`, `terkirim_whatsapp: 0`.
 
 ## Kode Error
 - `400`: `INPUT_TIDAK_VALID`

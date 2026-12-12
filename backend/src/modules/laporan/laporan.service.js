@@ -1,4 +1,4 @@
-const { prediksiLaporan, cekStatusAI } = require('../../services/aiService');
+const { prediksiLaporan, cekStatusAI, kirimNotifikasiKanal } = require('../../services/aiService');
 const repo = require('./laporan.repository');
 
 const STATUS_VALID = ['menunggu', 'diproses', 'selesai', 'ditolak', 'dibatalkan'];
@@ -14,6 +14,34 @@ const TRANSISI_STATUS = {
 };
 
 const URUTAN_KATEGORI = ['plumbing', 'listrik', 'furnitur', 'kebersihan', 'lainnya'];
+
+// Buffer pending singkat (6 detik) untuk menggabungkan notifikasi teks + foto laporan menjadi 1 bubble chat tunggal
+const PENDING_NOTIF_DELAY_MS = 6000;
+const pendingNotifKanal = new Map(); // kunci ('darurat-<id>' | 'selesai-<id>') -> { payload, timer }
+
+const adalahUrlFotoPublik = (url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+
+const jadwalkanNotifKanal = (kunci, payload) => {
+  const lama = pendingNotifKanal.get(kunci);
+  if (lama) {
+    clearTimeout(lama.timer);
+    pendingNotifKanal.delete(kunci);
+  }
+  const timer = setTimeout(() => {
+    pendingNotifKanal.delete(kunci);
+    void kirimNotifikasiKanal(payload);
+  }, PENDING_NOTIF_DELAY_MS);
+  if (typeof timer.unref === 'function') timer.unref();
+  pendingNotifKanal.set(kunci, { payload, timer });
+};
+
+const ambilDanBatalkanPendingNotif = (kunci) => {
+  const entry = pendingNotifKanal.get(kunci);
+  if (!entry) return null;
+  clearTimeout(entry.timer);
+  pendingNotifKanal.delete(kunci);
+  return entry.payload;
+};
 
 // Galat bisnis terstruktur dengan kode status HTTP dan pesan yang aman dikembalikan ke klien
 class GalatBisnis extends Error {
@@ -127,7 +155,39 @@ const buatLaporan = async ({ body, user }) => {
     return id;
   });
 
-  return repo.ambilSatu(repo.pool, laporanId);
+  const hasilLaporan = await repo.ambilSatu(repo.pool, laporanId);
+
+  // Pemicu #1: Laporan darurat / urgensi tinggi dari website dijadwalkan singkat agar bisa bergabung dengan foto bila menyusul
+  if (prioritasFinal === 'darurat' || prioritasFinal === 'tinggi') {
+    const kamarLabel = hasilLaporan?.nomor_kamar ? `Kamar ${hasilLaporan.nomor_kamar}` : 'Area bersama';
+    const katLabel = (kategoriFinal || 'lainnya').toUpperCase();
+    const urgLabel = (prioritasFinal || 'tinggi').toUpperCase();
+    const confStr = confidenceFinal !== null && Number.isFinite(confidenceFinal)
+      ? ` (${Math.round(confidenceFinal * 100)}%)`
+      : '';
+    const barisPesan = [
+      '• Sumber: Website',
+      `• Kamar: ${kamarLabel}`,
+      `• Kategori: ${katLabel}`,
+      `• Urgensi: ${urgLabel}${confStr}`,
+      `• Masalah: ${judul.trim()}`,
+    ];
+    if (hasilAI?.alasan) {
+      barisPesan.push(`• Analisis AI: ${hasilAI.alasan}`);
+    }
+    barisPesan.push('', 'Mohon segera ditindaklanjuti bersama penjaga kos.');
+    const payloadDarurat = {
+      jenis: 'laporan_darurat',
+      target: 'pemilik_dan_penjaga',
+      judul: '🚨 ALERT DARURAT — Kos Putri Alhamra',
+      pesan: barisPesan.join('\n'),
+      tautanPath: '/pemilik/perbaikan',
+      kunciDedup: `laporan-darurat-${laporanId}`,
+    };
+    jadwalkanNotifKanal(`darurat-${laporanId}`, payloadDarurat);
+  }
+
+  return hasilLaporan;
 };
 
 // Ubah status laporan oleh penjaga (diproses, selesai, atau ditolak), kelola data pekerjaan & pengeluaran biaya, catat riwayat, serta kirim notifikasi
@@ -217,10 +277,43 @@ const ubahStatusLaporan = async ({ id, body, user }) => {
     }
   });
 
+  const dataLaporan = await repo.ambilSatu(repo.pool, id);
+
+  // Pemicu #2: Perbaikan selesai oleh penjaga dikirim langsung bersama foto bila sudah ada, atau dijadwalkan singkat menunggu foto hasil
+  if (status === 'selesai' && !hanyaCatatan && dataLaporan) {
+    const kamarLabel = dataLaporan.nomor_kamar ? `Kamar ${dataLaporan.nomor_kamar}` : 'Area bersama';
+    const penjagaLabel = dataLaporan.nama_penjaga || user.nama || 'Penjaga';
+    const biayaLabel = biaya > 0 ? `Rp${biaya.toLocaleString('id-ID')}` : 'Tidak ada biaya tambahan';
+    const payloadSelesai = {
+      jenis: 'umum',
+      target: 'pemilik',
+      judul: '✅ PERBAIKAN SELESAI — Kos Putri Alhamra',
+      pesan: [
+        `• Kamar: ${kamarLabel}`,
+        `• Masalah: ${dataLaporan.judul}`,
+        `• Penjaga: ${penjagaLabel}`,
+        `• Biaya Realisasi: ${biayaLabel}`,
+        '• Status: Menunggu pemeriksaan pemilik',
+        '',
+        'Silakan periksa foto hasil perbaikan dan konfirmasi penerimaan di website.',
+      ].join('\n'),
+      tautanPath: '/pemilik/perbaikan',
+      kunciDedup: `laporan-selesai-${id}`,
+    };
+    if (adalahUrlFotoPublik(dataLaporan.foto_hasil_perbaikan)) {
+      void kirimNotifikasiKanal({
+        ...payloadSelesai,
+        fotoUrl: dataLaporan.foto_hasil_perbaikan,
+      });
+    } else {
+      jadwalkanNotifKanal(`selesai-${id}`, payloadSelesai);
+    }
+  }
+
   return {
     hanyaCatatan,
     status,
-    data: await repo.ambilSatu(repo.pool, id),
+    data: dataLaporan,
   };
 };
 
@@ -612,12 +705,71 @@ const unggahFoto = async ({ id, body, file, user }) => {
     throw new GalatBisnis(502, 'Gagal mengunggah foto ke penyimpanan');
   }
 
-  return repo.simpanFotoDb({
+  const savedFoto = await repo.simpanFotoDb({
     laporanId: id,
     pekerjaanId: fotoPekerjaan ? laporan.pekerjaan_id : null,
     url: publicUrl,
     jenis,
   });
+
+  // Gabungkan foto ke notifikasi pending (1 chat tunggal) atau kirim fallback foto susulan secara fire-and-forget
+  if (adalahUrlFotoPublik(publicUrl) && (jenis === 'kerusakan' || jenis === 'hasil_perbaikan')) {
+    const pendingPayload = jenis === 'kerusakan'
+      ? ambilDanBatalkanPendingNotif(`darurat-${id}`)
+      : ambilDanBatalkanPendingNotif(`selesai-${id}`);
+
+    void (async () => {
+      try {
+        if (pendingPayload) {
+          await kirimNotifikasiKanal({ ...pendingPayload, fotoUrl: publicUrl });
+          return;
+        }
+
+        const detail = await repo.ambilSatu(repo.pool, id);
+        if (!detail) return;
+        const kamarLabel = detail.nomor_kamar ? `Kamar ${detail.nomor_kamar}` : 'Area bersama';
+
+        if (jenis === 'kerusakan' && ['tinggi', 'darurat'].includes(detail.prioritas)) {
+          await kirimNotifikasiKanal({
+            jenis: 'laporan_darurat',
+            target: 'pemilik_dan_penjaga',
+            judul: '📸 FOTO KERUSAKAN DARURAT — Kos Putri Alhamra',
+            pesan: [
+              `• Laporan: #${id} — ${detail.judul}`,
+              `• Kamar: ${kamarLabel}`,
+              `• Kategori / Urgensi: ${(detail.kategori || 'lainnya').toUpperCase()} / ${String(detail.prioritas).toUpperCase()}`,
+              '',
+              'Foto kondisi awal dilampirkan oleh penghuni.',
+            ].join('\n'),
+            fotoUrl: publicUrl,
+            tautanPath: '/pemilik/perbaikan',
+            kunciDedup: `foto-darurat-${id}-${savedFoto?.foto_id ?? Date.now()}`,
+          });
+        } else if (jenis === 'hasil_perbaikan') {
+          const penjagaLabel = detail.nama_penjaga || user.nama || 'Penjaga';
+          await kirimNotifikasiKanal({
+            jenis: 'umum',
+            target: 'pemilik',
+            judul: '📸 FOTO HASIL PERBAIKAN — Kos Putri Alhamra',
+            pesan: [
+              `• Laporan: #${id} — ${detail.judul}`,
+              `• Kamar: ${kamarLabel}`,
+              `• Penjaga: ${penjagaLabel}`,
+              '',
+              'Foto hasil perbaikan telah diunggah penjaga dan siap diperiksa pemilik.',
+            ].join('\n'),
+            fotoUrl: publicUrl,
+            tautanPath: '/pemilik/perbaikan',
+            kunciDedup: `foto-selesai-${id}-${savedFoto?.foto_id ?? Date.now()}`,
+          });
+        }
+      } catch (err) {
+        console.warn('Gagal mengirim notifikasi lampiran foto laporan:', err.message);
+      }
+    })();
+  }
+
+  return savedFoto;
 };
 
 // Periksa status ketersediaan dan konfigurasi layanan AI

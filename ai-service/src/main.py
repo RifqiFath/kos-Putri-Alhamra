@@ -9,7 +9,8 @@ import os
 import time
 from collections import OrderedDict
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
 
 import pandas as pd
 import requests
@@ -162,6 +163,8 @@ from src.schemas import (
     IntentResponse,
     LaporanRequest,
     LaporanResponse,
+    NotifikasiRequest,
+    NotifikasiResponse,
     PrediksiRequest,
     PrediksiResponse,
 )
@@ -745,6 +748,8 @@ WHATSAPP_ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN", "")
 WHATSAPP_PHONE_NUMBER_ID = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "")
 WHATSAPP_API_VERSION = os.getenv("WHATSAPP_API_VERSION", "v21.0")
 WHATSAPP_APP_SECRET = os.getenv("WHATSAPP_APP_SECRET", "")
+WHATSAPP_OWNER_PHONE = os.getenv("WHATSAPP_OWNER_PHONE", "")
+WHATSAPP_GUARD_PHONES = os.getenv("WHATSAPP_GUARD_PHONES", "")
 WEB_APP_URL = os.getenv("WEB_APP_URL", "")
 
 TELEGRAM_WELCOME_MESSAGE = (
@@ -756,6 +761,7 @@ TELEGRAM_WELCOME_MESSAGE = (
 _WEBHOOK_DEDUP_MAX = 500
 _telegram_seen_updates: OrderedDict[str, float] = OrderedDict()
 _whatsapp_seen_messages: OrderedDict[str, float] = OrderedDict()
+_notifikasi_dedup: OrderedDict[str, float] = OrderedDict()
 
 
 def _is_duplicate_webhook_id(cache: OrderedDict, item_id) -> bool:
@@ -774,21 +780,52 @@ def _is_duplicate_webhook_id(cache: OrderedDict, item_id) -> bool:
     return False
 
 
+def _is_duplicate_notification(key: str, cooldown_sec: float = 60.0) -> bool:
+    """Cek cooldown deduplikasi notifikasi (default 60 detik, maks 500 entri)."""
+    clean_key = (key or "").strip()
+    if not clean_key:
+        return False
+    now = time.time()
+    # Bersihkan entri kedaluwarsa secara ringan bila mendekati kapasitas
+    if len(_notifikasi_dedup) >= _WEBHOOK_DEDUP_MAX:
+        expired = [k for k, ts in _notifikasi_dedup.items() if (now - ts) >= cooldown_sec]
+        for k in expired:
+            _notifikasi_dedup.pop(k, None)
+
+    prev_ts = _notifikasi_dedup.get(clean_key)
+    if prev_ts is not None and (now - prev_ts) < cooldown_sec:
+        _notifikasi_dedup.move_to_end(clean_key)
+        return True
+
+    _notifikasi_dedup[clean_key] = now
+    _notifikasi_dedup.move_to_end(clean_key)
+    while len(_notifikasi_dedup) > _WEBHOOK_DEDUP_MAX:
+        _notifikasi_dedup.popitem(last=False)
+    return False
+
+
 def reset_webhook_dedup_cache() -> None:
-    """Reset cache deduplikasi webhook Telegram & WhatsApp (untuk unit test)."""
+    """Reset cache deduplikasi webhook & gateway notifikasi (untuk unit test)."""
     _telegram_seen_updates.clear()
     _whatsapp_seen_messages.clear()
+    _notifikasi_dedup.clear()
 
 
-def _send_telegram_reply(token: str, chat_id: str, reply: str) -> None:
+def _send_telegram_reply(
+    token: str,
+    chat_id: str,
+    reply: str,
+    preformatted_html: str | None = None,
+) -> None:
     """Kirim balasan ke Telegram Bot API secara sinkron melalui BackgroundTasks."""
     try:
         send_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        html_body = preformatted_html if preformatted_html is not None else format_telegram_html(reply)
         resp = requests.post(
             send_url,
             json={
                 "chat_id": chat_id,
-                "text": format_telegram_html(reply),
+                "text": html_body,
                 "parse_mode": "HTML",
             },
             timeout=8,
@@ -834,24 +871,266 @@ def _send_whatsapp_reply(
         logger.warning("WhatsApp Graph API sendMessage mengalami pengecualian jaringan.")
 
 
+def _dedup_clean_ids(raw_items: list[str], exclude_id: str = "") -> list[str]:
+    excluded = str(exclude_id or "").strip()
+    result: list[str] = []
+    seen: set[str] = set()
+    for item in raw_items:
+        val = str(item or "").strip()
+        if not val or val == excluded or val in seen:
+            continue
+        seen.add(val)
+        result.append(val)
+    return result
+
+
+def _get_telegram_recipients_by_target(target: str, exclude_chat_id: str = "") -> list[str]:
+    """Ambil daftar unik chat_id Telegram berdasarkan target (pemilik / penjaga / pemilik_dan_penjaga)."""
+    raw: list[str] = []
+    if target in ("pemilik", "pemilik_dan_penjaga") and TELEGRAM_CHAT_ID:
+        raw.append(str(TELEGRAM_CHAT_ID))
+    if target in ("penjaga", "pemilik_dan_penjaga") and TELEGRAM_GUARD_CHAT_IDS:
+        raw.extend(str(TELEGRAM_GUARD_CHAT_IDS).split(","))
+    return _dedup_clean_ids(raw, exclude_id=exclude_chat_id)
+
+
+def _get_whatsapp_recipients_by_target(target: str) -> list[str]:
+    """Ambil daftar unik nomor WhatsApp berdasarkan target (kosong jika kredensial WA Cloud API belum aktif)."""
+    if not WHATSAPP_ACCESS_TOKEN or not WHATSAPP_PHONE_NUMBER_ID:
+        return []
+    raw: list[str] = []
+    if target in ("pemilik", "pemilik_dan_penjaga") and WHATSAPP_OWNER_PHONE:
+        raw.append(str(WHATSAPP_OWNER_PHONE))
+    if target in ("penjaga", "pemilik_dan_penjaga") and WHATSAPP_GUARD_PHONES:
+        raw.extend(str(WHATSAPP_GUARD_PHONES).split(","))
+    return _dedup_clean_ids(raw)
+
+
 def _get_emergency_telegram_recipients(exclude_chat_id: str = "") -> list[str]:
     """Gabungkan TELEGRAM_CHAT_ID (pemilik) + TELEGRAM_GUARD_CHAT_IDS secara unik, kecualikan exclude_chat_id."""
-    excluded = str(exclude_chat_id or "").strip()
-    raw_candidates: list[str] = []
-    if TELEGRAM_CHAT_ID:
-        raw_candidates.append(str(TELEGRAM_CHAT_ID))
-    if TELEGRAM_GUARD_CHAT_IDS:
-        raw_candidates.extend(str(TELEGRAM_GUARD_CHAT_IDS).split(","))
+    return _get_telegram_recipients_by_target("pemilik_dan_penjaga", exclude_chat_id=exclude_chat_id)
 
-    recipients: list[str] = []
-    seen: set[str] = set()
-    for item in raw_candidates:
-        cid = item.strip()
-        if not cid or cid == excluded or cid in seen:
-            continue
-        seen.add(cid)
-        recipients.append(cid)
-    return recipients
+
+WIB_TZ = timezone(timedelta(hours=7))
+_BULAN_ID = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+
+
+def _format_waktu_wib(dt: datetime | None = None) -> str:
+    """Format stempel waktu lengkap sampai detik dalam zona WIB (mis. '12 Des 2026, 11:15:42 WIB')."""
+    now_wib = (dt or datetime.now(WIB_TZ)).astimezone(WIB_TZ)
+    bulan = _BULAN_ID[now_wib.month - 1]
+    return f"{now_wib.day:02d} {bulan} {now_wib.year}, {now_wib.strftime('%H:%M:%S')} WIB"
+
+
+def _ensure_wib_timestamp(pesan: str, dt: datetime | None = None) -> str:
+    """Pastikan baris '• Waktu: ... WIB' selalu ada di baris pertama isi notifikasi."""
+    isi = (pesan or "").strip()
+    if "• Waktu:" in isi or "• <b>Waktu:</b>" in isi:
+        return isi
+    baris_waktu = f"• Waktu: {_format_waktu_wib(dt)}"
+    return f"{baris_waktu}\n{isi}" if isi else baris_waktu
+
+
+def _is_public_https_url(url: str) -> bool:
+    """True hanya jika URL valid http(s) dengan host publik (bukan localhost/127.0.0.1)."""
+    clean = (url or "").strip()
+    if not clean:
+        return False
+    try:
+        parsed = urlparse(clean)
+    except Exception:
+        return False
+    if parsed.scheme.lower() not in ("http", "https"):
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    if not host or host in ("localhost", "127.0.0.1", "0.0.0.0", "::1"):
+        return False
+    return True
+
+
+def _build_telegram_inline_url_markup(
+    url: str | None,
+    label: str = "🔗 Buka di Website",
+) -> dict | None:
+    """Bangun reply_markup inline_keyboard Telegram hanya untuk URL publik valid."""
+    if not url or not _is_public_https_url(url):
+        return None
+    return {"inline_keyboard": [[{"text": label, "url": url.strip()}]]}
+
+
+def _build_full_web_url(tautan_path: str | None = None) -> str:
+    """Gabungkan WEB_APP_URL dengan tautan_path yang diawali '/'."""
+    path = (tautan_path or "").strip()
+    base_url = (WEB_APP_URL or "").strip().rstrip("/")
+    if path.startswith("/") and base_url:
+        return f"{base_url}{path}"
+    return ""
+
+
+def _compose_notification_body(pesan: str, tautan_path: str | None = None) -> str:
+    """Susun isi notifikasi teks biasa disertai stempel WIB dan tautan website bila tersedia."""
+    isi = _ensure_wib_timestamp(pesan)
+    full_url = _build_full_web_url(tautan_path)
+    if full_url:
+        isi = f"{isi}\n\nBuka di Website: {full_url}"
+    return isi
+
+
+def _send_telegram_notification(
+    token: str,
+    chat_id: str,
+    text_html: str,
+    text_plain: str,
+    foto_url: str | None = None,
+    reply_markup: dict | None = None,
+) -> None:
+    """Kirim notifikasi Telegram (sendPhoto bila foto_url diisi, fallback otomatis ke sendMessage)."""
+    clean_foto = (foto_url or "").strip()
+    fallback_html = text_html
+    fallback_plain = text_plain
+
+    if clean_foto:
+        try:
+            photo_payload: dict = {
+                "chat_id": chat_id,
+                "photo": clean_foto,
+                "caption": text_html[:1000],
+                "parse_mode": "HTML",
+            }
+            if reply_markup:
+                photo_payload["reply_markup"] = reply_markup
+            resp = requests.post(
+                f"https://api.telegram.org/bot{token}/sendPhoto",
+                json=photo_payload,
+                timeout=10,
+            )
+            status_code = getattr(resp, "status_code", None)
+            if status_code == 200 or not isinstance(status_code, int):
+                return
+            logger.warning("Telegram sendPhoto ke %s gagal (HTTP %s), fallback ke sendMessage", chat_id, status_code)
+        except Exception:
+            logger.warning("Telegram sendPhoto ke %s gagal karena jaringan, fallback ke sendMessage", chat_id)
+
+        escaped_foto = html.escape(clean_foto, quote=True)
+        fallback_html = f'{text_html}\n\n📸 Foto: <a href="{escaped_foto}">Lihat Foto</a>'
+        fallback_plain = f"{text_plain}\n\nFoto: {clean_foto}"
+
+    try:
+        send_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        msg_payload: dict = {
+            "chat_id": chat_id,
+            "text": fallback_html,
+            "parse_mode": "HTML",
+        }
+        if reply_markup:
+            msg_payload["reply_markup"] = reply_markup
+        resp = requests.post(send_url, json=msg_payload, timeout=8)
+        status_code = getattr(resp, "status_code", None)
+        if status_code == 400:
+            resp = requests.post(
+                send_url,
+                json={"chat_id": chat_id, "text": fallback_plain},
+                timeout=8,
+            )
+            status_code = getattr(resp, "status_code", None)
+        if isinstance(status_code, int) and status_code != 200:
+            logger.warning("Telegram sendMessage notifikasi ke %s gagal (HTTP %s)", chat_id, status_code)
+    except Exception:
+        logger.warning("Telegram sendMessage notifikasi ke %s mengalami pengecualian jaringan.", chat_id)
+
+
+def _send_whatsapp_notification(
+    api_version: str,
+    phone_number_id: str,
+    access_token: str,
+    recipient: str,
+    text_wa: str,
+    foto_url: str | None = None,
+) -> None:
+    """Kirim notifikasi WhatsApp Cloud API (image bila foto_url diisi, fallback otomatis ke text)."""
+    url = f"https://graph.facebook.com/{api_version}/{phone_number_id}/messages"
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    formatted_text = format_whatsapp_text(text_wa)
+    clean_foto = (foto_url or "").strip()
+
+    if clean_foto:
+        try:
+            resp = requests.post(
+                url,
+                headers=headers,
+                json={
+                    "messaging_product": "whatsapp",
+                    "to": recipient,
+                    "type": "image",
+                    "image": {
+                        "link": clean_foto,
+                        "caption": formatted_text[:1000],
+                    },
+                },
+                timeout=10,
+            )
+            status_code = getattr(resp, "status_code", None)
+            if not isinstance(status_code, int) or status_code < 400:
+                return
+            logger.warning("WhatsApp image notification gagal (HTTP %s), fallback ke text", status_code)
+        except Exception:
+            logger.warning("WhatsApp image notification gagal karena jaringan, fallback ke text")
+        formatted_text = f"{formatted_text}\n\nFoto: {clean_foto}"
+
+    try:
+        requests.post(
+            url,
+            headers=headers,
+            json={
+                "messaging_product": "whatsapp",
+                "to": recipient,
+                "type": "text",
+                "text": {"body": formatted_text},
+            },
+            timeout=8,
+        )
+    except Exception:
+        logger.warning("WhatsApp Graph API sendMessage notifikasi mengalami pengecualian jaringan.")
+
+
+def _build_admin_status_message() -> str:
+    """Bangun laporan kesehatan singkat untuk perintah admin /status di Telegram."""
+    models_loaded = all(
+        m is not None
+        for m in (
+            laporan_vec,
+            laporan_kat_clf,
+            laporan_urg_clf,
+            intent_vec,
+            intent_clf,
+            prediksi_clf,
+        )
+    )
+    rag_ready = rag_engine is not None
+    faq_count = 0
+    cache_count = 0
+    if rag_engine is not None:
+        try:
+            faq_count = int(rag_engine.vs.collection.count())
+        except Exception:
+            faq_count = 0
+        try:
+            cache_count = len(getattr(rag_engine, "_response_cache", {}) or {})
+        except Exception:
+            cache_count = 0
+
+    return (
+        "STATUS ALHAMRA AI SERVICE\n\n"
+        f"• Waktu: {_format_waktu_wib()}\n"
+        "• Status Layanan: AKTIF\n"
+        f"• Model ML (4 model): {'Terpasang' if models_loaded else 'Belum lengkap'}\n"
+        f"• Chatbot RAG: {'Siap' if rag_ready else 'Tidak aktif'} ({faq_count} FAQ terindeks)\n"
+        f"• Model Gemini: {DEFAULT_GEMINI_MODEL}\n"
+        f"• Entri TTL Cache RAG: {cache_count}"
+    )
 
 
 def _send_owner_emergency_alert(
@@ -860,46 +1139,159 @@ def _send_owner_emergency_alert(
     ringkasan: dict,
     exclude_chat_id: str = "",
 ) -> None:
-    """Kirim alert darurat HTML ke Telegram pemilik & penjaga via BackgroundTasks."""
-    recipients = _get_emergency_telegram_recipients(exclude_chat_id=exclude_chat_id)
-    if not TELEGRAM_TOKEN or not recipients:
+    """Kirim alert darurat ke Telegram & WhatsApp (jika aktif) milik pemilik & penjaga via BackgroundTasks."""
+    tg_recipients = (
+        _get_emergency_telegram_recipients(exclude_chat_id=exclude_chat_id)
+        if TELEGRAM_TOKEN
+        else []
+    )
+    wa_recipients = _get_whatsapp_recipients_by_target("pemilik_dan_penjaga")
+    if not tg_recipients and not wa_recipients:
         return
 
+    waktu_wib = _format_waktu_wib()
     kategori = str((ringkasan or {}).get("kategori", "lainnya")).capitalize()
     urgensi = str((ringkasan or {}).get("urgensi", "tinggi")).upper()
     keyakinan_pct = round(float((ringkasan or {}).get("keyakinan", 0.0)) * 100)
-    pesan_html = (
-        "<b>ALERT DARURAT — Kos Putri Alhamra</b>\n\n"
-        f"• <b>Kanal:</b> {html.escape(sumber_kanal)}\n"
-        f"• <b>Kategori:</b> {html.escape(kategori)}\n"
-        f"• <b>Urgensi:</b> {html.escape(urgensi)} ({keyakinan_pct}%)\n"
-        f"• <b>Laporan:</b> {html.escape(teks_laporan[:500])}\n\n"
-        "Mohon segera ditindaklanjuti bersama penjaga kos."
-    )
-    send_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    for recipient_id in recipients:
-        try:
-            resp = requests.post(
-                send_url,
-                json={
-                    "chat_id": recipient_id,
-                    "text": pesan_html,
-                    "parse_mode": "HTML",
-                },
-                timeout=8,
-            )
-            status_code = getattr(resp, "status_code", None)
-            if isinstance(status_code, int) and status_code != 200:
-                logger.warning(
-                    "Telegram emergency alert ke %s gagal (HTTP %s)",
-                    recipient_id,
-                    status_code,
-                )
-        except Exception:
-            logger.warning(
-                "Telegram emergency alert ke %s mengalami pengecualian jaringan.",
+    cuplikan = teks_laporan[:500]
+    tautan_perbaikan = _build_full_web_url("/pemilik/perbaikan")
+    is_public_url = _is_public_https_url(tautan_perbaikan)
+    reply_markup = _build_telegram_inline_url_markup(tautan_perbaikan)
+
+    if tg_recipients:
+        if tautan_perbaikan and is_public_url:
+            tautan_html = f'\n\n🔗 <a href="{html.escape(tautan_perbaikan, quote=True)}">Buka di Website</a>'
+        elif tautan_perbaikan:
+            tautan_html = f"\n\nBuka di Website: {html.escape(tautan_perbaikan)}"
+        else:
+            tautan_html = ""
+
+        pesan_html = (
+            "<b>ALERT DARURAT — Kos Putri Alhamra</b>\n\n"
+            f"• <b>Waktu:</b> {html.escape(waktu_wib)}\n"
+            f"• <b>Kanal:</b> {html.escape(sumber_kanal)}\n"
+            f"• <b>Kategori:</b> {html.escape(kategori)}\n"
+            f"• <b>Urgensi:</b> {html.escape(urgensi)} ({keyakinan_pct}%)\n"
+            f"• <b>Laporan:</b> {html.escape(cuplikan)}\n\n"
+            "Mohon segera ditindaklanjuti bersama penjaga kos."
+            f"{tautan_html}"
+        )
+        tautan_plain = f"\n\nBuka di Website: {tautan_perbaikan}" if tautan_perbaikan else ""
+        pesan_plain = (
+            "ALERT DARURAT — Kos Putri Alhamra\n\n"
+            f"• Waktu: {waktu_wib}\n"
+            f"• Kanal: {sumber_kanal}\n"
+            f"• Kategori: {kategori}\n"
+            f"• Urgensi: {urgensi} ({keyakinan_pct}%)\n"
+            f"• Laporan: {cuplikan}\n\n"
+            "Mohon segera ditindaklanjuti bersama penjaga kos."
+            f"{tautan_plain}"
+        )
+        for recipient_id in tg_recipients:
+            _send_telegram_notification(
+                TELEGRAM_TOKEN,
                 recipient_id,
+                pesan_html,
+                pesan_plain,
+                foto_url=None,
+                reply_markup=reply_markup,
             )
+
+    if wa_recipients:
+        tautan_wa = f"\n\nBuka di Website: {tautan_perbaikan}" if tautan_perbaikan else ""
+        pesan_wa = (
+            "*ALERT DARURAT — Kos Putri Alhamra*\n\n"
+            f"• Waktu: {waktu_wib}\n"
+            f"• Kanal: {sumber_kanal}\n"
+            f"• Kategori: {kategori}\n"
+            f"• Urgensi: {urgensi} ({keyakinan_pct}%)\n"
+            f"• Laporan: {cuplikan}\n\n"
+            "Mohon segera ditindaklanjuti bersama penjaga kos."
+            f"{tautan_wa}"
+        )
+        for phone in wa_recipients:
+            _send_whatsapp_notification(
+                WHATSAPP_API_VERSION,
+                WHATSAPP_PHONE_NUMBER_ID,
+                WHATSAPP_ACCESS_TOKEN,
+                phone,
+                pesan_wa,
+                foto_url=None,
+            )
+
+
+@app.post(
+    "/api/v1/notifikasi/kirim",
+    response_model=NotifikasiResponse,
+    tags=["Integrasi"],
+    dependencies=[Depends(verify_api_key)],
+    summary="Kirim notifikasi proaktif ke Telegram & WhatsApp pemilik/penjaga",
+)
+async def kirim_notifikasi_kanal(body: NotifikasiRequest, background_tasks: BackgroundTasks):
+    """Gateway notifikasi terpusat non-blocking untuk event website (darurat, bayar, retensi, umum)."""
+    judul = body.judul.strip()
+    pesan_berwaktu = _ensure_wib_timestamp(body.pesan)
+    full_url = _build_full_web_url(body.tautan_path)
+    is_public_url = _is_public_https_url(full_url)
+    reply_markup = _build_telegram_inline_url_markup(full_url)
+
+    dedup_key = (body.kunci_dedup or "").strip()
+    if not dedup_key:
+        raw_key = f"{body.jenis}|{body.target}|{judul}|{body.pesan.strip()}"
+        dedup_key = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+
+    if _is_duplicate_notification(dedup_key, cooldown_sec=60.0):
+        return NotifikasiResponse(
+            ok=True,
+            terkirim_telegram=0,
+            terkirim_whatsapp=0,
+            duplikat=True,
+        )
+
+    tg_recips = _get_telegram_recipients_by_target(body.target) if TELEGRAM_TOKEN else []
+    wa_recips = _get_whatsapp_recipients_by_target(body.target)
+
+    isi_plain = f"{pesan_berwaktu}\n\nBuka di Website: {full_url}" if full_url else pesan_berwaktu
+    plain_text = f"{judul}\n\n{isi_plain}"
+
+    tg_body_html = format_telegram_html(pesan_berwaktu)
+    if full_url and is_public_url:
+        tg_link_html = f'\n\n🔗 <a href="{html.escape(full_url, quote=True)}">Buka di Website</a>'
+    elif full_url:
+        tg_link_html = f"\n\nBuka di Website: {html.escape(full_url)}"
+    else:
+        tg_link_html = ""
+    tg_html = f"<b>{html.escape(judul)}</b>\n\n{tg_body_html}{tg_link_html}"
+
+    for cid in tg_recips:
+        background_tasks.add_task(
+            _send_telegram_notification,
+            TELEGRAM_TOKEN,
+            cid,
+            tg_html,
+            plain_text,
+            body.foto_url,
+            reply_markup,
+        )
+
+    wa_text = f"*{judul}*\n\n{isi_plain}"
+    for phone in wa_recips:
+        background_tasks.add_task(
+            _send_whatsapp_notification,
+            WHATSAPP_API_VERSION,
+            WHATSAPP_PHONE_NUMBER_ID,
+            WHATSAPP_ACCESS_TOKEN,
+            phone,
+            wa_text,
+            body.foto_url,
+        )
+
+    return NotifikasiResponse(
+        ok=True,
+        terkirim_telegram=len(tg_recips),
+        terkirim_whatsapp=len(wa_recips),
+        duplikat=False,
+    )
 
 
 @app.post("/api/v1/webhook_telegram", tags=["Integrasi"])
@@ -931,12 +1323,20 @@ async def telegram_webhook(request: Request, background_tasks: BackgroundTasks):
         msg = payload.get("message") or {}
         raw_chat_id = (msg.get("chat") or {}).get("id")
         chat_id = str(raw_chat_id if raw_chat_id is not None else TELEGRAM_CHAT_ID).strip()
-        text = (msg.get("text") or "").strip()[:2000]
+        text = (msg.get("text") or msg.get("caption") or "").strip()[:2000]
         if not text:
             return {"ok": True, "balasan": "Pesan kosong diabaikan."}
 
         hasil = None
-        if text.lower().startswith(("/start", "/help")):
+        if text.lower().startswith("/status"):
+            admin_ids = set(_get_telegram_recipients_by_target("pemilik_dan_penjaga"))
+            if chat_id and chat_id in admin_ids:
+                intent_label = "admin_status"
+                reply = _build_admin_status_message()
+            else:
+                intent_label = "command"
+                reply = TELEGRAM_WELCOME_MESSAGE
+        elif text.lower().startswith(("/start", "/help")):
             intent_label = "command"
             reply = TELEGRAM_WELCOME_MESSAGE
         else:
@@ -956,13 +1356,12 @@ async def telegram_webhook(request: Request, background_tasks: BackgroundTasks):
         if chat_id:
             background_tasks.add_task(_send_telegram_reply, TELEGRAM_TOKEN, chat_id, reply)
 
-        # Alert darurat otomatis ke Telegram pemilik & penjaga (hindari kirim dobel ke chat_id pengirim)
-        if (
-            hasil
-            and hasil.get("darurat")
-            and TELEGRAM_TOKEN
-            and _get_emergency_telegram_recipients(exclude_chat_id=chat_id)
-        ):
+        # Alert darurat otomatis ke Telegram & WA pemilik+penjaga (hindari kirim dobel ke chat_id pengirim)
+        has_tg_alert_target = bool(
+            TELEGRAM_TOKEN and _get_emergency_telegram_recipients(exclude_chat_id=chat_id)
+        )
+        has_wa_alert_target = bool(_get_whatsapp_recipients_by_target("pemilik_dan_penjaga"))
+        if hasil and hasil.get("darurat") and (has_tg_alert_target or has_wa_alert_target):
             background_tasks.add_task(
                 _send_owner_emergency_alert,
                 "Telegram",
@@ -1020,7 +1419,11 @@ async def whatsapp_webhook(request: Request, background_tasks: BackgroundTasks):
             return {"ok": True, "diabaikan": True}
 
         msg = messages[0] if isinstance(messages[0], dict) else {}
-        text = ((msg.get("text") or {}).get("body") or "").strip()[:2000]
+        text = (
+            (msg.get("text") or {}).get("body")
+            or (msg.get("image") or {}).get("caption")
+            or ""
+        ).strip()[:2000]
         if not text:
             return {"ok": True, "diabaikan": True}
 
@@ -1049,7 +1452,9 @@ async def whatsapp_webhook(request: Request, background_tasks: BackgroundTasks):
                 reply,
             )
 
-        if hasil.get("darurat") and TELEGRAM_TOKEN and _get_emergency_telegram_recipients():
+        has_tg_alert_target = bool(TELEGRAM_TOKEN and _get_emergency_telegram_recipients())
+        has_wa_alert_target = bool(_get_whatsapp_recipients_by_target("pemilik_dan_penjaga"))
+        if hasil.get("darurat") and (has_tg_alert_target or has_wa_alert_target):
             background_tasks.add_task(
                 _send_owner_emergency_alert,
                 "WhatsApp",

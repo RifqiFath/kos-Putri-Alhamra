@@ -515,3 +515,248 @@ def test_chat_forwards_konteks_dinamis_to_rag_engine(client, monkeypatch):
     )
     assert res_too_long.status_code == 400
     assert res_too_long.json()["error"]["kode"] == "INPUT_TIDAK_VALID"
+
+
+def test_notifikasi_kirim_auth_targets_links_and_cooldown_dedup(client, monkeypatch):
+    """POST /api/v1/notifikasi/kirim enforces X-API-Key, routes targets to TG/WA with WEB_APP_URL, and deduplicates for 60s."""
+    main.reset_webhook_dedup_cache()
+    monkeypatch.setattr(main, "API_KEY", "notif-secret-key")
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-notif")
+    monkeypatch.setattr(main, "TELEGRAM_CHAT_ID", "999000")
+    monkeypatch.setattr(main, "TELEGRAM_GUARD_CHAT_IDS", "888001, 888002")
+    monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "wa-token-notif")
+    monkeypatch.setattr(main, "WHATSAPP_PHONE_NUMBER_ID", "5550001")
+    monkeypatch.setattr(main, "WHATSAPP_OWNER_PHONE", "628111111111")
+    monkeypatch.setattr(main, "WHATSAPP_GUARD_PHONES", "628222222222, 628333333333")
+    monkeypatch.setattr(main, "WEB_APP_URL", "https://alhamra.vercel.app/")
+
+    mock_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    # 1. Tanpa X-API-Key ditolak 401
+    res_unauth = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={"judul": "Tes", "pesan": "Halo"},
+    )
+    assert res_unauth.status_code == 401
+    assert res_unauth.json()["error"]["kode"] == "KUNCI_TIDAK_VALID"
+    assert mock_post.call_count == 0
+
+    headers = {"X-API-Key": "notif-secret-key"}
+
+    # 2. Target pemilik_dan_penjaga mengirim ke 3 TG + 3 WA dengan tautan WEB_APP_URL
+    payload_all = {
+        "jenis": "laporan_darurat",
+        "target": "pemilik_dan_penjaga",
+        "judul": "ALERT DARURAT",
+        "pesan": "• Kamar: Kamar A-04\n• Masalah: Stop kontak berasap",
+        "tautan_path": "/pemilik/perbaikan",
+        "kunci_dedup": "laporan-darurat-77",
+    }
+    res_all = client.post("/api/v1/notifikasi/kirim", json=payload_all, headers=headers)
+    assert res_all.status_code == 200
+    assert res_all.json() == {
+        "ok": True,
+        "terkirim_telegram": 3,
+        "terkirim_whatsapp": 3,
+        "duplikat": False,
+    }
+    assert mock_post.call_count == 6
+    tg_calls = [c for c in mock_post.call_args_list if "api.telegram.org" in c.args[0]]
+    wa_calls = [c for c in mock_post.call_args_list if "graph.facebook.com" in c.args[0]]
+    assert [c.kwargs["json"]["chat_id"] for c in tg_calls] == ["999000", "888001", "888002"]
+    assert [c.kwargs["json"]["to"] for c in wa_calls] == ["628111111111", "628222222222", "628333333333"]
+    assert "<b>ALERT DARURAT</b>" in tg_calls[0].kwargs["json"]["text"]
+    assert "https://alhamra.vercel.app/pemilik/perbaikan" in tg_calls[0].kwargs["json"]["text"]
+    assert "*ALERT DARURAT*" in wa_calls[0].kwargs["json"]["text"]["body"]
+    assert "https://alhamra.vercel.app/pemilik/perbaikan" in wa_calls[0].kwargs["json"]["text"]["body"]
+
+    # 3. Panggilan ulang dalam cooldown 60 detik dengan kunci_dedup sama -> duplikat=True tanpa POST baru
+    mock_post.reset_mock()
+    res_dup = client.post("/api/v1/notifikasi/kirim", json=payload_all, headers=headers)
+    assert res_dup.status_code == 200
+    assert res_dup.json() == {
+        "ok": True,
+        "terkirim_telegram": 0,
+        "terkirim_whatsapp": 0,
+        "duplikat": True,
+    }
+    assert mock_post.call_count == 0
+
+    # 4. Target pemilik (auto-hash tanpa kunci_dedup) & target penjaga (dengan WA token kosong)
+    res_owner = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "jenis": "pembayaran_baru",
+            "target": "pemilik",
+            "judul": "PEMBAYARAN BARU",
+            "pesan": "Kamar A-01 mengunggah bukti bayar.",
+            "tautan_path": "/pemilik/verifikasi",
+        },
+        headers=headers,
+    )
+    assert res_owner.status_code == 200
+    assert res_owner.json() == {
+        "ok": True,
+        "terkirim_telegram": 1,
+        "terkirim_whatsapp": 1,
+        "duplikat": False,
+    }
+    # Auto-hash deduplikasi jika isi identik dikirim ulang langsung
+    res_owner_dup = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "jenis": "pembayaran_baru",
+            "target": "pemilik",
+            "judul": "PEMBAYARAN BARU",
+            "pesan": "Kamar A-01 mengunggah bukti bayar.",
+            "tautan_path": "/pemilik/verifikasi",
+        },
+        headers=headers,
+    )
+    assert res_owner_dup.status_code == 200
+    assert res_owner_dup.json()["duplikat"] is True
+
+    # Target penjaga saat kredensial WA belum diisi -> WA dilewati diam-diam (0), TG ke 2 penjaga
+    monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "")
+    mock_post.reset_mock()
+    res_guard = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "jenis": "umum",
+            "target": "penjaga",
+            "judul": "INFO PENJAGA",
+            "pesan": "Cek pompa air lantai 1.",
+            "kunci_dedup": "info-penjaga-1",
+        },
+        headers=headers,
+    )
+    assert res_guard.status_code == 200
+    assert res_guard.json() == {
+        "ok": True,
+        "terkirim_telegram": 2,
+        "terkirim_whatsapp": 0,
+        "duplikat": False,
+    }
+    assert [c.kwargs["json"]["chat_id"] for c in mock_post.call_args_list] == ["888001", "888002"]
+
+
+def test_notifikasi_kirim_wib_timestamp_inline_keyboard_and_foto_url_fallback(client, monkeypatch):
+    """Notifikasi menyertakan waktu WIB, inline_keyboard hanya untuk URL publik, serta sendPhoto/image & fallback 400."""
+    import re
+
+    main.reset_webhook_dedup_cache()
+    monkeypatch.setattr(main, "API_KEY", "")
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-media")
+    monkeypatch.setattr(main, "TELEGRAM_CHAT_ID", "999000")
+    monkeypatch.setattr(main, "TELEGRAM_GUARD_CHAT_IDS", "")
+    monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "wa-token-media")
+    monkeypatch.setattr(main, "WHATSAPP_PHONE_NUMBER_ID", "5550001")
+    monkeypatch.setattr(main, "WHATSAPP_OWNER_PHONE", "628111111111")
+    monkeypatch.setattr(main, "WHATSAPP_GUARD_PHONES", "")
+
+    mock_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    # 1. URL publik https -> menyertakan stempel WIB (HH:MM:SS WIB), tautan HTML, & reply_markup.inline_keyboard
+    monkeypatch.setattr(main, "WEB_APP_URL", "https://alhamra.vercel.app")
+    res_pub = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "jenis": "pembayaran_baru",
+            "target": "pemilik",
+            "judul": "PEMBAYARAN BARU",
+            "pesan": "• Kamar: Kamar A-03\n• Nominal: Rp800.000",
+            "tautan_path": "/pemilik/verifikasi",
+            "kunci_dedup": "wib-pub-1",
+        },
+    )
+    assert res_pub.status_code == 200
+    tg_pub = [c for c in mock_post.call_args_list if "api.telegram.org" in c.args[0]][0]
+    tg_pub_json = tg_pub.kwargs["json"]
+    assert "/sendMessage" in tg_pub.args[0]
+    assert re.search(r"\d{2}:\d{2}:\d{2} WIB", tg_pub_json["text"])
+    assert '<a href="https://alhamra.vercel.app/pemilik/verifikasi">Buka di Website</a>' in tg_pub_json["text"]
+    assert tg_pub_json["reply_markup"] == {
+        "inline_keyboard": [[{"text": "🔗 Buka di Website", "url": "https://alhamra.vercel.app/pemilik/verifikasi"}]]
+    }
+
+    # 2. WEB_APP_URL localhost -> TIDAK menyertakan reply_markup agar bebas HTTP 400 dari Telegram
+    mock_post.reset_mock()
+    monkeypatch.setattr(main, "WEB_APP_URL", "http://localhost:5173")
+    res_local = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "jenis": "umum",
+            "target": "pemilik",
+            "judul": "TES LOKAL",
+            "pesan": "• Status: OK",
+            "tautan_path": "/pemilik/perbaikan",
+            "kunci_dedup": "wib-local-2",
+        },
+    )
+    assert res_local.status_code == 200
+    tg_local = [c for c in mock_post.call_args_list if "api.telegram.org" in c.args[0]][0]
+    assert "reply_markup" not in tg_local.kwargs["json"]
+    assert "http://localhost:5173/pemilik/perbaikan" in tg_local.kwargs["json"]["text"]
+
+    # 3. foto_url tidak diawali http(s) -> ditolak 400 INPUT_TIDAK_VALID
+    res_bad_foto = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "judul": "TES FOTO",
+            "pesan": "Isi",
+            "foto_url": "ftp://invalid.example.com/pic.jpg",
+            "kunci_dedup": "bad-foto-3",
+        },
+    )
+    assert res_bad_foto.status_code == 400
+    assert res_bad_foto.json()["error"]["kode"] == "INPUT_TIDAK_VALID"
+
+    # 4. foto_url valid -> memanggil Telegram sendPhoto & WhatsApp type="image"
+    mock_post.reset_mock()
+    monkeypatch.setattr(main, "WEB_APP_URL", "https://alhamra.vercel.app")
+    res_photo = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "jenis": "laporan_darurat",
+            "target": "pemilik",
+            "judul": "FOTO KERUSAKAN DARURAT",
+            "pesan": "• Kamar: Kamar A-04",
+            "foto_url": "https://example.com/foto.jpg",
+            "tautan_path": "/pemilik/perbaikan",
+            "kunci_dedup": "foto-ok-4",
+        },
+    )
+    assert res_photo.status_code == 200
+    tg_photo = [c for c in mock_post.call_args_list if "api.telegram.org" in c.args[0]][0]
+    wa_photo = [c for c in mock_post.call_args_list if "graph.facebook.com" in c.args[0]][0]
+    assert tg_photo.args[0].endswith("/sendPhoto")
+    assert tg_photo.kwargs["json"]["photo"] == "https://example.com/foto.jpg"
+    assert re.search(r"\d{2}:\d{2}:\d{2} WIB", tg_photo.kwargs["json"]["caption"])
+    assert "reply_markup" in tg_photo.kwargs["json"]
+    assert wa_photo.kwargs["json"]["type"] == "image"
+    assert wa_photo.kwargs["json"]["image"]["link"] == "https://example.com/foto.jpg"
+    assert re.search(r"\d{2}:\d{2}:\d{2} WIB", wa_photo.kwargs["json"]["image"]["caption"])
+
+    # 5. Jika Telegram sendPhoto balas 400 -> fallback otomatis ke sendMessage dengan link foto
+    mock_post.reset_mock()
+    monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "")
+    mock_post.side_effect = [MagicMock(status_code=400), MagicMock(status_code=200)]
+    res_fb = client.post(
+        "/api/v1/notifikasi/kirim",
+        json={
+            "jenis": "umum",
+            "target": "pemilik",
+            "judul": "FOTO HASIL PERBAIKAN",
+            "pesan": "• Kamar: Kamar B-01",
+            "foto_url": "https://example.com/foto-fallback.jpg",
+            "tautan_path": "/pemilik/perbaikan",
+            "kunci_dedup": "foto-fallback-5",
+        },
+    )
+    assert res_fb.status_code == 200
+    assert mock_post.call_count == 2
+    assert mock_post.call_args_list[0].args[0].endswith("/sendPhoto")
+    assert mock_post.call_args_list[1].args[0].endswith("/sendMessage")
+    assert "https://example.com/foto-fallback.jpg" in mock_post.call_args_list[1].kwargs["json"]["text"]

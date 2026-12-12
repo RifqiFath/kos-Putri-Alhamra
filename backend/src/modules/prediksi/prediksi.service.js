@@ -1,8 +1,17 @@
 const prediksiRepository = require('./prediksi.repository');
-const { prediksiPerpanjangan, cekStatusAI } = require('../../services/aiService');
+const { prediksiPerpanjangan, cekStatusAI, kirimNotifikasiKanal } = require('../../services/aiService');
 
 // Batas maksimal penghuni per batch sesuai kontrak endpoint POST /api/v1/prediksi pada FastAPI AI
 const UKURAN_BATCH_AI = 100;
+// TTL cache hasil prediksi retensi di memori (3 menit) agar kunjungan berulang tetap cepat & hemat beban AI
+const CACHE_TTL_RETENSI_MS = 3 * 60 * 1000;
+let cacheRetensi = null; // { data, waktu }
+
+const buatGalat = (statusCode, pesan) => {
+  const err = new Error(pesan);
+  err.statusCode = statusCode;
+  return err;
+};
 
 /**
  * Memetakan satu baris profil fitur penghuni dari database ke format payload AI Service.
@@ -28,7 +37,14 @@ const bangunPayloadPenghuni = (p) => ({
  * Jika layanan AI tidak tersedia, tetap mengembalikan daftar penghuni dengan status ai_tersedia: false.
  * @returns {Promise<Object>} Objek respons berisi status AI, versi model, ringkasan, dan daftar penghuni.
  */
-const ambilPrediksiRetensi = async () => {
+const ambilPrediksiRetensi = async ({ paksa = false } = {}) => {
+  if (!paksa && cacheRetensi && (Date.now() - cacheRetensi.waktu) < CACHE_TTL_RETENSI_MS) {
+    return {
+      ...cacheRetensi.data,
+      dari_cache: true,
+    };
+  }
+
   const [penghuniAktif, statusAI] = await Promise.all([
     prediksiRepository.ambilFiturPenghuniAktif(),
     cekStatusAI(),
@@ -37,7 +53,7 @@ const ambilPrediksiRetensi = async () => {
   const diperbaruiPada = new Date().toISOString();
 
   if (penghuniAktif.length === 0) {
-    return {
+    const hasilKosong = {
       ai_tersedia: statusAI.tersambung,
       pesan_ai: statusAI.tersambung
         ? 'Layanan AI aktif, belum ada penghuni aktif untuk dianalisis'
@@ -52,7 +68,12 @@ const ambilPrediksiRetensi = async () => {
         data_kurang: 0,
       },
       daftar: [],
+      dari_cache: false,
     };
+    if (hasilKosong.ai_tersedia) {
+      cacheRetensi = { data: hasilKosong, waktu: Date.now() };
+    }
+    return hasilKosong;
   }
 
   const payload = penghuniAktif.map(bangunPayloadPenghuni);
@@ -115,6 +136,7 @@ const ambilPrediksiRetensi = async () => {
         data_kurang: 0,
       },
       daftar: daftarFallback,
+      dari_cache: false,
     };
   }
 
@@ -173,16 +195,77 @@ const ambilPrediksiRetensi = async () => {
     return String(a.nomor_kamar || '').localeCompare(String(b.nomor_kamar || ''), 'id', { numeric: true });
   });
 
-  return {
+  const hasilSegar = {
     ai_tersedia: true,
     pesan_ai: 'Prediksi retensi penghuni berhasil dimuat dari layanan AI',
     versi_model: versiModel || 'prediksi-v2',
     diperbarui_pada: diperbaruiPada,
     ringkasan,
     daftar,
+    dari_cache: false,
+  };
+  cacheRetensi = { data: hasilSegar, waktu: Date.now() };
+  return hasilSegar;
+};
+
+/**
+ * Menyusun ringkasan penghuni risiko tinggi dan mengirimkannya ke Telegram/WA pemilik via gateway AI.
+ * @returns {Promise<{terkirim_telegram: number, terkirim_whatsapp: number, duplikat: boolean, total_tinggi: number}>}
+ */
+const kirimRingkasanRetensiKanal = async () => {
+  const data = await ambilPrediksiRetensi({ paksa: false });
+  if (!data.ai_tersedia) {
+    throw buatGalat(503, 'Layanan AI belum tersedia untuk menyusun ringkasan retensi');
+  }
+
+  const ringkasan = data.ringkasan || { total_penghuni: 0, tinggi: 0, sedang: 0, rendah: 0 };
+  const daftarTinggi = (data.daftar || []).filter((p) => p.risiko === 'tinggi');
+
+  const baris = [
+    `• Total Penghuni Aktif: ${ringkasan.total_penghuni}`,
+    `• Risiko Tinggi: ${ringkasan.tinggi} | Sedang: ${ringkasan.sedang} | Rendah: ${ringkasan.rendah}`,
+  ];
+
+  if (daftarTinggi.length === 0) {
+    baris.push('', 'Kabar baik! Saat ini tidak ada penghuni dengan kategori risiko churn tinggi.');
+  } else {
+    baris.push('', 'Prioritas tindak lanjut (Risiko Tinggi):');
+    daftarTinggi.slice(0, 5).forEach((p, idx) => {
+      const persen = p.skor_risiko !== null && p.skor_risiko !== undefined
+        ? `${Math.round(Number(p.skor_risiko) * 100)}%`
+        : '-';
+      const faktor = Array.isArray(p.faktor_risiko) && p.faktor_risiko.length > 0
+        ? ` — ${p.faktor_risiko.join(', ')}`
+        : '';
+      baris.push(`${idx + 1}. ${p.nama} (Kamar ${p.nomor_kamar || '-'}) · Skor ${persen}${faktor}`);
+    });
+    if (daftarTinggi.length > 5) {
+      baris.push(`...dan ${daftarTinggi.length - 5} penghuni risiko tinggi lainnya di website.`);
+    }
+  }
+
+  const hasilKirim = await kirimNotifikasiKanal({
+    jenis: 'ringkasan_retensi',
+    target: 'pemilik',
+    judul: '⚠️ RINGKASAN RETENSI AI — Kos Putri Alhamra',
+    pesan: baris.join('\n'),
+    tautanPath: '/pemilik/prediksi-churn',
+    kunciDedup: `ringkasan-retensi-${Math.floor(Date.now() / 60000)}`,
+  });
+
+  if (!hasilKirim) {
+    throw buatGalat(503, 'Layanan notifikasi AI tidak merespons saat ini. Coba lagi sebentar lagi.');
+  }
+
+  return {
+    terkirim_telegram: hasilKirim.terkirim_telegram,
+    terkirim_whatsapp: hasilKirim.terkirim_whatsapp,
+    duplikat: hasilKirim.duplikat,
+    total_tinggi: daftarTinggi.length,
   };
 };
 
 module.exports = {
   ambilPrediksiRetensi,
+  kirimRingkasanRetensiKanal,
 };

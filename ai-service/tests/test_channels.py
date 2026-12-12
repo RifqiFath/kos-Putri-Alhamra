@@ -675,3 +675,144 @@ def test_emergency_alert_multi_recipient_owner_and_guards_no_duplicate(client, m
     assert "graph.facebook.com" in mock_post.call_args_list[0].args[0]
     tg_alert_ids = [call.kwargs["json"]["chat_id"] for call in mock_post.call_args_list[1:]]
     assert tg_alert_ids == ["999000", "888001", "888002"]
+
+
+def test_webhook_photo_caption_and_cross_channel_emergency_alert(client, monkeypatch):
+    """Telegram & WhatsApp photo captions trigger report classification and cross-channel TG+WA emergency alerts."""
+    from src.schemas import LaporanResponse
+
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-caption")
+    monkeypatch.setattr(main, "TELEGRAM_CHAT_ID", "999000")
+    monkeypatch.setattr(main, "TELEGRAM_GUARD_CHAT_IDS", "888001")
+    monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "wa-access-caption")
+    monkeypatch.setattr(main, "WHATSAPP_PHONE_NUMBER_ID", "1234567890")
+    monkeypatch.setattr(main, "WHATSAPP_OWNER_PHONE", "628111111111")
+    monkeypatch.setattr(main, "WHATSAPP_GUARD_PHONES", "628222222222")
+    monkeypatch.setattr(main, "WEB_APP_URL", "https://alhamra.vercel.app")
+    monkeypatch.setattr(main, "rag_engine", None)
+    monkeypatch.setattr(main, "classify_intent", lambda req: {"intent": "laporan", "keyakinan": 0.96})
+    monkeypatch.setattr(
+        main,
+        "classify_laporan",
+        lambda req: LaporanResponse(
+            kategori="listrik",
+            urgensi="tinggi",
+            keyakinan=0.95,
+            perlu_ditinjau=False,
+            versi_model="laporan-v2-svc",
+        ),
+    )
+
+    mock_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    # 1. Telegram pesan foto dengan caption (tanpa field 'text')
+    res_tg_photo = client.post(
+        "/api/v1/webhook_telegram",
+        json={
+            "update_id": 77001,
+            "message": {
+                "chat": {"id": 44444},
+                "photo": [{"file_id": "AgACAgUAAxkBAA"}],
+                "caption": "Stop kontak kamar berasap dan keluar percikan api",
+            },
+        },
+    )
+    assert res_tg_photo.status_code == 200
+    assert res_tg_photo.json()["ok"] is True
+    assert res_tg_photo.json()["intent"] == "laporan"
+
+    # 1 balasan pelapor (44444) + 2 alert TG (999000, 888001) + 2 alert WA (628111..., 628222...)
+    assert mock_post.call_count == 5
+    tg_calls = [c for c in mock_post.call_args_list if "api.telegram.org" in c.args[0]]
+    wa_calls = [c for c in mock_post.call_args_list if "graph.facebook.com" in c.args[0]]
+    assert [c.kwargs["json"]["chat_id"] for c in tg_calls] == ["44444", "999000", "888001"]
+    assert [c.kwargs["json"]["to"] for c in wa_calls] == ["628111111111", "628222222222"]
+    assert "https://alhamra.vercel.app/pemilik/perbaikan" in tg_calls[1].kwargs["json"]["text"]
+    assert "WIB" in tg_calls[1].kwargs["json"]["text"]
+    assert "reply_markup" in tg_calls[1].kwargs["json"]
+    assert "https://alhamra.vercel.app/pemilik/perbaikan" in wa_calls[0].kwargs["json"]["text"]["body"]
+    assert "WIB" in wa_calls[0].kwargs["json"]["text"]["body"]
+
+    # 2. WhatsApp pesan image dengan image.caption (tanpa field 'text')
+    mock_post.reset_mock()
+    wa_image_payload = {
+        "object": "whatsapp_business_account",
+        "entry": [{
+            "changes": [{
+                "value": {
+                    "messages": [{
+                        "id": "wamid.img-caption-1",
+                        "from": "628999888777",
+                        "type": "image",
+                        "image": {
+                            "id": "img-001",
+                            "caption": "Pipa air kamar mandi pecah membanjiri lantai",
+                        },
+                    }]
+                }
+            }]
+        }],
+    }
+    res_wa_img = client.post("/api/v1/webhook_whatsapp", json=wa_image_payload)
+    assert res_wa_img.status_code == 200
+    assert res_wa_img.json()["ok"] is True
+    assert res_wa_img.json()["intent"] == "laporan"
+    # 1 balasan WA pengirim + 2 alert TG + 2 alert WA pemilik/penjaga = 5 POST
+    assert mock_post.call_count == 5
+    tg_img_calls = [c for c in mock_post.call_args_list if "api.telegram.org" in c.args[0]]
+    wa_img_calls = [c for c in mock_post.call_args_list if "graph.facebook.com" in c.args[0]]
+    assert [c.kwargs["json"]["chat_id"] for c in tg_img_calls] == ["999000", "888001"]
+    assert [c.kwargs["json"]["to"] for c in wa_img_calls] == ["628999888777", "628111111111", "628222222222"]
+
+
+def test_webhook_telegram_admin_status_command(client, monkeypatch):
+    """/status in Telegram returns AI health report only to registered owner/guard chat IDs."""
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-status")
+    monkeypatch.setattr(main, "TELEGRAM_CHAT_ID", "999000")
+    monkeypatch.setattr(main, "TELEGRAM_GUARD_CHAT_IDS", "888001")
+
+    mock_rag = MagicMock()
+    mock_rag.vs.collection.count.return_value = 29
+    mock_rag._response_cache = {"harga kamar": (0.0, {})}
+    monkeypatch.setattr(main, "rag_engine", mock_rag)
+
+    mock_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    # 1. Pemilik (999000) mengirim /status -> menerima laporan status AI lengkap dengan stempel WIB
+    import re
+
+    res_owner = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 77101, "message": {"chat": {"id": 999000}, "text": "/status"}},
+    )
+    assert res_owner.status_code == 200
+    body_owner = res_owner.json()
+    assert body_owner["ok"] is True
+    assert body_owner["intent"] == "admin_status"
+    assert "STATUS ALHAMRA AI SERVICE" in body_owner["balasan"]
+    assert re.search(r"• Waktu: \d{2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2}:\d{2} WIB", body_owner["balasan"])
+    assert "29 FAQ" in body_owner["balasan"]
+    assert "TTL Cache RAG: 1" in body_owner["balasan"]
+
+    # 2. Penjaga terdaftar (888001) juga menerima /status
+    res_guard = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 77102, "message": {"chat": {"id": 888001}, "text": "/status"}},
+    )
+    assert res_guard.status_code == 200
+    assert res_guard.json()["intent"] == "admin_status"
+    assert "STATUS ALHAMRA AI SERVICE" in res_guard.json()["balasan"]
+
+    # 3. Pengirim non-admin (77777) -> hanya menerima sapaan umum tanpa bocoran status internal
+    res_guest = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 77103, "message": {"chat": {"id": 77777}, "text": "/status"}},
+    )
+    assert res_guest.status_code == 200
+    body_guest = res_guest.json()
+    assert body_guest["ok"] is True
+    assert body_guest["intent"] == "command"
+    assert body_guest["balasan"] == main.TELEGRAM_WELCOME_MESSAGE
+    assert "STATUS ALHAMRA AI SERVICE" not in body_guest["balasan"]
