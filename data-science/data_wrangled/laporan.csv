@@ -1,0 +1,478 @@
+laporan_id,pelapor_id,kamar_id,judul,deskripsi,lokasi_detail,kategori,prioritas,status,created_at,updated_at
+1,44,6,Air kran agak seret kalau...,Air kran agak seret kalau pagi,Dapur bersama,air,rendah,selesai,2021-01-14 09:00:00+07,2021-01-24 15:00:00+07
+2,82,12,Pot tanaman depan pecah,Pot tanaman depan pecah,Halaman,lainnya,rendah,selesai,2021-01-16 09:00:00+07,2021-01-26 15:00:00+07
+3,101,15,Toilet mampet total dan meluap,Toilet mampet total dan meluap,Kamar mandi,air,tinggi,selesai,2021-01-18 09:00:00+07,2021-01-21 15:00:00+07
+4,101,15,Bohlam kamar mandi perlu diganti,Bohlam kamar mandi perlu diganti,Lorong,listrik,rendah,selesai,2021-01-23 09:00:00+07,2021-02-05 15:00:00+07
+5,82,12,Bau tidak sedap dari saluran...,Bau tidak sedap dari saluran air,Kamar mandi,kebersihan,sedang,selesai,2021-01-30 09:00:00+07,2021-02-05 15:00:00+07
+6,101,15,Air panas gak jalan di...,Air panas gak jalan di kamar mandi,Kamar mandi,air,sedang,selesai,2021-01-31 09:00:00+07,2021-02-03 15:00:00+07
+7,44,6,Plafon retak dan rembes air,Plafon retak dan rembes air,Area kos,lainnya,tinggi,selesai,2021-02-01 09:00:00+07,2021-02-04 15:00:00+07
+8,51,7,Gerbang geser macet kalau malam,Gerbang geser macet kalau malam,Area kos,lainnya,sedang,selesai,2021-02-15 09:00:00+07,2021-02-22 15:00:00+07
+9,51,7,Ada semut banyak di dapur...,Ada semut banyak di dapur bersama,Kamar mandi,kebersihan,sedang,selesai,2021-02-25 09:00:00+07,2021-03-01 15:00:00+07
+10,31,4,Saluran air kamar mandi tersumbat,Saluran air kamar mandi tersumbat,Kamar mandi,air,sedang,selesai,2021-02-26 09:00:00+07,2021-03-04 15:00:00+07
+11,31,4,Saluran air wastafel agak lambat...,Saluran air wastafel agak lambat turun,Kamar mandi,air,rendah,selesai,2021-03-05 09:00:00+07,2021-03-16 15:00:00+07
+12,126,18,AC bocor airnya netes ke...,AC bocor airnya netes ke lantai,Dalam kamar,listrik,sedang,selesai,2021-03-08 09:00:00+07,2021-03-13 15:00:00+07
+13,13,2,Bel pintu pagar bunyinya kecil,Bel pintu pagar bunyinya kecil,Halaman,lainnya,rendah,selesai,2021-03-08 09:00:00+07,2021-03-17 15:00:00+07
+14,13,2,Kursi patah satu kakinya,Kursi patah satu kakinya,Dalam kamar,furnitur,sedang,selesai,2021-03-11 09:00:00+07,2021-03-17 15:00:00+07
+15,96,14,Pagar depan kos rusak,Pagar depan kos rusak,Parkiran,lainnya,sedang,selesai,2021-03-11 09:00:00+07,2021-03-15 15:00:00+07
+16,117,17,Keset kamar mandi sudah bolong,Keset kamar mandi sudah bolong,Area kos,lainnya,rendah,selesai,2021-03-14 09:00:00+07,2021-03-24 15:00:00+07
+17,109,16,Tempat parkir sepeda perlu dicat...,Tempat parkir sepeda perlu dicat ulang,Halaman,lainnya,rendah,selesai,2021-03-27 09:00:00+07,2021-04-05 15:00:00+07
+18,80,11,Kamar mandi perlu disikat lumutnya,Kamar mandi perlu disikat lumutnya,Kamar mandi,kebersihan,rendah,selesai,2021-03-28 09:00:00+07,2021-04-12 15:00:00+07
+19,101,15,Saklar kamar agak keras ditekan,Saklar kamar agak keras ditekan,Dalam kamar,listrik,rendah,selesai,2021-03-29 09:00:00+07,2021-04-05 15:00:00+07
+20,51,7,Lampu lorong mati gelap banget...,Lampu lorong mati gelap banget malam,Dalam kamar,listrik,sedang,selesai,2021-04-11 09:00:00+07,2021-04-11 15:00:00+07
+21,109,16,Parkiran motor kurang rapi,Parkiran motor kurang rapi,Parkiran,lainnya,rendah,selesai,2021-04-11 09:00:00+07,2021-04-17 15:00:00+07
+22,80,11,Kran bak mandi agak susah...,Kran bak mandi agak susah diputar,Dapur bersama,air,rendah,selesai,2021-04-14 09:00:00+07,2021-04-25 15:00:00+07
+23,82,12,Listrik kamar sering turun sendiri,Listrik kamar sering turun sendiri,Dalam kamar,listrik,sedang,selesai,2021-04-17 09:00:00+07,2021-04-20 15:00:00+07
+24,76,10,Gagang laci copot,Gagang laci copot,Dalam kamar,furnitur,rendah,selesai,2021-04-27 09:00:00+07,2021-05-05 15:00:00+07
+25,60,8,Setrika kos rusak,Setrika kos rusak,Lorong,listrik,rendah,selesai,2021-04-30 09:00:00+07,2021-05-10 15:00:00+07
+26,38,5,Shower air panasnya cuma keluar...,Shower air panasnya cuma keluar air dingin,Kamar mandi,air,sedang,selesai,2021-05-03 09:00:00+07,2021-05-10 15:00:00+07
+27,109,16,Lorong bau lembab sedikit,Lorong bau lembab sedikit,Kamar mandi,kebersihan,rendah,selesai,2021-05-09 09:00:00+07,2021-05-20 15:00:00+07
+28,44,6,Kunci gembok kamar hilang,Kunci gembok kamar hilang,Halaman,lainnya,sedang,selesai,2021-05-17 09:00:00+07,2021-05-21 15:00:00+07
+29,80,11,Hanger di lemari patah semua,Hanger di lemari patah semua,Dalam kamar,furnitur,rendah,selesai,2021-05-18 09:00:00+07,2021-06-01 15:00:00+07
+30,80,11,Kamar mandi bersama kotor dan...,Kamar mandi bersama kotor dan bau,Lorong,kebersihan,sedang,selesai,2021-05-23 09:00:00+07,2021-05-26 15:00:00+07
+31,126,18,Kursi belajar bunyi berderit,Kursi belajar bunyi berderit,Dalam kamar,furnitur,rendah,selesai,2021-05-23 09:00:00+07,2021-05-31 15:00:00+07
+32,80,11,Lampu luar kamar mati satu,Lampu luar kamar mati satu,Dalam kamar,listrik,rendah,selesai,2021-05-23 09:00:00+07,2021-06-03 15:00:00+07
+33,101,15,Rel gorden patah,Rel gorden patah,Dalam kamar,furnitur,rendah,selesai,2021-05-27 09:00:00+07,2021-06-07 15:00:00+07
+34,4,1,Pompa air bunyinya keras dan...,Pompa air bunyinya keras dan airnya naik turun,Dapur bersama,air,sedang,selesai,2021-05-28 09:00:00+07,2021-06-01 15:00:00+07
+35,101,15,Pintu pagar macet gak bisa...,Pintu pagar macet gak bisa dibuka,Parkiran,lainnya,sedang,selesai,2021-05-29 09:00:00+07,2021-06-01 15:00:00+07
+36,13,2,Kunci pintu kamar patah di...,Kunci pintu kamar patah di dalam,Dalam kamar,furnitur,tinggi,selesai,2021-05-31 09:00:00+07,2021-06-02 15:00:00+07
+37,101,15,Lampu taman depan mati,Lampu taman depan mati,Dalam kamar,listrik,rendah,selesai,2021-06-05 09:00:00+07,2021-06-16 15:00:00+07
+38,80,11,Pintu depan kos susah ditutup,Pintu depan kos susah ditutup,Halaman,lainnya,sedang,selesai,2021-06-05 09:00:00+07,2021-06-07 15:00:00+07
+39,51,7,Gantungan baju patah,Gantungan baju patah,Dalam kamar,furnitur,rendah,selesai,2021-06-10 09:00:00+07,2021-06-17 15:00:00+07
+40,109,16,Ada sarang tawon kecil di...,Ada sarang tawon kecil di teras,Lorong,kebersihan,sedang,selesai,2021-06-13 09:00:00+07,2021-06-16 15:00:00+07
+41,137,20,Water heater nyetrum,Water heater nyetrum,Dalam kamar,listrik,tinggi,selesai,2021-06-14 09:00:00+07,2021-06-15 15:00:00+07
+42,44,6,Lampu taman depan mati,Lampu taman depan mati,Dalam kamar,listrik,rendah,selesai,2021-06-16 09:00:00+07,2021-06-23 15:00:00+07
+43,76,10,Ada orang mencoba membuka kunci...,Ada orang mencoba membuka kunci pintu kamar di malam hari,Area kos,lainnya,tinggi,selesai,2021-06-17 09:00:00+07,2021-06-21 15:00:00+07
+44,109,16,TV di ruang tamu mati,TV di ruang tamu mati,Dalam kamar,listrik,rendah,selesai,2021-06-18 09:00:00+07,2021-06-28 15:00:00+07
+45,109,16,Kabel listrik menjuntai di kamar...,Kabel listrik menjuntai di kamar mandi,Lorong,listrik,tinggi,selesai,2021-06-26 09:00:00+07,2021-06-29 15:00:00+07
+46,137,20,Debu tebal di koridor lantai...,Debu tebal di koridor lantai atas,Kamar mandi,kebersihan,rendah,selesai,2021-06-30 09:00:00+07,2021-07-10 15:00:00+07
+47,126,18,Kunci gembok kamar hilang,Kunci gembok kamar hilang,Parkiran,lainnya,sedang,selesai,2021-07-01 09:00:00+07,2021-07-04 15:00:00+07
+48,4,1,Debu tebal di koridor lantai...,Debu tebal di koridor lantai atas,Area bersama,kebersihan,rendah,selesai,2021-07-03 09:00:00+07,2021-07-12 15:00:00+07
+49,137,20,Wastafel bersama ada noda kerak,Wastafel bersama ada noda kerak,Area bersama,kebersihan,rendah,selesai,2021-07-05 09:00:00+07,2021-07-15 15:00:00+07
+50,117,17,Kunci laci rusak gak bisa...,Kunci laci rusak gak bisa dibuka,Dalam kamar,furnitur,sedang,selesai,2021-07-14 09:00:00+07,2021-07-20 15:00:00+07
+51,31,4,Halaman depan banyak daun kering,Halaman depan banyak daun kering,Kamar mandi,kebersihan,rendah,selesai,2021-07-17 09:00:00+07,2021-07-28 15:00:00+07
+52,126,18,Sandaran kursi patah,Sandaran kursi patah,Dalam kamar,furnitur,rendah,selesai,2021-07-23 09:00:00+07,2021-07-28 15:00:00+07
+53,117,17,Air kran kuning keruh,Air kran kuning keruh,Dapur bersama,air,sedang,selesai,2021-08-01 09:00:00+07,2021-08-04 15:00:00+07
+54,31,4,Cat dinding mengelupas,Cat dinding mengelupas,Halaman,lainnya,rendah,selesai,2021-08-04 09:00:00+07,2021-08-19 15:00:00+07
+55,68,9,Kunci kamar susah dibuka,Kunci kamar susah dibuka,Halaman,lainnya,sedang,selesai,2021-08-17 09:00:00+07,2021-08-23 15:00:00+07
+56,117,17,Pompa air bunyi tapi air...,Pompa air bunyi tapi air gak keluar,Kamar mandi,air,tinggi,selesai,2021-08-19 09:00:00+07,2021-08-20 15:00:00+07
+57,83,12,Kipas angin bunyi berisik banget,Kipas angin bunyi berisik banget,Lorong,listrik,sedang,selesai,2021-08-20 09:00:00+07,2021-08-29 15:00:00+07
+58,109,16,Kasur sudah kempes banget gak...,Kasur sudah kempes banget gak nyaman,Dalam kamar,furnitur,rendah,selesai,2021-09-10 09:00:00+07,2021-09-16 15:00:00+07
+59,118,17,Listrik sering mati sendiri di...,Listrik sering mati sendiri di kamar 3,Dalam kamar,listrik,tinggi,selesai,2021-09-12 09:00:00+07,2021-09-14 15:00:00+07
+60,133,19,Air dari kran bau amis,Air dari kran bau amis,Dapur bersama,air,sedang,selesai,2021-09-17 09:00:00+07,2021-09-22 15:00:00+07
+61,24,3,Kunci pintu kamar patah di...,Kunci pintu kamar patah di dalam,Dalam kamar,furnitur,tinggi,selesai,2021-09-19 09:00:00+07,2021-09-21 15:00:00+07
+62,61,8,Cat dinding mengelupas,Cat dinding mengelupas,Parkiran,lainnya,rendah,selesai,2021-09-26 09:00:00+07,2021-10-05 15:00:00+07
+63,138,20,Setrika kos rusak,Setrika kos rusak,Dalam kamar,listrik,rendah,selesai,2021-09-28 09:00:00+07,2021-10-09 15:00:00+07
+64,45,6,Kipas angin bunyi berisik banget,Kipas angin bunyi berisik banget,Dalam kamar,listrik,sedang,selesai,2021-10-02 09:00:00+07,2021-10-04 15:00:00+07
+65,102,15,Selang shower putus,Selang shower putus,Kamar mandi,air,sedang,selesai,2021-10-07 09:00:00+07,2021-10-12 15:00:00+07
+66,88,13,Kasur bau apek perlu dijemur,Kasur bau apek perlu dijemur,Dalam kamar,furnitur,rendah,selesai,2021-10-14 09:00:00+07,2021-10-20 15:00:00+07
+67,127,18,Kasur bau apek perlu dijemur,Kasur bau apek perlu dijemur,Dalam kamar,furnitur,rendah,selesai,2021-10-17 09:00:00+07,2021-10-20 15:00:00+07
+68,96,14,Lampu taman depan mati,Lampu taman depan mati,Lorong,listrik,rendah,selesai,2021-10-18 09:00:00+07,2021-10-26 15:00:00+07
+69,61,8,Lantai kamar kurang bersih setelah...,Lantai kamar kurang bersih setelah disapu,Kamar mandi,kebersihan,rendah,selesai,2021-10-24 09:00:00+07,2021-11-03 15:00:00+07
+70,45,6,Plafon retak dan rembes air,Plafon retak dan rembes air,Parkiran,lainnya,tinggi,selesai,2021-11-06 09:00:00+07,2021-11-08 15:00:00+07
+71,102,15,Kunci pintu belakang macet,Kunci pintu belakang macet,Parkiran,lainnya,sedang,selesai,2021-11-12 09:00:00+07,2021-11-15 15:00:00+07
+72,83,12,Lantai teras agak kotor,Lantai teras agak kotor,Kamar mandi,kebersihan,rendah,selesai,2021-11-14 09:00:00+07,2021-11-24 15:00:00+07
+73,61,8,Kamar mandi umum bau dan...,Kamar mandi umum bau dan lantai licin,Lorong,kebersihan,sedang,selesai,2021-11-17 09:00:00+07,2021-11-23 15:00:00+07
+74,109,16,Tempat sampah penuh meluber,Tempat sampah penuh meluber,Lorong,kebersihan,sedang,selesai,2021-11-25 09:00:00+07,2021-11-28 15:00:00+07
+75,61,8,Lampu kamar mandi berkedip terus,Lampu kamar mandi berkedip terus,Dalam kamar,listrik,sedang,selesai,2021-12-01 09:00:00+07,2021-12-01 15:00:00+07
+76,52,7,Tumpukan kardus bekas di lorong,Tumpukan kardus bekas di lorong,Lorong,kebersihan,sedang,selesai,2021-12-01 09:00:00+07,2021-12-08 15:00:00+07
+77,61,8,Tombol lampu gak responsif,Tombol lampu gak responsif,Lorong,listrik,rendah,selesai,2021-12-06 09:00:00+07,2021-12-15 15:00:00+07
+78,61,8,Pintu kamar lepas dari engselnya...,Pintu kamar lepas dari engselnya total,Dalam kamar,furnitur,tinggi,selesai,2021-12-07 09:00:00+07,2021-12-10 15:00:00+07
+79,77,10,Setrika kos rusak,Setrika kos rusak,Dalam kamar,listrik,rendah,selesai,2021-12-08 09:00:00+07,2021-12-15 15:00:00+07
+80,61,8,Kaki meja goyang sedikit,Kaki meja goyang sedikit,Dalam kamar,furnitur,rendah,selesai,2021-12-09 09:00:00+07,2021-12-19 15:00:00+07
+81,88,13,Papan pengumuman miring,Papan pengumuman miring,Parkiran,lainnya,rendah,selesai,2021-12-11 09:00:00+07,2021-12-22 15:00:00+07
+82,52,7,"Tempat tidur patah, kasurnya ambruk","Tempat tidur patah, kasurnya ambruk",Dalam kamar,furnitur,tinggi,selesai,2021-12-18 09:00:00+07,2021-12-18 15:00:00+07
+83,32,4,Kusen jendela lapuk dimakan rayap,Kusen jendela lapuk dimakan rayap,Parkiran,lainnya,sedang,selesai,2021-12-20 09:00:00+07,2021-12-30 15:00:00+07
+84,83,12,Kipas angin bunyinya agak berisik,Kipas angin bunyinya agak berisik,Dalam kamar,listrik,rendah,selesai,2021-12-22 09:00:00+07,2021-12-31 15:00:00+07
+85,32,4,Gantungan baju patah,Gantungan baju patah,Dalam kamar,furnitur,rendah,selesai,2022-01-09 09:00:00+07,2022-01-19 15:00:00+07
+86,61,8,Gerbang pagar susah dibuka,Gerbang pagar susah dibuka,Halaman,lainnya,sedang,selesai,2022-01-10 09:00:00+07,2022-01-15 15:00:00+07
+87,45,6,Selang shower sedikit rembes,Selang shower sedikit rembes,Kamar mandi,air,rendah,selesai,2022-01-16 09:00:00+07,2022-01-26 15:00:00+07
+88,138,20,Wastafel bersama ada noda kerak,Wastafel bersama ada noda kerak,Area bersama,kebersihan,rendah,selesai,2022-01-16 09:00:00+07,2022-01-27 15:00:00+07
+89,5,1,Sampah kamar sebelah busuk banget...,Sampah kamar sebelah busuk banget sampai ke lorong,Kamar mandi,kebersihan,tinggi,selesai,2022-01-17 09:00:00+07,2022-01-19 15:00:00+07
+90,5,1,Toilet duduk goyang dan agak...,Toilet duduk goyang dan agak rembes,Kamar mandi,air,sedang,selesai,2022-02-03 09:00:00+07,2022-02-08 15:00:00+07
+91,118,17,Gorden udah sobek perlu diganti,Gorden udah sobek perlu diganti,Dalam kamar,furnitur,rendah,selesai,2022-02-07 09:00:00+07,2022-02-17 15:00:00+07
+92,118,17,Kusen jendela lapuk dimakan rayap,Kusen jendela lapuk dimakan rayap,Halaman,lainnya,sedang,selesai,2022-02-11 09:00:00+07,2022-02-17 15:00:00+07
+93,61,8,Pintu pagar depan berderit keras...,Pintu pagar depan berderit keras dan seret,Halaman,lainnya,sedang,selesai,2022-02-12 09:00:00+07,2022-02-19 15:00:00+07
+94,97,14,Stop kontak di kamar gak...,Stop kontak di kamar gak ada aliran,Dalam kamar,listrik,sedang,selesai,2022-02-18 09:00:00+07,2022-02-20 15:00:00+07
+95,5,1,Meteran listrik berbunyi dan keluar...,Meteran listrik berbunyi dan keluar asap,Lorong,listrik,tinggi,selesai,2022-02-22 09:00:00+07,2022-02-25 15:00:00+07
+96,32,4,Gorden kamar lepas satu kaitannya,Gorden kamar lepas satu kaitannya,Dalam kamar,furnitur,rendah,selesai,2022-02-26 09:00:00+07,2022-03-01 15:00:00+07
+97,32,4,Kipas angin bunyi berisik banget,Kipas angin bunyi berisik banget,Dalam kamar,listrik,sedang,selesai,2022-02-27 09:00:00+07,2022-03-04 15:00:00+07
+98,15,2,Dispenser listrik rusak,Dispenser listrik rusak,Lorong,listrik,rendah,selesai,2022-03-01 09:00:00+07,2022-03-12 15:00:00+07
+99,84,12,Gantungan baju patah,Gantungan baju patah,Dalam kamar,furnitur,rendah,selesai,2022-03-04 09:00:00+07,2022-03-13 15:00:00+07
+100,133,19,Kamar mandi umum bau dan...,Kamar mandi umum bau dan lantai licin,Lorong,kebersihan,sedang,selesai,2022-03-06 09:00:00+07,2022-03-09 15:00:00+07
+101,5,1,Bel pintu pagar bunyinya kecil,Bel pintu pagar bunyinya kecil,Parkiran,lainnya,rendah,selesai,2022-03-10 09:00:00+07,2022-03-28 15:00:00+07
+102,97,14,Meja belajar permukaannya retak,Meja belajar permukaannya retak,Dalam kamar,furnitur,sedang,selesai,2022-03-13 09:00:00+07,2022-03-18 15:00:00+07
+103,15,2,Rak dinding jatuh hampir kena...,Rak dinding jatuh hampir kena kepala,Dalam kamar,furnitur,tinggi,selesai,2022-03-16 09:00:00+07,2022-03-19 15:00:00+07
+104,118,17,Pintu kamar sering macet kalau...,Pintu kamar sering macet kalau ditutup,Dalam kamar,furnitur,sedang,selesai,2022-03-17 09:00:00+07,2022-03-25 15:00:00+07
+105,53,7,Colokan kamar agak kendor,Colokan kamar agak kendor,Dalam kamar,listrik,rendah,selesai,2022-03-19 09:00:00+07,2022-03-25 15:00:00+07
+106,25,3,Gagang pintu lepas,Gagang pintu lepas,Halaman,lainnya,sedang,selesai,2022-03-19 09:00:00+07,2022-03-26 15:00:00+07
+107,89,13,AC kamar bau gak enak,AC kamar bau gak enak,Dalam kamar,listrik,sedang,selesai,2022-03-25 09:00:00+07,2022-04-02 15:00:00+07
+108,32,4,Kamar mandi perlu disikat lumutnya,Kamar mandi perlu disikat lumutnya,Area bersama,kebersihan,rendah,selesai,2022-04-04 09:00:00+07,2022-04-12 15:00:00+07
+109,133,19,Tombol lampu gak responsif,Tombol lampu gak responsif,Dalam kamar,listrik,rendah,selesai,2022-04-12 09:00:00+07,2022-04-17 15:00:00+07
+110,15,2,Pompa air hidup terus gak...,Pompa air hidup terus gak mati-mati,Kamar mandi,air,sedang,selesai,2022-04-15 09:00:00+07,2022-04-19 15:00:00+07
+111,97,14,Kolong tangga banyak debu,Kolong tangga banyak debu,Kamar mandi,kebersihan,rendah,selesai,2022-04-16 09:00:00+07,2022-04-28 15:00:00+07
+112,40,5,Pegangan keran udah longgar dikit,Pegangan keran udah longgar dikit,Kamar mandi,air,rendah,selesai,2022-04-23 09:00:00+07,2022-05-08 15:00:00+07
+113,6,1,Lampu teras kamar redup,Lampu teras kamar redup,Lorong,listrik,rendah,selesai,2022-04-24 09:00:00+07,2022-05-02 15:00:00+07
+114,68,9,CCTV di lorong mati udah...,CCTV di lorong mati udah seminggu,Parkiran,lainnya,sedang,selesai,2022-05-05 09:00:00+07,2022-05-09 15:00:00+07
+115,118,17,Kipas angin bunyinya agak berisik,Kipas angin bunyinya agak berisik,Dalam kamar,listrik,rendah,selesai,2022-05-05 09:00:00+07,2022-05-23 15:00:00+07
+116,97,14,Listrik kamar mati total,Listrik kamar mati total,Dalam kamar,listrik,tinggi,selesai,2022-05-05 09:00:00+07,2022-05-07 15:00:00+07
+117,84,12,Keramik lantai pecah,Keramik lantai pecah,Parkiran,lainnya,sedang,selesai,2022-05-06 09:00:00+07,2022-05-07 15:00:00+07
+118,89,13,Tumpukan kardus bekas di lorong,Tumpukan kardus bekas di lorong,Area bersama,kebersihan,sedang,selesai,2022-05-15 09:00:00+07,2022-05-20 15:00:00+07
+119,139,20,CCTV di lorong mati udah...,CCTV di lorong mati udah seminggu,Parkiran,lainnya,sedang,selesai,2022-06-01 09:00:00+07,2022-06-06 15:00:00+07
+120,40,5,Rak buku miring hampir lepas,Rak buku miring hampir lepas,Dalam kamar,furnitur,sedang,selesai,2022-06-01 09:00:00+07,2022-06-04 15:00:00+07
+121,139,20,Colokan di dekat meja kurang...,Colokan di dekat meja kurang satu,Dalam kamar,listrik,rendah,selesai,2022-06-02 09:00:00+07,2022-06-05 15:00:00+07
+122,45,6,Lampu tangga kurang terang,Lampu tangga kurang terang,Dalam kamar,listrik,rendah,selesai,2022-06-07 09:00:00+07,2022-06-17 15:00:00+07
+123,97,14,Pintu kamar sering macet kalau...,Pintu kamar sering macet kalau ditutup,Dalam kamar,furnitur,sedang,selesai,2022-06-12 09:00:00+07,2022-06-19 15:00:00+07
+124,6,1,Banyak tikus di kamar dan...,Banyak tikus di kamar dan koridor,Area bersama,kebersihan,tinggi,selesai,2022-06-13 09:00:00+07,2022-06-14 15:00:00+07
+125,15,2,Kamar mandi bersama kotor dan...,Kamar mandi bersama kotor dan bau,Lorong,kebersihan,sedang,selesai,2022-06-16 09:00:00+07,2022-06-20 15:00:00+07
+126,78,10,Tempat sampah penuh meluber,Tempat sampah penuh meluber,Lorong,kebersihan,sedang,selesai,2022-07-06 09:00:00+07,2022-07-10 15:00:00+07
+127,15,2,Kunci kamar susah dibuka,Kunci kamar susah dibuka,Halaman,lainnya,sedang,selesai,2022-07-09 09:00:00+07,2022-07-15 15:00:00+07
+128,89,13,Dinding kamar retak cukup lebar,Dinding kamar retak cukup lebar,Halaman,lainnya,tinggi,selesai,2022-07-10 09:00:00+07,2022-07-14 15:00:00+07
+129,118,17,Ada tikus kecil lewat di...,Ada tikus kecil lewat di dapur,Lorong,kebersihan,sedang,selesai,2022-07-31 09:00:00+07,2022-08-11 15:00:00+07
+130,89,13,Kecoa banyak banget keluar dari...,Kecoa banyak banget keluar dari lubang kamar mandi,Kamar mandi,kebersihan,tinggi,selesai,2022-08-12 09:00:00+07,2022-08-16 15:00:00+07
+131,6,1,Kursi patah satu kakinya,Kursi patah satu kakinya,Dalam kamar,furnitur,sedang,selesai,2022-08-18 09:00:00+07,2022-08-28 15:00:00+07
+132,118,17,Dapur bersama kotor dan sampah...,Dapur bersama kotor dan sampah menumpuk,Kamar mandi,kebersihan,tinggi,selesai,2022-08-23 09:00:00+07,2022-08-23 15:00:00+07
+133,69,9,MCB kamar sering turun sendiri,MCB kamar sering turun sendiri,Dalam kamar,listrik,tinggi,selesai,2022-09-18 09:00:00+07,2022-09-20 15:00:00+07
+295,112,16,Lampu lorong mati gelap banget...,Lampu lorong mati gelap banget malam,Lorong,listrik,sedang,selesai,2024-10-11 09:00:00+07,2024-10-16 15:00:00+07
+134,69,9,AC kamar bunyi keras dan...,AC kamar bunyi keras dan gak dingin,Dalam kamar,listrik,sedang,selesai,2022-09-27 09:00:00+07,2022-10-04 15:00:00+07
+135,139,20,Keset kamar mandi sudah lusuh,Keset kamar mandi sudah lusuh,Lorong,kebersihan,rendah,selesai,2022-10-03 09:00:00+07,2022-10-10 15:00:00+07
+136,103,15,MCB turun terus dan gak...,MCB turun terus dan gak bisa dinaikkan,Dalam kamar,listrik,tinggi,selesai,2022-10-05 09:00:00+07,2022-10-06 15:00:00+07
+137,69,9,Pintu kamar gak bisa dikunci...,Pintu kamar gak bisa dikunci dari luar,Parkiran,lainnya,tinggi,selesai,2022-10-17 09:00:00+07,2022-10-17 15:00:00+07
+138,69,9,Kipas angin bunyinya agak berisik,Kipas angin bunyinya agak berisik,Dalam kamar,listrik,rendah,selesai,2022-10-24 09:00:00+07,2022-10-29 15:00:00+07
+139,7,1,Got meluap bau dan kotor...,Got meluap bau dan kotor masuk ke teras,Lorong,kebersihan,tinggi,selesai,2022-10-26 09:00:00+07,2022-10-28 15:00:00+07
+140,119,17,Tempat jemuran kotor kena debu,Tempat jemuran kotor kena debu,Lorong,kebersihan,rendah,selesai,2022-10-28 09:00:00+07,2022-11-05 15:00:00+07
+141,78,10,Sampah di lorong kos tidak...,Sampah di lorong kos tidak dibuang dua hari,Area bersama,kebersihan,tinggi,selesai,2022-10-29 09:00:00+07,2022-10-31 15:00:00+07
+142,26,3,Gagang pintu lepas,Gagang pintu lepas,Halaman,lainnya,sedang,selesai,2022-11-05 09:00:00+07,2022-11-10 15:00:00+07
+143,26,3,Meteran listrik berbunyi dan keluar...,Meteran listrik berbunyi dan keluar asap,Dalam kamar,listrik,tinggi,selesai,2022-11-10 09:00:00+07,2022-11-10 15:00:00+07
+144,40,5,Lampu luar kamar mati satu,Lampu luar kamar mati satu,Lorong,listrik,rendah,selesai,2022-11-16 09:00:00+07,2022-11-26 15:00:00+07
+145,85,12,Dapur bersama lengket dan kotor,Dapur bersama lengket dan kotor,Kamar mandi,kebersihan,sedang,selesai,2022-11-18 09:00:00+07,2022-11-24 15:00:00+07
+146,78,10,Cermin kamar retak,Cermin kamar retak,Dalam kamar,furnitur,sedang,selesai,2022-11-20 09:00:00+07,2022-11-27 15:00:00+07
+147,139,20,Kran taman belakang agak longgar,Kran taman belakang agak longgar,Dapur bersama,air,rendah,selesai,2022-11-23 09:00:00+07,2022-12-02 15:00:00+07
+148,40,5,Debu tebal di koridor lantai...,Debu tebal di koridor lantai atas,Kamar mandi,kebersihan,rendah,selesai,2022-11-27 09:00:00+07,2022-12-10 15:00:00+07
+149,103,15,Rak piring di dapur mau...,Rak piring di dapur mau jatuh,Dalam kamar,furnitur,sedang,selesai,2022-11-29 09:00:00+07,2022-12-06 15:00:00+07
+150,69,9,Tutup bak mandi hilang,Tutup bak mandi hilang,Kamar mandi,air,rendah,selesai,2022-12-01 09:00:00+07,2022-12-17 15:00:00+07
+151,69,9,Ember penampung di kamar mandi...,Ember penampung di kamar mandi bocor halus,Kamar mandi,air,rendah,selesai,2022-12-09 09:00:00+07,2022-12-17 15:00:00+07
+152,133,19,Bak mandi retak ada rembesan,Bak mandi retak ada rembesan,Kamar mandi,air,sedang,selesai,2022-12-11 09:00:00+07,2022-12-16 15:00:00+07
+153,16,2,Selang closet lepas air tumpah...,Selang closet lepas air tumpah ke mana-mana,Kamar mandi,air,tinggi,selesai,2022-12-20 09:00:00+07,2022-12-25 15:00:00+07
+154,40,5,Kursi belajar goyang mau patah,Kursi belajar goyang mau patah,Dalam kamar,furnitur,rendah,selesai,2023-01-05 09:00:00+07,2023-01-16 15:00:00+07
+155,69,9,WC gak bisa disiram airnya...,WC gak bisa disiram airnya kecil,Kamar mandi,air,sedang,selesai,2023-01-21 09:00:00+07,2023-01-25 15:00:00+07
+156,63,8,Parkiran motor kurang rapi,Parkiran motor kurang rapi,Area kos,lainnya,rendah,selesai,2023-01-26 09:00:00+07,2023-02-01 15:00:00+07
+157,16,2,Nomor kamar di pintu lepas...,Nomor kamar di pintu lepas satu angka,Area kos,lainnya,rendah,selesai,2023-02-03 09:00:00+07,2023-02-22 15:00:00+07
+158,16,2,Lampu kamar mandi berkedip terus,Lampu kamar mandi berkedip terus,Dalam kamar,listrik,sedang,selesai,2023-02-05 09:00:00+07,2023-02-10 15:00:00+07
+159,78,10,Pagar depan roboh ke jalan,Pagar depan roboh ke jalan,Parkiran,lainnya,tinggi,selesai,2023-02-05 09:00:00+07,2023-02-08 15:00:00+07
+160,34,4,Rak dinding jatuh hampir kena...,Rak dinding jatuh hampir kena kepala,Dalam kamar,furnitur,tinggi,selesai,2023-02-23 09:00:00+07,2023-02-24 15:00:00+07
+161,69,9,Dispenser mati total gak ada...,Dispenser mati total gak ada listrik,Lorong,listrik,sedang,selesai,2023-02-25 09:00:00+07,2023-03-03 15:00:00+07
+162,78,10,Bau tidak sedap dari saluran...,Bau tidak sedap dari saluran air,Kamar mandi,kebersihan,sedang,selesai,2023-03-02 09:00:00+07,2023-03-06 15:00:00+07
+163,16,2,Colokan listrik di dapur mati,Colokan listrik di dapur mati,Dalam kamar,listrik,sedang,selesai,2023-03-23 09:00:00+07,2023-03-25 15:00:00+07
+164,119,17,Kipas angin muter lambat banget,Kipas angin muter lambat banget,Dalam kamar,listrik,sedang,selesai,2023-03-27 09:00:00+07,2023-03-30 15:00:00+07
+165,78,10,Ada kecoa di kamar mandi,Ada kecoa di kamar mandi,Kamar mandi,kebersihan,sedang,selesai,2023-03-28 09:00:00+07,2023-03-31 15:00:00+07
+166,63,8,Cermin kamar retak,Cermin kamar retak,Dalam kamar,furnitur,sedang,selesai,2023-03-31 09:00:00+07,2023-04-01 15:00:00+07
+167,86,12,Selang closet lepas air tumpah...,Selang closet lepas air tumpah ke mana-mana,Kamar mandi,air,tinggi,selesai,2023-04-21 09:00:00+07,2023-04-26 15:00:00+07
+168,78,10,Kipas angin bunyi berisik banget,Kipas angin bunyi berisik banget,Lorong,listrik,sedang,selesai,2023-04-22 09:00:00+07,2023-04-30 15:00:00+07
+169,140,20,Kamar mandi perlu disikat lumutnya,Kamar mandi perlu disikat lumutnya,Lorong,kebersihan,rendah,selesai,2023-04-26 09:00:00+07,2023-05-06 15:00:00+07
+170,7,1,Pintu kamar gak bisa dikunci,Pintu kamar gak bisa dikunci,Dalam kamar,furnitur,tinggi,selesai,2023-04-28 09:00:00+07,2023-04-30 15:00:00+07
+171,104,15,Stop kontak di kamar gak...,Stop kontak di kamar gak ada aliran,Lorong,listrik,sedang,selesai,2023-04-28 09:00:00+07,2023-05-03 15:00:00+07
+172,17,2,Kamar mandi bersama kotor dan...,Kamar mandi bersama kotor dan bau,Lorong,kebersihan,sedang,selesai,2023-05-02 09:00:00+07,2023-05-09 15:00:00+07
+173,98,14,Jemuran bersama bau apek,Jemuran bersama bau apek,Lorong,kebersihan,sedang,selesai,2023-05-05 09:00:00+07,2023-05-12 15:00:00+07
+174,134,19,Meja makan goyang,Meja makan goyang,Dalam kamar,furnitur,rendah,selesai,2023-05-09 09:00:00+07,2023-05-16 15:00:00+07
+175,64,8,Ember penampung di kamar mandi...,Ember penampung di kamar mandi bocor halus,Kamar mandi,air,rendah,selesai,2023-05-11 09:00:00+07,2023-05-18 15:00:00+07
+176,54,7,Selang shower putus,Selang shower putus,Dapur bersama,air,sedang,selesai,2023-05-11 09:00:00+07,2023-05-15 15:00:00+07
+177,120,17,Pompa air bunyinya keras dan...,Pompa air bunyinya keras dan airnya naik turun,Kamar mandi,air,sedang,selesai,2023-05-18 09:00:00+07,2023-05-23 15:00:00+07
+178,134,19,Saklar lampu kamar rusak,Saklar lampu kamar rusak,Lorong,listrik,sedang,selesai,2023-05-20 09:00:00+07,2023-05-21 15:00:00+07
+179,64,8,Pegangan keran udah longgar dikit,Pegangan keran udah longgar dikit,Dapur bersama,air,rendah,selesai,2023-05-23 09:00:00+07,2023-06-02 15:00:00+07
+180,41,5,Sampah di lorong kos tidak...,Sampah di lorong kos tidak dibuang dua hari,Area bersama,kebersihan,tinggi,selesai,2023-05-23 09:00:00+07,2023-05-31 15:00:00+07
+181,128,18,Lampu teras kamar redup,Lampu teras kamar redup,Lorong,listrik,rendah,selesai,2023-05-25 09:00:00+07,2023-06-01 15:00:00+07
+182,27,3,Pompa air bunyinya keras dan...,Pompa air bunyinya keras dan airnya naik turun,Kamar mandi,air,sedang,selesai,2023-05-28 09:00:00+07,2023-05-31 15:00:00+07
+183,7,1,Papan jadwal piket sudah usang,Papan jadwal piket sudah usang,Halaman,lainnya,rendah,selesai,2023-06-21 09:00:00+07,2023-06-27 15:00:00+07
+184,7,1,Lemari hampir roboh menimpa kasur,Lemari hampir roboh menimpa kasur,Dalam kamar,furnitur,tinggi,selesai,2023-06-25 09:00:00+07,2023-06-26 15:00:00+07
+185,104,15,Token listrik cepat habis gak...,Token listrik cepat habis gak wajar,Lorong,listrik,sedang,selesai,2023-07-03 09:00:00+07,2023-07-07 15:00:00+07
+186,17,2,Karpet kamar apek bau jamur,Karpet kamar apek bau jamur,Lorong,kebersihan,sedang,selesai,2023-07-04 09:00:00+07,2023-07-11 15:00:00+07
+187,17,2,Dapur bersama kotor dan sampah...,Dapur bersama kotor dan sampah menumpuk,Area bersama,kebersihan,tinggi,selesai,2023-07-07 09:00:00+07,2023-07-11 15:00:00+07
+188,128,18,Kamar mandi penuh belatung dari...,Kamar mandi penuh belatung dari sampah,Area bersama,kebersihan,tinggi,selesai,2023-07-12 09:00:00+07,2023-07-14 15:00:00+07
+189,47,6,Nakas samping tempat tidur engselnya...,Nakas samping tempat tidur engselnya lepas,Dalam kamar,furnitur,rendah,selesai,2023-07-27 09:00:00+07,2023-08-03 15:00:00+07
+190,128,18,Halaman depan banyak daun kering,Halaman depan banyak daun kering,Lorong,kebersihan,rendah,selesai,2023-08-08 09:00:00+07,2023-08-17 15:00:00+07
+191,120,17,Colokan meleleh,Colokan meleleh,Lorong,listrik,tinggi,selesai,2023-08-14 09:00:00+07,2023-08-14 15:00:00+07
+192,17,2,Rak sepatu depan berantakan,Rak sepatu depan berantakan,Area bersama,kebersihan,rendah,selesai,2023-08-22 09:00:00+07,2023-09-09 15:00:00+07
+193,104,15,Keset depan pintu kamar hilang,Keset depan pintu kamar hilang,Parkiran,lainnya,rendah,selesai,2023-08-31 09:00:00+07,2023-09-08 15:00:00+07
+194,104,15,Gembok gerbang dirusak orang tadi...,Gembok gerbang dirusak orang tadi malam,Halaman,lainnya,tinggi,selesai,2023-09-05 09:00:00+07,2023-09-05 15:00:00+07
+195,64,8,Kipas angin bunyinya agak berisik,Kipas angin bunyinya agak berisik,Dalam kamar,listrik,rendah,selesai,2023-09-07 09:00:00+07,2023-09-20 15:00:00+07
+196,111,16,Kipas angin muter lambat banget,Kipas angin muter lambat banget,Dalam kamar,listrik,sedang,selesai,2023-09-11 09:00:00+07,2023-09-14 15:00:00+07
+197,17,2,Parkiran motor kurang rapi,Parkiran motor kurang rapi,Halaman,lainnya,rendah,selesai,2023-09-11 09:00:00+07,2023-09-17 15:00:00+07
+198,64,8,Setrika kos rusak,Setrika kos rusak,Dalam kamar,listrik,rendah,selesai,2023-09-12 09:00:00+07,2023-09-21 15:00:00+07
+199,41,5,"Tikus mati di bawah plafon,...","Tikus mati di bawah plafon, bau menyengat",Area bersama,kebersihan,tinggi,selesai,2023-09-17 09:00:00+07,2023-09-19 15:00:00+07
+200,129,18,Lantai tangga licin berlumut sedikit,Lantai tangga licin berlumut sedikit,Lorong,kebersihan,rendah,selesai,2023-09-22 09:00:00+07,2023-09-29 15:00:00+07
+201,41,5,Jendela kamar berdebu perlu dilap,Jendela kamar berdebu perlu dilap,Kamar mandi,kebersihan,rendah,selesai,2023-09-24 09:00:00+07,2023-10-02 15:00:00+07
+202,129,18,Kasur sudah kempes banget gak...,Kasur sudah kempes banget gak nyaman,Dalam kamar,furnitur,rendah,selesai,2023-09-29 09:00:00+07,2023-10-10 15:00:00+07
+203,41,5,Tempat jemuran kotor kena debu,Tempat jemuran kotor kena debu,Lorong,kebersihan,rendah,selesai,2023-09-29 09:00:00+07,2023-10-07 15:00:00+07
+204,17,2,Daun pintu kamar mandi copot,Daun pintu kamar mandi copot,Dalam kamar,furnitur,tinggi,selesai,2023-10-03 09:00:00+07,2023-10-06 15:00:00+07
+205,120,17,Sarang laba-laba di sudut plafon,Sarang laba-laba di sudut plafon,Lorong,kebersihan,rendah,selesai,2023-10-07 09:00:00+07,2023-10-17 15:00:00+07
+206,134,19,Hanger di lemari patah semua,Hanger di lemari patah semua,Dalam kamar,furnitur,rendah,selesai,2023-10-14 09:00:00+07,2023-10-25 15:00:00+07
+207,140,20,Pintu pagar depan berderit keras...,Pintu pagar depan berderit keras dan seret,Area kos,lainnya,sedang,selesai,2023-10-15 09:00:00+07,2023-10-20 15:00:00+07
+208,134,19,Kran dapur gak bisa ditutup...,Kran dapur gak bisa ditutup rapat terus netes,Dapur bersama,air,sedang,selesai,2023-10-19 09:00:00+07,2023-10-24 15:00:00+07
+209,64,8,Pipa PVC retak di kamar...,Pipa PVC retak di kamar mandi,Kamar mandi,air,tinggi,selesai,2023-10-23 09:00:00+07,2023-10-27 15:00:00+07
+210,86,12,Nomor kamar di pintu lepas...,Nomor kamar di pintu lepas satu angka,Area kos,lainnya,rendah,selesai,2023-10-25 09:00:00+07,2023-11-07 15:00:00+07
+211,91,13,Ada orang asing masuk ke...,Ada orang asing masuk ke area kos malam-malam,Area kos,lainnya,tinggi,selesai,2023-10-30 09:00:00+07,2023-11-02 15:00:00+07
+212,28,3,Lantai kamar mandi licin dan...,Lantai kamar mandi licin dan kotor banget,Lorong,kebersihan,sedang,selesai,2023-11-01 09:00:00+07,2023-11-07 15:00:00+07
+213,105,15,Kolong tangga banyak debu,Kolong tangga banyak debu,Lorong,kebersihan,rendah,selesai,2023-11-02 09:00:00+07,2023-11-10 15:00:00+07
+214,18,2,Gembok jemuran hilang,Gembok jemuran hilang,Parkiran,lainnya,rendah,selesai,2023-11-09 09:00:00+07,2023-11-20 15:00:00+07
+215,121,17,Pintu lemari gak bisa ditutup...,Pintu lemari gak bisa ditutup rapat,Dalam kamar,furnitur,sedang,selesai,2023-11-18 09:00:00+07,2023-11-24 15:00:00+07
+216,79,10,Keran wastafel menetes pelan tapi...,Keran wastafel menetes pelan tapi masih bisa dipakai,Dapur bersama,air,rendah,selesai,2023-11-19 09:00:00+07,2023-11-28 15:00:00+07
+217,111,16,Lemari gak ada gantungan baju,Lemari gak ada gantungan baju,Dalam kamar,furnitur,sedang,selesai,2023-11-20 09:00:00+07,2023-11-22 15:00:00+07
+218,71,9,Selang shower sedikit rembes,Selang shower sedikit rembes,Kamar mandi,air,rendah,selesai,2023-11-21 09:00:00+07,2023-12-01 15:00:00+07
+219,129,18,Lorong bau lembab sedikit,Lorong bau lembab sedikit,Area bersama,kebersihan,rendah,selesai,2023-11-30 09:00:00+07,2023-12-09 15:00:00+07
+220,129,18,Ada semut banyak di kamar,Ada semut banyak di kamar,Lorong,kebersihan,rendah,selesai,2023-12-01 09:00:00+07,2023-12-10 15:00:00+07
+221,121,17,Keset depan pintu kamar hilang,Keset depan pintu kamar hilang,Parkiran,lainnya,rendah,selesai,2023-12-02 09:00:00+07,2023-12-11 15:00:00+07
+222,71,9,Bantal dan guling sudah kempes,Bantal dan guling sudah kempes,Dalam kamar,furnitur,rendah,selesai,2023-12-12 09:00:00+07,2023-12-21 15:00:00+07
+223,71,9,Kolong tangga banyak debu,Kolong tangga banyak debu,Area bersama,kebersihan,rendah,selesai,2023-12-16 09:00:00+07,2023-12-23 15:00:00+07
+224,105,15,Cat pagar mengelupas,Cat pagar mengelupas,Parkiran,lainnya,rendah,selesai,2023-12-18 09:00:00+07,2023-12-23 15:00:00+07
+225,7,1,Pintu balkon rusak gak bisa...,Pintu balkon rusak gak bisa dikunci,Dalam kamar,furnitur,tinggi,selesai,2023-12-19 09:00:00+07,2023-12-21 15:00:00+07
+226,79,10,Shower rusak airnya gak keluar,Shower rusak airnya gak keluar,Dapur bersama,air,tinggi,selesai,2023-12-28 09:00:00+07,2023-12-31 15:00:00+07
+227,18,2,Kipas angin bunyinya agak berisik,Kipas angin bunyinya agak berisik,Dalam kamar,listrik,rendah,selesai,2023-12-29 09:00:00+07,2024-01-05 15:00:00+07
+228,47,6,"Lampu kamar mati, udah diganti...","Lampu kamar mati, udah diganti bohlam tetap gak nyala",Lorong,listrik,sedang,selesai,2023-12-31 09:00:00+07,2024-01-02 15:00:00+07
+229,7,1,Rel laci lemari macet,Rel laci lemari macet,Dalam kamar,furnitur,sedang,selesai,2024-01-01 09:00:00+07,2024-01-06 15:00:00+07
+230,129,18,Rak dinding lepas jatuh,Rak dinding lepas jatuh,Dalam kamar,furnitur,sedang,selesai,2024-01-02 09:00:00+07,2024-01-07 15:00:00+07
+231,86,12,Kran dapur bersama menetes dikit,Kran dapur bersama menetes dikit,Kamar mandi,air,rendah,selesai,2024-01-07 09:00:00+07,2024-01-16 15:00:00+07
+268,129,18,Keran wastafel menetes pelan tapi...,Keran wastafel menetes pelan tapi masih bisa dipakai,Kamar mandi,air,rendah,selesai,2024-06-06 09:00:00+07,2024-06-22 15:00:00+07
+232,129,18,Tumpukan kardus bekas di lorong,Tumpukan kardus bekas di lorong,Kamar mandi,kebersihan,sedang,selesai,2024-01-10 09:00:00+07,2024-01-14 15:00:00+07
+233,121,17,Banyak nyamuk di lorong,Banyak nyamuk di lorong,Area bersama,kebersihan,sedang,selesai,2024-01-13 09:00:00+07,2024-01-17 15:00:00+07
+234,42,5,Kaki meja goyang sedikit,Kaki meja goyang sedikit,Dalam kamar,furnitur,rendah,selesai,2024-01-14 09:00:00+07,2024-01-26 15:00:00+07
+235,111,16,Intercom kos rusak,Intercom kos rusak,Parkiran,lainnya,rendah,selesai,2024-01-27 09:00:00+07,2024-02-04 15:00:00+07
+236,134,19,Rel laci lemari macet,Rel laci lemari macet,Dalam kamar,furnitur,sedang,selesai,2024-01-27 09:00:00+07,2024-01-31 15:00:00+07
+237,28,3,Lantai kamar mandi licin dan...,Lantai kamar mandi licin dan kotor banget,Lorong,kebersihan,sedang,selesai,2024-01-28 09:00:00+07,2024-01-31 15:00:00+07
+238,111,16,Kursi patah satu kakinya,Kursi patah satu kakinya,Dalam kamar,furnitur,sedang,selesai,2024-02-01 09:00:00+07,2024-02-06 15:00:00+07
+239,7,1,Bohlam kamar mandi perlu diganti,Bohlam kamar mandi perlu diganti,Lorong,listrik,rendah,selesai,2024-02-05 09:00:00+07,2024-02-16 15:00:00+07
+240,71,9,Lantai kamar mandi licin banget,Lantai kamar mandi licin banget,Area kos,lainnya,sedang,selesai,2024-02-15 09:00:00+07,2024-02-21 15:00:00+07
+241,7,1,Atap teras bocor waktu hujan,Atap teras bocor waktu hujan,Parkiran,lainnya,sedang,selesai,2024-02-26 09:00:00+07,2024-03-04 15:00:00+07
+242,71,9,Pipa PVC retak di kamar...,Pipa PVC retak di kamar mandi,Dapur bersama,air,tinggi,selesai,2024-03-14 09:00:00+07,2024-03-14 15:00:00+07
+243,71,9,Tempat jemuran kotor kena debu,Tempat jemuran kotor kena debu,Kamar mandi,kebersihan,rendah,selesai,2024-03-14 09:00:00+07,2024-03-18 15:00:00+07
+244,134,19,Papan pengumuman miring,Papan pengumuman miring,Area kos,lainnya,rendah,selesai,2024-03-21 09:00:00+07,2024-03-28 15:00:00+07
+245,71,9,Karpet koridor perlu dibersihkan,Karpet koridor perlu dibersihkan,Area bersama,kebersihan,rendah,selesai,2024-03-22 09:00:00+07,2024-04-03 15:00:00+07
+246,71,9,Keramik lantai pecah,Keramik lantai pecah,Area kos,lainnya,sedang,selesai,2024-03-23 09:00:00+07,2024-03-29 15:00:00+07
+247,91,13,Area memasak bersama kotor dari...,Area memasak bersama kotor dari minyak goreng,Kamar mandi,kebersihan,sedang,selesai,2024-03-25 09:00:00+07,2024-03-29 15:00:00+07
+248,141,20,Selang shower sedikit rembes,Selang shower sedikit rembes,Dapur bersama,air,rendah,selesai,2024-03-29 09:00:00+07,2024-04-08 15:00:00+07
+249,18,2,Ada tikus kecil lewat di...,Ada tikus kecil lewat di dapur,Lorong,kebersihan,sedang,selesai,2024-03-31 09:00:00+07,2024-04-07 15:00:00+07
+250,99,14,"Tempat tidur patah, kasurnya ambruk","Tempat tidur patah, kasurnya ambruk",Dalam kamar,furnitur,tinggi,selesai,2024-04-05 09:00:00+07,2024-04-06 15:00:00+07
+251,28,3,Parkiran motor kurang rapi,Parkiran motor kurang rapi,Halaman,lainnya,rendah,selesai,2024-04-13 09:00:00+07,2024-04-23 15:00:00+07
+252,99,14,Pintu pagar depan berderit keras...,Pintu pagar depan berderit keras dan seret,Parkiran,lainnya,sedang,selesai,2024-04-15 09:00:00+07,2024-04-20 15:00:00+07
+253,35,4,Sampah di depan kamar belum...,Sampah di depan kamar belum diangkat dua hari,Lorong,kebersihan,sedang,selesai,2024-05-04 09:00:00+07,2024-05-07 15:00:00+07
+254,99,14,Gorden kamar lepas satu kaitannya,Gorden kamar lepas satu kaitannya,Dalam kamar,furnitur,rendah,selesai,2024-05-05 09:00:00+07,2024-05-13 15:00:00+07
+255,42,5,Kasur bau apek perlu dijemur,Kasur bau apek perlu dijemur,Dalam kamar,furnitur,rendah,selesai,2024-05-08 09:00:00+07,2024-05-17 15:00:00+07
+256,99,14,Lantai kamar mandi licin dan...,Lantai kamar mandi licin dan kotor banget,Lorong,kebersihan,sedang,selesai,2024-05-11 09:00:00+07,2024-05-16 15:00:00+07
+257,141,20,Saklar kamar agak keras ditekan,Saklar kamar agak keras ditekan,Lorong,listrik,rendah,selesai,2024-05-13 09:00:00+07,2024-05-18 15:00:00+07
+258,99,14,Cermin kamar retak,Cermin kamar retak,Dalam kamar,furnitur,sedang,selesai,2024-05-16 09:00:00+07,2024-05-22 15:00:00+07
+259,112,16,Pintu lemari gak bisa ditutup...,Pintu lemari gak bisa ditutup rapat,Dalam kamar,furnitur,sedang,selesai,2024-05-17 09:00:00+07,2024-05-29 15:00:00+07
+260,55,7,Pintu kamar sering macet kalau...,Pintu kamar sering macet kalau ditutup,Dalam kamar,furnitur,sedang,selesai,2024-05-18 09:00:00+07,2024-05-24 15:00:00+07
+261,129,18,"Pompa air mati, penghuni gak...","Pompa air mati, penghuni gak bisa mandi",Kamar mandi,air,tinggi,selesai,2024-05-18 09:00:00+07,2024-05-22 15:00:00+07
+262,141,20,Karpet koridor perlu dibersihkan,Karpet koridor perlu dibersihkan,Lorong,kebersihan,rendah,selesai,2024-05-21 09:00:00+07,2024-05-27 15:00:00+07
+263,86,12,Kursi patah satu kakinya,Kursi patah satu kakinya,Dalam kamar,furnitur,sedang,selesai,2024-05-21 09:00:00+07,2024-05-28 15:00:00+07
+264,129,18,Keran wastafel menetes pelan tapi...,Keran wastafel menetes pelan tapi masih bisa dipakai,Kamar mandi,air,rendah,selesai,2024-05-27 09:00:00+07,2024-06-05 15:00:00+07
+265,129,18,Lubang ventilasi tertutup,Lubang ventilasi tertutup,Halaman,lainnya,sedang,selesai,2024-05-27 09:00:00+07,2024-05-31 15:00:00+07
+266,129,18,Kasur bau apek perlu dijemur,Kasur bau apek perlu dijemur,Dalam kamar,furnitur,rendah,selesai,2024-06-02 09:00:00+07,2024-06-13 15:00:00+07
+267,42,5,Ada bangkai tikus di depan...,Ada bangkai tikus di depan pintu kamar,Area bersama,kebersihan,tinggi,selesai,2024-06-03 09:00:00+07,2024-06-03 15:00:00+07
+269,112,16,Ada tikus kecil lewat di...,Ada tikus kecil lewat di dapur,Area bersama,kebersihan,sedang,selesai,2024-06-07 09:00:00+07,2024-06-11 15:00:00+07
+270,8,1,Tempat jemuran kotor kena debu,Tempat jemuran kotor kena debu,Area bersama,kebersihan,rendah,selesai,2024-06-09 09:00:00+07,2024-06-18 15:00:00+07
+271,86,12,Kolong tangga banyak debu,Kolong tangga banyak debu,Lorong,kebersihan,rendah,selesai,2024-06-20 09:00:00+07,2024-06-25 15:00:00+07
+272,65,8,Ada kecoa di kamar mandi,Ada kecoa di kamar mandi,Kamar mandi,kebersihan,sedang,selesai,2024-06-24 09:00:00+07,2024-06-28 15:00:00+07
+273,86,12,Meja belajar permukaannya retak,Meja belajar permukaannya retak,Dalam kamar,furnitur,sedang,selesai,2024-06-25 09:00:00+07,2024-06-28 15:00:00+07
+274,86,12,Tutup bak mandi hilang,Tutup bak mandi hilang,Dapur bersama,air,rendah,selesai,2024-06-27 09:00:00+07,2024-07-03 15:00:00+07
+275,48,6,Keramik lantai pecah,Keramik lantai pecah,Area kos,lainnya,sedang,selesai,2024-06-30 09:00:00+07,2024-07-04 15:00:00+07
+276,122,17,Air kran agak seret kalau...,Air kran agak seret kalau pagi,Dapur bersama,air,rendah,selesai,2024-07-08 09:00:00+07,2024-07-15 15:00:00+07
+277,86,12,Dapur bersama lengket dan kotor,Dapur bersama lengket dan kotor,Lorong,kebersihan,sedang,selesai,2024-07-15 09:00:00+07,2024-07-18 15:00:00+07
+278,79,10,Pompa air bunyi tapi air...,Pompa air bunyi tapi air gak keluar,Dapur bersama,air,tinggi,selesai,2024-07-15 09:00:00+07,2024-07-15 15:00:00+07
+279,29,3,Air mati sebentar-sebentar dari tadi...,Air mati sebentar-sebentar dari tadi pagi,Dapur bersama,air,sedang,selesai,2024-07-16 09:00:00+07,2024-07-18 15:00:00+07
+280,72,9,Sarang laba-laba di sudut plafon,Sarang laba-laba di sudut plafon,Area bersama,kebersihan,rendah,selesai,2024-07-17 09:00:00+07,2024-07-29 15:00:00+07
+281,19,2,Kaki meja goyang sedikit,Kaki meja goyang sedikit,Dalam kamar,furnitur,rendah,selesai,2024-07-27 09:00:00+07,2024-08-04 15:00:00+07
+282,79,10,Cat pagar mengelupas,Cat pagar mengelupas,Parkiran,lainnya,rendah,selesai,2024-07-30 09:00:00+07,2024-08-05 15:00:00+07
+283,86,12,WC gak bisa disiram airnya...,WC gak bisa disiram airnya kecil,Dapur bersama,air,sedang,selesai,2024-08-03 09:00:00+07,2024-08-09 15:00:00+07
+284,86,12,"Teralis jendela copot, kamar jadi...","Teralis jendela copot, kamar jadi gak aman",Dalam kamar,furnitur,tinggi,selesai,2024-08-08 09:00:00+07,2024-08-09 15:00:00+07
+285,35,4,Ada bangkai tikus di depan...,Ada bangkai tikus di depan pintu kamar,Kamar mandi,kebersihan,tinggi,selesai,2024-08-14 09:00:00+07,2024-08-15 15:00:00+07
+286,112,16,Tembok berjamur lembab,Tembok berjamur lembab,Area kos,lainnya,sedang,selesai,2024-08-16 09:00:00+07,2024-08-20 15:00:00+07
+287,8,1,Lemari pintu lepas dari engselnya,Lemari pintu lepas dari engselnya,Dalam kamar,furnitur,sedang,selesai,2024-08-20 09:00:00+07,2024-08-24 15:00:00+07
+288,129,18,Kipas angin bunyinya agak berisik,Kipas angin bunyinya agak berisik,Dalam kamar,listrik,rendah,selesai,2024-08-30 09:00:00+07,2024-09-10 15:00:00+07
+289,8,1,Bak mandi gak bisa nampung...,"Bak mandi gak bisa nampung air, rembes",Kamar mandi,air,sedang,selesai,2024-08-31 09:00:00+07,2024-09-06 15:00:00+07
+290,112,16,Papan jadwal piket sudah usang,Papan jadwal piket sudah usang,Parkiran,lainnya,rendah,selesai,2024-09-02 09:00:00+07,2024-09-12 15:00:00+07
+291,112,16,Jendela kamar susah dibuka tutup,Jendela kamar susah dibuka tutup,Dalam kamar,furnitur,sedang,selesai,2024-09-06 09:00:00+07,2024-09-09 15:00:00+07
+292,134,19,Got meluap bau dan kotor...,Got meluap bau dan kotor masuk ke teras,Kamar mandi,kebersihan,tinggi,selesai,2024-09-19 09:00:00+07,2024-09-20 15:00:00+07
+293,106,15,Sandaran kursi patah,Sandaran kursi patah,Dalam kamar,furnitur,rendah,selesai,2024-10-02 09:00:00+07,2024-10-14 15:00:00+07
+294,112,16,Lampu tangga kurang terang,Lampu tangga kurang terang,Dalam kamar,listrik,rendah,selesai,2024-10-10 09:00:00+07,2024-10-18 15:00:00+07
+296,65,8,Listrik kamar sering turun sendiri,Listrik kamar sering turun sendiri,Dalam kamar,listrik,sedang,selesai,2024-10-18 09:00:00+07,2024-10-24 15:00:00+07
+297,79,10,Sampah di depan kamar belum...,Sampah di depan kamar belum diangkat dua hari,Area bersama,kebersihan,sedang,selesai,2024-10-18 09:00:00+07,2024-10-23 15:00:00+07
+298,72,9,Sapu dan pel kos udah...,Sapu dan pel kos udah rusak,Halaman,lainnya,rendah,selesai,2024-10-22 09:00:00+07,2024-11-05 15:00:00+07
+299,100,14,Lampu emergency mati,Lampu emergency mati,Dalam kamar,listrik,sedang,selesai,2024-10-24 09:00:00+07,2024-10-28 15:00:00+07
+300,49,6,Kursi patah satu kakinya,Kursi patah satu kakinya,Dalam kamar,furnitur,sedang,selesai,2024-10-25 09:00:00+07,2024-10-29 15:00:00+07
+301,8,1,Kran taman belakang agak longgar,Kran taman belakang agak longgar,Dapur bersama,air,rendah,selesai,2024-10-30 09:00:00+07,2024-11-05 15:00:00+07
+302,49,6,Sampah kamar sebelah busuk banget...,Sampah kamar sebelah busuk banget sampai ke lorong,Lorong,kebersihan,tinggi,selesai,2024-11-01 09:00:00+07,2024-11-03 15:00:00+07
+303,106,15,Papan jadwal piket sudah usang,Papan jadwal piket sudah usang,Parkiran,lainnya,rendah,selesai,2024-11-03 09:00:00+07,2024-11-12 15:00:00+07
+304,49,6,Bel pintu pagar bunyinya kecil,Bel pintu pagar bunyinya kecil,Parkiran,lainnya,rendah,selesai,2024-11-04 09:00:00+07,2024-11-11 15:00:00+07
+305,19,2,Panel listrik panas dan bau...,Panel listrik panas dan bau terbakar,Lorong,listrik,tinggi,selesai,2024-11-10 09:00:00+07,2024-11-11 15:00:00+07
+306,130,18,Kabel listrik terbuka bahaya,Kabel listrik terbuka bahaya,Lorong,listrik,tinggi,selesai,2024-11-14 09:00:00+07,2024-11-18 15:00:00+07
+307,130,18,Ranjang bunyi keras tiap gerak,Ranjang bunyi keras tiap gerak,Dalam kamar,furnitur,sedang,selesai,2024-11-14 09:00:00+07,2024-11-23 15:00:00+07
+308,72,9,Lampu belajar kamar kedip sekali-sekali,Lampu belajar kamar kedip sekali-sekali,Lorong,listrik,rendah,selesai,2024-11-20 09:00:00+07,2024-11-27 15:00:00+07
+309,86,12,Papan jadwal piket sudah usang,Papan jadwal piket sudah usang,Area kos,lainnya,rendah,selesai,2024-11-25 09:00:00+07,2024-12-04 15:00:00+07
+310,130,18,Kolong tangga banyak debu,Kolong tangga banyak debu,Lorong,kebersihan,rendah,selesai,2024-11-29 09:00:00+07,2024-12-10 15:00:00+07
+311,130,18,Kunci gembok kamar hilang,Kunci gembok kamar hilang,Halaman,lainnya,sedang,selesai,2024-12-09 09:00:00+07,2024-12-22 15:00:00+07
+312,86,12,Pompa air hidup terus gak...,Pompa air hidup terus gak mati-mati,Dapur bersama,air,sedang,selesai,2024-12-10 09:00:00+07,2024-12-14 15:00:00+07
+313,130,18,Cat dinding mengelupas,Cat dinding mengelupas,Area kos,lainnya,rendah,selesai,2024-12-18 09:00:00+07,2025-01-02 15:00:00+07
+314,56,7,Jemuran bersama bau apek,Jemuran bersama bau apek,Lorong,kebersihan,sedang,selesai,2024-12-18 09:00:00+07,2024-12-19 15:00:00+07
+315,65,8,Lalat banyak sekali dari tempat...,Lalat banyak sekali dari tempat sampah belakang,Kamar mandi,kebersihan,tinggi,selesai,2024-12-20 09:00:00+07,2024-12-23 15:00:00+07
+316,92,13,Jendela gak bisa ditutup rapat,Jendela gak bisa ditutup rapat,Halaman,lainnya,sedang,selesai,2024-12-25 09:00:00+07,2025-01-01 15:00:00+07
+317,113,16,Tempat sampah penuh meluber,Tempat sampah penuh meluber,Area bersama,kebersihan,sedang,selesai,2024-12-31 09:00:00+07,2025-01-10 15:00:00+07
+318,56,7,Bau tidak sedap dari saluran...,Bau tidak sedap dari saluran air,Kamar mandi,kebersihan,sedang,selesai,2025-01-02 09:00:00+07,2025-01-08 15:00:00+07
+319,130,18,Air di bak mandi kadang...,Air di bak mandi kadang keruh sebentar,Dapur bersama,air,rendah,selesai,2025-01-03 09:00:00+07,2025-01-13 15:00:00+07
+320,130,18,Ada sarang tawon kecil di...,Ada sarang tawon kecil di teras,Area bersama,kebersihan,sedang,selesai,2025-01-08 09:00:00+07,2025-01-16 15:00:00+07
+321,29,3,Dinding kayu partisi roboh,Dinding kayu partisi roboh,Dalam kamar,furnitur,tinggi,selesai,2025-01-08 09:00:00+07,2025-01-09 15:00:00+07
+322,113,16,Intercom kos rusak,Intercom kos rusak,Parkiran,lainnya,rendah,selesai,2025-01-17 09:00:00+07,2025-02-03 15:00:00+07
+323,92,13,Lantai kamar mandi licin banget,Lantai kamar mandi licin banget,Halaman,lainnya,sedang,selesai,2025-01-19 09:00:00+07,2025-01-22 15:00:00+07
+324,106,15,"Septic tank meluap, bau dan...","Septic tank meluap, bau dan air keluar ke lantai",Dapur bersama,air,tinggi,selesai,2025-01-21 09:00:00+07,2025-01-24 15:00:00+07
+325,106,15,Debu tebal di koridor lantai...,Debu tebal di koridor lantai atas,Lorong,kebersihan,rendah,selesai,2025-01-26 09:00:00+07,2025-02-02 15:00:00+07
+326,65,8,Kipas angin muter lambat banget,Kipas angin muter lambat banget,Lorong,listrik,sedang,selesai,2025-01-31 09:00:00+07,2025-01-31 15:00:00+07
+327,86,12,Kaki meja goyang sedikit,Kaki meja goyang sedikit,Dalam kamar,furnitur,rendah,selesai,2025-02-02 09:00:00+07,2025-02-14 15:00:00+07
+328,113,16,Engsel pintu kamar longgar,Engsel pintu kamar longgar,Dalam kamar,furnitur,sedang,selesai,2025-02-03 09:00:00+07,2025-02-05 15:00:00+07
+329,113,16,Keset depan pintu kamar hilang,Keset depan pintu kamar hilang,Halaman,lainnya,rendah,selesai,2025-02-03 09:00:00+07,2025-02-12 15:00:00+07
+330,35,4,Kran wastafel bocor dan lantai...,Kran wastafel bocor dan lantai jadi basah,Dapur bersama,air,sedang,selesai,2025-02-09 09:00:00+07,2025-02-11 15:00:00+07
+331,130,18,Kunci pintu belakang macet,Kunci pintu belakang macet,Area kos,lainnya,sedang,selesai,2025-02-19 09:00:00+07,2025-02-26 15:00:00+07
+332,130,18,Kran taman belakang agak longgar,Kran taman belakang agak longgar,Dapur bersama,air,rendah,selesai,2025-02-24 09:00:00+07,2025-03-09 15:00:00+07
+333,130,18,Dahan pohon patah menimpa atap...,Dahan pohon patah menimpa atap kos,Parkiran,lainnya,tinggi,selesai,2025-02-26 09:00:00+07,2025-03-01 15:00:00+07
+334,79,10,Bak mandi gak bisa nampung...,"Bak mandi gak bisa nampung air, rembes",Dapur bersama,air,sedang,selesai,2025-02-28 09:00:00+07,2025-03-04 15:00:00+07
+335,130,18,Wifi kos lambat banget,Wifi kos lambat banget,Area kos,lainnya,sedang,selesai,2025-03-02 09:00:00+07,2025-03-15 15:00:00+07
+336,135,19,Tumpukan kardus bekas di lorong,Tumpukan kardus bekas di lorong,Area bersama,kebersihan,sedang,selesai,2025-03-03 09:00:00+07,2025-03-08 15:00:00+07
+337,9,1,Listrik kamar mati total,Listrik kamar mati total,Dalam kamar,listrik,tinggi,selesai,2025-03-08 09:00:00+07,2025-03-12 15:00:00+07
+338,79,10,Septic bau busuk menyebar ke...,Septic bau busuk menyebar ke semua kamar,Lorong,kebersihan,tinggi,selesai,2025-03-08 09:00:00+07,2025-03-09 15:00:00+07
+339,130,18,Gorden kamar lepas satu kaitannya,Gorden kamar lepas satu kaitannya,Dalam kamar,furnitur,rendah,selesai,2025-03-10 09:00:00+07,2025-03-26 15:00:00+07
+340,86,12,Lantai kamar kurang bersih setelah...,Lantai kamar kurang bersih setelah disapu,Lorong,kebersihan,rendah,selesai,2025-03-16 09:00:00+07,2025-03-23 15:00:00+07
+341,135,19,Jemuran di belakang patah,Jemuran di belakang patah,Dalam kamar,furnitur,sedang,selesai,2025-03-22 09:00:00+07,2025-03-27 15:00:00+07
+342,9,1,Pintu kamar mandi gak bisa...,Pintu kamar mandi gak bisa dikunci,Halaman,lainnya,sedang,selesai,2025-03-22 09:00:00+07,2025-03-25 15:00:00+07
+343,106,15,Ada orang mencoba membuka kunci...,Ada orang mencoba membuka kunci pintu kamar di malam hari,Parkiran,lainnya,tinggi,selesai,2025-03-24 09:00:00+07,2025-03-28 15:00:00+07
+344,130,18,"Teralis jendela copot, kamar jadi...","Teralis jendela copot, kamar jadi gak aman",Dalam kamar,furnitur,tinggi,selesai,2025-03-24 09:00:00+07,2025-03-27 15:00:00+07
+345,56,7,Bohlam kamar mandi perlu diganti,Bohlam kamar mandi perlu diganti,Lorong,listrik,rendah,selesai,2025-04-07 09:00:00+07,2025-04-18 15:00:00+07
+346,142,20,Saluran air kamar mandi tersumbat,Saluran air kamar mandi tersumbat,Kamar mandi,air,sedang,selesai,2025-04-07 09:00:00+07,2025-04-10 15:00:00+07
+347,100,14,Dinding kamar berjamur dan bau...,Dinding kamar berjamur dan bau apek,Lorong,kebersihan,sedang,selesai,2025-04-12 09:00:00+07,2025-04-15 15:00:00+07
+348,92,13,Kunci kamar hilang dan gak...,Kunci kamar hilang dan gak bisa masuk,Dalam kamar,furnitur,tinggi,selesai,2025-04-13 09:00:00+07,2025-04-15 15:00:00+07
+349,35,4,"Gagang pintu lepas, saya terkunci...","Gagang pintu lepas, saya terkunci di kamar",Dalam kamar,furnitur,tinggi,selesai,2025-04-14 09:00:00+07,2025-04-19 15:00:00+07
+350,130,18,Gagang laci copot,Gagang laci copot,Dalam kamar,furnitur,rendah,selesai,2025-04-16 09:00:00+07,2025-04-29 15:00:00+07
+351,130,18,Pintu pagar macet gak bisa...,Pintu pagar macet gak bisa dibuka,Halaman,lainnya,sedang,selesai,2025-04-19 09:00:00+07,2025-04-25 15:00:00+07
+352,79,10,Meja belajar permukaannya retak,Meja belajar permukaannya retak,Dalam kamar,furnitur,sedang,selesai,2025-04-23 09:00:00+07,2025-04-24 15:00:00+07
+353,130,18,Rak piring di dapur mau...,Rak piring di dapur mau jatuh,Dalam kamar,furnitur,sedang,selesai,2025-04-23 09:00:00+07,2025-04-28 15:00:00+07
+354,106,15,"Pompa air mati, penghuni gak...","Pompa air mati, penghuni gak bisa mandi",Dapur bersama,air,tinggi,selesai,2025-04-27 09:00:00+07,2025-05-01 15:00:00+07
+355,113,16,Rel gorden jatuh,Rel gorden jatuh,Dalam kamar,furnitur,sedang,selesai,2025-05-02 09:00:00+07,2025-05-12 15:00:00+07
+356,29,3,Pagar depan roboh ke jalan,Pagar depan roboh ke jalan,Halaman,lainnya,tinggi,selesai,2025-05-04 09:00:00+07,2025-05-09 15:00:00+07
+357,106,15,Lemari es dapur bersama bau...,Lemari es dapur bersama bau dan tidak higienis,Kamar mandi,kebersihan,tinggi,selesai,2025-05-05 09:00:00+07,2025-05-07 15:00:00+07
+358,130,18,Kasur sudah kempes banget gak...,Kasur sudah kempes banget gak nyaman,Dalam kamar,furnitur,rendah,selesai,2025-05-07 09:00:00+07,2025-05-20 15:00:00+07
+359,100,14,Gantungan baju patah,Gantungan baju patah,Dalam kamar,furnitur,rendah,selesai,2025-05-12 09:00:00+07,2025-05-21 15:00:00+07
+360,100,14,Keramik lantai pecah,Keramik lantai pecah,Halaman,lainnya,sedang,selesai,2025-05-17 09:00:00+07,2025-05-24 15:00:00+07
+361,66,8,Keran wastafel patah,Keran wastafel patah,Kamar mandi,air,tinggi,selesai,2025-05-27 09:00:00+07,2025-05-31 15:00:00+07
+362,9,1,Baterai remote AC habis,Baterai remote AC habis,Lorong,listrik,rendah,selesai,2025-06-01 09:00:00+07,2025-06-11 15:00:00+07
+363,20,2,Wc susah disiram airnya pelan...,Wc susah disiram airnya pelan banget,Kamar mandi,air,sedang,selesai,2025-06-18 09:00:00+07,2025-06-21 15:00:00+07
+364,81,11,Rak sepatu di depan kamar...,Rak sepatu di depan kamar lepas,Dalam kamar,furnitur,rendah,selesai,2025-06-27 09:00:00+07,2025-07-01 15:00:00+07
+365,57,7,Cat dinding mengelupas,Cat dinding mengelupas,Parkiran,lainnya,rendah,selesai,2025-07-13 09:00:00+07,2025-07-20 15:00:00+07
+366,66,8,Gembok jemuran hilang,Gembok jemuran hilang,Parkiran,lainnya,rendah,selesai,2025-07-23 09:00:00+07,2025-07-30 15:00:00+07
+367,93,13,Lampu tidur di kamar mati,Lampu tidur di kamar mati,Dalam kamar,listrik,rendah,selesai,2025-07-27 09:00:00+07,2025-08-06 15:00:00+07
+368,66,8,Baterai remote AC habis,Baterai remote AC habis,Dalam kamar,listrik,rendah,selesai,2025-07-30 09:00:00+07,2025-08-10 15:00:00+07
+369,106,15,Lampu teras kamar redup,Lampu teras kamar redup,Dalam kamar,listrik,rendah,selesai,2025-08-21 09:00:00+07,2025-08-29 15:00:00+07
+370,124,17,"Kamar penuh kutu busuk, badan...","Kamar penuh kutu busuk, badan saya bentol semua",Lorong,kebersihan,tinggi,selesai,2025-08-25 09:00:00+07,2025-08-25 15:00:00+07
+371,10,1,Dispenser listrik rusak,Dispenser listrik rusak,Dalam kamar,listrik,rendah,selesai,2025-09-07 09:00:00+07,2025-09-20 15:00:00+07
+372,135,19,Interkom pintu pagar gak berfungsi,Interkom pintu pagar gak berfungsi,Halaman,lainnya,sedang,selesai,2025-09-14 09:00:00+07,2025-09-19 15:00:00+07
+373,10,1,Kamar mandi umum bau dan...,Kamar mandi umum bau dan lantai licin,Lorong,kebersihan,sedang,selesai,2025-09-15 09:00:00+07,2025-09-20 15:00:00+07
+374,114,16,Kolong tangga banyak debu,Kolong tangga banyak debu,Lorong,kebersihan,rendah,selesai,2025-09-18 09:00:00+07,2025-09-29 15:00:00+07
+375,93,13,Dispenser listrik rusak,Dispenser listrik rusak,Dalam kamar,listrik,rendah,selesai,2025-09-21 09:00:00+07,2025-09-25 15:00:00+07
+376,10,1,Dispenser mati total gak ada...,Dispenser mati total gak ada listrik,Lorong,listrik,sedang,selesai,2025-10-05 09:00:00+07,2025-10-10 15:00:00+07
+377,79,10,Cicak dan kotorannya di dinding...,Cicak dan kotorannya di dinding kamar,Lorong,kebersihan,sedang,selesai,2025-10-10 09:00:00+07,2025-10-14 15:00:00+07
+378,73,9,Jemuran bersama bau apek,Jemuran bersama bau apek,Area bersama,kebersihan,sedang,selesai,2025-10-11 09:00:00+07,2025-10-15 15:00:00+07
+379,10,1,Kursi belajar goyang mau patah,Kursi belajar goyang mau patah,Dalam kamar,furnitur,rendah,selesai,2025-10-11 09:00:00+07,2025-10-16 15:00:00+07
+380,66,8,Ada semut banyak di kamar,Ada semut banyak di kamar,Lorong,kebersihan,rendah,selesai,2025-10-24 09:00:00+07,2025-10-31 15:00:00+07
+381,135,19,Dinding kamar berjamur dan bau...,Dinding kamar berjamur dan bau apek,Area bersama,kebersihan,sedang,selesai,2025-10-26 09:00:00+07,2025-10-28 15:00:00+07
+382,66,8,Air mati sebentar-sebentar dari tadi...,Air mati sebentar-sebentar dari tadi pagi,Kamar mandi,air,sedang,selesai,2025-10-28 09:00:00+07,2025-10-31 15:00:00+07
+383,135,19,Engsel pintu kamar longgar,Engsel pintu kamar longgar,Dalam kamar,furnitur,sedang,selesai,2025-10-28 09:00:00+07,2025-11-02 15:00:00+07
+384,73,9,Gantungan baju patah,Gantungan baju patah,Dalam kamar,furnitur,rendah,selesai,2025-11-04 09:00:00+07,2025-11-16 15:00:00+07
+385,21,2,Toilet duduk goyang dan agak...,Toilet duduk goyang dan agak rembes,Kamar mandi,air,sedang,selesai,2025-11-07 09:00:00+07,2025-11-14 15:00:00+07
+386,21,2,Banyak nyamuk di lorong,Banyak nyamuk di lorong,Area bersama,kebersihan,sedang,selesai,2025-11-09 09:00:00+07,2025-11-15 15:00:00+07
+387,87,12,Dapur bersama kotor dan sampah...,Dapur bersama kotor dan sampah menumpuk,Area bersama,kebersihan,tinggi,selesai,2025-11-09 09:00:00+07,2025-11-09 15:00:00+07
+388,10,1,Colokan listrik di dapur mati,Colokan listrik di dapur mati,Dalam kamar,listrik,sedang,selesai,2025-11-11 09:00:00+07,2025-11-16 15:00:00+07
+389,50,6,Gelas dan piring dapur bersama...,Gelas dan piring dapur bersama numpuk,Kamar mandi,kebersihan,rendah,selesai,2025-11-14 09:00:00+07,2025-11-23 15:00:00+07
+390,36,4,Selang shower putus,Selang shower putus,Kamar mandi,air,sedang,selesai,2025-11-16 09:00:00+07,2025-11-22 15:00:00+07
+391,10,1,Intercom kos rusak,Intercom kos rusak,Halaman,lainnya,rendah,selesai,2025-12-10 09:00:00+07,2025-12-21 15:00:00+07
+392,79,10,Kamar mandi bersama kotor dan...,Kamar mandi bersama kotor dan bau,Lorong,kebersihan,sedang,selesai,2025-12-11 09:00:00+07,2025-12-13 15:00:00+07
+393,50,6,Cat dinding mengelupas,Cat dinding mengelupas,Halaman,lainnya,rendah,selesai,2025-12-12 09:00:00+07,2025-12-21 15:00:00+07
+394,114,16,Intercom kos rusak,Intercom kos rusak,Parkiran,lainnya,rendah,selesai,2025-12-12 09:00:00+07,2025-12-22 15:00:00+07
+395,29,3,Kran dapur gak bisa ditutup...,Kran dapur gak bisa ditutup rapat terus netes,Dapur bersama,air,sedang,selesai,2025-12-18 09:00:00+07,2025-12-23 15:00:00+07
+396,87,12,Tempat parkir sepeda perlu dicat...,Tempat parkir sepeda perlu dicat ulang,Parkiran,lainnya,rendah,selesai,2025-12-23 09:00:00+07,2025-12-30 15:00:00+07
+397,114,16,AC kamar bunyi keras dan...,AC kamar bunyi keras dan gak dingin,Dalam kamar,listrik,sedang,selesai,2025-12-24 09:00:00+07,2025-12-26 15:00:00+07
+398,135,19,Tutup bak mandi hilang,Tutup bak mandi hilang,Kamar mandi,air,rendah,selesai,2025-12-26 09:00:00+07,2026-01-06 15:00:00+07
+399,21,2,Kran dapur gak bisa ditutup...,Kran dapur gak bisa ditutup rapat terus netes,Dapur bersama,air,sedang,selesai,2025-12-31 09:00:00+07,2026-01-02 15:00:00+07
+477,136,19,Gembok jemuran hilang,Gembok jemuran hilang,Halaman,lainnya,rendah,diproses,2026-11-26 09:00:00+07,2026-11-27 15:00:00+07
+400,81,11,Colokan kamar agak kendor,Colokan kamar agak kendor,Dalam kamar,listrik,rendah,selesai,2026-01-01 09:00:00+07,2026-01-11 15:00:00+07
+401,124,17,Pompa air hidup terus gak...,Pompa air hidup terus gak mati-mati,Kamar mandi,air,sedang,selesai,2026-01-12 09:00:00+07,2026-01-14 15:00:00+07
+402,79,10,Debu tebal di koridor lantai...,Debu tebal di koridor lantai atas,Kamar mandi,kebersihan,rendah,selesai,2026-01-13 09:00:00+07,2026-01-16 15:00:00+07
+403,21,2,Keran wastafel menetes pelan tapi...,Keran wastafel menetes pelan tapi masih bisa dipakai,Kamar mandi,air,rendah,selesai,2026-01-20 09:00:00+07,2026-01-25 15:00:00+07
+404,43,5,Dispenser listrik rusak,Dispenser listrik rusak,Dalam kamar,listrik,rendah,selesai,2026-01-23 09:00:00+07,2026-01-28 15:00:00+07
+405,115,16,Shower rusak airnya gak keluar,Shower rusak airnya gak keluar,Kamar mandi,air,tinggi,selesai,2026-01-25 09:00:00+07,2026-01-27 15:00:00+07
+406,87,12,Pagar belakang jebol orang bisa...,Pagar belakang jebol orang bisa masuk,Area kos,lainnya,tinggi,selesai,2026-02-15 09:00:00+07,2026-02-18 15:00:00+07
+407,87,12,Kran bak mandi agak susah...,Kran bak mandi agak susah diputar,Kamar mandi,air,rendah,selesai,2026-02-24 09:00:00+07,2026-03-04 15:00:00+07
+408,74,9,Keset kamar mandi sudah lusuh,Keset kamar mandi sudah lusuh,Area bersama,kebersihan,rendah,selesai,2026-03-07 09:00:00+07,2026-03-23 15:00:00+07
+409,115,16,Lampu belajar kamar kedip sekali-sekali,Lampu belajar kamar kedip sekali-sekali,Lorong,listrik,rendah,selesai,2026-03-07 09:00:00+07,2026-03-16 15:00:00+07
+410,43,5,Semua kamar mandi jorok gak...,Semua kamar mandi jorok gak dibersihkan sebulan,Area bersama,kebersihan,tinggi,selesai,2026-03-08 09:00:00+07,2026-03-11 15:00:00+07
+411,107,15,Kamar mandi bersama kotor dan...,Kamar mandi bersama kotor dan bau,Lorong,kebersihan,sedang,selesai,2026-03-12 09:00:00+07,2026-03-14 15:00:00+07
+412,115,16,Saluran got mampet bau,Saluran got mampet bau,Halaman,lainnya,sedang,selesai,2026-03-12 09:00:00+07,2026-03-20 15:00:00+07
+413,79,10,Pagar depan roboh ke jalan,Pagar depan roboh ke jalan,Halaman,lainnya,tinggi,selesai,2026-03-13 09:00:00+07,2026-03-15 15:00:00+07
+414,50,6,Rak sepatu depan berantakan,Rak sepatu depan berantakan,Lorong,kebersihan,rendah,selesai,2026-03-13 09:00:00+07,2026-03-25 15:00:00+07
+415,142,20,Dapur bersama kotor dan sampah...,Dapur bersama kotor dan sampah menumpuk,Lorong,kebersihan,tinggi,selesai,2026-04-02 09:00:00+07,2026-04-05 15:00:00+07
+416,124,17,Flush toilet agak berisik kalau...,Flush toilet agak berisik kalau ditekan,Kamar mandi,air,rendah,selesai,2026-04-16 09:00:00+07,2026-04-27 15:00:00+07
+417,58,7,Gembok gerbang dirusak orang tadi...,Gembok gerbang dirusak orang tadi malam,Area kos,lainnya,tinggi,selesai,2026-04-19 09:00:00+07,2026-04-22 15:00:00+07
+418,50,6,Saluran air wastafel agak lambat...,Saluran air wastafel agak lambat turun,Dapur bersama,air,rendah,selesai,2026-04-21 09:00:00+07,2026-05-08 15:00:00+07
+419,94,13,Karpet koridor perlu dibersihkan,Karpet koridor perlu dibersihkan,Lorong,kebersihan,rendah,selesai,2026-04-22 09:00:00+07,2026-04-28 15:00:00+07
+420,115,16,Kran dapur bersama menetes dikit,Kran dapur bersama menetes dikit,Dapur bersama,air,rendah,selesai,2026-04-22 09:00:00+07,2026-05-04 15:00:00+07
+421,115,16,Bel pintu pagar bunyinya kecil,Bel pintu pagar bunyinya kecil,Area kos,lainnya,rendah,selesai,2026-04-25 09:00:00+07,2026-05-13 15:00:00+07
+422,79,10,AC bocor airnya netes ke...,AC bocor airnya netes ke lantai,Dalam kamar,listrik,sedang,selesai,2026-05-03 09:00:00+07,2026-05-10 15:00:00+07
+423,115,16,Talang air pecah,Talang air pecah,Dapur bersama,air,sedang,selesai,2026-05-04 09:00:00+07,2026-05-08 15:00:00+07
+424,37,4,Wifi sering putus di lantai...,Wifi sering putus di lantai 2,Area kos,lainnya,sedang,selesai,2026-05-09 09:00:00+07,2026-05-13 15:00:00+07
+425,115,16,Gantungan baju patah,Gantungan baju patah,Dalam kamar,furnitur,rendah,selesai,2026-05-11 09:00:00+07,2026-05-25 15:00:00+07
+426,107,15,Kipas exhaust kamar mandi rusak,Kipas exhaust kamar mandi rusak,Dalam kamar,listrik,sedang,selesai,2026-05-26 09:00:00+07,2026-06-02 15:00:00+07
+427,58,7,Tumpukan kardus bekas di lorong,Tumpukan kardus bekas di lorong,Lorong,kebersihan,sedang,selesai,2026-05-26 09:00:00+07,2026-05-28 15:00:00+07
+428,74,9,Air panas gak jalan di...,Air panas gak jalan di kamar mandi,Dapur bersama,air,sedang,selesai,2026-05-30 09:00:00+07,2026-06-05 15:00:00+07
+429,115,16,Spring bed pegas keluar,Spring bed pegas keluar,Dalam kamar,furnitur,sedang,selesai,2026-06-02 09:00:00+07,2026-06-08 15:00:00+07
+430,50,6,Air panas gak jalan di...,Air panas gak jalan di kamar mandi,Dapur bersama,air,sedang,selesai,2026-06-14 09:00:00+07,2026-06-21 15:00:00+07
+431,87,12,CCTV di lorong mati udah...,CCTV di lorong mati udah seminggu,Area kos,lainnya,sedang,selesai,2026-06-18 09:00:00+07,2026-06-27 15:00:00+07
+432,94,13,Kipas angin bunyinya agak berisik,Kipas angin bunyinya agak berisik,Lorong,listrik,rendah,selesai,2026-06-28 09:00:00+07,2026-07-01 15:00:00+07
+433,115,16,Area memasak bersama kotor dari...,Area memasak bersama kotor dari minyak goreng,Area bersama,kebersihan,sedang,selesai,2026-07-03 09:00:00+07,2026-07-16 15:00:00+07
+434,30,3,"Kamar banyak kutu, gatal-gatal tiap...","Kamar banyak kutu, gatal-gatal tiap malam",Kamar mandi,kebersihan,sedang,selesai,2026-07-03 09:00:00+07,2026-07-06 15:00:00+07
+435,136,19,Gelas dan piring dapur bersama...,Gelas dan piring dapur bersama numpuk,Kamar mandi,kebersihan,rendah,selesai,2026-07-06 09:00:00+07,2026-07-17 15:00:00+07
+436,74,9,Lampu belajar kamar kedip sekali-sekali,Lampu belajar kamar kedip sekali-sekali,Dalam kamar,listrik,rendah,selesai,2026-07-14 09:00:00+07,2026-07-29 15:00:00+07
+437,74,9,Gorden udah sobek perlu diganti,Gorden udah sobek perlu diganti,Dalam kamar,furnitur,rendah,selesai,2026-07-16 09:00:00+07,2026-07-27 15:00:00+07
+438,100,14,Ada semut banyak di kamar,Ada semut banyak di kamar,Lorong,kebersihan,rendah,selesai,2026-07-17 09:00:00+07,2026-07-25 15:00:00+07
+439,50,6,Lampu luar kamar mati satu,Lampu luar kamar mati satu,Dalam kamar,listrik,rendah,selesai,2026-07-25 09:00:00+07,2026-08-07 15:00:00+07
+440,43,5,Lampu belajar kamar kedip sekali-sekali,Lampu belajar kamar kedip sekali-sekali,Dalam kamar,listrik,rendah,selesai,2026-07-31 09:00:00+07,2026-08-11 15:00:00+07
+441,50,6,Air dari kran bau amis,Air dari kran bau amis,Kamar mandi,air,sedang,selesai,2026-08-02 09:00:00+07,2026-08-10 15:00:00+07
+442,94,13,Rel gorden patah,Rel gorden patah,Dalam kamar,furnitur,rendah,selesai,2026-08-06 09:00:00+07,2026-08-11 15:00:00+07
+443,108,15,Kipas angin muter lambat banget,Kipas angin muter lambat banget,Lorong,listrik,sedang,selesai,2026-08-25 09:00:00+07,2026-08-29 15:00:00+07
+444,43,5,Daun pintu kamar mandi copot,Daun pintu kamar mandi copot,Dalam kamar,furnitur,tinggi,selesai,2026-08-31 09:00:00+07,2026-09-03 15:00:00+07
+445,108,15,Selang shower sedikit rembes,Selang shower sedikit rembes,Dapur bersama,air,rendah,selesai,2026-09-06 09:00:00+07,2026-09-16 15:00:00+07
+446,87,12,Kamar mandi bersama kotor dan...,Kamar mandi bersama kotor dan bau,Kamar mandi,kebersihan,sedang,selesai,2026-09-09 09:00:00+07,2026-09-12 15:00:00+07
+447,59,7,Kunci kamar susah dibuka,Kunci kamar susah dibuka,Area kos,lainnya,sedang,selesai,2026-09-25 09:00:00+07,2026-10-02 15:00:00+07
+448,87,12,Lantai kamar mandi licin dan...,Lantai kamar mandi licin dan kotor banget,Kamar mandi,kebersihan,sedang,selesai,2026-10-11 09:00:00+07,2026-10-18 15:00:00+07
+449,125,17,Tempat sampah penuh meluber,Tempat sampah penuh meluber,Area bersama,kebersihan,sedang,selesai,2026-10-17 09:00:00+07,2026-10-26 15:00:00+07
+450,75,9,Kran dapur gak bisa ditutup...,Kran dapur gak bisa ditutup rapat terus netes,Kamar mandi,air,sedang,selesai,2026-10-24 09:00:00+07,2026-11-03 15:00:00+07
+451,22,2,Keran wastafel menetes pelan tapi...,Keran wastafel menetes pelan tapi masih bisa dipakai,Kamar mandi,air,rendah,selesai,2026-10-25 09:00:00+07,2026-11-02 15:00:00+07
+452,22,2,"Tempat tidur patah, kasurnya ambruk","Tempat tidur patah, kasurnya ambruk",Dalam kamar,furnitur,tinggi,selesai,2026-10-25 09:00:00+07,2026-10-26 15:00:00+07
+453,108,15,Lantai kamar kurang bersih setelah...,Lantai kamar kurang bersih setelah disapu,Area bersama,kebersihan,rendah,selesai,2026-11-01 09:00:00+07,2026-11-05 15:00:00+07
+454,95,13,Papan nama kamar copot,Papan nama kamar copot,Parkiran,lainnya,rendah,selesai,2026-11-02 09:00:00+07,2026-11-05 15:00:00+07
+455,22,2,Pintu kamar bunyi decit,Pintu kamar bunyi decit,Area kos,lainnya,rendah,selesai,2026-11-07 09:00:00+07,2026-11-16 15:00:00+07
+456,125,17,Kran air kamar saya bocor...,Kran air kamar saya bocor dari tadi malam,Kamar mandi,air,tinggi,diproses,2026-11-13 09:00:00+07,2026-11-27 15:00:00+07
+457,30,3,Keset kamar mandi sudah bolong,Keset kamar mandi sudah bolong,Area kos,lainnya,rendah,selesai,2026-11-14 09:00:00+07,2026-11-26 15:00:00+07
+458,87,12,Kursi belajar goyang mau patah,Kursi belajar goyang mau patah,Dalam kamar,furnitur,rendah,menunggu,2026-11-15 09:00:00+07,2026-11-27 15:00:00+07
+459,43,5,Kamar mandi bersama kotor dan...,Kamar mandi bersama kotor dan bau,Area bersama,kebersihan,sedang,ditolak,2026-11-16 09:00:00+07,2026-11-27 15:00:00+07
+460,59,7,Lubang ventilasi tertutup,Lubang ventilasi tertutup,Halaman,lainnya,sedang,diproses,2026-11-16 09:00:00+07,2026-11-27 15:00:00+07
+461,22,2,Parkiran motor sempit dan sering...,Parkiran motor sempit dan sering ada yang parkir sembarangan,Parkiran,lainnya,sedang,menunggu,2026-11-16 09:00:00+07,2026-11-27 15:00:00+07
+462,12,1,Rel laci lemari macet,Rel laci lemari macet,Dalam kamar,furnitur,sedang,menunggu,2026-11-16 09:00:00+07,2026-11-27 15:00:00+07
+463,116,16,Cat dinding mengelupas,Cat dinding mengelupas,Parkiran,lainnya,rendah,diproses,2026-11-18 09:00:00+07,2026-11-27 15:00:00+07
+464,67,8,Dinding kamar retak cukup lebar,Dinding kamar retak cukup lebar,Halaman,lainnya,tinggi,diproses,2026-11-18 09:00:00+07,2026-11-27 15:00:00+07
+465,37,4,Lampu lorong mati gelap banget...,Lampu lorong mati gelap banget malam,Dalam kamar,listrik,sedang,menunggu,2026-11-18 09:00:00+07,2026-11-27 15:00:00+07
+466,37,4,Gerbang geser macet kalau malam,Gerbang geser macet kalau malam,Halaman,lainnya,sedang,selesai,2026-11-19 09:00:00+07,2026-11-23 15:00:00+07
+467,131,18,Pintu kamar lepas dari engselnya...,Pintu kamar lepas dari engselnya total,Dalam kamar,furnitur,tinggi,ditolak,2026-11-19 09:00:00+07,2026-11-27 15:00:00+07
+468,75,9,Rak buku miring mau jatuh,Rak buku miring mau jatuh,Dalam kamar,furnitur,sedang,menunggu,2026-11-19 09:00:00+07,2026-11-27 15:00:00+07
+469,95,13,Lampu kamar mandi kedap-kedip terus,Lampu kamar mandi kedap-kedip terus,Dalam kamar,listrik,sedang,menunggu,2026-11-20 09:00:00+07,2026-11-27 15:00:00+07
+470,108,15,Colokan panas pas dipakai ngecas,Colokan panas pas dipakai ngecas,Lorong,listrik,sedang,menunggu,2026-11-21 09:00:00+07,2026-11-27 15:00:00+07
+471,30,3,Colokan listrik di dapur mati,Colokan listrik di dapur mati,Lorong,listrik,sedang,diproses,2026-11-22 09:00:00+07,2026-11-27 15:00:00+07
+472,100,14,Bantal dan guling sudah kempes,Bantal dan guling sudah kempes,Dalam kamar,furnitur,rendah,diproses,2026-11-23 09:00:00+07,2026-11-27 15:00:00+07
+473,79,10,Kusen jendela lapuk dimakan rayap,Kusen jendela lapuk dimakan rayap,Halaman,lainnya,sedang,diproses,2026-11-24 09:00:00+07,2026-11-27 15:00:00+07
+474,142,20,Gorden udah sobek perlu diganti,Gorden udah sobek perlu diganti,Dalam kamar,furnitur,rendah,diproses,2026-11-25 09:00:00+07,2026-11-27 15:00:00+07
+475,136,19,Keset depan pintu kamar hilang,Keset depan pintu kamar hilang,Area kos,lainnya,rendah,diproses,2026-11-25 09:00:00+07,2026-11-27 15:00:00+07
+476,125,17,Talang air pecah,Talang air pecah,Dapur bersama,air,sedang,diproses,2026-11-25 09:00:00+07,2026-11-27 15:00:00+07

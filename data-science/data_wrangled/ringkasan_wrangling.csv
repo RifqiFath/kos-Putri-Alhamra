@@ -1,0 +1,33 @@
+tabel,langkah,jumlah
+hunian,hapus baris duplikat,2
+tagihan,hapus baris duplikat,13
+pembayaran,hapus baris duplikat,13
+laporan,hapus baris duplikat,5
+pekerjaan,hapus baris duplikat,5
+pengeluaran,hapus baris duplikat,4
+dataset_prediksi_perpanjangan,hapus baris duplikat,4
+kamar,hapus baris duplikat,0
+hunian,seragamkan tanggal tanggal_masuk,29
+hunian,seragamkan tanggal tanggal_keluar,32
+tagihan,seragamkan tanggal jatuh_tempo,313
+pembayaran,seragamkan tanggal tanggal_bayar,328
+pekerjaan,seragamkan tanggal tanggal_mulai,108
+pekerjaan,seragamkan tanggal tanggal_selesai,107
+pengeluaran,seragamkan tanggal tanggal,98
+dataset_prediksi_perpanjangan,seragamkan tanggal tanggal_masuk,49
+dataset_prediksi_perpanjangan,seragamkan tanggal tanggal_evaluasi,48
+dataset_prediksi_perpanjangan,seragamkan tanggal tanggal_kontrak_berakhir,54
+tagihan,seragamkan periode,66
+laporan,seragamkan penulisan kategori,19
+laporan,seragamkan penulisan prioritas,14
+tagihan,seragamkan penulisan status,40
+pengeluaran,seragamkan penulisan kategori,14
+dataset_prediksi_perpanjangan,seragamkan penulisan tipe_kamar,8
+dataset_prediksi_perpanjangan,seragamkan penulisan label_perpanjangan,6
+pekerjaan,tukar tanggal mulai/selesai,2
+pengeluaran,koreksi nilai ekstrem (bagi 10),3
+pembayaran,isi jumlah dari tagihan,40
+laporan,isi kategori dari judul sama,14
+pengeluaran,isi jumlah dengan median kategori,12
+dataset_prediksi_perpanjangan,isi rata_hari_telat,6
+dataset_prediksi_perpanjangan,isi rata_hari_penyelesaian,6

@@ -1,0 +1,47 @@
+{
+  "versi_model": "v1",
+  "dibuat": "2026-12-05",
+  "data": "dummy berlabel (bukan data asli)",
+  "algoritma": "logreg",
+  "versi_sklearn": "1.9.1",
+  "target": "berisiko = 1 jika tidak memperpanjang (label_perpanjangan = tidak)",
+  "fitur_numerik": [
+    "telat_bayar",
+    "rata_hari_telat",
+    "jumlah_laporan",
+    "rata_hari_penyelesaian",
+    "jumlah_perpanjangan_sebelumnya"
+  ],
+  "fitur_kategorikal": [],
+  "urutan_kolom_input": [
+    "telat_bayar",
+    "rata_hari_telat",
+    "jumlah_laporan",
+    "rata_hari_penyelesaian",
+    "jumlah_perpanjangan_sebelumnya"
+  ],
+  "keluaran": "predict_proba(...)[:, 1] = skor risiko tidak memperpanjang (0-1)",
+  "ambang_keputusan": 0.5,
+  "batas_tingkat_risiko": {
+    "rendah": "< 0,40",
+    "sedang": "0,40 - < 0,65",
+    "tinggi": ">= 0,65"
+  },
+  "penanganan_kolom_kosong": "median (numerik) / modus (kategorikal) dari data latih",
+  "kategori_tidak_dikenal": "diabaikan oleh OneHotEncoder (handle_unknown=ignore)",
+  "metrik_validasi_silang_per_penghuni": {
+    "f1": 0.781,
+    "presisi": 0.824,
+    "recall": 0.75,
+    "akurasi_seimbang": 0.757,
+    "auc": 0.815
+  },
+  "metrik_data_uji": {
+    "f1": 0.863,
+    "presisi": 0.846,
+    "recall": 0.88,
+    "akurasi_seimbang": 0.822,
+    "auc": 0.936
+  },
+  "keterbatasan": "label dan pola ditanam oleh generator data dummy; validasi ulang dengan data asli sebelum dipakai keputusan"
+}

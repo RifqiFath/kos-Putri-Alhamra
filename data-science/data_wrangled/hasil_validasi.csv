@@ -1,0 +1,32 @@
+aturan,tabel,pelanggaran,status
+kunci utama unik,hunian,0,LULUS
+kunci utama unik,tagihan,0,LULUS
+kunci utama unik,pembayaran,0,LULUS
+kunci utama unik,laporan,0,LULUS
+kunci utama unik,pekerjaan,0,LULUS
+kunci utama unik,pengeluaran,0,LULUS
+kunci utama unik,dataset_prediksi_perpanjangan,0,LULUS
+kunci utama unik,kamar,0,LULUS
+FK hunian.kamar_id ada di kamar,hunian,0,LULUS
+FK tagihan.hunian_id ada di hunian,tagihan,0,LULUS
+FK pembayaran.tagihan_id ada di tagihan,pembayaran,0,LULUS
+FK pekerjaan.laporan_id ada di laporan,pekerjaan,0,LULUS
+FK dataset_prediksi.hunian_id ada di hunian,dataset_prediksi_perpanjangan,0,LULUS
+tanggal_masuk < tanggal_keluar,hunian,0,LULUS
+tanggal_keluar kosong <=> status aktif,hunian,0,LULUS
+tanggal_mulai <= tanggal_selesai,pekerjaan,0,LULUS
+tagihan tidak sebelum bulan masuk,tagihan,0,LULUS
+tagihan tidak sesudah bulan keluar,tagihan,0,LULUS
+jumlah pembayaran = jumlah tagihan,pembayaran,1,PERINGATAN
+nilai status sesuai daftar,tagihan,0,LULUS
+nilai status sesuai daftar,pembayaran,0,LULUS
+nilai kategori sesuai daftar,laporan,0,LULUS
+nilai prioritas sesuai daftar,laporan,0,LULUS
+nilai status sesuai daftar,laporan,0,LULUS
+nilai kategori sesuai daftar,pengeluaran,0,LULUS
+nilai label_perpanjangan sesuai daftar,dataset_prediksi_perpanjangan,0,LULUS
+nilai tipe_kamar sesuai daftar,dataset_prediksi_perpanjangan,0,LULUS
+nilai status sesuai daftar,hunian,0,LULUS
+jumlah tidak negatif,pengeluaran,0,LULUS
+jumlah pengeluaran > 0,pengeluaran,2,PERINGATAN
+jumlah pembayaran > 0,pembayaran,0,LULUS

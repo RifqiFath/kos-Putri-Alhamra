@@ -1,0 +1,1464 @@
+tabel,pk,kolom,jenis,nilai_asli,nilai_kotor
+pekerjaan,300,tanggal_mulai|tanggal_selesai,tanggal_tertukar,2024-10-26|2024-10-29,2024-10-29|2024-10-26
+pekerjaan,41,tanggal_mulai|tanggal_selesai,tanggal_tertukar,2021-06-15|2021-06-15,2021-06-15|2021-06-15
+pekerjaan,353,tanggal_mulai|tanggal_selesai,tanggal_tertukar,2025-04-24|2025-04-28,2025-04-28|2025-04-24
+pengeluaran,32,jumlah,nilai_ekstrem_x10,467417,4674170
+pengeluaran,250,jumlah,nilai_ekstrem_x10,834941,8349410
+pengeluaran,304,jumlah,nilai_ekstrem_x10,897366,8973660
+pembayaran,236,jumlah,nilai_kosong,700000,
+pembayaran,576,jumlah,nilai_kosong,700000,
+pembayaran,1177,jumlah,nilai_kosong,700000,
+pembayaran,674,jumlah,nilai_kosong,700000,
+pembayaran,479,jumlah,nilai_kosong,700000,
+pembayaran,1277,jumlah,nilai_kosong,700000,
+pembayaran,920,jumlah,nilai_kosong,900000,
+pembayaran,994,jumlah,nilai_kosong,700000,
+pembayaran,466,jumlah,nilai_kosong,1000000,
+pembayaran,586,jumlah,nilai_kosong,700000,
+pembayaran,1012,jumlah,nilai_kosong,700000,
+pembayaran,661,jumlah,nilai_kosong,700000,
+pembayaran,522,jumlah,nilai_kosong,700000,
+pembayaran,922,jumlah,nilai_kosong,700000,
+pembayaran,894,jumlah,nilai_kosong,700000,
+pembayaran,84,jumlah,nilai_kosong,700000,
+pembayaran,944,jumlah,nilai_kosong,700000,
+pembayaran,120,jumlah,nilai_kosong,700000,
+pembayaran,977,jumlah,nilai_kosong,700000,
+pembayaran,834,jumlah,nilai_kosong,700000,
+pembayaran,581,jumlah,nilai_kosong,700000,
+pembayaran,90,jumlah,nilai_kosong,700000,
+pembayaran,1158,jumlah,nilai_kosong,900000,
+pembayaran,363,jumlah,nilai_kosong,700000,
+pembayaran,1082,jumlah,nilai_kosong,700000,
+pembayaran,827,jumlah,nilai_kosong,700000,
+pembayaran,1121,jumlah,nilai_kosong,700000,
+pembayaran,646,jumlah,nilai_kosong,700000,
+pembayaran,1027,jumlah,nilai_kosong,700000,
+pembayaran,1307,jumlah,nilai_kosong,900000,
+pembayaran,296,jumlah,nilai_kosong,900000,
+pembayaran,723,jumlah,nilai_kosong,700000,
+pembayaran,1011,jumlah,nilai_kosong,700000,
+pembayaran,708,jumlah,nilai_kosong,700000,
+pembayaran,1250,jumlah,nilai_kosong,700000,
+pembayaran,587,jumlah,nilai_kosong,900000,
+pembayaran,1068,jumlah,nilai_kosong,900000,
+pembayaran,1199,jumlah,nilai_kosong,900000,
+pembayaran,165,jumlah,nilai_kosong,700000,
+pembayaran,217,jumlah,nilai_kosong,700000,
+laporan,477,kategori,nilai_kosong,lainnya,
+laporan,108,kategori,nilai_kosong,kebersihan,
+laporan,392,kategori,nilai_kosong,kebersihan,
+laporan,396,kategori,nilai_kosong,lainnya,
+laporan,378,kategori,nilai_kosong,kebersihan,
+laporan,93,kategori,nilai_kosong,lainnya,
+laporan,198,kategori,nilai_kosong,listrik,
+laporan,420,kategori,nilai_kosong,air,
+laporan,173,kategori,nilai_kosong,kebersihan,
+laporan,131,kategori,nilai_kosong,furnitur,
+laporan,313,kategori,nilai_kosong,lainnya,
+laporan,290,kategori,nilai_kosong,lainnya,
+laporan,68,kategori,nilai_kosong,listrik,
+laporan,386,kategori,nilai_kosong,kebersihan,
+pengeluaran,199,jumlah,nilai_kosong,889226,
+pengeluaran,28,jumlah,nilai_kosong,500000,
+pengeluaran,165,jumlah,nilai_kosong,1117922,
+pengeluaran,86,jumlah,nilai_kosong,1500000,
+pengeluaran,49,jumlah,nilai_kosong,875239,
+pengeluaran,301,jumlah,nilai_kosong,1500000,
+pengeluaran,41,jumlah,nilai_kosong,1500000,
+pengeluaran,13,jumlah,nilai_kosong,500000,
+pengeluaran,153,jumlah,nilai_kosong,500000,
+pengeluaran,233,jumlah,nilai_kosong,500000,
+pengeluaran,272,jumlah,nilai_kosong,626689,
+pengeluaran,229,jumlah,nilai_kosong,952314,
+dataset_prediksi_perpanjangan,198,rata_hari_telat,nilai_kosong,0.0,
+dataset_prediksi_perpanjangan,57,rata_hari_telat,nilai_kosong,5.3,
+dataset_prediksi_perpanjangan,44,rata_hari_telat,nilai_kosong,0.0,
+dataset_prediksi_perpanjangan,84,rata_hari_telat,nilai_kosong,4.3,
+dataset_prediksi_perpanjangan,88,rata_hari_telat,nilai_kosong,6.0,
+dataset_prediksi_perpanjangan,204,rata_hari_telat,nilai_kosong,3.0,
+dataset_prediksi_perpanjangan,136,rata_hari_penyelesaian,nilai_kosong,6.0,
+dataset_prediksi_perpanjangan,57,rata_hari_penyelesaian,nilai_kosong,4.0,
+dataset_prediksi_perpanjangan,60,rata_hari_penyelesaian,nilai_kosong,10.0,
+dataset_prediksi_perpanjangan,89,rata_hari_penyelesaian,nilai_kosong,0.0,
+dataset_prediksi_perpanjangan,186,rata_hari_penyelesaian,nilai_kosong,0.0,
+dataset_prediksi_perpanjangan,172,rata_hari_penyelesaian,nilai_kosong,7.0,
+laporan,219,kategori,penulisan_tidak_seragam,kebersihan,Kebersihan
+laporan,49,kategori,penulisan_tidak_seragam,kebersihan,kebersihan 
+laporan,188,kategori,penulisan_tidak_seragam,kebersihan,Kebersihan
+laporan,303,kategori,penulisan_tidak_seragam,lainnya,lainnya 
+laporan,76,kategori,penulisan_tidak_seragam,kebersihan,Kebersihan
+laporan,41,kategori,penulisan_tidak_seragam,listrik, listrik 
+laporan,338,kategori,penulisan_tidak_seragam,kebersihan,Kebersihan
+laporan,149,kategori,penulisan_tidak_seragam,furnitur,Furnitur
+laporan,328,kategori,penulisan_tidak_seragam,furnitur,furnitur 
+laporan,193,kategori,penulisan_tidak_seragam,lainnya,lainnya 
+laporan,339,kategori,penulisan_tidak_seragam,furnitur,Furnitur
+laporan,374,kategori,penulisan_tidak_seragam,kebersihan,kebersihan 
+laporan,238,kategori,penulisan_tidak_seragam,furnitur,Furnitur
+laporan,77,kategori,penulisan_tidak_seragam,listrik, listrik 
+laporan,156,kategori,penulisan_tidak_seragam,lainnya,lainnya 
+laporan,360,kategori,penulisan_tidak_seragam,lainnya,Lainnya
+laporan,11,kategori,penulisan_tidak_seragam,air, air 
+laporan,187,kategori,penulisan_tidak_seragam,kebersihan,Kebersihan
+laporan,430,kategori,penulisan_tidak_seragam,air,AIR
+laporan,145,prioritas,penulisan_tidak_seragam,sedang, sedang 
+laporan,208,prioritas,penulisan_tidak_seragam,sedang,SEDANG
+laporan,214,prioritas,penulisan_tidak_seragam,rendah,rendah 
+laporan,96,prioritas,penulisan_tidak_seragam,rendah,Rendah
+laporan,85,prioritas,penulisan_tidak_seragam,rendah,rendah 
+laporan,221,prioritas,penulisan_tidak_seragam,rendah,RENDAH
+laporan,421,prioritas,penulisan_tidak_seragam,rendah,RENDAH
+laporan,60,prioritas,penulisan_tidak_seragam,sedang,Sedang
+laporan,275,prioritas,penulisan_tidak_seragam,sedang,SEDANG
+laporan,340,prioritas,penulisan_tidak_seragam,rendah,Rendah
+laporan,331,prioritas,penulisan_tidak_seragam,sedang, sedang 
+laporan,383,prioritas,penulisan_tidak_seragam,sedang,SEDANG
+laporan,45,prioritas,penulisan_tidak_seragam,tinggi, tinggi 
+laporan,260,prioritas,penulisan_tidak_seragam,sedang,SEDANG
+tagihan,789,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,640,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,1271,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,717,status,penulisan_tidak_seragam,lunas, lunas 
+tagihan,874,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,85,status,penulisan_tidak_seragam,lunas, lunas 
+tagihan,579,status,penulisan_tidak_seragam,lunas, lunas 
+tagihan,575,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,1058,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,108,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,436,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,381,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,1016,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,1297,status,penulisan_tidak_seragam,lunas, lunas 
+tagihan,685,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,748,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,752,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,634,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,196,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,576,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,359,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,542,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,1240,status,penulisan_tidak_seragam,lunas, lunas 
+tagihan,1187,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,747,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,211,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,1224,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,351,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,219,status,penulisan_tidak_seragam,lunas, lunas 
+tagihan,1252,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,625,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,447,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,385,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,606,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,620,status,penulisan_tidak_seragam,lunas, lunas 
+tagihan,1119,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,710,status,penulisan_tidak_seragam,lunas,Lunas
+tagihan,30,status,penulisan_tidak_seragam,lunas,lunas 
+tagihan,224,status,penulisan_tidak_seragam,lunas,LUNAS
+tagihan,762,status,penulisan_tidak_seragam,lunas, lunas 
+pengeluaran,266,kategori,penulisan_tidak_seragam,gaji_staff,Gaji_staff
+pengeluaran,329,kategori,penulisan_tidak_seragam,listrik_air, listrik_air 
+pengeluaran,24,kategori,penulisan_tidak_seragam,listrik_air,Listrik_air
+pengeluaran,2,kategori,penulisan_tidak_seragam,kebersihan,KEBERSIHAN
+pengeluaran,55,kategori,penulisan_tidak_seragam,perbaikan,perbaikan 
+pengeluaran,84,kategori,penulisan_tidak_seragam,listrik_air,LISTRIK_AIR
+pengeluaran,293,kategori,penulisan_tidak_seragam,lain_lain,LAIN_LAIN
+pengeluaran,131,kategori,penulisan_tidak_seragam,gaji_staff,GAJI_STAFF
+pengeluaran,256,kategori,penulisan_tidak_seragam,gaji_staff,Gaji_staff
+pengeluaran,43,kategori,penulisan_tidak_seragam,lain_lain,LAIN_LAIN
+pengeluaran,315,kategori,penulisan_tidak_seragam,perbaikan,PERBAIKAN
+pengeluaran,12,kategori,penulisan_tidak_seragam,kebersihan, kebersihan 
+pengeluaran,325,kategori,penulisan_tidak_seragam,perbaikan,perbaikan 
+pengeluaran,91,kategori,penulisan_tidak_seragam,gaji_staff,GAJI_STAFF
+dataset_prediksi_perpanjangan,155,tipe_kamar,penulisan_tidak_seragam,NonAC,NONAC
+dataset_prediksi_perpanjangan,101,tipe_kamar,penulisan_tidak_seragam,NonAC,Nonac
+dataset_prediksi_perpanjangan,186,tipe_kamar,penulisan_tidak_seragam,NonAC Berdua,NONAC BERDUA
+dataset_prediksi_perpanjangan,41,tipe_kamar,penulisan_tidak_seragam,NonAC, NonAC 
+dataset_prediksi_perpanjangan,140,tipe_kamar,penulisan_tidak_seragam,NonAC,NonAC 
+dataset_prediksi_perpanjangan,59,tipe_kamar,penulisan_tidak_seragam,NonAC,NONAC
+dataset_prediksi_perpanjangan,118,tipe_kamar,penulisan_tidak_seragam,NonAC,Nonac
+dataset_prediksi_perpanjangan,86,tipe_kamar,penulisan_tidak_seragam,NonAC,NonAC 
+dataset_prediksi_perpanjangan,61,label_perpanjangan,penulisan_tidak_seragam,tidak,Tidak
+dataset_prediksi_perpanjangan,104,label_perpanjangan,penulisan_tidak_seragam,ya,YA
+dataset_prediksi_perpanjangan,136,label_perpanjangan,penulisan_tidak_seragam,tidak, tidak 
+dataset_prediksi_perpanjangan,27,label_perpanjangan,penulisan_tidak_seragam,ya, ya 
+dataset_prediksi_perpanjangan,99,label_perpanjangan,penulisan_tidak_seragam,ya,YA
+dataset_prediksi_perpanjangan,65,label_perpanjangan,penulisan_tidak_seragam,tidak, tidak 
+tagihan,177,periode,format_periode,2021-10,10/2021
+tagihan,254,periode,format_periode,2022-02,02/2022
+tagihan,1198,periode,format_periode,2026-06,06/2026
+tagihan,551,periode,format_periode,2023-07,07/2023
+tagihan,981,periode,format_periode,2025-06,06/2025
+tagihan,1248,periode,format_periode,2026-09,09/2026
+tagihan,356,periode,format_periode,2022-08,08/2022
+tagihan,590,periode,format_periode,2023-09,09/2023
+tagihan,23,periode,format_periode,2021-02,02/2021
+tagihan,1126,periode,format_periode,2026-02,02/2026
+tagihan,484,periode,format_periode,2023-03,03/2023
+tagihan,230,periode,format_periode,2022-01,01/2022
+tagihan,1297,periode,format_periode,2026-11,11/2026
+tagihan,934,periode,format_periode,2025-04,04/2025
+tagihan,969,periode,format_periode,2025-06,06/2025
+tagihan,680,periode,format_periode,2024-02,02/2024
+tagihan,1053,periode,format_periode,2025-10,10/2025
+tagihan,367,periode,format_periode,2022-09,09/2022
+tagihan,1217,periode,format_periode,2026-07,07/2026
+tagihan,1295,periode,format_periode,2026-11,11/2026
+tagihan,374,periode,format_periode,2022-09,09/2022
+tagihan,548,periode,format_periode,2023-06,06/2023
+tagihan,532,periode,format_periode,2023-06,06/2023
+tagihan,974,periode,format_periode,2025-06,06/2025
+tagihan,527,periode,format_periode,2023-05,05/2023
+tagihan,1058,periode,format_periode,2025-11,11/2025
+tagihan,941,periode,format_periode,2025-04,04/2025
+tagihan,1018,periode,format_periode,2025-08,08/2025
+tagihan,350,periode,format_periode,2022-07,07/2022
+tagihan,624,periode,format_periode,2023-11,11/2023
+tagihan,592,periode,format_periode,2023-09,09/2023
+tagihan,1116,periode,format_periode,2026-02,02/2026
+tagihan,309,periode,format_periode,2022-05,05/2022
+tagihan,148,periode,format_periode,2021-09,09/2021
+tagihan,996,periode,format_periode,2025-07,07/2025
+tagihan,323,periode,format_periode,2022-06,06/2022
+tagihan,1179,periode,format_periode,2026-05,05/2026
+tagihan,778,periode,format_periode,2024-07,07/2024
+tagihan,593,periode,format_periode,2023-09,09/2023
+tagihan,1068,periode,format_periode,2025-11,11/2025
+tagihan,298,periode,format_periode,2022-05,05/2022
+tagihan,1087,periode,format_periode,2025-12,12/2025
+tagihan,1277,periode,format_periode,2026-10,10/2026
+tagihan,1076,periode,format_periode,2025-12,12/2025
+tagihan,691,periode,format_periode,2024-02,02/2024
+tagihan,154,periode,format_periode,2021-09,09/2021
+tagihan,1099,periode,format_periode,2026-01,01/2026
+tagihan,138,periode,format_periode,2021-08,08/2021
+tagihan,908,periode,format_periode,2025-02,02/2025
+tagihan,193,periode,format_periode,2021-11,11/2021
+tagihan,133,periode,format_periode,2021-08,08/2021
+tagihan,428,periode,format_periode,2022-12,12/2022
+tagihan,9,periode,format_periode,2021-01,01/2021
+tagihan,320,periode,format_periode,2022-06,06/2022
+tagihan,210,periode,format_periode,2021-12,12/2021
+tagihan,1199,periode,format_periode,2026-06,06/2026
+tagihan,805,periode,format_periode,2024-09,09/2024
+tagihan,1155,periode,format_periode,2026-04,04/2026
+tagihan,471,periode,format_periode,2023-02,02/2023
+tagihan,777,periode,format_periode,2024-07,07/2024
+tagihan,781,periode,format_periode,2024-07,07/2024
+tagihan,1255,periode,format_periode,2026-09,09/2026
+tagihan,752,periode,format_periode,2024-06,06/2024
+tagihan,88,periode,format_periode,2021-05,05/2021
+tagihan,845,periode,format_periode,2024-11,11/2024
+tagihan,139,periode,format_periode,2021-08,08/2021
+hunian,7,tanggal_masuk,format_tanggal_datetime,2025-08-23,2025-08-23 00:00:00
+hunian,15,tanggal_masuk,format_tanggal_datetime,2023-11-01,2023-11-01 00:00:00
+hunian,18,tanggal_masuk,format_tanggal_datetime,2025-08-05,2025-08-05 00:00:00
+hunian,37,tanggal_masuk,format_tanggal_datetime,2022-04-18,2022-04-18 00:00:00
+hunian,40,tanggal_masuk,format_tanggal_datetime,2024-07-01,2024-07-01 00:00:00
+hunian,42,tanggal_masuk,format_tanggal_dmy,2021-07-11,11/07/2021
+hunian,44,tanggal_masuk,format_tanggal_dmy,2023-07-23,23/07/2023
+hunian,46,tanggal_masuk,format_tanggal_datetime,2024-09-18,2024-09-18 00:00:00
+hunian,55,tanggal_masuk,format_tanggal_dmy,2026-01-19,19/01/2026
+hunian,57,tanggal_masuk,format_tanggal_datetime,2021-02-21,2021-02-21 00:00:00
+hunian,67,tanggal_masuk,format_tanggal_dmy,2023-03-12,12/03/2023
+hunian,68,tanggal_masuk,format_tanggal_dmy,2023-10-24,24/10/2023
+hunian,69,tanggal_masuk,format_tanggal_dmy,2024-06-22,22/06/2024
+hunian,80,tanggal_masuk,format_tanggal_datetime,2021-07-07,2021-07-07 00:00:00
+hunian,81,tanggal_masuk,format_tanggal_datetime,2022-02-11,2022-02-11 00:00:00
+hunian,94,tanggal_masuk,format_tanggal_dmy,2022-01-26,26/01/2022
+hunian,97,tanggal_masuk,format_tanggal_datetime,2024-10-14,2024-10-14 00:00:00
+hunian,100,tanggal_masuk,format_tanggal_dmy,2022-03-26,26/03/2022
+hunian,109,tanggal_masuk,format_tanggal_dmy,2024-05-05,05/05/2024
+hunian,114,tanggal_masuk,format_tanggal_dmy,2021-02-24,24/02/2021
+hunian,118,tanggal_masuk,format_tanggal_dmy,2023-10-26,26/10/2023
+hunian,120,tanggal_masuk,format_tanggal_dmy,2025-01-13,13/01/2025
+hunian,122,tanggal_masuk,format_tanggal_datetime,2026-10-10,2026-10-10 00:00:00
+hunian,124,tanggal_masuk,format_tanggal_datetime,2021-08-19,2021-08-19 00:00:00
+hunian,127,tanggal_masuk,format_tanggal_dmy,2024-11-13,13/11/2024
+hunian,128,tanggal_masuk,format_tanggal_dmy,2025-06-03,03/06/2025
+hunian,129,tanggal_masuk,format_tanggal_dmy,2021-03-01,01/03/2021
+hunian,132,tanggal_masuk,format_tanggal_datetime,2024-12-05,2024-12-05 00:00:00
+hunian,134,tanggal_masuk,format_tanggal_dmy,2021-01-26,26/01/2021
+hunian,1,tanggal_keluar,format_tanggal_dmy,2021-07-31,31/07/2021
+hunian,2,tanggal_keluar,format_tanggal_datetime,2022-03-17,2022-03-17 00:00:00
+hunian,3,tanggal_keluar,format_tanggal_datetime,2022-09-19,2022-09-19 00:00:00
+hunian,8,tanggal_keluar,format_tanggal_datetime,2026-10-03,2026-10-03 00:00:00
+hunian,11,tanggal_keluar,format_tanggal_datetime,2022-02-10,2022-02-10 00:00:00
+hunian,16,tanggal_keluar,format_tanggal_dmy,2024-12-04,04/12/2024
+hunian,18,tanggal_keluar,format_tanggal_dmy,2026-02-05,05/02/2026
+hunian,22,tanggal_keluar,format_tanggal_datetime,2022-08-22,2022-08-22 00:00:00
+hunian,23,tanggal_keluar,format_tanggal_dmy,2023-02-26,26/02/2023
+hunian,24,tanggal_keluar,format_tanggal_datetime,2023-10-15,2023-10-15 00:00:00
+hunian,31,tanggal_keluar,format_tanggal_datetime,2023-06-14,2023-06-14 00:00:00
+hunian,39,tanggal_keluar,format_tanggal_datetime,2024-06-12,2024-06-12 00:00:00
+hunian,44,tanggal_keluar,format_tanggal_dmy,2024-01-23,23/01/2024
+hunian,45,tanggal_keluar,format_tanggal_datetime,2024-08-04,2024-08-04 00:00:00
+hunian,53,tanggal_keluar,format_tanggal_datetime,2025-06-12,2025-06-12 00:00:00
+hunian,57,tanggal_keluar,format_tanggal_dmy,2021-08-21,21/08/2021
+hunian,60,tanggal_keluar,format_tanggal_datetime,2023-04-25,2023-04-25 00:00:00
+hunian,87,tanggal_keluar,format_tanggal_dmy,2023-10-14,14/10/2023
+hunian,88,tanggal_keluar,format_tanggal_dmy,2024-10-16,16/10/2024
+hunian,90,tanggal_keluar,format_tanggal_dmy,2026-01-08,08/01/2026
+hunian,94,tanggal_keluar,format_tanggal_datetime,2022-07-26,2022-07-26 00:00:00
+hunian,98,tanggal_keluar,format_tanggal_dmy,2021-07-04,04/07/2021
+hunian,102,tanggal_keluar,format_tanggal_datetime,2024-05-02,2024-05-02 00:00:00
+hunian,104,tanggal_keluar,format_tanggal_dmy,2026-07-18,18/07/2026
+hunian,116,tanggal_keluar,format_tanggal_dmy,2023-04-03,03/04/2023
+hunian,117,tanggal_keluar,format_tanggal_datetime,2023-10-14,2023-10-14 00:00:00
+hunian,119,tanggal_keluar,format_tanggal_datetime,2024-12-25,2024-12-25 00:00:00
+hunian,120,tanggal_keluar,format_tanggal_datetime,2025-07-13,2025-07-13 00:00:00
+hunian,127,tanggal_keluar,format_tanggal_datetime,2025-05-13,2025-05-13 00:00:00
+hunian,131,tanggal_keluar,format_tanggal_dmy,2024-10-12,12/10/2024
+hunian,136,tanggal_keluar,format_tanggal_datetime,2023-03-19,2023-03-19 00:00:00
+hunian,137,tanggal_keluar,format_tanggal_datetime,2023-10-22,2023-10-22 00:00:00
+tagihan,1,jatuh_tempo,format_tanggal_dmy,2021-01-01,01/01/2021
+tagihan,2,jatuh_tempo,format_tanggal_datetime,2021-01-01,2021-01-01 00:00:00
+tagihan,7,jatuh_tempo,format_tanggal_dmy,2021-01-05,05/01/2021
+tagihan,14,jatuh_tempo,format_tanggal_dmy,2021-01-31,31/01/2021
+tagihan,29,jatuh_tempo,format_tanggal_dmy,2021-02-28,28/02/2021
+tagihan,33,jatuh_tempo,format_tanggal_datetime,2021-02-28,2021-02-28 00:00:00
+tagihan,35,jatuh_tempo,format_tanggal_datetime,2021-03-01,2021-03-01 00:00:00
+tagihan,36,jatuh_tempo,format_tanggal_dmy,2021-03-02,02/03/2021
+tagihan,41,jatuh_tempo,format_tanggal_dmy,2021-03-09,09/03/2021
+tagihan,54,jatuh_tempo,format_tanggal_dmy,2021-03-31,31/03/2021
+tagihan,65,jatuh_tempo,format_tanggal_datetime,2021-04-18,2021-04-18 00:00:00
+tagihan,66,jatuh_tempo,format_tanggal_dmy,2021-04-20,20/04/2021
+tagihan,74,jatuh_tempo,format_tanggal_dmy,2021-04-30,30/04/2021
+tagihan,79,jatuh_tempo,format_tanggal_dmy,2021-05-04,04/05/2021
+tagihan,81,jatuh_tempo,format_tanggal_dmy,2021-05-09,09/05/2021
+tagihan,82,jatuh_tempo,format_tanggal_dmy,2021-05-10,10/05/2021
+tagihan,89,jatuh_tempo,format_tanggal_dmy,2021-05-27,27/05/2021
+tagihan,90,jatuh_tempo,format_tanggal_datetime,2021-05-29,2021-05-29 00:00:00
+tagihan,93,jatuh_tempo,format_tanggal_dmy,2021-05-31,31/05/2021
+tagihan,96,jatuh_tempo,format_tanggal_dmy,2021-06-02,02/06/2021
+tagihan,100,jatuh_tempo,format_tanggal_datetime,2021-06-06,2021-06-06 00:00:00
+tagihan,109,jatuh_tempo,format_tanggal_datetime,2021-06-27,2021-06-27 00:00:00
+tagihan,110,jatuh_tempo,format_tanggal_dmy,2021-06-29,29/06/2021
+tagihan,117,jatuh_tempo,format_tanggal_datetime,2021-07-09,2021-07-09 00:00:00
+tagihan,125,jatuh_tempo,format_tanggal_datetime,2021-07-27,2021-07-27 00:00:00
+tagihan,127,jatuh_tempo,format_tanggal_dmy,2021-07-31,31/07/2021
+tagihan,128,jatuh_tempo,format_tanggal_datetime,2021-08-02,2021-08-02 00:00:00
+tagihan,129,jatuh_tempo,format_tanggal_dmy,2021-08-04,04/08/2021
+tagihan,139,jatuh_tempo,format_tanggal_datetime,2021-08-24,2021-08-24 00:00:00
+tagihan,149,jatuh_tempo,format_tanggal_datetime,2021-09-10,2021-09-10 00:00:00
+tagihan,162,jatuh_tempo,format_tanggal_datetime,2021-10-02,2021-10-02 00:00:00
+tagihan,164,jatuh_tempo,format_tanggal_dmy,2021-10-06,06/10/2021
+tagihan,169,jatuh_tempo,format_tanggal_dmy,2021-10-10,10/10/2021
+tagihan,171,jatuh_tempo,format_tanggal_dmy,2021-10-14,14/10/2021
+tagihan,172,jatuh_tempo,format_tanggal_dmy,2021-10-16,16/10/2021
+tagihan,174,jatuh_tempo,format_tanggal_dmy,2021-10-16,16/10/2021
+tagihan,178,jatuh_tempo,format_tanggal_dmy,2021-10-24,24/10/2021
+tagihan,179,jatuh_tempo,format_tanggal_dmy,2021-10-24,24/10/2021
+tagihan,181,jatuh_tempo,format_tanggal_dmy,2021-10-31,31/10/2021
+tagihan,183,jatuh_tempo,format_tanggal_datetime,2021-11-04,2021-11-04 00:00:00
+tagihan,187,jatuh_tempo,format_tanggal_dmy,2021-11-09,09/11/2021
+tagihan,188,jatuh_tempo,format_tanggal_dmy,2021-11-10,10/11/2021
+tagihan,190,jatuh_tempo,format_tanggal_dmy,2021-11-10,10/11/2021
+tagihan,202,jatuh_tempo,format_tanggal_datetime,2021-12-02,2021-12-02 00:00:00
+tagihan,205,jatuh_tempo,format_tanggal_dmy,2021-12-06,06/12/2021
+tagihan,208,jatuh_tempo,format_tanggal_datetime,2021-12-10,2021-12-10 00:00:00
+tagihan,209,jatuh_tempo,format_tanggal_dmy,2021-12-10,10/12/2021
+tagihan,210,jatuh_tempo,format_tanggal_datetime,2021-12-10,2021-12-10 00:00:00
+tagihan,212,jatuh_tempo,format_tanggal_dmy,2021-12-16,16/12/2021
+tagihan,213,jatuh_tempo,format_tanggal_datetime,2021-12-16,2021-12-16 00:00:00
+tagihan,214,jatuh_tempo,format_tanggal_dmy,2021-12-16,16/12/2021
+tagihan,215,jatuh_tempo,format_tanggal_dmy,2021-12-17,17/12/2021
+tagihan,221,jatuh_tempo,format_tanggal_dmy,2022-01-06,06/01/2022
+tagihan,224,jatuh_tempo,format_tanggal_datetime,2022-01-10,2022-01-10 00:00:00
+tagihan,237,jatuh_tempo,format_tanggal_datetime,2022-01-26,2022-01-26 00:00:00
+tagihan,240,jatuh_tempo,format_tanggal_dmy,2022-02-10,10/02/2022
+tagihan,241,jatuh_tempo,format_tanggal_dmy,2022-02-10,10/02/2022
+tagihan,243,jatuh_tempo,format_tanggal_dmy,2022-02-11,11/02/2022
+tagihan,244,jatuh_tempo,format_tanggal_datetime,2022-02-14,2022-02-14 00:00:00
+tagihan,251,jatuh_tempo,format_tanggal_datetime,2022-02-18,2022-02-18 00:00:00
+tagihan,252,jatuh_tempo,format_tanggal_datetime,2022-02-22,2022-02-22 00:00:00
+tagihan,254,jatuh_tempo,format_tanggal_datetime,2022-02-28,2022-02-28 00:00:00
+tagihan,257,jatuh_tempo,format_tanggal_dmy,2022-03-07,07/03/2022
+tagihan,258,jatuh_tempo,format_tanggal_dmy,2022-03-10,10/03/2022
+tagihan,261,jatuh_tempo,format_tanggal_datetime,2022-03-14,2022-03-14 00:00:00
+tagihan,267,jatuh_tempo,format_tanggal_dmy,2022-03-19,19/03/2022
+tagihan,272,jatuh_tempo,format_tanggal_dmy,2022-03-28,28/03/2022
+tagihan,274,jatuh_tempo,format_tanggal_datetime,2022-04-06,2022-04-06 00:00:00
+tagihan,287,jatuh_tempo,format_tanggal_dmy,2022-04-21,21/04/2022
+tagihan,291,jatuh_tempo,format_tanggal_dmy,2022-04-30,30/04/2022
+tagihan,295,jatuh_tempo,format_tanggal_datetime,2022-05-10,2022-05-10 00:00:00
+tagihan,297,jatuh_tempo,format_tanggal_datetime,2022-05-10,2022-05-10 00:00:00
+tagihan,298,jatuh_tempo,format_tanggal_datetime,2022-05-14,2022-05-14 00:00:00
+tagihan,301,jatuh_tempo,format_tanggal_datetime,2022-05-17,2022-05-17 00:00:00
+tagihan,311,jatuh_tempo,format_tanggal_dmy,2022-05-29,29/05/2022
+tagihan,315,jatuh_tempo,format_tanggal_dmy,2022-06-10,10/06/2022
+tagihan,316,jatuh_tempo,format_tanggal_datetime,2022-06-10,2022-06-10 00:00:00
+tagihan,318,jatuh_tempo,format_tanggal_dmy,2022-06-14,14/06/2022
+tagihan,331,jatuh_tempo,format_tanggal_datetime,2022-06-29,2022-06-29 00:00:00
+tagihan,334,jatuh_tempo,format_tanggal_datetime,2022-07-06,2022-07-06 00:00:00
+tagihan,335,jatuh_tempo,format_tanggal_datetime,2022-07-10,2022-07-10 00:00:00
+tagihan,340,jatuh_tempo,format_tanggal_dmy,2022-07-17,17/07/2022
+tagihan,344,jatuh_tempo,format_tanggal_datetime,2022-07-18,2022-07-18 00:00:00
+tagihan,345,jatuh_tempo,format_tanggal_datetime,2022-07-18,2022-07-18 00:00:00
+tagihan,349,jatuh_tempo,format_tanggal_dmy,2022-07-28,28/07/2022
+tagihan,354,jatuh_tempo,format_tanggal_dmy,2022-08-06,06/08/2022
+tagihan,363,jatuh_tempo,format_tanggal_dmy,2022-08-25,25/08/2022
+tagihan,364,jatuh_tempo,format_tanggal_datetime,2022-08-26,2022-08-26 00:00:00
+tagihan,367,jatuh_tempo,format_tanggal_dmy,2022-09-02,02/09/2022
+tagihan,371,jatuh_tempo,format_tanggal_datetime,2022-09-11,2022-09-11 00:00:00
+tagihan,373,jatuh_tempo,format_tanggal_datetime,2022-09-16,2022-09-16 00:00:00
+tagihan,382,jatuh_tempo,format_tanggal_datetime,2022-09-29,2022-09-29 00:00:00
+tagihan,384,jatuh_tempo,format_tanggal_datetime,2022-10-03,2022-10-03 00:00:00
+tagihan,386,jatuh_tempo,format_tanggal_dmy,2022-10-10,10/10/2022
+tagihan,389,jatuh_tempo,format_tanggal_datetime,2022-10-14,2022-10-14 00:00:00
+tagihan,400,jatuh_tempo,format_tanggal_datetime,2022-10-25,2022-10-25 00:00:00
+tagihan,409,jatuh_tempo,format_tanggal_datetime,2022-11-14,2022-11-14 00:00:00
+tagihan,410,jatuh_tempo,format_tanggal_datetime,2022-11-16,2022-11-16 00:00:00
+tagihan,414,jatuh_tempo,format_tanggal_datetime,2022-11-18,2022-11-18 00:00:00
+tagihan,416,jatuh_tempo,format_tanggal_datetime,2022-11-24,2022-11-24 00:00:00
+tagihan,418,jatuh_tempo,format_tanggal_dmy,2022-11-25,25/11/2022
+tagihan,419,jatuh_tempo,format_tanggal_dmy,2022-11-25,25/11/2022
+tagihan,426,jatuh_tempo,format_tanggal_datetime,2022-12-10,2022-12-10 00:00:00
+tagihan,431,jatuh_tempo,format_tanggal_datetime,2022-12-16,2022-12-16 00:00:00
+tagihan,434,jatuh_tempo,format_tanggal_dmy,2022-12-18,18/12/2022
+tagihan,440,jatuh_tempo,format_tanggal_datetime,2022-12-27,2022-12-27 00:00:00
+tagihan,444,jatuh_tempo,format_tanggal_dmy,2023-01-10,10/01/2023
+tagihan,447,jatuh_tempo,format_tanggal_dmy,2023-01-13,13/01/2023
+tagihan,449,jatuh_tempo,format_tanggal_datetime,2023-01-16,2023-01-16 00:00:00
+tagihan,450,jatuh_tempo,format_tanggal_datetime,2023-01-16,2023-01-16 00:00:00
+tagihan,462,jatuh_tempo,format_tanggal_datetime,2023-02-02,2023-02-02 00:00:00
+tagihan,465,jatuh_tempo,format_tanggal_dmy,2023-02-13,13/02/2023
+tagihan,486,jatuh_tempo,format_tanggal_datetime,2023-03-16,2023-03-16 00:00:00
+tagihan,487,jatuh_tempo,format_tanggal_dmy,2023-03-17,17/03/2023
+tagihan,491,jatuh_tempo,format_tanggal_dmy,2023-03-29,29/03/2023
+tagihan,493,jatuh_tempo,format_tanggal_datetime,2023-04-02,2023-04-02 00:00:00
+tagihan,498,jatuh_tempo,format_tanggal_datetime,2023-04-13,2023-04-13 00:00:00
+tagihan,500,jatuh_tempo,format_tanggal_datetime,2023-04-15,2023-04-15 00:00:00
+tagihan,504,jatuh_tempo,format_tanggal_datetime,2023-04-17,2023-04-17 00:00:00
+tagihan,515,jatuh_tempo,format_tanggal_dmy,2023-05-11,11/05/2023
+tagihan,543,jatuh_tempo,format_tanggal_datetime,2023-06-18,2023-06-18 00:00:00
+tagihan,546,jatuh_tempo,format_tanggal_datetime,2023-06-24,2023-06-24 00:00:00
+tagihan,547,jatuh_tempo,format_tanggal_dmy,2023-06-25,25/06/2023
+tagihan,551,jatuh_tempo,format_tanggal_datetime,2023-07-02,2023-07-02 00:00:00
+tagihan,553,jatuh_tempo,format_tanggal_dmy,2023-07-10,10/07/2023
+tagihan,556,jatuh_tempo,format_tanggal_datetime,2023-07-13,2023-07-13 00:00:00
+tagihan,557,jatuh_tempo,format_tanggal_datetime,2023-07-13,2023-07-13 00:00:00
+tagihan,562,jatuh_tempo,format_tanggal_dmy,2023-07-21,21/07/2023
+tagihan,563,jatuh_tempo,format_tanggal_datetime,2023-07-22,2023-07-22 00:00:00
+tagihan,568,jatuh_tempo,format_tanggal_dmy,2023-07-31,31/07/2023
+tagihan,570,jatuh_tempo,format_tanggal_datetime,2023-08-03,2023-08-03 00:00:00
+tagihan,579,jatuh_tempo,format_tanggal_dmy,2023-08-16,16/08/2023
+tagihan,585,jatuh_tempo,format_tanggal_dmy,2023-08-26,26/08/2023
+tagihan,597,jatuh_tempo,format_tanggal_datetime,2023-09-21,2023-09-21 00:00:00
+tagihan,599,jatuh_tempo,format_tanggal_dmy,2023-09-22,22/09/2023
+tagihan,600,jatuh_tempo,format_tanggal_datetime,2023-09-22,2023-09-22 00:00:00
+tagihan,602,jatuh_tempo,format_tanggal_dmy,2023-09-25,25/09/2023
+tagihan,603,jatuh_tempo,format_tanggal_dmy,2023-09-26,26/09/2023
+tagihan,604,jatuh_tempo,format_tanggal_dmy,2023-09-30,30/09/2023
+tagihan,607,jatuh_tempo,format_tanggal_dmy,2023-10-11,11/10/2023
+tagihan,610,jatuh_tempo,format_tanggal_datetime,2023-10-16,2023-10-16 00:00:00
+tagihan,611,jatuh_tempo,format_tanggal_datetime,2023-10-16,2023-10-16 00:00:00
+tagihan,616,jatuh_tempo,format_tanggal_dmy,2023-10-24,24/10/2023
+tagihan,625,jatuh_tempo,format_tanggal_datetime,2023-11-07,2023-11-07 00:00:00
+tagihan,626,jatuh_tempo,format_tanggal_datetime,2023-11-11,2023-11-11 00:00:00
+tagihan,628,jatuh_tempo,format_tanggal_dmy,2023-11-15,15/11/2023
+tagihan,629,jatuh_tempo,format_tanggal_dmy,2023-11-16,16/11/2023
+tagihan,630,jatuh_tempo,format_tanggal_datetime,2023-11-16,2023-11-16 00:00:00
+tagihan,631,jatuh_tempo,format_tanggal_datetime,2023-11-21,2023-11-21 00:00:00
+tagihan,635,jatuh_tempo,format_tanggal_datetime,2023-11-24,2023-11-24 00:00:00
+tagihan,642,jatuh_tempo,format_tanggal_datetime,2023-12-05,2023-12-05 00:00:00
+tagihan,643,jatuh_tempo,format_tanggal_datetime,2023-12-06,2023-12-06 00:00:00
+tagihan,651,jatuh_tempo,format_tanggal_dmy,2023-12-21,21/12/2023
+tagihan,652,jatuh_tempo,format_tanggal_dmy,2023-12-22,22/12/2023
+tagihan,666,jatuh_tempo,format_tanggal_dmy,2024-01-11,11/01/2024
+tagihan,667,jatuh_tempo,format_tanggal_dmy,2024-01-13,13/01/2024
+tagihan,668,jatuh_tempo,format_tanggal_datetime,2024-01-15,2024-01-15 00:00:00
+tagihan,671,jatuh_tempo,format_tanggal_datetime,2024-01-21,2024-01-21 00:00:00
+tagihan,676,jatuh_tempo,format_tanggal_dmy,2024-01-28,28/01/2024
+tagihan,677,jatuh_tempo,format_tanggal_datetime,2024-01-31,2024-01-31 00:00:00
+tagihan,679,jatuh_tempo,format_tanggal_datetime,2024-02-01,2024-02-01 00:00:00
+tagihan,681,jatuh_tempo,format_tanggal_datetime,2024-02-04,2024-02-04 00:00:00
+tagihan,682,jatuh_tempo,format_tanggal_dmy,2024-02-05,05/02/2024
+tagihan,683,jatuh_tempo,format_tanggal_datetime,2024-02-06,2024-02-06 00:00:00
+tagihan,685,jatuh_tempo,format_tanggal_datetime,2024-02-11,2024-02-11 00:00:00
+tagihan,686,jatuh_tempo,format_tanggal_datetime,2024-02-11,2024-02-11 00:00:00
+tagihan,690,jatuh_tempo,format_tanggal_dmy,2024-02-16,16/02/2024
+tagihan,694,jatuh_tempo,format_tanggal_datetime,2024-02-24,2024-02-24 00:00:00
+tagihan,697,jatuh_tempo,format_tanggal_dmy,2024-02-29,29/02/2024
+tagihan,698,jatuh_tempo,format_tanggal_dmy,2024-02-29,29/02/2024
+tagihan,699,jatuh_tempo,format_tanggal_dmy,2024-03-01,01/03/2024
+tagihan,701,jatuh_tempo,format_tanggal_datetime,2024-03-03,2024-03-03 00:00:00
+tagihan,707,jatuh_tempo,format_tanggal_dmy,2024-03-15,15/03/2024
+tagihan,713,jatuh_tempo,format_tanggal_datetime,2024-03-24,2024-03-24 00:00:00
+tagihan,721,jatuh_tempo,format_tanggal_datetime,2024-04-06,2024-04-06 00:00:00
+tagihan,723,jatuh_tempo,format_tanggal_datetime,2024-04-11,2024-04-11 00:00:00
+tagihan,724,jatuh_tempo,format_tanggal_dmy,2024-04-11,11/04/2024
+tagihan,743,jatuh_tempo,format_tanggal_dmy,2024-05-21,21/05/2024
+tagihan,744,jatuh_tempo,format_tanggal_datetime,2024-05-27,2024-05-27 00:00:00
+tagihan,747,jatuh_tempo,format_tanggal_datetime,2024-06-03,2024-06-03 00:00:00
+tagihan,755,jatuh_tempo,format_tanggal_dmy,2024-06-11,11/06/2024
+tagihan,760,jatuh_tempo,format_tanggal_dmy,2024-06-22,22/06/2024
+tagihan,761,jatuh_tempo,format_tanggal_dmy,2024-06-25,25/06/2024
+tagihan,764,jatuh_tempo,format_tanggal_dmy,2024-06-30,30/06/2024
+tagihan,769,jatuh_tempo,format_tanggal_dmy,2024-07-03,03/07/2024
+tagihan,776,jatuh_tempo,format_tanggal_datetime,2024-07-16,2024-07-16 00:00:00
+tagihan,783,jatuh_tempo,format_tanggal_datetime,2024-07-28,2024-07-28 00:00:00
+tagihan,787,jatuh_tempo,format_tanggal_dmy,2024-08-03,03/08/2024
+tagihan,796,jatuh_tempo,format_tanggal_dmy,2024-08-16,16/08/2024
+tagihan,802,jatuh_tempo,format_tanggal_dmy,2024-08-28,28/08/2024
+tagihan,806,jatuh_tempo,format_tanggal_datetime,2024-09-03,2024-09-03 00:00:00
+tagihan,810,jatuh_tempo,format_tanggal_dmy,2024-09-09,09/09/2024
+tagihan,813,jatuh_tempo,format_tanggal_datetime,2024-09-16,2024-09-16 00:00:00
+tagihan,814,jatuh_tempo,format_tanggal_datetime,2024-09-16,2024-09-16 00:00:00
+tagihan,815,jatuh_tempo,format_tanggal_datetime,2024-09-18,2024-09-18 00:00:00
+tagihan,817,jatuh_tempo,format_tanggal_dmy,2024-09-21,21/09/2024
+tagihan,822,jatuh_tempo,format_tanggal_dmy,2024-09-30,30/09/2024
+tagihan,828,jatuh_tempo,format_tanggal_dmy,2024-10-09,09/10/2024
+tagihan,832,jatuh_tempo,format_tanggal_dmy,2024-10-17,17/10/2024
+tagihan,836,jatuh_tempo,format_tanggal_dmy,2024-10-26,26/10/2024
+tagihan,839,jatuh_tempo,format_tanggal_dmy,2024-11-03,03/11/2024
+tagihan,840,jatuh_tempo,format_tanggal_dmy,2024-11-03,03/11/2024
+tagihan,842,jatuh_tempo,format_tanggal_datetime,2024-11-06,2024-11-06 00:00:00
+tagihan,848,jatuh_tempo,format_tanggal_dmy,2024-11-17,17/11/2024
+tagihan,851,jatuh_tempo,format_tanggal_datetime,2024-11-24,2024-11-24 00:00:00
+tagihan,854,jatuh_tempo,format_tanggal_dmy,2024-11-30,30/11/2024
+tagihan,861,jatuh_tempo,format_tanggal_datetime,2024-12-12,2024-12-12 00:00:00
+tagihan,873,jatuh_tempo,format_tanggal_dmy,2025-01-03,03/01/2025
+tagihan,874,jatuh_tempo,format_tanggal_dmy,2025-01-04,04/01/2025
+tagihan,879,jatuh_tempo,format_tanggal_dmy,2025-01-12,12/01/2025
+tagihan,880,jatuh_tempo,format_tanggal_datetime,2025-01-13,2025-01-13 00:00:00
+tagihan,881,jatuh_tempo,format_tanggal_datetime,2025-01-13,2025-01-13 00:00:00
+tagihan,883,jatuh_tempo,format_tanggal_datetime,2025-01-16,2025-01-16 00:00:00
+tagihan,887,jatuh_tempo,format_tanggal_datetime,2025-01-25,2025-01-25 00:00:00
+tagihan,888,jatuh_tempo,format_tanggal_dmy,2025-01-26,26/01/2025
+tagihan,889,jatuh_tempo,format_tanggal_datetime,2025-01-31,2025-01-31 00:00:00
+tagihan,890,jatuh_tempo,format_tanggal_dmy,2025-01-31,31/01/2025
+tagihan,891,jatuh_tempo,format_tanggal_datetime,2025-01-31,2025-01-31 00:00:00
+tagihan,896,jatuh_tempo,format_tanggal_datetime,2025-02-07,2025-02-07 00:00:00
+tagihan,902,jatuh_tempo,format_tanggal_dmy,2025-02-16,16/02/2025
+tagihan,903,jatuh_tempo,format_tanggal_datetime,2025-02-16,2025-02-16 00:00:00
+tagihan,909,jatuh_tempo,format_tanggal_datetime,2025-02-28,2025-02-28 00:00:00
+tagihan,914,jatuh_tempo,format_tanggal_datetime,2025-03-04,2025-03-04 00:00:00
+tagihan,916,jatuh_tempo,format_tanggal_datetime,2025-03-06,2025-03-06 00:00:00
+tagihan,918,jatuh_tempo,format_tanggal_datetime,2025-03-11,2025-03-11 00:00:00
+tagihan,919,jatuh_tempo,format_tanggal_dmy,2025-03-12,12/03/2025
+tagihan,928,jatuh_tempo,format_tanggal_dmy,2025-03-26,26/03/2025
+tagihan,930,jatuh_tempo,format_tanggal_datetime,2025-03-31,2025-03-31 00:00:00
+tagihan,932,jatuh_tempo,format_tanggal_dmy,2025-04-03,03/04/2025
+tagihan,937,jatuh_tempo,format_tanggal_dmy,2025-04-09,09/04/2025
+tagihan,955,jatuh_tempo,format_tanggal_datetime,2025-05-08,2025-05-08 00:00:00
+tagihan,957,jatuh_tempo,format_tanggal_datetime,2025-05-11,2025-05-11 00:00:00
+tagihan,958,jatuh_tempo,format_tanggal_datetime,2025-05-12,2025-05-12 00:00:00
+tagihan,963,jatuh_tempo,format_tanggal_dmy,2025-05-22,22/05/2025
+tagihan,965,jatuh_tempo,format_tanggal_datetime,2025-05-26,2025-05-26 00:00:00
+tagihan,966,jatuh_tempo,format_tanggal_datetime,2025-05-31,2025-05-31 00:00:00
+tagihan,972,jatuh_tempo,format_tanggal_datetime,2025-06-06,2025-06-06 00:00:00
+tagihan,975,jatuh_tempo,format_tanggal_datetime,2025-06-12,2025-06-12 00:00:00
+tagihan,978,jatuh_tempo,format_tanggal_datetime,2025-06-17,2025-06-17 00:00:00
+tagihan,981,jatuh_tempo,format_tanggal_dmy,2025-06-24,24/06/2025
+tagihan,990,jatuh_tempo,format_tanggal_datetime,2025-07-07,2025-07-07 00:00:00
+tagihan,997,jatuh_tempo,format_tanggal_datetime,2025-07-21,2025-07-21 00:00:00
+tagihan,1001,jatuh_tempo,format_tanggal_datetime,2025-08-02,2025-08-02 00:00:00
+tagihan,1013,jatuh_tempo,format_tanggal_dmy,2025-08-17,17/08/2025
+tagihan,1014,jatuh_tempo,format_tanggal_dmy,2025-08-19,19/08/2025
+tagihan,1021,jatuh_tempo,format_tanggal_dmy,2025-09-02,02/09/2025
+tagihan,1022,jatuh_tempo,format_tanggal_datetime,2025-09-02,2025-09-02 00:00:00
+tagihan,1036,jatuh_tempo,format_tanggal_datetime,2025-09-22,2025-09-22 00:00:00
+tagihan,1037,jatuh_tempo,format_tanggal_datetime,2025-09-26,2025-09-26 00:00:00
+tagihan,1038,jatuh_tempo,format_tanggal_dmy,2025-09-30,30/09/2025
+tagihan,1043,jatuh_tempo,format_tanggal_datetime,2025-10-04,2025-10-04 00:00:00
+tagihan,1044,jatuh_tempo,format_tanggal_datetime,2025-10-04,2025-10-04 00:00:00
+tagihan,1048,jatuh_tempo,format_tanggal_datetime,2025-10-07,2025-10-07 00:00:00
+tagihan,1051,jatuh_tempo,format_tanggal_datetime,2025-10-16,2025-10-16 00:00:00
+tagihan,1062,jatuh_tempo,format_tanggal_datetime,2025-11-04,2025-11-04 00:00:00
+tagihan,1063,jatuh_tempo,format_tanggal_dmy,2025-11-04,04/11/2025
+tagihan,1066,jatuh_tempo,format_tanggal_dmy,2025-11-06,06/11/2025
+tagihan,1067,jatuh_tempo,format_tanggal_datetime,2025-11-07,2025-11-07 00:00:00
+tagihan,1070,jatuh_tempo,format_tanggal_dmy,2025-11-13,13/11/2025
+tagihan,1074,jatuh_tempo,format_tanggal_datetime,2025-11-22,2025-11-22 00:00:00
+tagihan,1075,jatuh_tempo,format_tanggal_datetime,2025-11-30,2025-11-30 00:00:00
+tagihan,1088,jatuh_tempo,format_tanggal_dmy,2025-12-13,13/12/2025
+tagihan,1090,jatuh_tempo,format_tanggal_datetime,2025-12-18,2025-12-18 00:00:00
+tagihan,1091,jatuh_tempo,format_tanggal_datetime,2025-12-19,2025-12-19 00:00:00
+tagihan,1100,jatuh_tempo,format_tanggal_datetime,2026-01-05,2026-01-05 00:00:00
+tagihan,1103,jatuh_tempo,format_tanggal_datetime,2026-01-09,2026-01-09 00:00:00
+tagihan,1106,jatuh_tempo,format_tanggal_dmy,2026-01-17,17/01/2026
+tagihan,1107,jatuh_tempo,format_tanggal_datetime,2026-01-18,2026-01-18 00:00:00
+tagihan,1110,jatuh_tempo,format_tanggal_datetime,2026-01-19,2026-01-19 00:00:00
+tagihan,1114,jatuh_tempo,format_tanggal_datetime,2026-02-02,2026-02-02 00:00:00
+tagihan,1115,jatuh_tempo,format_tanggal_dmy,2026-02-03,03/02/2026
+tagihan,1120,jatuh_tempo,format_tanggal_datetime,2026-02-13,2026-02-13 00:00:00
+tagihan,1131,jatuh_tempo,format_tanggal_dmy,2026-03-01,01/03/2026
+tagihan,1132,jatuh_tempo,format_tanggal_datetime,2026-03-02,2026-03-02 00:00:00
+tagihan,1143,jatuh_tempo,format_tanggal_datetime,2026-03-18,2026-03-18 00:00:00
+tagihan,1153,jatuh_tempo,format_tanggal_dmy,2026-04-03,03/04/2026
+tagihan,1167,jatuh_tempo,format_tanggal_dmy,2026-04-24,24/04/2026
+tagihan,1168,jatuh_tempo,format_tanggal_datetime,2026-04-30,2026-04-30 00:00:00
+tagihan,1172,jatuh_tempo,format_tanggal_dmy,2026-05-02,02/05/2026
+tagihan,1175,jatuh_tempo,format_tanggal_dmy,2026-05-05,05/05/2026
+tagihan,1178,jatuh_tempo,format_tanggal_dmy,2026-05-09,09/05/2026
+tagihan,1184,jatuh_tempo,format_tanggal_datetime,2026-05-18,2026-05-18 00:00:00
+tagihan,1188,jatuh_tempo,format_tanggal_datetime,2026-05-30,2026-05-30 00:00:00
+tagihan,1189,jatuh_tempo,format_tanggal_dmy,2026-05-31,31/05/2026
+tagihan,1198,jatuh_tempo,format_tanggal_datetime,2026-06-15,2026-06-15 00:00:00
+tagihan,1203,jatuh_tempo,format_tanggal_datetime,2026-06-18,2026-06-18 00:00:00
+tagihan,1208,jatuh_tempo,format_tanggal_datetime,2026-06-30,2026-06-30 00:00:00
+tagihan,1209,jatuh_tempo,format_tanggal_datetime,2026-06-30,2026-06-30 00:00:00
+tagihan,1210,jatuh_tempo,format_tanggal_dmy,2026-07-01,01/07/2026
+tagihan,1211,jatuh_tempo,format_tanggal_datetime,2026-07-02,2026-07-02 00:00:00
+tagihan,1212,jatuh_tempo,format_tanggal_dmy,2026-07-02,02/07/2026
+tagihan,1214,jatuh_tempo,format_tanggal_dmy,2026-07-05,05/07/2026
+tagihan,1215,jatuh_tempo,format_tanggal_datetime,2026-07-06,2026-07-06 00:00:00
+tagihan,1227,jatuh_tempo,format_tanggal_datetime,2026-07-31,2026-07-31 00:00:00
+tagihan,1230,jatuh_tempo,format_tanggal_datetime,2026-08-03,2026-08-03 00:00:00
+tagihan,1236,jatuh_tempo,format_tanggal_dmy,2026-08-14,14/08/2026
+tagihan,1239,jatuh_tempo,format_tanggal_datetime,2026-08-23,2026-08-23 00:00:00
+tagihan,1249,jatuh_tempo,format_tanggal_datetime,2026-09-07,2026-09-07 00:00:00
+tagihan,1253,jatuh_tempo,format_tanggal_dmy,2026-09-13,13/09/2026
+tagihan,1256,jatuh_tempo,format_tanggal_dmy,2026-09-19,19/09/2026
+tagihan,1257,jatuh_tempo,format_tanggal_datetime,2026-09-22,2026-09-22 00:00:00
+tagihan,1260,jatuh_tempo,format_tanggal_datetime,2026-09-25,2026-09-25 00:00:00
+tagihan,1272,jatuh_tempo,format_tanggal_dmy,2026-10-13,13/10/2026
+tagihan,1280,jatuh_tempo,format_tanggal_datetime,2026-10-30,2026-10-30 00:00:00
+tagihan,1281,jatuh_tempo,format_tanggal_datetime,2026-10-31,2026-10-31 00:00:00
+tagihan,1282,jatuh_tempo,format_tanggal_dmy,2026-10-31,31/10/2026
+tagihan,1283,jatuh_tempo,format_tanggal_dmy,2026-11-02,02/11/2026
+tagihan,1287,jatuh_tempo,format_tanggal_dmy,2026-11-09,09/11/2026
+tagihan,1289,jatuh_tempo,format_tanggal_datetime,2026-11-12,2026-11-12 00:00:00
+tagihan,1291,jatuh_tempo,format_tanggal_datetime,2026-11-13,2026-11-13 00:00:00
+tagihan,1297,jatuh_tempo,format_tanggal_datetime,2026-11-24,2026-11-24 00:00:00
+tagihan,1303,jatuh_tempo,format_tanggal_datetime,2026-11-30,2026-11-30 00:00:00
+tagihan,1314,jatuh_tempo,format_tanggal_datetime,2026-12-09,2026-12-09 00:00:00
+pembayaran,16,tanggal_bayar,format_tanggal_datetime,2021-01-31,2021-01-31 00:00:00
+pembayaran,17,tanggal_bayar,format_tanggal_datetime,2021-01-31,2021-01-31 00:00:00
+pembayaran,20,tanggal_bayar,format_tanggal_datetime,2021-02-09,2021-02-09 00:00:00
+pembayaran,23,tanggal_bayar,format_tanggal_dmy,2021-02-10,10/02/2021
+pembayaran,25,tanggal_bayar,format_tanggal_datetime,2021-02-21,2021-02-21 00:00:00
+pembayaran,28,tanggal_bayar,format_tanggal_dmy,2021-02-26,26/02/2021
+pembayaran,29,tanggal_bayar,format_tanggal_dmy,2021-02-24,24/02/2021
+pembayaran,31,tanggal_bayar,format_tanggal_dmy,2021-03-09,09/03/2021
+pembayaran,33,tanggal_bayar,format_tanggal_datetime,2021-02-28,2021-02-28 00:00:00
+pembayaran,37,tanggal_bayar,format_tanggal_dmy,2021-02-28,28/02/2021
+pembayaran,40,tanggal_bayar,format_tanggal_dmy,2021-03-02,02/03/2021
+pembayaran,41,tanggal_bayar,format_tanggal_datetime,2021-03-03,2021-03-03 00:00:00
+pembayaran,44,tanggal_bayar,format_tanggal_datetime,2021-03-09,2021-03-09 00:00:00
+pembayaran,45,tanggal_bayar,format_tanggal_datetime,2021-03-10,2021-03-10 00:00:00
+pembayaran,54,tanggal_bayar,format_tanggal_datetime,2021-04-03,2021-04-03 00:00:00
+pembayaran,55,tanggal_bayar,format_tanggal_dmy,2021-03-31,31/03/2021
+pembayaran,58,tanggal_bayar,format_tanggal_dmy,2021-04-07,07/04/2021
+pembayaran,65,tanggal_bayar,format_tanggal_dmy,2021-04-15,15/04/2021
+pembayaran,69,tanggal_bayar,format_tanggal_dmy,2021-04-18,18/04/2021
+pembayaran,70,tanggal_bayar,format_tanggal_datetime,2021-04-20,2021-04-20 00:00:00
+pembayaran,73,tanggal_bayar,format_tanggal_datetime,2021-04-27,2021-04-27 00:00:00
+pembayaran,76,tanggal_bayar,format_tanggal_datetime,2021-05-02,2021-05-02 00:00:00
+pembayaran,78,tanggal_bayar,format_tanggal_dmy,2021-05-06,06/05/2021
+pembayaran,81,tanggal_bayar,format_tanggal_dmy,2021-05-02,02/05/2021
+pembayaran,87,tanggal_bayar,format_tanggal_dmy,2021-05-28,28/05/2021
+pembayaran,93,tanggal_bayar,format_tanggal_datetime,2021-05-27,2021-05-27 00:00:00
+pembayaran,95,tanggal_bayar,format_tanggal_dmy,2021-06-04,04/06/2021
+pembayaran,104,tanggal_bayar,format_tanggal_datetime,2021-06-06,2021-06-06 00:00:00
+pembayaran,105,tanggal_bayar,format_tanggal_datetime,2021-06-09,2021-06-09 00:00:00
+pembayaran,109,tanggal_bayar,format_tanggal_datetime,2021-06-18,2021-06-18 00:00:00
+pembayaran,119,tanggal_bayar,format_tanggal_datetime,2021-07-07,2021-07-07 00:00:00
+pembayaran,120,tanggal_bayar,format_tanggal_dmy,2021-07-17,17/07/2021
+pembayaran,123,tanggal_bayar,format_tanggal_dmy,2021-07-11,11/07/2021
+pembayaran,134,tanggal_bayar,format_tanggal_dmy,2021-08-06,06/08/2021
+pembayaran,137,tanggal_bayar,format_tanggal_datetime,2021-08-09,2021-08-09 00:00:00
+pembayaran,138,tanggal_bayar,format_tanggal_datetime,2021-08-10,2021-08-10 00:00:00
+pembayaran,140,tanggal_bayar,format_tanggal_dmy,2021-08-17,17/08/2021
+pembayaran,142,tanggal_bayar,format_tanggal_datetime,2021-08-23,2021-08-23 00:00:00
+pembayaran,147,tanggal_bayar,format_tanggal_dmy,2021-08-29,29/08/2021
+pembayaran,151,tanggal_bayar,format_tanggal_dmy,2021-09-16,16/09/2021
+pembayaran,152,tanggal_bayar,format_tanggal_dmy,2021-09-09,09/09/2021
+pembayaran,160,tanggal_bayar,format_tanggal_dmy,2021-09-17,17/09/2021
+pembayaran,164,tanggal_bayar,format_tanggal_dmy,2021-09-24,24/09/2021
+pembayaran,167,tanggal_bayar,format_tanggal_dmy,2021-09-30,30/09/2021
+pembayaran,175,tanggal_bayar,format_tanggal_dmy,2021-10-10,10/10/2021
+pembayaran,178,tanggal_bayar,format_tanggal_datetime,2021-10-16,2021-10-16 00:00:00
+pembayaran,181,tanggal_bayar,format_tanggal_dmy,2021-10-25,25/10/2021
+pembayaran,188,tanggal_bayar,format_tanggal_datetime,2021-10-31,2021-10-31 00:00:00
+pembayaran,189,tanggal_bayar,format_tanggal_dmy,2021-11-02,02/11/2021
+pembayaran,193,tanggal_bayar,format_tanggal_dmy,2021-11-08,08/11/2021
+pembayaran,207,tanggal_bayar,format_tanggal_datetime,2021-11-24,2021-11-24 00:00:00
+pembayaran,209,tanggal_bayar,format_tanggal_dmy,2021-11-30,30/11/2021
+pembayaran,211,tanggal_bayar,format_tanggal_datetime,2021-12-04,2021-12-04 00:00:00
+pembayaran,213,tanggal_bayar,format_tanggal_datetime,2021-12-11,2021-12-11 00:00:00
+pembayaran,223,tanggal_bayar,format_tanggal_datetime,2021-12-17,2021-12-17 00:00:00
+pembayaran,226,tanggal_bayar,format_tanggal_dmy,2021-12-24,24/12/2021
+pembayaran,228,tanggal_bayar,format_tanggal_datetime,2021-12-28,2021-12-28 00:00:00
+pembayaran,229,tanggal_bayar,format_tanggal_datetime,2022-01-05,2022-01-05 00:00:00
+pembayaran,231,tanggal_bayar,format_tanggal_datetime,2022-01-08,2022-01-08 00:00:00
+pembayaran,239,tanggal_bayar,format_tanggal_datetime,2022-01-16,2022-01-16 00:00:00
+pembayaran,242,tanggal_bayar,format_tanggal_datetime,2022-01-28,2022-01-28 00:00:00
+pembayaran,244,tanggal_bayar,format_tanggal_dmy,2022-01-18,18/01/2022
+pembayaran,247,tanggal_bayar,format_tanggal_dmy,2022-01-26,26/01/2022
+pembayaran,248,tanggal_bayar,format_tanggal_dmy,2022-01-28,28/01/2022
+pembayaran,251,tanggal_bayar,format_tanggal_dmy,2022-02-10,10/02/2022
+pembayaran,253,tanggal_bayar,format_tanggal_datetime,2022-02-11,2022-02-11 00:00:00
+pembayaran,258,tanggal_bayar,format_tanggal_dmy,2022-02-18,18/02/2022
+pembayaran,259,tanggal_bayar,format_tanggal_dmy,2022-02-18,18/02/2022
+pembayaran,260,tanggal_bayar,format_tanggal_datetime,2022-02-18,2022-02-18 00:00:00
+pembayaran,276,tanggal_bayar,format_tanggal_dmy,2022-03-23,23/03/2022
+pembayaran,279,tanggal_bayar,format_tanggal_dmy,2022-03-21,21/03/2022
+pembayaran,281,tanggal_bayar,format_tanggal_dmy,2022-03-26,26/03/2022
+pembayaran,286,tanggal_bayar,format_tanggal_dmy,2022-04-10,10/04/2022
+pembayaran,289,tanggal_bayar,format_tanggal_dmy,2022-04-15,15/04/2022
+pembayaran,303,tanggal_bayar,format_tanggal_datetime,2022-04-30,2022-04-30 00:00:00
+pembayaran,313,tanggal_bayar,format_tanggal_datetime,2022-05-17,2022-05-17 00:00:00
+pembayaran,315,tanggal_bayar,format_tanggal_datetime,2022-05-25,2022-05-25 00:00:00
+pembayaran,320,tanggal_bayar,format_tanggal_dmy,2022-05-25,25/05/2022
+pembayaran,323,tanggal_bayar,format_tanggal_dmy,2022-05-29,29/05/2022
+pembayaran,326,tanggal_bayar,format_tanggal_dmy,2022-06-08,08/06/2022
+pembayaran,330,tanggal_bayar,format_tanggal_dmy,2022-06-14,14/06/2022
+pembayaran,333,tanggal_bayar,format_tanggal_datetime,2022-06-17,2022-06-17 00:00:00
+pembayaran,338,tanggal_bayar,format_tanggal_datetime,2022-06-18,2022-06-18 00:00:00
+pembayaran,339,tanggal_bayar,format_tanggal_dmy,2022-06-21,21/06/2022
+pembayaran,345,tanggal_bayar,format_tanggal_dmy,2022-07-06,06/07/2022
+pembayaran,346,tanggal_bayar,format_tanggal_dmy,2022-07-10,10/07/2022
+pembayaran,353,tanggal_bayar,format_tanggal_datetime,2022-07-17,2022-07-17 00:00:00
+pembayaran,357,tanggal_bayar,format_tanggal_dmy,2022-07-24,24/07/2022
+pembayaran,358,tanggal_bayar,format_tanggal_dmy,2022-07-18,18/07/2022
+pembayaran,362,tanggal_bayar,format_tanggal_dmy,2022-07-29,29/07/2022
+pembayaran,366,tanggal_bayar,format_tanggal_datetime,2022-08-06,2022-08-06 00:00:00
+pembayaran,371,tanggal_bayar,format_tanggal_dmy,2022-08-17,17/08/2022
+pembayaran,375,tanggal_bayar,format_tanggal_datetime,2022-08-29,2022-08-29 00:00:00
+pembayaran,388,tanggal_bayar,format_tanggal_dmy,2022-09-18,18/09/2022
+pembayaran,393,tanggal_bayar,format_tanggal_dmy,2022-09-27,27/09/2022
+pembayaran,395,tanggal_bayar,format_tanggal_datetime,2022-10-02,2022-10-02 00:00:00
+pembayaran,405,tanggal_bayar,format_tanggal_dmy,2022-10-17,17/10/2022
+pembayaran,407,tanggal_bayar,format_tanggal_datetime,2022-10-18,2022-10-18 00:00:00
+pembayaran,411,tanggal_bayar,format_tanggal_datetime,2022-10-25,2022-10-25 00:00:00
+pembayaran,414,tanggal_bayar,format_tanggal_datetime,2022-11-02,2022-11-02 00:00:00
+pembayaran,415,tanggal_bayar,format_tanggal_dmy,2022-11-07,07/11/2022
+pembayaran,418,tanggal_bayar,format_tanggal_datetime,2022-11-10,2022-11-10 00:00:00
+pembayaran,425,tanggal_bayar,format_tanggal_dmy,2022-11-20,20/11/2022
+pembayaran,427,tanggal_bayar,format_tanggal_dmy,2022-11-24,24/11/2022
+pembayaran,428,tanggal_bayar,format_tanggal_dmy,2022-11-29,29/11/2022
+pembayaran,441,tanggal_bayar,format_tanggal_dmy,2022-12-22,22/12/2022
+pembayaran,443,tanggal_bayar,format_tanggal_datetime,2022-12-16,2022-12-16 00:00:00
+pembayaran,446,tanggal_bayar,format_tanggal_datetime,2022-12-18,2022-12-18 00:00:00
+pembayaran,450,tanggal_bayar,format_tanggal_dmy,2022-12-28,28/12/2022
+pembayaran,451,tanggal_bayar,format_tanggal_dmy,2022-12-25,25/12/2022
+pembayaran,453,tanggal_bayar,format_tanggal_dmy,2022-12-31,31/12/2022
+pembayaran,456,tanggal_bayar,format_tanggal_datetime,2023-01-03,2023-01-03 00:00:00
+pembayaran,457,tanggal_bayar,format_tanggal_datetime,2023-01-10,2023-01-10 00:00:00
+pembayaran,463,tanggal_bayar,format_tanggal_datetime,2023-01-16,2023-01-16 00:00:00
+pembayaran,469,tanggal_bayar,format_tanggal_dmy,2023-01-25,25/01/2023
+pembayaran,470,tanggal_bayar,format_tanggal_datetime,2023-01-25,2023-01-25 00:00:00
+pembayaran,471,tanggal_bayar,format_tanggal_dmy,2023-01-25,25/01/2023
+pembayaran,475,tanggal_bayar,format_tanggal_dmy,2023-02-02,02/02/2023
+pembayaran,478,tanggal_bayar,format_tanggal_dmy,2023-02-17,17/02/2023
+pembayaran,479,tanggal_bayar,format_tanggal_dmy,2023-02-25,25/02/2023
+pembayaran,480,tanggal_bayar,format_tanggal_dmy,2023-02-14,14/02/2023
+pembayaran,482,tanggal_bayar,format_tanggal_datetime,2023-02-16,2023-02-16 00:00:00
+pembayaran,489,tanggal_bayar,format_tanggal_datetime,2023-02-25,2023-02-25 00:00:00
+pembayaran,491,tanggal_bayar,format_tanggal_dmy,2023-03-01,01/03/2023
+pembayaran,505,tanggal_bayar,format_tanggal_datetime,2023-03-29,2023-03-29 00:00:00
+pembayaran,508,tanggal_bayar,format_tanggal_datetime,2023-04-10,2023-04-10 00:00:00
+pembayaran,511,tanggal_bayar,format_tanggal_datetime,2023-04-20,2023-04-20 00:00:00
+pembayaran,512,tanggal_bayar,format_tanggal_datetime,2023-04-23,2023-04-23 00:00:00
+pembayaran,513,tanggal_bayar,format_tanggal_dmy,2023-04-14,14/04/2023
+pembayaran,514,tanggal_bayar,format_tanggal_dmy,2023-04-15,15/04/2023
+pembayaran,517,tanggal_bayar,format_tanggal_dmy,2023-04-16,16/04/2023
+pembayaran,519,tanggal_bayar,format_tanggal_dmy,2023-04-18,18/04/2023
+pembayaran,523,tanggal_bayar,format_tanggal_dmy,2023-04-27,27/04/2023
+pembayaran,527,tanggal_bayar,format_tanggal_datetime,2023-05-10,2023-05-10 00:00:00
+pembayaran,528,tanggal_bayar,format_tanggal_datetime,2023-05-11,2023-05-11 00:00:00
+pembayaran,545,tanggal_bayar,format_tanggal_dmy,2023-06-02,02/06/2023
+pembayaran,546,tanggal_bayar,format_tanggal_datetime,2023-06-03,2023-06-03 00:00:00
+pembayaran,548,tanggal_bayar,format_tanggal_dmy,2023-06-14,14/06/2023
+pembayaran,550,tanggal_bayar,format_tanggal_datetime,2023-06-21,2023-06-21 00:00:00
+pembayaran,551,tanggal_bayar,format_tanggal_datetime,2023-06-14,2023-06-14 00:00:00
+pembayaran,553,tanggal_bayar,format_tanggal_dmy,2023-06-14,14/06/2023
+pembayaran,556,tanggal_bayar,format_tanggal_dmy,2023-06-16,16/06/2023
+pembayaran,571,tanggal_bayar,format_tanggal_datetime,2023-07-11,2023-07-11 00:00:00
+pembayaran,572,tanggal_bayar,format_tanggal_datetime,2023-07-13,2023-07-13 00:00:00
+pembayaran,576,tanggal_bayar,format_tanggal_dmy,2023-07-16,16/07/2023
+pembayaran,587,tanggal_bayar,format_tanggal_dmy,2023-08-10,10/08/2023
+pembayaran,592,tanggal_bayar,format_tanggal_dmy,2023-08-13,13/08/2023
+pembayaran,594,tanggal_bayar,format_tanggal_datetime,2023-08-20,2023-08-20 00:00:00
+pembayaran,605,tanggal_bayar,format_tanggal_dmy,2023-09-06,06/09/2023
+pembayaran,606,tanggal_bayar,format_tanggal_datetime,2023-09-11,2023-09-11 00:00:00
+pembayaran,607,tanggal_bayar,format_tanggal_datetime,2023-09-17,2023-09-17 00:00:00
+pembayaran,611,tanggal_bayar,format_tanggal_datetime,2023-09-14,2023-09-14 00:00:00
+pembayaran,612,tanggal_bayar,format_tanggal_dmy,2023-09-16,16/09/2023
+pembayaran,618,tanggal_bayar,format_tanggal_dmy,2023-09-29,29/09/2023
+pembayaran,622,tanggal_bayar,format_tanggal_dmy,2023-10-03,03/10/2023
+pembayaran,627,tanggal_bayar,format_tanggal_datetime,2023-10-17,2023-10-17 00:00:00
+pembayaran,630,tanggal_bayar,format_tanggal_dmy,2023-10-22,22/10/2023
+pembayaran,635,tanggal_bayar,format_tanggal_dmy,2023-10-27,27/10/2023
+pembayaran,642,tanggal_bayar,format_tanggal_dmy,2023-11-07,07/11/2023
+pembayaran,643,tanggal_bayar,format_tanggal_dmy,2023-11-11,11/11/2023
+pembayaran,644,tanggal_bayar,format_tanggal_datetime,2023-11-10,2023-11-10 00:00:00
+pembayaran,646,tanggal_bayar,format_tanggal_datetime,2023-11-15,2023-11-15 00:00:00
+pembayaran,647,tanggal_bayar,format_tanggal_datetime,2023-11-16,2023-11-16 00:00:00
+pembayaran,649,tanggal_bayar,format_tanggal_datetime,2023-11-21,2023-11-21 00:00:00
+pembayaran,650,tanggal_bayar,format_tanggal_datetime,2023-11-25,2023-11-25 00:00:00
+pembayaran,655,tanggal_bayar,format_tanggal_datetime,2023-12-03,2023-12-03 00:00:00
+pembayaran,663,tanggal_bayar,format_tanggal_dmy,2023-12-22,22/12/2023
+pembayaran,668,tanggal_bayar,format_tanggal_dmy,2023-12-16,16/12/2023
+pembayaran,677,tanggal_bayar,format_tanggal_datetime,2023-12-31,2023-12-31 00:00:00
+pembayaran,686,tanggal_bayar,format_tanggal_dmy,2024-01-13,13/01/2024
+pembayaran,689,tanggal_bayar,format_tanggal_dmy,2024-01-16,16/01/2024
+pembayaran,696,tanggal_bayar,format_tanggal_dmy,2024-01-31,31/01/2024
+pembayaran,697,tanggal_bayar,format_tanggal_dmy,2024-01-31,31/01/2024
+pembayaran,700,tanggal_bayar,format_tanggal_dmy,2024-02-04,04/02/2024
+pembayaran,708,tanggal_bayar,format_tanggal_datetime,2024-02-16,2024-02-16 00:00:00
+pembayaran,710,tanggal_bayar,format_tanggal_dmy,2024-02-21,21/02/2024
+pembayaran,712,tanggal_bayar,format_tanggal_dmy,2024-02-26,26/02/2024
+pembayaran,713,tanggal_bayar,format_tanggal_datetime,2024-02-27,2024-02-27 00:00:00
+pembayaran,714,tanggal_bayar,format_tanggal_dmy,2024-03-01,01/03/2024
+pembayaran,717,tanggal_bayar,format_tanggal_datetime,2024-02-29,2024-02-29 00:00:00
+pembayaran,723,tanggal_bayar,format_tanggal_datetime,2024-03-14,2024-03-14 00:00:00
+pembayaran,726,tanggal_bayar,format_tanggal_dmy,2024-03-20,20/03/2024
+pembayaran,734,tanggal_bayar,format_tanggal_dmy,2024-03-28,28/03/2024
+pembayaran,735,tanggal_bayar,format_tanggal_datetime,2024-04-03,2024-04-03 00:00:00
+pembayaran,737,tanggal_bayar,format_tanggal_datetime,2024-04-08,2024-04-08 00:00:00
+pembayaran,746,tanggal_bayar,format_tanggal_datetime,2024-04-16,2024-04-16 00:00:00
+pembayaran,752,tanggal_bayar,format_tanggal_datetime,2024-05-03,2024-05-03 00:00:00
+pembayaran,760,tanggal_bayar,format_tanggal_dmy,2024-05-16,16/05/2024
+pembayaran,767,tanggal_bayar,format_tanggal_datetime,2024-06-03,2024-06-03 00:00:00
+pembayaran,769,tanggal_bayar,format_tanggal_datetime,2024-06-04,2024-06-04 00:00:00
+pembayaran,788,tanggal_bayar,format_tanggal_dmy,2024-07-03,03/07/2024
+pembayaran,789,tanggal_bayar,format_tanggal_datetime,2024-07-04,2024-07-04 00:00:00
+pembayaran,797,tanggal_bayar,format_tanggal_dmy,2024-07-20,20/07/2024
+pembayaran,812,tanggal_bayar,format_tanggal_datetime,2024-08-11,2024-08-11 00:00:00
+pembayaran,816,tanggal_bayar,format_tanggal_datetime,2024-08-19,2024-08-19 00:00:00
+pembayaran,825,tanggal_bayar,format_tanggal_datetime,2024-09-03,2024-09-03 00:00:00
+pembayaran,827,tanggal_bayar,format_tanggal_dmy,2024-09-04,04/09/2024
+pembayaran,837,tanggal_bayar,format_tanggal_datetime,2024-09-24,2024-09-24 00:00:00
+pembayaran,838,tanggal_bayar,format_tanggal_datetime,2024-09-26,2024-09-26 00:00:00
+pembayaran,843,tanggal_bayar,format_tanggal_datetime,2024-10-03,2024-10-03 00:00:00
+pembayaran,845,tanggal_bayar,format_tanggal_datetime,2024-10-03,2024-10-03 00:00:00
+pembayaran,848,tanggal_bayar,format_tanggal_dmy,2024-10-09,09/10/2024
+pembayaran,854,tanggal_bayar,format_tanggal_datetime,2024-10-24,2024-10-24 00:00:00
+pembayaran,857,tanggal_bayar,format_tanggal_datetime,2024-10-31,2024-10-31 00:00:00
+pembayaran,860,tanggal_bayar,format_tanggal_dmy,2024-11-08,08/11/2024
+pembayaran,866,tanggal_bayar,format_tanggal_datetime,2024-11-16,2024-11-16 00:00:00
+pembayaran,870,tanggal_bayar,format_tanggal_dmy,2024-11-21,21/11/2024
+pembayaran,872,tanggal_bayar,format_tanggal_datetime,2024-11-26,2024-11-26 00:00:00
+pembayaran,876,tanggal_bayar,format_tanggal_datetime,2024-12-02,2024-12-02 00:00:00
+pembayaran,877,tanggal_bayar,format_tanggal_datetime,2024-12-03,2024-12-03 00:00:00
+pembayaran,879,tanggal_bayar,format_tanggal_dmy,2024-12-05,05/12/2024
+pembayaran,880,tanggal_bayar,format_tanggal_datetime,2024-12-06,2024-12-06 00:00:00
+pembayaran,883,tanggal_bayar,format_tanggal_dmy,2024-12-18,18/12/2024
+pembayaran,892,tanggal_bayar,format_tanggal_dmy,2024-12-31,31/12/2024
+pembayaran,894,tanggal_bayar,format_tanggal_dmy,2025-01-03,03/01/2025
+pembayaran,900,tanggal_bayar,format_tanggal_datetime,2025-01-12,2025-01-12 00:00:00
+pembayaran,903,tanggal_bayar,format_tanggal_dmy,2025-01-16,16/01/2025
+pembayaran,909,tanggal_bayar,format_tanggal_datetime,2025-01-26,2025-01-26 00:00:00
+pembayaran,910,tanggal_bayar,format_tanggal_dmy,2025-01-31,31/01/2025
+pembayaran,911,tanggal_bayar,format_tanggal_dmy,2025-01-31,31/01/2025
+pembayaran,914,tanggal_bayar,format_tanggal_datetime,2025-02-04,2025-02-04 00:00:00
+pembayaran,921,tanggal_bayar,format_tanggal_dmy,2025-02-12,12/02/2025
+pembayaran,932,tanggal_bayar,format_tanggal_dmy,2025-02-28,28/02/2025
+pembayaran,934,tanggal_bayar,format_tanggal_dmy,2025-03-04,04/03/2025
+pembayaran,938,tanggal_bayar,format_tanggal_datetime,2025-03-06,2025-03-06 00:00:00
+pembayaran,939,tanggal_bayar,format_tanggal_datetime,2025-03-09,2025-03-09 00:00:00
+pembayaran,940,tanggal_bayar,format_tanggal_dmy,2025-03-11,11/03/2025
+pembayaran,943,tanggal_bayar,format_tanggal_dmy,2025-03-13,13/03/2025
+pembayaran,944,tanggal_bayar,format_tanggal_dmy,2025-03-16,16/03/2025
+pembayaran,952,tanggal_bayar,format_tanggal_dmy,2025-03-31,31/03/2025
+pembayaran,957,tanggal_bayar,format_tanggal_datetime,2025-04-06,2025-04-06 00:00:00
+pembayaran,960,tanggal_bayar,format_tanggal_datetime,2025-04-11,2025-04-11 00:00:00
+pembayaran,969,tanggal_bayar,format_tanggal_dmy,2025-04-28,28/04/2025
+pembayaran,974,tanggal_bayar,format_tanggal_datetime,2025-05-08,2025-05-08 00:00:00
+pembayaran,976,tanggal_bayar,format_tanggal_datetime,2025-05-10,2025-05-10 00:00:00
+pembayaran,977,tanggal_bayar,format_tanggal_dmy,2025-05-08,08/05/2025
+pembayaran,993,tanggal_bayar,format_tanggal_dmy,2025-06-04,04/06/2025
+pembayaran,995,tanggal_bayar,format_tanggal_datetime,2025-06-07,2025-06-07 00:00:00
+pembayaran,999,tanggal_bayar,format_tanggal_dmy,2025-06-16,16/06/2025
+pembayaran,1002,tanggal_bayar,format_tanggal_dmy,2025-06-21,21/06/2025
+pembayaran,1004,tanggal_bayar,format_tanggal_dmy,2025-06-26,26/06/2025
+pembayaran,1005,tanggal_bayar,format_tanggal_datetime,2025-06-30,2025-06-30 00:00:00
+pembayaran,1009,tanggal_bayar,format_tanggal_dmy,2025-07-03,03/07/2025
+pembayaran,1010,tanggal_bayar,format_tanggal_datetime,2025-07-04,2025-07-04 00:00:00
+pembayaran,1011,tanggal_bayar,format_tanggal_dmy,2025-07-09,09/07/2025
+pembayaran,1015,tanggal_bayar,format_tanggal_datetime,2025-07-09,2025-07-09 00:00:00
+pembayaran,1016,tanggal_bayar,format_tanggal_dmy,2025-07-13,13/07/2025
+pembayaran,1018,tanggal_bayar,format_tanggal_dmy,2025-07-17,17/07/2025
+pembayaran,1019,tanggal_bayar,format_tanggal_datetime,2025-07-19,2025-07-19 00:00:00
+pembayaran,1020,tanggal_bayar,format_tanggal_datetime,2025-07-31,2025-07-31 00:00:00
+pembayaran,1025,tanggal_bayar,format_tanggal_dmy,2025-08-03,03/08/2025
+pembayaran,1027,tanggal_bayar,format_tanggal_datetime,2025-08-04,2025-08-04 00:00:00
+pembayaran,1032,tanggal_bayar,format_tanggal_datetime,2025-08-10,2025-08-10 00:00:00
+pembayaran,1037,tanggal_bayar,format_tanggal_dmy,2025-08-19,19/08/2025
+pembayaran,1041,tanggal_bayar,format_tanggal_datetime,2025-08-29,2025-08-29 00:00:00
+pembayaran,1045,tanggal_bayar,format_tanggal_datetime,2025-09-02,2025-09-02 00:00:00
+pembayaran,1048,tanggal_bayar,format_tanggal_dmy,2025-09-09,09/09/2025
+pembayaran,1051,tanggal_bayar,format_tanggal_dmy,2025-09-07,07/09/2025
+pembayaran,1052,tanggal_bayar,format_tanggal_datetime,2025-09-07,2025-09-07 00:00:00
+pembayaran,1054,tanggal_bayar,format_tanggal_dmy,2025-09-13,13/09/2025
+pembayaran,1061,tanggal_bayar,format_tanggal_datetime,2025-09-30,2025-09-30 00:00:00
+pembayaran,1067,tanggal_bayar,format_tanggal_dmy,2025-10-04,04/10/2025
+pembayaran,1069,tanggal_bayar,format_tanggal_dmy,2025-10-10,10/10/2025
+pembayaran,1071,tanggal_bayar,format_tanggal_datetime,2025-10-07,2025-10-07 00:00:00
+pembayaran,1073,tanggal_bayar,format_tanggal_datetime,2025-10-13,2025-10-13 00:00:00
+pembayaran,1080,tanggal_bayar,format_tanggal_datetime,2025-10-31,2025-10-31 00:00:00
+pembayaran,1082,tanggal_bayar,format_tanggal_datetime,2025-11-06,2025-11-06 00:00:00
+pembayaran,1086,tanggal_bayar,format_tanggal_datetime,2025-11-09,2025-11-09 00:00:00
+pembayaran,1087,tanggal_bayar,format_tanggal_dmy,2025-11-04,04/11/2025
+pembayaran,1092,tanggal_bayar,format_tanggal_dmy,2025-11-09,09/11/2025
+pembayaran,1099,tanggal_bayar,format_tanggal_datetime,2025-12-01,2025-12-01 00:00:00
+pembayaran,1102,tanggal_bayar,format_tanggal_datetime,2025-12-03,2025-12-03 00:00:00
+pembayaran,1112,tanggal_bayar,format_tanggal_dmy,2025-12-16,16/12/2025
+pembayaran,1114,tanggal_bayar,format_tanggal_dmy,2025-12-19,19/12/2025
+pembayaran,1116,tanggal_bayar,format_tanggal_dmy,2025-12-31,31/12/2025
+pembayaran,1118,tanggal_bayar,format_tanggal_datetime,2026-01-02,2026-01-02 00:00:00
+pembayaran,1127,tanggal_bayar,format_tanggal_datetime,2026-01-12,2026-01-12 00:00:00
+pembayaran,1129,tanggal_bayar,format_tanggal_dmy,2026-01-16,16/01/2026
+pembayaran,1134,tanggal_bayar,format_tanggal_dmy,2026-01-19,19/01/2026
+pembayaran,1137,tanggal_bayar,format_tanggal_dmy,2026-01-31,31/01/2026
+pembayaran,1138,tanggal_bayar,format_tanggal_dmy,2026-02-02,02/02/2026
+pembayaran,1147,tanggal_bayar,format_tanggal_dmy,2026-02-17,17/02/2026
+pembayaran,1149,tanggal_bayar,format_tanggal_datetime,2026-02-18,2026-02-18 00:00:00
+pembayaran,1155,tanggal_bayar,format_tanggal_datetime,2026-03-09,2026-03-09 00:00:00
+pembayaran,1161,tanggal_bayar,format_tanggal_dmy,2026-03-09,09/03/2026
+pembayaran,1163,tanggal_bayar,format_tanggal_datetime,2026-03-09,2026-03-09 00:00:00
+pembayaran,1167,tanggal_bayar,format_tanggal_dmy,2026-03-17,17/03/2026
+pembayaran,1168,tanggal_bayar,format_tanggal_datetime,2026-03-18,2026-03-18 00:00:00
+pembayaran,1181,tanggal_bayar,format_tanggal_dmy,2026-04-06,06/04/2026
+pembayaran,1187,tanggal_bayar,format_tanggal_datetime,2026-04-17,2026-04-17 00:00:00
+pembayaran,1188,tanggal_bayar,format_tanggal_datetime,2026-04-18,2026-04-18 00:00:00
+pembayaran,1197,tanggal_bayar,format_tanggal_datetime,2026-05-02,2026-05-02 00:00:00
+pembayaran,1200,tanggal_bayar,format_tanggal_dmy,2026-05-05,05/05/2026
+pembayaran,1210,tanggal_bayar,format_tanggal_datetime,2026-05-19,2026-05-19 00:00:00
+pembayaran,1211,tanggal_bayar,format_tanggal_dmy,2026-05-24,24/05/2026
+pembayaran,1216,tanggal_bayar,format_tanggal_datetime,2026-06-02,2026-06-02 00:00:00
+pembayaran,1225,tanggal_bayar,format_tanggal_dmy,2026-06-23,23/06/2026
+pembayaran,1226,tanggal_bayar,format_tanggal_dmy,2026-06-17,17/06/2026
+pembayaran,1229,tanggal_bayar,format_tanggal_datetime,2026-06-19,2026-06-19 00:00:00
+pembayaran,1231,tanggal_bayar,format_tanggal_datetime,2026-06-24,2026-06-24 00:00:00
+pembayaran,1238,tanggal_bayar,format_tanggal_datetime,2026-07-03,2026-07-03 00:00:00
+pembayaran,1246,tanggal_bayar,format_tanggal_datetime,2026-07-19,2026-07-19 00:00:00
+pembayaran,1250,tanggal_bayar,format_tanggal_datetime,2026-07-31,2026-07-31 00:00:00
+pembayaran,1254,tanggal_bayar,format_tanggal_datetime,2026-08-02,2026-08-02 00:00:00
+pembayaran,1255,tanggal_bayar,format_tanggal_datetime,2026-08-03,2026-08-03 00:00:00
+pembayaran,1257,tanggal_bayar,format_tanggal_datetime,2026-08-06,2026-08-06 00:00:00
+pembayaran,1262,tanggal_bayar,format_tanggal_dmy,2026-08-16,16/08/2026
+pembayaran,1263,tanggal_bayar,format_tanggal_dmy,2026-08-19,19/08/2026
+pembayaran,1267,tanggal_bayar,format_tanggal_dmy,2026-09-08,08/09/2026
+pembayaran,1271,tanggal_bayar,format_tanggal_datetime,2026-09-02,2026-09-02 00:00:00
+pembayaran,1273,tanggal_bayar,format_tanggal_dmy,2026-09-05,05/09/2026
+pembayaran,1279,tanggal_bayar,format_tanggal_datetime,2026-09-14,2026-09-14 00:00:00
+pembayaran,1280,tanggal_bayar,format_tanggal_dmy,2026-09-16,16/09/2026
+pembayaran,1283,tanggal_bayar,format_tanggal_datetime,2026-09-24,2026-09-24 00:00:00
+pembayaran,1284,tanggal_bayar,format_tanggal_datetime,2026-09-24,2026-09-24 00:00:00
+pembayaran,1286,tanggal_bayar,format_tanggal_dmy,2026-09-30,30/09/2026
+pembayaran,1287,tanggal_bayar,format_tanggal_dmy,2026-09-30,30/09/2026
+pembayaran,1292,tanggal_bayar,format_tanggal_datetime,2026-10-07,2026-10-07 00:00:00
+pembayaran,1296,tanggal_bayar,format_tanggal_dmy,2026-10-12,12/10/2026
+pembayaran,1297,tanggal_bayar,format_tanggal_datetime,2026-10-13,2026-10-13 00:00:00
+pembayaran,1298,tanggal_bayar,format_tanggal_dmy,2026-10-14,14/10/2026
+pembayaran,1305,tanggal_bayar,format_tanggal_dmy,2026-11-01,01/11/2026
+pembayaran,1308,tanggal_bayar,format_tanggal_dmy,2026-11-03,03/11/2026
+pembayaran,1313,tanggal_bayar,format_tanggal_datetime,2026-11-12,2026-11-12 00:00:00
+pembayaran,1314,tanggal_bayar,format_tanggal_dmy,2026-11-13,13/11/2026
+pembayaran,1315,tanggal_bayar,format_tanggal_dmy,2026-11-27,27/11/2026
+pembayaran,1318,tanggal_bayar,format_tanggal_datetime,2026-11-24,2026-11-24 00:00:00
+pembayaran,1320,tanggal_bayar,format_tanggal_datetime,2026-11-25,2026-11-25 00:00:00
+pekerjaan,1,tanggal_mulai,format_tanggal_dmy,2021-01-14,14/01/2021
+pekerjaan,7,tanggal_mulai,format_tanggal_dmy,2021-02-01,01/02/2021
+pekerjaan,8,tanggal_mulai,format_tanggal_datetime,2021-02-15,2021-02-15 00:00:00
+pekerjaan,16,tanggal_mulai,format_tanggal_dmy,2021-03-15,15/03/2021
+pekerjaan,17,tanggal_mulai,format_tanggal_dmy,2021-03-27,27/03/2021
+pekerjaan,18,tanggal_mulai,format_tanggal_dmy,2021-03-29,29/03/2021
+pekerjaan,19,tanggal_mulai,format_tanggal_dmy,2021-03-30,30/03/2021
+pekerjaan,24,tanggal_mulai,format_tanggal_datetime,2021-04-28,2021-04-28 00:00:00
+pekerjaan,27,tanggal_mulai,format_tanggal_dmy,2021-05-09,09/05/2021
+pekerjaan,34,tanggal_mulai,format_tanggal_datetime,2021-05-29,2021-05-29 00:00:00
+pekerjaan,37,tanggal_mulai,format_tanggal_datetime,2021-06-05,2021-06-05 00:00:00
+pekerjaan,41,tanggal_mulai,format_tanggal_dmy,2021-06-15,15/06/2021
+pekerjaan,43,tanggal_mulai,format_tanggal_dmy,2021-06-17,17/06/2021
+pekerjaan,44,tanggal_mulai,format_tanggal_datetime,2021-06-19,2021-06-19 00:00:00
+pekerjaan,45,tanggal_mulai,format_tanggal_datetime,2021-06-27,2021-06-27 00:00:00
+pekerjaan,54,tanggal_mulai,format_tanggal_dmy,2021-08-04,04/08/2021
+pekerjaan,64,tanggal_mulai,format_tanggal_dmy,2021-10-03,03/10/2021
+pekerjaan,66,tanggal_mulai,format_tanggal_dmy,2021-10-15,15/10/2021
+pekerjaan,69,tanggal_mulai,format_tanggal_dmy,2021-10-25,25/10/2021
+pekerjaan,70,tanggal_mulai,format_tanggal_dmy,2021-11-07,07/11/2021
+pekerjaan,72,tanggal_mulai,format_tanggal_dmy,2021-11-15,15/11/2021
+pekerjaan,75,tanggal_mulai,format_tanggal_datetime,2021-12-01,2021-12-01 00:00:00
+pekerjaan,76,tanggal_mulai,format_tanggal_datetime,2021-12-01,2021-12-01 00:00:00
+pekerjaan,79,tanggal_mulai,format_tanggal_datetime,2021-12-08,2021-12-08 00:00:00
+pekerjaan,89,tanggal_mulai,format_tanggal_dmy,2022-01-18,18/01/2022
+pekerjaan,91,tanggal_mulai,format_tanggal_dmy,2022-02-08,08/02/2022
+pekerjaan,93,tanggal_mulai,format_tanggal_dmy,2022-02-13,13/02/2022
+pekerjaan,94,tanggal_mulai,format_tanggal_datetime,2022-02-18,2022-02-18 00:00:00
+pekerjaan,98,tanggal_mulai,format_tanggal_dmy,2022-03-01,01/03/2022
+pekerjaan,109,tanggal_mulai,format_tanggal_dmy,2022-04-13,13/04/2022
+pekerjaan,115,tanggal_mulai,format_tanggal_dmy,2022-05-05,05/05/2022
+pekerjaan,116,tanggal_mulai,format_tanggal_dmy,2022-05-05,05/05/2022
+pekerjaan,117,tanggal_mulai,format_tanggal_dmy,2022-05-07,07/05/2022
+pekerjaan,119,tanggal_mulai,format_tanggal_dmy,2022-06-01,01/06/2022
+pekerjaan,125,tanggal_mulai,format_tanggal_dmy,2022-06-16,16/06/2022
+pekerjaan,127,tanggal_mulai,format_tanggal_dmy,2022-07-10,10/07/2022
+pekerjaan,128,tanggal_mulai,format_tanggal_dmy,2022-07-10,10/07/2022
+pekerjaan,130,tanggal_mulai,format_tanggal_dmy,2022-08-13,13/08/2022
+pekerjaan,139,tanggal_mulai,format_tanggal_datetime,2022-10-27,2022-10-27 00:00:00
+pekerjaan,142,tanggal_mulai,format_tanggal_dmy,2022-11-05,05/11/2022
+pekerjaan,152,tanggal_mulai,format_tanggal_datetime,2022-12-12,2022-12-12 00:00:00
+pekerjaan,153,tanggal_mulai,format_tanggal_dmy,2022-12-21,21/12/2022
+pekerjaan,160,tanggal_mulai,format_tanggal_dmy,2023-02-24,24/02/2023
+pekerjaan,161,tanggal_mulai,format_tanggal_dmy,2023-02-26,26/02/2023
+pekerjaan,162,tanggal_mulai,format_tanggal_dmy,2023-03-03,03/03/2023
+pekerjaan,178,tanggal_mulai,format_tanggal_datetime,2023-05-20,2023-05-20 00:00:00
+pekerjaan,181,tanggal_mulai,format_tanggal_dmy,2023-05-25,25/05/2023
+pekerjaan,183,tanggal_mulai,format_tanggal_datetime,2023-06-21,2023-06-21 00:00:00
+pekerjaan,186,tanggal_mulai,format_tanggal_dmy,2023-07-05,05/07/2023
+pekerjaan,194,tanggal_mulai,format_tanggal_datetime,2023-09-05,2023-09-05 00:00:00
+pekerjaan,200,tanggal_mulai,format_tanggal_datetime,2023-09-23,2023-09-23 00:00:00
+pekerjaan,203,tanggal_mulai,format_tanggal_dmy,2023-09-30,30/09/2023
+pekerjaan,206,tanggal_mulai,format_tanggal_dmy,2023-10-14,14/10/2023
+pekerjaan,207,tanggal_mulai,format_tanggal_dmy,2023-10-15,15/10/2023
+pekerjaan,210,tanggal_mulai,format_tanggal_dmy,2023-10-26,26/10/2023
+pekerjaan,219,tanggal_mulai,format_tanggal_dmy,2023-12-01,01/12/2023
+pekerjaan,221,tanggal_mulai,format_tanggal_datetime,2023-12-03,2023-12-03 00:00:00
+pekerjaan,223,tanggal_mulai,format_tanggal_dmy,2023-12-16,16/12/2023
+pekerjaan,225,tanggal_mulai,format_tanggal_datetime,2023-12-20,2023-12-20 00:00:00
+pekerjaan,228,tanggal_mulai,format_tanggal_dmy,2023-12-31,31/12/2023
+pekerjaan,234,tanggal_mulai,format_tanggal_datetime,2024-01-14,2024-01-14 00:00:00
+pekerjaan,236,tanggal_mulai,format_tanggal_dmy,2024-01-27,27/01/2024
+pekerjaan,244,tanggal_mulai,format_tanggal_dmy,2024-03-22,22/03/2024
+pekerjaan,248,tanggal_mulai,format_tanggal_dmy,2024-03-30,30/03/2024
+pekerjaan,251,tanggal_mulai,format_tanggal_datetime,2024-04-13,2024-04-13 00:00:00
+pekerjaan,252,tanggal_mulai,format_tanggal_dmy,2024-04-15,15/04/2024
+pekerjaan,262,tanggal_mulai,format_tanggal_dmy,2024-05-21,21/05/2024
+pekerjaan,263,tanggal_mulai,format_tanggal_dmy,2024-05-22,22/05/2024
+pekerjaan,268,tanggal_mulai,format_tanggal_dmy,2024-06-07,07/06/2024
+pekerjaan,272,tanggal_mulai,format_tanggal_dmy,2024-06-25,25/06/2024
+pekerjaan,298,tanggal_mulai,format_tanggal_datetime,2024-10-23,2024-10-23 00:00:00
+pekerjaan,301,tanggal_mulai,format_tanggal_dmy,2024-10-30,30/10/2024
+pekerjaan,304,tanggal_mulai,format_tanggal_datetime,2024-11-05,2024-11-05 00:00:00
+pekerjaan,312,tanggal_mulai,format_tanggal_dmy,2024-12-11,11/12/2024
+pekerjaan,327,tanggal_mulai,format_tanggal_datetime,2025-02-02,2025-02-02 00:00:00
+pekerjaan,332,tanggal_mulai,format_tanggal_dmy,2025-02-24,24/02/2025
+pekerjaan,336,tanggal_mulai,format_tanggal_dmy,2025-03-04,04/03/2025
+pekerjaan,337,tanggal_mulai,format_tanggal_datetime,2025-03-08,2025-03-08 00:00:00
+pekerjaan,340,tanggal_mulai,format_tanggal_dmy,2025-03-17,17/03/2025
+pekerjaan,341,tanggal_mulai,format_tanggal_dmy,2025-03-23,23/03/2025
+pekerjaan,343,tanggal_mulai,format_tanggal_datetime,2025-03-25,2025-03-25 00:00:00
+pekerjaan,346,tanggal_mulai,format_tanggal_datetime,2025-04-08,2025-04-08 00:00:00
+pekerjaan,348,tanggal_mulai,format_tanggal_datetime,2025-04-14,2025-04-14 00:00:00
+pekerjaan,353,tanggal_mulai,format_tanggal_datetime,2025-04-28,2025-04-28 00:00:00
+pekerjaan,358,tanggal_mulai,format_tanggal_dmy,2025-05-08,08/05/2025
+pekerjaan,373,tanggal_mulai,format_tanggal_datetime,2025-09-15,2025-09-15 00:00:00
+pekerjaan,381,tanggal_mulai,format_tanggal_datetime,2025-10-27,2025-10-27 00:00:00
+pekerjaan,389,tanggal_mulai,format_tanggal_dmy,2025-11-15,15/11/2025
+pekerjaan,403,tanggal_mulai,format_tanggal_dmy,2026-01-21,21/01/2026
+pekerjaan,404,tanggal_mulai,format_tanggal_dmy,2026-01-24,24/01/2026
+pekerjaan,411,tanggal_mulai,format_tanggal_datetime,2026-03-13,2026-03-13 00:00:00
+pekerjaan,413,tanggal_mulai,format_tanggal_datetime,2026-03-13,2026-03-13 00:00:00
+pekerjaan,415,tanggal_mulai,format_tanggal_dmy,2026-04-02,02/04/2026
+pekerjaan,416,tanggal_mulai,format_tanggal_datetime,2026-04-16,2026-04-16 00:00:00
+pekerjaan,418,tanggal_mulai,format_tanggal_datetime,2026-04-22,2026-04-22 00:00:00
+pekerjaan,419,tanggal_mulai,format_tanggal_datetime,2026-04-23,2026-04-23 00:00:00
+pekerjaan,427,tanggal_mulai,format_tanggal_datetime,2026-05-26,2026-05-26 00:00:00
+pekerjaan,439,tanggal_mulai,format_tanggal_datetime,2026-07-25,2026-07-25 00:00:00
+pekerjaan,440,tanggal_mulai,format_tanggal_dmy,2026-08-01,01/08/2026
+pekerjaan,445,tanggal_mulai,format_tanggal_dmy,2026-09-06,06/09/2026
+pekerjaan,447,tanggal_mulai,format_tanggal_datetime,2026-09-26,2026-09-26 00:00:00
+pekerjaan,451,tanggal_mulai,format_tanggal_dmy,2026-10-26,26/10/2026
+pekerjaan,453,tanggal_mulai,format_tanggal_datetime,2026-11-02,2026-11-02 00:00:00
+pekerjaan,454,tanggal_mulai,format_tanggal_dmy,2026-11-02,02/11/2026
+pekerjaan,461,tanggal_mulai,format_tanggal_datetime,2026-11-19,2026-11-19 00:00:00
+pekerjaan,463,tanggal_mulai,format_tanggal_datetime,2026-11-24,2026-11-24 00:00:00
+pekerjaan,465,tanggal_mulai,format_tanggal_dmy,2026-11-30,30/11/2026
+pekerjaan,466,tanggal_mulai,format_tanggal_datetime,2026-11-26,2026-11-26 00:00:00
+pekerjaan,1,tanggal_selesai,format_tanggal_dmy,2021-01-24,24/01/2021
+pekerjaan,2,tanggal_selesai,format_tanggal_datetime,2021-01-26,2021-01-26 00:00:00
+pekerjaan,8,tanggal_selesai,format_tanggal_datetime,2021-02-22,2021-02-22 00:00:00
+pekerjaan,9,tanggal_selesai,format_tanggal_datetime,2021-03-01,2021-03-01 00:00:00
+pekerjaan,21,tanggal_selesai,format_tanggal_dmy,2021-04-17,17/04/2021
+pekerjaan,23,tanggal_selesai,format_tanggal_datetime,2021-04-20,2021-04-20 00:00:00
+pekerjaan,26,tanggal_selesai,format_tanggal_datetime,2021-05-10,2021-05-10 00:00:00
+pekerjaan,27,tanggal_selesai,format_tanggal_dmy,2021-05-20,20/05/2021
+pekerjaan,32,tanggal_selesai,format_tanggal_dmy,2021-06-03,03/06/2021
+pekerjaan,34,tanggal_selesai,format_tanggal_dmy,2021-06-01,01/06/2021
+pekerjaan,39,tanggal_selesai,format_tanggal_dmy,2021-06-17,17/06/2021
+pekerjaan,40,tanggal_selesai,format_tanggal_dmy,2021-06-16,16/06/2021
+pekerjaan,46,tanggal_selesai,format_tanggal_dmy,2021-07-10,10/07/2021
+pekerjaan,47,tanggal_selesai,format_tanggal_datetime,2021-07-04,2021-07-04 00:00:00
+pekerjaan,76,tanggal_selesai,format_tanggal_datetime,2021-12-08,2021-12-08 00:00:00
+pekerjaan,82,tanggal_selesai,format_tanggal_datetime,2021-12-18,2021-12-18 00:00:00
+pekerjaan,83,tanggal_selesai,format_tanggal_datetime,2021-12-30,2021-12-30 00:00:00
+pekerjaan,86,tanggal_selesai,format_tanggal_dmy,2022-01-15,15/01/2022
+pekerjaan,91,tanggal_selesai,format_tanggal_datetime,2022-02-17,2022-02-17 00:00:00
+pekerjaan,92,tanggal_selesai,format_tanggal_dmy,2022-02-17,17/02/2022
+pekerjaan,101,tanggal_selesai,format_tanggal_datetime,2022-03-28,2022-03-28 00:00:00
+pekerjaan,104,tanggal_selesai,format_tanggal_dmy,2022-03-25,25/03/2022
+pekerjaan,106,tanggal_selesai,format_tanggal_dmy,2022-03-26,26/03/2022
+pekerjaan,119,tanggal_selesai,format_tanggal_dmy,2022-06-06,06/06/2022
+pekerjaan,122,tanggal_selesai,format_tanggal_dmy,2022-06-17,17/06/2022
+pekerjaan,125,tanggal_selesai,format_tanggal_datetime,2022-06-20,2022-06-20 00:00:00
+pekerjaan,129,tanggal_selesai,format_tanggal_datetime,2022-08-11,2022-08-11 00:00:00
+pekerjaan,132,tanggal_selesai,format_tanggal_datetime,2022-08-23,2022-08-23 00:00:00
+pekerjaan,134,tanggal_selesai,format_tanggal_dmy,2022-10-04,04/10/2022
+pekerjaan,135,tanggal_selesai,format_tanggal_datetime,2022-10-10,2022-10-10 00:00:00
+pekerjaan,142,tanggal_selesai,format_tanggal_dmy,2022-11-10,10/11/2022
+pekerjaan,143,tanggal_selesai,format_tanggal_datetime,2022-11-10,2022-11-10 00:00:00
+pekerjaan,145,tanggal_selesai,format_tanggal_datetime,2022-11-24,2022-11-24 00:00:00
+pekerjaan,146,tanggal_selesai,format_tanggal_dmy,2022-11-27,27/11/2022
+pekerjaan,147,tanggal_selesai,format_tanggal_datetime,2022-12-02,2022-12-02 00:00:00
+pekerjaan,153,tanggal_selesai,format_tanggal_datetime,2022-12-25,2022-12-25 00:00:00
+pekerjaan,155,tanggal_selesai,format_tanggal_dmy,2023-01-25,25/01/2023
+pekerjaan,165,tanggal_selesai,format_tanggal_dmy,2023-03-31,31/03/2023
+pekerjaan,179,tanggal_selesai,format_tanggal_dmy,2023-06-02,02/06/2023
+pekerjaan,190,tanggal_selesai,format_tanggal_datetime,2023-08-17,2023-08-17 00:00:00
+pekerjaan,197,tanggal_selesai,format_tanggal_datetime,2023-09-17,2023-09-17 00:00:00
+pekerjaan,201,tanggal_selesai,format_tanggal_dmy,2023-10-02,02/10/2023
+pekerjaan,203,tanggal_selesai,format_tanggal_dmy,2023-10-07,07/10/2023
+pekerjaan,213,tanggal_selesai,format_tanggal_datetime,2023-11-10,2023-11-10 00:00:00
+pekerjaan,214,tanggal_selesai,format_tanggal_dmy,2023-11-20,20/11/2023
+pekerjaan,215,tanggal_selesai,format_tanggal_dmy,2023-11-24,24/11/2023
+pekerjaan,218,tanggal_selesai,format_tanggal_dmy,2023-12-01,01/12/2023
+pekerjaan,220,tanggal_selesai,format_tanggal_dmy,2023-12-10,10/12/2023
+pekerjaan,227,tanggal_selesai,format_tanggal_dmy,2024-01-05,05/01/2024
+pekerjaan,232,tanggal_selesai,format_tanggal_datetime,2024-01-14,2024-01-14 00:00:00
+pekerjaan,240,tanggal_selesai,format_tanggal_datetime,2024-02-21,2024-02-21 00:00:00
+pekerjaan,241,tanggal_selesai,format_tanggal_datetime,2024-03-04,2024-03-04 00:00:00
+pekerjaan,242,tanggal_selesai,format_tanggal_datetime,2024-03-14,2024-03-14 00:00:00
+pekerjaan,262,tanggal_selesai,format_tanggal_datetime,2024-05-27,2024-05-27 00:00:00
+pekerjaan,266,tanggal_selesai,format_tanggal_datetime,2024-06-13,2024-06-13 00:00:00
+pekerjaan,270,tanggal_selesai,format_tanggal_datetime,2024-06-18,2024-06-18 00:00:00
+pekerjaan,275,tanggal_selesai,format_tanggal_dmy,2024-07-04,04/07/2024
+pekerjaan,281,tanggal_selesai,format_tanggal_dmy,2024-08-04,04/08/2024
+pekerjaan,282,tanggal_selesai,format_tanggal_dmy,2024-08-05,05/08/2024
+pekerjaan,283,tanggal_selesai,format_tanggal_datetime,2024-08-09,2024-08-09 00:00:00
+pekerjaan,284,tanggal_selesai,format_tanggal_datetime,2024-08-09,2024-08-09 00:00:00
+pekerjaan,286,tanggal_selesai,format_tanggal_datetime,2024-08-20,2024-08-20 00:00:00
+pekerjaan,288,tanggal_selesai,format_tanggal_datetime,2024-09-10,2024-09-10 00:00:00
+pekerjaan,289,tanggal_selesai,format_tanggal_dmy,2024-09-06,06/09/2024
+pekerjaan,296,tanggal_selesai,format_tanggal_dmy,2024-10-24,24/10/2024
+pekerjaan,300,tanggal_selesai,format_tanggal_dmy,2024-10-26,26/10/2024
+pekerjaan,303,tanggal_selesai,format_tanggal_datetime,2024-11-12,2024-11-12 00:00:00
+pekerjaan,307,tanggal_selesai,format_tanggal_dmy,2024-11-23,23/11/2024
+pekerjaan,309,tanggal_selesai,format_tanggal_datetime,2024-12-04,2024-12-04 00:00:00
+pekerjaan,311,tanggal_selesai,format_tanggal_datetime,2024-12-22,2024-12-22 00:00:00
+pekerjaan,313,tanggal_selesai,format_tanggal_datetime,2025-01-02,2025-01-02 00:00:00
+pekerjaan,315,tanggal_selesai,format_tanggal_datetime,2024-12-23,2024-12-23 00:00:00
+pekerjaan,316,tanggal_selesai,format_tanggal_dmy,2025-01-01,01/01/2025
+pekerjaan,317,tanggal_selesai,format_tanggal_datetime,2025-01-10,2025-01-10 00:00:00
+pekerjaan,318,tanggal_selesai,format_tanggal_dmy,2025-01-08,08/01/2025
+pekerjaan,319,tanggal_selesai,format_tanggal_datetime,2025-01-13,2025-01-13 00:00:00
+pekerjaan,322,tanggal_selesai,format_tanggal_dmy,2025-02-03,03/02/2025
+pekerjaan,325,tanggal_selesai,format_tanggal_datetime,2025-02-02,2025-02-02 00:00:00
+pekerjaan,327,tanggal_selesai,format_tanggal_dmy,2025-02-14,14/02/2025
+pekerjaan,328,tanggal_selesai,format_tanggal_datetime,2025-02-05,2025-02-05 00:00:00
+pekerjaan,334,tanggal_selesai,format_tanggal_dmy,2025-03-04,04/03/2025
+pekerjaan,336,tanggal_selesai,format_tanggal_datetime,2025-03-08,2025-03-08 00:00:00
+pekerjaan,337,tanggal_selesai,format_tanggal_dmy,2025-03-12,12/03/2025
+pekerjaan,338,tanggal_selesai,format_tanggal_dmy,2025-03-09,09/03/2025
+pekerjaan,341,tanggal_selesai,format_tanggal_datetime,2025-03-27,2025-03-27 00:00:00
+pekerjaan,347,tanggal_selesai,format_tanggal_datetime,2025-04-15,2025-04-15 00:00:00
+pekerjaan,349,tanggal_selesai,format_tanggal_datetime,2025-04-19,2025-04-19 00:00:00
+pekerjaan,350,tanggal_selesai,format_tanggal_datetime,2025-04-29,2025-04-29 00:00:00
+pekerjaan,353,tanggal_selesai,format_tanggal_datetime,2025-04-24,2025-04-24 00:00:00
+pekerjaan,355,tanggal_selesai,format_tanggal_dmy,2025-05-12,12/05/2025
+pekerjaan,360,tanggal_selesai,format_tanggal_dmy,2025-05-24,24/05/2025
+pekerjaan,362,tanggal_selesai,format_tanggal_datetime,2025-06-11,2025-06-11 00:00:00
+pekerjaan,363,tanggal_selesai,format_tanggal_datetime,2025-06-21,2025-06-21 00:00:00
+pekerjaan,376,tanggal_selesai,format_tanggal_datetime,2025-10-10,2025-10-10 00:00:00
+pekerjaan,384,tanggal_selesai,format_tanggal_datetime,2025-11-16,2025-11-16 00:00:00
+pekerjaan,404,tanggal_selesai,format_tanggal_datetime,2026-01-28,2026-01-28 00:00:00
+pekerjaan,406,tanggal_selesai,format_tanggal_dmy,2026-02-18,18/02/2026
+pekerjaan,411,tanggal_selesai,format_tanggal_datetime,2026-03-14,2026-03-14 00:00:00
+pekerjaan,415,tanggal_selesai,format_tanggal_datetime,2026-04-05,2026-04-05 00:00:00
+pekerjaan,416,tanggal_selesai,format_tanggal_dmy,2026-04-27,27/04/2026
+pekerjaan,420,tanggal_selesai,format_tanggal_datetime,2026-05-04,2026-05-04 00:00:00
+pekerjaan,430,tanggal_selesai,format_tanggal_dmy,2026-06-21,21/06/2026
+pekerjaan,431,tanggal_selesai,format_tanggal_datetime,2026-06-27,2026-06-27 00:00:00
+pekerjaan,432,tanggal_selesai,format_tanggal_dmy,2026-07-01,01/07/2026
+pekerjaan,435,tanggal_selesai,format_tanggal_datetime,2026-07-17,2026-07-17 00:00:00
+pekerjaan,436,tanggal_selesai,format_tanggal_datetime,2026-07-29,2026-07-29 00:00:00
+pekerjaan,447,tanggal_selesai,format_tanggal_dmy,2026-10-02,02/10/2026
+pengeluaran,10,tanggal,format_tanggal_datetime,2021-02-01,2021-02-01 00:00:00
+pengeluaran,20,tanggal,format_tanggal_dmy,2021-04-01,01/04/2021
+pengeluaran,27,tanggal,format_tanggal_dmy,2021-06-01,01/06/2021
+pengeluaran,31,tanggal,format_tanggal_dmy,2021-07-01,01/07/2021
+pengeluaran,40,tanggal,format_tanggal_dmy,2021-08-01,01/08/2021
+pengeluaran,42,tanggal,format_tanggal_dmy,2021-09-01,01/09/2021
+pengeluaran,44,tanggal,format_tanggal_datetime,2021-09-01,2021-09-01 00:00:00
+pengeluaran,51,tanggal,format_tanggal_dmy,2021-11-01,01/11/2021
+pengeluaran,66,tanggal,format_tanggal_datetime,2022-02-01,2022-02-01 00:00:00
+pengeluaran,71,tanggal,format_tanggal_dmy,2022-03-01,01/03/2022
+pengeluaran,72,tanggal,format_tanggal_datetime,2022-03-01,2022-03-01 00:00:00
+pengeluaran,73,tanggal,format_tanggal_dmy,2022-03-01,01/03/2022
+pengeluaran,75,tanggal,format_tanggal_dmy,2022-03-01,01/03/2022
+pengeluaran,81,tanggal,format_tanggal_dmy,2022-05-01,01/05/2022
+pengeluaran,83,tanggal,format_tanggal_datetime,2022-05-01,2022-05-01 00:00:00
+pengeluaran,84,tanggal,format_tanggal_dmy,2022-05-01,01/05/2022
+pengeluaran,85,tanggal,format_tanggal_datetime,2022-05-01,2022-05-01 00:00:00
+pengeluaran,87,tanggal,format_tanggal_dmy,2022-06-01,01/06/2022
+pengeluaran,91,tanggal,format_tanggal_datetime,2022-07-01,2022-07-01 00:00:00
+pengeluaran,92,tanggal,format_tanggal_dmy,2022-07-01,01/07/2022
+pengeluaran,94,tanggal,format_tanggal_datetime,2022-07-01,2022-07-01 00:00:00
+pengeluaran,98,tanggal,format_tanggal_dmy,2022-08-01,01/08/2022
+pengeluaran,100,tanggal,format_tanggal_datetime,2022-08-01,2022-08-01 00:00:00
+pengeluaran,102,tanggal,format_tanggal_dmy,2022-09-01,01/09/2022
+pengeluaran,105,tanggal,format_tanggal_datetime,2022-09-01,2022-09-01 00:00:00
+pengeluaran,106,tanggal,format_tanggal_dmy,2022-10-01,01/10/2022
+pengeluaran,108,tanggal,format_tanggal_datetime,2022-10-01,2022-10-01 00:00:00
+pengeluaran,109,tanggal,format_tanggal_datetime,2022-10-01,2022-10-01 00:00:00
+pengeluaran,112,tanggal,format_tanggal_datetime,2022-11-01,2022-11-01 00:00:00
+pengeluaran,116,tanggal,format_tanggal_dmy,2022-12-01,01/12/2022
+pengeluaran,119,tanggal,format_tanggal_dmy,2022-12-01,01/12/2022
+pengeluaran,120,tanggal,format_tanggal_datetime,2022-12-01,2022-12-01 00:00:00
+pengeluaran,132,tanggal,format_tanggal_dmy,2023-03-01,01/03/2023
+pengeluaran,133,tanggal,format_tanggal_datetime,2023-03-01,2023-03-01 00:00:00
+pengeluaran,136,tanggal,format_tanggal_datetime,2023-04-01,2023-04-01 00:00:00
+pengeluaran,137,tanggal,format_tanggal_datetime,2023-04-01,2023-04-01 00:00:00
+pengeluaran,140,tanggal,format_tanggal_dmy,2023-04-01,01/04/2023
+pengeluaran,141,tanggal,format_tanggal_dmy,2023-05-01,01/05/2023
+pengeluaran,159,tanggal,format_tanggal_datetime,2023-08-01,2023-08-01 00:00:00
+pengeluaran,160,tanggal,format_tanggal_dmy,2023-08-01,01/08/2023
+pengeluaran,165,tanggal,format_tanggal_dmy,2023-09-01,01/09/2023
+pengeluaran,168,tanggal,format_tanggal_datetime,2023-10-01,2023-10-01 00:00:00
+pengeluaran,170,tanggal,format_tanggal_datetime,2023-10-01,2023-10-01 00:00:00
+pengeluaran,172,tanggal,format_tanggal_datetime,2023-11-01,2023-11-01 00:00:00
+pengeluaran,175,tanggal,format_tanggal_dmy,2023-11-01,01/11/2023
+pengeluaran,176,tanggal,format_tanggal_dmy,2023-12-01,01/12/2023
+pengeluaran,177,tanggal,format_tanggal_dmy,2023-12-01,01/12/2023
+pengeluaran,189,tanggal,format_tanggal_dmy,2024-02-01,01/02/2024
+pengeluaran,190,tanggal,format_tanggal_datetime,2024-02-01,2024-02-01 00:00:00
+pengeluaran,199,tanggal,format_tanggal_dmy,2024-04-01,01/04/2024
+pengeluaran,208,tanggal,format_tanggal_dmy,2024-06-01,01/06/2024
+pengeluaran,209,tanggal,format_tanggal_datetime,2024-06-01,2024-06-01 00:00:00
+pengeluaran,211,tanggal,format_tanggal_dmy,2024-07-01,01/07/2024
+pengeluaran,215,tanggal,format_tanggal_dmy,2024-07-01,01/07/2024
+pengeluaran,217,tanggal,format_tanggal_dmy,2024-08-01,01/08/2024
+pengeluaran,220,tanggal,format_tanggal_dmy,2024-08-01,01/08/2024
+pengeluaran,221,tanggal,format_tanggal_dmy,2024-09-01,01/09/2024
+pengeluaran,222,tanggal,format_tanggal_dmy,2024-09-01,01/09/2024
+pengeluaran,225,tanggal,format_tanggal_datetime,2024-09-01,2024-09-01 00:00:00
+pengeluaran,226,tanggal,format_tanggal_datetime,2024-10-01,2024-10-01 00:00:00
+pengeluaran,228,tanggal,format_tanggal_datetime,2024-10-01,2024-10-01 00:00:00
+pengeluaran,235,tanggal,format_tanggal_datetime,2024-11-01,2024-11-01 00:00:00
+pengeluaran,236,tanggal,format_tanggal_dmy,2024-12-01,01/12/2024
+pengeluaran,238,tanggal,format_tanggal_dmy,2024-12-01,01/12/2024
+pengeluaran,250,tanggal,format_tanggal_dmy,2025-02-01,01/02/2025
+pengeluaran,253,tanggal,format_tanggal_datetime,2025-03-01,2025-03-01 00:00:00
+pengeluaran,256,tanggal,format_tanggal_dmy,2025-04-01,01/04/2025
+pengeluaran,258,tanggal,format_tanggal_datetime,2025-04-01,2025-04-01 00:00:00
+pengeluaran,260,tanggal,format_tanggal_datetime,2025-04-01,2025-04-01 00:00:00
+pengeluaran,262,tanggal,format_tanggal_datetime,2025-05-01,2025-05-01 00:00:00
+pengeluaran,264,tanggal,format_tanggal_dmy,2025-05-01,01/05/2025
+pengeluaran,267,tanggal,format_tanggal_datetime,2025-06-01,2025-06-01 00:00:00
+pengeluaran,272,tanggal,format_tanggal_datetime,2025-07-01,2025-07-01 00:00:00
+pengeluaran,275,tanggal,format_tanggal_datetime,2025-07-01,2025-07-01 00:00:00
+pengeluaran,281,tanggal,format_tanggal_datetime,2025-09-01,2025-09-01 00:00:00
+pengeluaran,283,tanggal,format_tanggal_datetime,2025-09-01,2025-09-01 00:00:00
+pengeluaran,287,tanggal,format_tanggal_dmy,2025-10-01,01/10/2025
+pengeluaran,294,tanggal,format_tanggal_datetime,2025-11-01,2025-11-01 00:00:00
+pengeluaran,296,tanggal,format_tanggal_dmy,2025-12-01,01/12/2025
+pengeluaran,298,tanggal,format_tanggal_datetime,2025-12-01,2025-12-01 00:00:00
+pengeluaran,302,tanggal,format_tanggal_dmy,2026-01-01,01/01/2026
+pengeluaran,303,tanggal,format_tanggal_dmy,2026-01-01,01/01/2026
+pengeluaran,306,tanggal,format_tanggal_datetime,2026-02-01,2026-02-01 00:00:00
+pengeluaran,308,tanggal,format_tanggal_datetime,2026-02-01,2026-02-01 00:00:00
+pengeluaran,311,tanggal,format_tanggal_datetime,2026-03-01,2026-03-01 00:00:00
+pengeluaran,312,tanggal,format_tanggal_datetime,2026-03-01,2026-03-01 00:00:00
+pengeluaran,313,tanggal,format_tanggal_datetime,2026-03-01,2026-03-01 00:00:00
+pengeluaran,314,tanggal,format_tanggal_dmy,2026-03-01,01/03/2026
+pengeluaran,322,tanggal,format_tanggal_datetime,2026-05-01,2026-05-01 00:00:00
+pengeluaran,325,tanggal,format_tanggal_dmy,2026-05-01,01/05/2026
+pengeluaran,329,tanggal,format_tanggal_dmy,2026-06-01,01/06/2026
+pengeluaran,334,tanggal,format_tanggal_dmy,2026-07-01,01/07/2026
+pengeluaran,341,tanggal,format_tanggal_datetime,2026-09-01,2026-09-01 00:00:00
+pengeluaran,343,tanggal,format_tanggal_dmy,2026-09-01,01/09/2026
+pengeluaran,349,tanggal,format_tanggal_datetime,2026-10-01,2026-10-01 00:00:00
+pengeluaran,350,tanggal,format_tanggal_datetime,2026-10-01,2026-10-01 00:00:00
+pengeluaran,351,tanggal,format_tanggal_datetime,2026-11-01,2026-11-01 00:00:00
+pengeluaran,354,tanggal,format_tanggal_datetime,2026-11-01,2026-11-01 00:00:00
+dataset_prediksi_perpanjangan,3,tanggal_masuk,format_tanggal_dmy,2022-03-19,19/03/2022
+dataset_prediksi_perpanjangan,7,tanggal_masuk,format_tanggal_datetime,2024-06-04,2024-06-04 00:00:00
+dataset_prediksi_perpanjangan,17,tanggal_masuk,format_tanggal_dmy,2024-06-04,04/06/2024
+dataset_prediksi_perpanjangan,23,tanggal_masuk,format_tanggal_dmy,2022-02-22,22/02/2022
+dataset_prediksi_perpanjangan,30,tanggal_masuk,format_tanggal_dmy,2024-06-10,10/06/2024
+dataset_prediksi_perpanjangan,34,tanggal_masuk,format_tanggal_datetime,2022-12-14,2022-12-14 00:00:00
+dataset_prediksi_perpanjangan,37,tanggal_masuk,format_tanggal_datetime,2023-07-01,2023-07-01 00:00:00
+dataset_prediksi_perpanjangan,43,tanggal_masuk,format_tanggal_datetime,2022-04-18,2022-04-18 00:00:00
+dataset_prediksi_perpanjangan,44,tanggal_masuk,format_tanggal_dmy,2022-04-18,18/04/2022
+dataset_prediksi_perpanjangan,50,tanggal_masuk,format_tanggal_dmy,2024-07-01,01/07/2024
+dataset_prediksi_perpanjangan,58,tanggal_masuk,format_tanggal_datetime,2024-09-18,2024-09-18 00:00:00
+dataset_prediksi_perpanjangan,65,tanggal_masuk,format_tanggal_dmy,2022-01-11,11/01/2022
+dataset_prediksi_perpanjangan,68,tanggal_masuk,format_tanggal_datetime,2023-10-29,2023-10-29 00:00:00
+dataset_prediksi_perpanjangan,70,tanggal_masuk,format_tanggal_dmy,2025-07-05,05/07/2025
+dataset_prediksi_perpanjangan,71,tanggal_masuk,format_tanggal_dmy,2026-01-19,19/01/2026
+dataset_prediksi_perpanjangan,80,tanggal_masuk,format_tanggal_dmy,2025-05-22,22/05/2025
+dataset_prediksi_perpanjangan,82,tanggal_masuk,format_tanggal_dmy,2021-02-19,19/02/2021
+dataset_prediksi_perpanjangan,88,tanggal_masuk,format_tanggal_dmy,2024-06-22,22/06/2024
+dataset_prediksi_perpanjangan,94,tanggal_masuk,format_tanggal_datetime,2022-04-30,2022-04-30 00:00:00
+dataset_prediksi_perpanjangan,97,tanggal_masuk,format_tanggal_dmy,2023-05-04,04/05/2023
+dataset_prediksi_perpanjangan,102,tanggal_masuk,format_tanggal_datetime,2023-05-04,2023-05-04 00:00:00
+dataset_prediksi_perpanjangan,105,tanggal_masuk,format_tanggal_datetime,2021-08-17,2021-08-17 00:00:00
+dataset_prediksi_perpanjangan,107,tanggal_masuk,format_tanggal_dmy,2021-08-17,17/08/2021
+dataset_prediksi_perpanjangan,109,tanggal_masuk,format_tanggal_dmy,2021-08-17,17/08/2021
+dataset_prediksi_perpanjangan,120,tanggal_masuk,format_tanggal_datetime,2023-04-17,2023-04-17 00:00:00
+dataset_prediksi_perpanjangan,123,tanggal_masuk,format_tanggal_datetime,2025-05-08,2025-05-08 00:00:00
+dataset_prediksi_perpanjangan,124,tanggal_masuk,format_tanggal_datetime,2025-05-08,2025-05-08 00:00:00
+dataset_prediksi_perpanjangan,127,tanggal_masuk,format_tanggal_datetime,2022-03-01,2022-03-01 00:00:00
+dataset_prediksi_perpanjangan,137,tanggal_masuk,format_tanggal_datetime,2022-01-26,2022-01-26 00:00:00
+dataset_prediksi_perpanjangan,138,tanggal_masuk,format_tanggal_dmy,2022-08-03,03/08/2022
+dataset_prediksi_perpanjangan,146,tanggal_masuk,format_tanggal_datetime,2021-01-04,2021-01-04 00:00:00
+dataset_prediksi_perpanjangan,150,tanggal_masuk,format_tanggal_datetime,2023-04-26,2023-04-26 00:00:00
+dataset_prediksi_perpanjangan,154,tanggal_masuk,format_tanggal_dmy,2024-05-27,27/05/2024
+dataset_prediksi_perpanjangan,158,tanggal_masuk,format_tanggal_datetime,2022-01-19,2022-01-19 00:00:00
+dataset_prediksi_perpanjangan,165,tanggal_masuk,format_tanggal_dmy,2026-01-17,17/01/2026
+dataset_prediksi_perpanjangan,168,tanggal_masuk,format_tanggal_datetime,2021-08-29,2021-08-29 00:00:00
+dataset_prediksi_perpanjangan,169,tanggal_masuk,format_tanggal_datetime,2022-10-03,2022-10-03 00:00:00
+dataset_prediksi_perpanjangan,170,tanggal_masuk,format_tanggal_datetime,2023-04-14,2023-04-14 00:00:00
+dataset_prediksi_perpanjangan,171,tanggal_masuk,format_tanggal_dmy,2023-10-26,26/10/2023
+dataset_prediksi_perpanjangan,173,tanggal_masuk,format_tanggal_dmy,2025-01-13,13/01/2025
+dataset_prediksi_perpanjangan,177,tanggal_masuk,format_tanggal_datetime,2021-08-19,2021-08-19 00:00:00
+dataset_prediksi_perpanjangan,182,tanggal_masuk,format_tanggal_datetime,2023-09-22,2023-09-22 00:00:00
+dataset_prediksi_perpanjangan,183,tanggal_masuk,format_tanggal_datetime,2024-11-13,2024-11-13 00:00:00
+dataset_prediksi_perpanjangan,187,tanggal_masuk,format_tanggal_dmy,2021-09-15,15/09/2021
+dataset_prediksi_perpanjangan,189,tanggal_masuk,format_tanggal_datetime,2021-09-15,2021-09-15 00:00:00
+dataset_prediksi_perpanjangan,193,tanggal_masuk,format_tanggal_dmy,2024-12-05,05/12/2024
+dataset_prediksi_perpanjangan,200,tanggal_masuk,format_tanggal_datetime,2023-04-22,2023-04-22 00:00:00
+dataset_prediksi_perpanjangan,202,tanggal_masuk,format_tanggal_dmy,2024-07-20,20/07/2024
+dataset_prediksi_perpanjangan,205,tanggal_masuk,format_tanggal_datetime,2024-07-20,2024-07-20 00:00:00
+dataset_prediksi_perpanjangan,1,tanggal_evaluasi,format_tanggal_dmy,2021-07-17,17/07/2021
+dataset_prediksi_perpanjangan,2,tanggal_evaluasi,format_tanggal_datetime,2022-02-06,2022-02-06 00:00:00
+dataset_prediksi_perpanjangan,3,tanggal_evaluasi,format_tanggal_dmy,2022-09-02,02/09/2022
+dataset_prediksi_perpanjangan,6,tanggal_evaluasi,format_tanggal_dmy,2024-03-25,25/03/2024
+dataset_prediksi_perpanjangan,29,tanggal_evaluasi,format_tanggal_datetime,2025-10-15,2025-10-15 00:00:00
+dataset_prediksi_perpanjangan,31,tanggal_evaluasi,format_tanggal_dmy,2021-06-22,22/06/2021
+dataset_prediksi_perpanjangan,33,tanggal_evaluasi,format_tanggal_datetime,2022-09-14,2022-09-14 00:00:00
+dataset_prediksi_perpanjangan,40,tanggal_evaluasi,format_tanggal_datetime,2026-07-22,2026-07-22 00:00:00
+dataset_prediksi_perpanjangan,44,tanggal_evaluasi,format_tanggal_datetime,2023-03-12,2023-03-12 00:00:00
+dataset_prediksi_perpanjangan,49,tanggal_evaluasi,format_tanggal_dmy,2025-11-15,15/11/2025
+dataset_prediksi_perpanjangan,58,tanggal_evaluasi,format_tanggal_datetime,2025-02-17,2025-02-17 00:00:00
+dataset_prediksi_perpanjangan,62,tanggal_evaluasi,format_tanggal_dmy,2021-06-13,13/06/2021
+dataset_prediksi_perpanjangan,63,tanggal_evaluasi,format_tanggal_datetime,2021-12-10,2021-12-10 00:00:00
+dataset_prediksi_perpanjangan,65,tanggal_evaluasi,format_tanggal_datetime,2022-12-20,2022-12-20 00:00:00
+dataset_prediksi_perpanjangan,66,tanggal_evaluasi,format_tanggal_datetime,2023-07-07,2023-07-07 00:00:00
+dataset_prediksi_perpanjangan,69,tanggal_evaluasi,format_tanggal_dmy,2025-05-01,01/05/2025
+dataset_prediksi_perpanjangan,70,tanggal_evaluasi,format_tanggal_dmy,2025-12-14,14/12/2025
+dataset_prediksi_perpanjangan,74,tanggal_evaluasi,format_tanggal_dmy,2022-08-07,07/08/2022
+dataset_prediksi_perpanjangan,75,tanggal_evaluasi,format_tanggal_datetime,2023-02-25,2023-02-25 00:00:00
+dataset_prediksi_perpanjangan,83,tanggal_evaluasi,format_tanggal_dmy,2022-01-18,18/01/2022
+dataset_prediksi_perpanjangan,93,tanggal_evaluasi,format_tanggal_datetime,2022-02-08,2022-02-08 00:00:00
+dataset_prediksi_perpanjangan,97,tanggal_evaluasi,format_tanggal_dmy,2024-04-08,08/04/2024
+dataset_prediksi_perpanjangan,99,tanggal_evaluasi,format_tanggal_dmy,2025-03-15,15/03/2025
+dataset_prediksi_perpanjangan,100,tanggal_evaluasi,format_tanggal_dmy,2025-09-13,13/09/2025
+dataset_prediksi_perpanjangan,102,tanggal_evaluasi,format_tanggal_dmy,2026-10-11,11/10/2026
+dataset_prediksi_perpanjangan,113,tanggal_evaluasi,format_tanggal_datetime,2026-08-02,2026-08-02 00:00:00
+dataset_prediksi_perpanjangan,116,tanggal_evaluasi,format_tanggal_dmy,2022-06-19,19/06/2022
+dataset_prediksi_perpanjangan,120,tanggal_evaluasi,format_tanggal_datetime,2024-09-28,2024-09-28 00:00:00
+dataset_prediksi_perpanjangan,121,tanggal_evaluasi,format_tanggal_datetime,2025-03-22,2025-03-22 00:00:00
+dataset_prediksi_perpanjangan,126,tanggal_evaluasi,format_tanggal_datetime,2021-12-30,2021-12-30 00:00:00
+dataset_prediksi_perpanjangan,127,tanggal_evaluasi,format_tanggal_dmy,2022-07-11,11/07/2022
+dataset_prediksi_perpanjangan,140,tanggal_evaluasi,format_tanggal_dmy,2024-01-27,27/01/2024
+dataset_prediksi_perpanjangan,141,tanggal_evaluasi,format_tanggal_datetime,2024-08-02,2024-08-02 00:00:00
+dataset_prediksi_perpanjangan,151,tanggal_evaluasi,format_tanggal_datetime,2024-04-01,2024-04-01 00:00:00
+dataset_prediksi_perpanjangan,161,tanggal_evaluasi,format_tanggal_dmy,2024-02-21,21/02/2024
+dataset_prediksi_perpanjangan,162,tanggal_evaluasi,format_tanggal_dmy,2024-10-09,09/10/2024
+dataset_prediksi_perpanjangan,163,tanggal_evaluasi,format_tanggal_datetime,2025-05-03,2025-05-03 00:00:00
+dataset_prediksi_perpanjangan,164,tanggal_evaluasi,format_tanggal_datetime,2025-12-14,2025-12-14 00:00:00
+dataset_prediksi_perpanjangan,171,tanggal_evaluasi,format_tanggal_datetime,2024-03-24,2024-03-24 00:00:00
+dataset_prediksi_perpanjangan,173,tanggal_evaluasi,format_tanggal_datetime,2025-06-19,2025-06-19 00:00:00
+dataset_prediksi_perpanjangan,175,tanggal_evaluasi,format_tanggal_datetime,2026-07-13,2026-07-13 00:00:00
+dataset_prediksi_perpanjangan,178,tanggal_evaluasi,format_tanggal_datetime,2022-07-15,2022-07-15 00:00:00
+dataset_prediksi_perpanjangan,179,tanggal_evaluasi,format_tanggal_dmy,2023-02-13,13/02/2023
+dataset_prediksi_perpanjangan,183,tanggal_evaluasi,format_tanggal_dmy,2025-04-14,14/04/2025
+dataset_prediksi_perpanjangan,190,tanggal_evaluasi,format_tanggal_dmy,2023-09-23,23/09/2023
+dataset_prediksi_perpanjangan,192,tanggal_evaluasi,format_tanggal_datetime,2024-09-24,2024-09-24 00:00:00
+dataset_prediksi_perpanjangan,201,tanggal_evaluasi,format_tanggal_datetime,2024-05-24,2024-05-24 00:00:00
+dataset_prediksi_perpanjangan,205,tanggal_evaluasi,format_tanggal_datetime,2026-06-17,2026-06-17 00:00:00
+dataset_prediksi_perpanjangan,6,tanggal_kontrak_berakhir,format_tanggal_dmy,2024-04-25,25/04/2024
+dataset_prediksi_perpanjangan,10,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-10-03,2026-10-03 00:00:00
+dataset_prediksi_perpanjangan,16,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-05-01,2024-05-01 00:00:00
+dataset_prediksi_perpanjangan,22,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-02-11,2022-02-11 00:00:00
+dataset_prediksi_perpanjangan,27,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-12-10,2024-12-10 00:00:00
+dataset_prediksi_perpanjangan,29,tanggal_kontrak_berakhir,format_tanggal_datetime,2025-12-10,2025-12-10 00:00:00
+dataset_prediksi_perpanjangan,30,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-06-10,2026-06-10 00:00:00
+dataset_prediksi_perpanjangan,41,tanggal_kontrak_berakhir,format_tanggal_datetime,2021-07-07,2021-07-07 00:00:00
+dataset_prediksi_perpanjangan,46,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-06-12,2024-06-12 00:00:00
+dataset_prediksi_perpanjangan,55,tanggal_kontrak_berakhir,format_tanggal_datetime,2023-07-17,2023-07-17 00:00:00
+dataset_prediksi_perpanjangan,59,tanggal_kontrak_berakhir,format_tanggal_datetime,2025-09-18,2025-09-18 00:00:00
+dataset_prediksi_perpanjangan,61,tanggal_kontrak_berakhir,format_tanggal_dmy,2026-11-06,06/11/2026
+dataset_prediksi_perpanjangan,70,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-01-05,2026-01-05 00:00:00
+dataset_prediksi_perpanjangan,72,tanggal_kontrak_berakhir,format_tanggal_datetime,2021-08-21,2021-08-21 00:00:00
+dataset_prediksi_perpanjangan,74,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-09-07,2022-09-07 00:00:00
+dataset_prediksi_perpanjangan,75,tanggal_kontrak_berakhir,format_tanggal_datetime,2023-04-25,2023-04-25 00:00:00
+dataset_prediksi_perpanjangan,80,tanggal_kontrak_berakhir,format_tanggal_datetime,2025-11-22,2025-11-22 00:00:00
+dataset_prediksi_perpanjangan,81,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-06-30,2026-06-30 00:00:00
+dataset_prediksi_perpanjangan,84,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-08-19,2022-08-19 00:00:00
+dataset_prediksi_perpanjangan,85,tanggal_kontrak_berakhir,format_tanggal_dmy,2023-03-11,11/03/2023
+dataset_prediksi_perpanjangan,88,tanggal_kontrak_berakhir,format_tanggal_dmy,2024-12-22,22/12/2024
+dataset_prediksi_perpanjangan,91,tanggal_kontrak_berakhir,format_tanggal_dmy,2026-09-01,01/09/2026
+dataset_prediksi_perpanjangan,97,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-05-04,2024-05-04 00:00:00
+dataset_prediksi_perpanjangan,101,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-05-04,2026-05-04 00:00:00
+dataset_prediksi_perpanjangan,103,tanggal_kontrak_berakhir,format_tanggal_datetime,2021-07-30,2021-07-30 00:00:00
+dataset_prediksi_perpanjangan,107,tanggal_kontrak_berakhir,format_tanggal_datetime,2023-08-17,2023-08-17 00:00:00
+dataset_prediksi_perpanjangan,109,tanggal_kontrak_berakhir,format_tanggal_dmy,2024-08-17,17/08/2024
+dataset_prediksi_perpanjangan,110,tanggal_kontrak_berakhir,format_tanggal_dmy,2025-02-17,17/02/2025
+dataset_prediksi_perpanjangan,115,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-01-07,2022-01-07 00:00:00
+dataset_prediksi_perpanjangan,116,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-08-11,2022-08-11 00:00:00
+dataset_prediksi_perpanjangan,120,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-10-17,2024-10-17 00:00:00
+dataset_prediksi_perpanjangan,123,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-05-08,2026-05-08 00:00:00
+dataset_prediksi_perpanjangan,124,tanggal_kontrak_berakhir,format_tanggal_dmy,2026-11-08,08/11/2026
+dataset_prediksi_perpanjangan,130,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-04-16,2024-04-16 00:00:00
+dataset_prediksi_perpanjangan,132,tanggal_kontrak_berakhir,format_tanggal_datetime,2025-05-26,2025-05-26 00:00:00
+dataset_prediksi_perpanjangan,134,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-09-07,2026-09-07 00:00:00
+dataset_prediksi_perpanjangan,149,tanggal_kontrak_berakhir,format_tanggal_dmy,2023-03-26,26/03/2023
+dataset_prediksi_perpanjangan,150,tanggal_kontrak_berakhir,format_tanggal_dmy,2023-10-26,26/10/2023
+dataset_prediksi_perpanjangan,152,tanggal_kontrak_berakhir,format_tanggal_dmy,2024-11-27,27/11/2024
+dataset_prediksi_perpanjangan,155,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-07-18,2026-07-18 00:00:00
+dataset_prediksi_perpanjangan,157,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-01-01,2022-01-01 00:00:00
+dataset_prediksi_perpanjangan,161,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-03-06,2024-03-06 00:00:00
+dataset_prediksi_perpanjangan,166,tanggal_kontrak_berakhir,format_tanggal_datetime,2021-08-24,2021-08-24 00:00:00
+dataset_prediksi_perpanjangan,168,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-08-29,2022-08-29 00:00:00
+dataset_prediksi_perpanjangan,170,tanggal_kontrak_berakhir,format_tanggal_datetime,2023-10-14,2023-10-14 00:00:00
+dataset_prediksi_perpanjangan,173,tanggal_kontrak_berakhir,format_tanggal_datetime,2025-07-13,2025-07-13 00:00:00
+dataset_prediksi_perpanjangan,179,tanggal_kontrak_berakhir,format_tanggal_dmy,2023-03-11,11/03/2023
+dataset_prediksi_perpanjangan,180,tanggal_kontrak_berakhir,format_tanggal_datetime,2023-09-11,2023-09-11 00:00:00
+dataset_prediksi_perpanjangan,181,tanggal_kontrak_berakhir,format_tanggal_datetime,2024-03-22,2024-03-22 00:00:00
+dataset_prediksi_perpanjangan,183,tanggal_kontrak_berakhir,format_tanggal_datetime,2025-05-13,2025-05-13 00:00:00
+dataset_prediksi_perpanjangan,195,tanggal_kontrak_berakhir,format_tanggal_datetime,2026-06-05,2026-06-05 00:00:00
+dataset_prediksi_perpanjangan,197,tanggal_kontrak_berakhir,format_tanggal_datetime,2022-03-17,2022-03-17 00:00:00
+dataset_prediksi_perpanjangan,200,tanggal_kontrak_berakhir,format_tanggal_datetime,2023-10-22,2023-10-22 00:00:00
+dataset_prediksi_perpanjangan,203,tanggal_kontrak_berakhir,format_tanggal_dmy,2025-07-20,20/07/2025
+hunian,117,-,baris_duplikat,,
+hunian,72,-,baris_duplikat,,
+tagihan,540,-,baris_duplikat,,
+tagihan,1069,-,baris_duplikat,,
+tagihan,380,-,baris_duplikat,,
+tagihan,1310,-,baris_duplikat,,
+tagihan,154,-,baris_duplikat,,
+tagihan,1096,-,baris_duplikat,,
+tagihan,593,-,baris_duplikat,,
+tagihan,23,-,baris_duplikat,,
+tagihan,995,-,baris_duplikat,,
+tagihan,479,-,baris_duplikat,,
+tagihan,30,-,baris_duplikat,,
+tagihan,1084,-,baris_duplikat,,
+tagihan,451,-,baris_duplikat,,
+pembayaran,822,-,baris_duplikat,,
+pembayaran,1008,-,baris_duplikat,,
+pembayaran,668,-,baris_duplikat,,
+pembayaran,386,-,baris_duplikat,,
+pembayaran,71,-,baris_duplikat,,
+pembayaran,919,-,baris_duplikat,,
+pembayaran,1068,-,baris_duplikat,,
+pembayaran,537,-,baris_duplikat,,
+pembayaran,1214,-,baris_duplikat,,
+pembayaran,790,-,baris_duplikat,,
+pembayaran,33,-,baris_duplikat,,
+pembayaran,237,-,baris_duplikat,,
+pembayaran,1248,-,baris_duplikat,,
+laporan,477,-,baris_duplikat,,
+laporan,338,-,baris_duplikat,,
+laporan,268,-,baris_duplikat,,
+laporan,19,-,baris_duplikat,,
+laporan,295,-,baris_duplikat,,
+pekerjaan,307,-,baris_duplikat,,
+pekerjaan,154,-,baris_duplikat,,
+pekerjaan,69,-,baris_duplikat,,
+pekerjaan,24,-,baris_duplikat,,
+pekerjaan,42,-,baris_duplikat,,
+pengeluaran,28,-,baris_duplikat,,
+pengeluaran,352,-,baris_duplikat,,
+pengeluaran,347,-,baris_duplikat,,
+pengeluaran,107,-,baris_duplikat,,
+dataset_prediksi_perpanjangan,61,-,baris_duplikat,,
+dataset_prediksi_perpanjangan,52,-,baris_duplikat,,
+dataset_prediksi_perpanjangan,153,-,baris_duplikat,,
+dataset_prediksi_perpanjangan,26,-,baris_duplikat,,
