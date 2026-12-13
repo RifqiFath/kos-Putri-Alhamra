@@ -1,4 +1,4 @@
-r"""Skrip evaluasi live chatbot RAG: 48 pertanyaan FAQ + 10 pertanyaan di luar konteks.
+r"""Skrip evaluasi live chatbot RAG: 56 pertanyaan FAQ + 10 pertanyaan di luar konteks.
 
 Mengukur akurasi jawaban end-to-end, metrik retrieval resmi (Recall@5 & MRR@5),
 serta latensi live end-to-end (Min, P50/Median, P95, Maks) tanpa bias TTL cache.
@@ -24,7 +24,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAQ_PATH = os.path.join(ROOT_DIR, "data", "faq.json")
 REPORT_PATH = os.path.join(ROOT_DIR, "docs", "management", "hasil-uji-chatbot.md")
 
-# 48 pertanyaan FAQ (formal, santai, typo, fakta terbaru, koma, dan multi-topik hingga 5 pertanyaan)
+# 56 pertanyaan FAQ (formal, santai, typo, fakta terbaru, koma, multi-topik, & 8 FAQ baru faq_30..faq_37)
 FAQ_EVAL_CASES = [
     {"pertanyaan": "Berapa harga sewa kamar per bulan di Kos Putri Alhamra?", "keywords": ["800.000", "1.100.000", "1.300.000", "1.500.000"], "expected_faqs": ["faq_1", "faq_25"]},
     {"pertanyaan": "kamar sendiri brp sebulannya?", "keywords": ["800.000", "1.300.000"], "expected_faqs": ["faq_1", "faq_25"]},
@@ -93,6 +93,47 @@ FAQ_EVAL_CASES = [
         "pertanyaan": "lok kos dmn? harga kamar berdua brp? ada satpam & cctv ga? sampah diurus siapa? klw bayar 3 bln dpt disc ga?",
         "required_groups": [["buraq", "pekanbaru"], ["1.100.000", "1.500.000"], ["cctv", "penjaga"], ["sampah"], ["780.000", "diskon"]],
         "expected_faqs": ["faq_20", "faq_23", "faq_16", "faq_1", "faq_22", "faq_24", "faq_27", "faq_28", "faq_9", "faq_26"],
+    },
+    # 8 kasus uji FAQ baru (faq_30..faq_37 + rincian jarak kampus & fasilitas meja/kipas)
+    {
+        "pertanyaan": "Ada link website atau katalog kamar kos gak?",
+        "keywords": ["kos-putri-alhamra.vercel.app", "katalog", "website"],
+        "expected_faqs": ["faq_30", "faq_5"],
+    },
+    {
+        "pertanyaan": "Kalau ambil kamar non AC sendiri 6 bulan totalnya berapa? kalau berdua per orang berapa?",
+        "required_groups": [["4.560.000", "760.000"], ["550.000", "750.000"]],
+        "expected_faqs": ["faq_31", "faq_26", "faq_16"],
+    },
+    {
+        "pertanyaan": "Bagaimana cara melaporkan kerusakan fasilitas kamar dan memantau progres perbaikannya?",
+        "keywords": ["lapor kerusakan", "login", "foto", "website"],
+        "expected_faqs": ["faq_32"],
+    },
+    {
+        "pertanyaan": "Habis transfer sewa bulanan cara unggah bukti bayar dan cek status tagihan gimana?",
+        "keywords": ["tagihan", "bukti transfer", "lunas", "login"],
+        "expected_faqs": ["faq_33", "faq_12"],
+    },
+    {
+        "pertanyaan": "Kalau lupa pw login portal penghuni gimana ya?",
+        "keywords": ["yusuf", "whatsapp", "reset", "813-7195-8826"],
+        "expected_faqs": ["faq_34"],
+    },
+    {
+        "pertanyaan": "Ada biaya tambahan selain sewa gak? kalau pindah lebih cepat bisa refund?",
+        "required_groups": [["listrik", "token", "tidak ada biaya"], ["1 minggu", "seminggu", "yusuf", "refund"]],
+        "expected_faqs": ["faq_35", "faq_15", "faq_3"],
+    },
+    {
+        "pertanyaan": "Apakah kos ini ada bot atau asisten virtual 24 jam?",
+        "keywords": ["alhamra ai", "telegram", "24 jam", "chatbot"],
+        "expected_faqs": ["faq_36"],
+    },
+    {
+        "pertanyaan": "Berapa menit dari kos ke UNRI dan UIN Suska? di kamar dapat meja belajar dan kipas angin gak?",
+        "required_groups": [["5 menit", "1,8 km"], ["7 menit", "2,9 km"], ["meja belajar"], ["kipas angin"]],
+        "expected_faqs": ["faq_23", "faq_21", "faq_37"],
     },
 ]
 

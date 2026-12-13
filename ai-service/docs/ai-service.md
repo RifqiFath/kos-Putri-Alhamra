@@ -3,7 +3,7 @@
 Microservice AI mandiri (`ai-service/`) untuk **Kos Putri Alhamra**. Melayani 4 kapabilitas utama:
 1. **Klasifikasi Laporan** — kategori (`air`/`listrik`/`furnitur`/`kebersihan`/`lainnya`), urgensi (`rendah`/`sedang`/`tinggi`), flag tinjauan `min(kat_conf, urg_conf) < 0.70`, serta explainable AI **`alasan`**.
 2. **Klasifikasi Intent** — `info_kos` | `laporan` | `tagihan` | `hubungi_pemilik` | `luar_konteks` + routing aman di `/api/v1/chat`.
-3. **Chatbot RAG** — Hybrid + Sub-Query Retrieval (ChromaDB + TF-IDF) atas **29 FAQ** (`data/faq.json`), SDK resmi **`google-genai`** (`system_instruction` terpisah + `temperature=0.2` + smart retry), TTL response cache (`900` detik), serta pertahanan 3 lapis + guard *prompt injection* bilingual + tautan WhatsApp Pak Yusuf bersih.
+3. **Chatbot RAG** — Hybrid + Sub-Query Retrieval (ChromaDB + TF-IDF) atas **37 FAQ** (`data/faq.json`), SDK resmi **`google-genai`** (`system_instruction` terpisah + `temperature=0.2` + smart retry), TTL response cache (`900` detik), serta pertahanan 3 lapis + guard *prompt injection* bilingual + tautan WhatsApp Pak Yusuf bersih.
 4. **Prediksi Perpanjangan Sewa** — **`SoftVotingEnsemble + FE`** (`prediksi-v2`) dari 9 fitur pra-kontrak + 3 fitur rasio turunan dengan explainable AI **`faktor_risiko`**.
 
 ## 1. Struktur Proyek (`ai-service/`)
@@ -15,7 +15,7 @@ ai-service/
 │   ├── intent_dummy_gabungan.csv        # 800 mentah -> 400 unik seimbang (80 per kelas, 5 intent)
 │   ├── dataset_prediksi_perpanjangan.csv# 1.205 mentah -> 705 unik asli DS Rifqi (tanpa ubah CSV)
 │   ├── hunian_aktif_fitur.csv           # 19 profil penghuni aktif untuk uji inferensi
-│   └── faq.json                         # 29 item FAQ Kos Putri Alhamra + kata_kunci
+│   └── faq.json                         # 37 item FAQ Kos Putri Alhamra + kata_kunci
 ├── docs/
 │   ├── ai-architecture/architecture.md  # Arsitektur microservice, model & deployment Azure
 │   ├── management/                      # Plan, changelog, audit-checklist, hasil-uji-chatbot
@@ -38,7 +38,7 @@ ai-service/
 │   └── rag/
 │       ├── vectorstore.py               # Hybrid Retrieval (ChromaDB + TF-IDF kata/char n-gram)
 │       └── engine.py                    # RAGEngine, Sub-Query Retrieval, google-genai, TTL cache & live konteks_dinamis
-├── tests/                               # 53 unit test + test_train_smoke.py + eval_chatbot (Recall@5/MRR@5) + eval_latency
+├── tests/                               # 66 unit test + test_train_smoke.py + eval_chatbot (56 FAQ, Recall@5/MRR@5) + eval_latency
 ├── Dockerfile
 ├── .env.example
 └── requirements.txt
@@ -94,15 +94,15 @@ Copy-Item .env.example .env
 | GradientBoosting | `0.7728 (±0.0549)` | `0.9022` | `0.8080` | `0.9000` | `0.9183` |
 | **SoftVotingEnsemble (`prediksi-v2`)** | **`0.8042 (±0.0458)`** | **`0.8721`** | **`0.8549`** | **`0.9100`** | **`0.9344`** |
 
-## 5. Chatbot RAG (29 FAQ Tarif Resmi), Keamanan, Pengujian & CI
-- **Hasil Uji Live (`tests/eval_chatbot.py`, `gemini-3.5-flash-lite`, SDK `google-genai`, `RAG_MAX_DISTANCE=0.65`, tanpa cache):** **`48/48 (100.0%)` FAQ LULUS** (**0/48** tarif lama; hanya 4 tarif resmi `Rp800.000`–`Rp1.500.000`), **`10/10 (100.0%)` Luar Konteks LULUS**, **Recall@5 `100.0%`**, **MRR@5 `0.8316`**, latensi FAQ P50 `864.3 ms` / P95 `1650.5 ms` (`docs/management/hasil-uji-chatbot.md`).
+## 5. Chatbot RAG (37 FAQ Tarif Resmi), Keamanan, Pengujian & CI
+- **Hasil Uji Live (`tests/eval_chatbot.py`, `gemini-3.5-flash-lite`, SDK `google-genai`, `RAG_MAX_DISTANCE=0.65`, tanpa cache):** **`56/56 (100.0%)` FAQ LULUS** (**0/56** tarif lama; hanya 4 tarif resmi `Rp800.000`–`Rp1.500.000`), **`10/10 (100.0%)` Luar Konteks LULUS**, **Recall@5 `100.0%`**, **MRR@5 `0.8220`**, latensi FAQ Min `470.4 ms` / P50 `831.3 ms` / P95 `1573.0 ms` / Maks `2267.8 ms` (`docs/management/hasil-uji-chatbot.md`).
 - **Hardening Produksi:**
   - `RATE_LIMIT_COUNT=60` per `60` detik (dukungan `X-Forwarded-For` + pruning otomatis), `/health` & `/docs` dibebaskan.
   - SDK resmi `google-genai>=1.0.0` (0 `FutureWarning`) dengan `SYSTEM_INSTRUCTION` terpisah, `temperature=0.2`, smart retry transient-only, guard *prompt injection* bilingual, in-memory TTL response cache (`RAG_CACHE_TTL_SEC=900`), serta dukungan Dynamic Live-Data RAG (`konteks_dinamis`) tanpa bias cache.
   - Explainable AI `alasan` + `min(kat_conf, urg_conf) < 0.70` di `/api/v1/laporan` dan `faktor_risiko` di `/api/v1/prediksi`.
   - Alert darurat multi-recipient otomatis ke Telegram pemilik (`TELEGRAM_CHAT_ID`) & penjaga (`TELEGRAM_GUARD_CHAT_IDS`) bila laporan kanal terdeteksi `urgensi == "tinggi"`.
   - Active Learning flywheel (`src/retrain_from_feedback.py`) dengan evaluasi Champion vs Challenger dan promotion gate dry-run default.
-- **Pengujian & CI Otomatis:** **53/53 unit test lulus** (`pytest tests/ -v`) + `test_train_smoke.py`, benchmark latensi `< 45 ms` (`tests/eval_latency.py`), serta GitHub Actions CI di `.github/workflows/ai-ci.yml`.
+- **Pengujian & CI Otomatis:** **66/66 unit test lulus** (`pytest tests/ -v`) + `test_train_smoke.py`, benchmark latensi `< 45 ms` (`tests/eval_latency.py`), serta GitHub Actions CI di `.github/workflows/ai-ci.yml`.
 
 ## 6. Deployment Azure Container Apps
 - **URL Aktif:** `https://alhamra-ai.thankfulriver-6acc05f6.indonesiacentral.azurecontainerapps.io` (`/health`, `/docs`).
