@@ -26,6 +26,7 @@ import Paginasi, { usePaginasi } from '../../../shared/components/feedback/Pagin
 import { useToast } from '../../../shared/context/ToastContext';
 import formatMataUang from '../../../shared/utils/formatMataUang';
 import formatTanggal from '../../../shared/utils/formatTanggal';
+import Reveal from '../../../shared/components/common/Reveal';
 
 export const VerifikasiPembayaran = () => {
   const { tampilkanToast } = useToast();
@@ -160,73 +161,48 @@ export const VerifikasiPembayaran = () => {
     <div className="space-y-6">
       {/* <!-- dikerjakan oleh Anggita Natarina (Verifikasi Pembayaran Sewa) --> */}
       {/* Header Halaman */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-garis">
-        <div>
-          <h1 className="text-2xl font-bold text-marun">Verifikasi Pembayaran Sewa Kamar</h1>
-          <p className="text-sm text-cokelat-tua/75 mt-0.5">
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-garis">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-black text-marun tracking-tight">Verifikasi Pembayaran Sewa Kamar</h1>
+          <p className="text-sm text-cokelat-tua/75">
             Tinjau bukti transfer yang diunggah mahasiswi, setujui pelunasan kuitansi, atau tolak dengan alasan.
           </p>
         </div>
         <button
           type="button"
           onClick={muatData}
-          className="p-2.5 rounded-xl border border-garis bg-permukaan hover:bg-latar text-cokelat-tua self-start sm:self-auto"
+          className="p-2.5 rounded-full border border-garis bg-permukaan hover:bg-latar text-cokelat-tua self-start sm:self-auto cursor-pointer"
           title="Segarkan Data"
           aria-label="Segarkan data verifikasi"
         >
           <RefreshCw className={`w-4 h-4 ${sedangMemuat ? 'animate-spin' : ''}`} />
         </button>
-      </div>
+      </header>
 
       {/* Tab Filter */}
-      <div className="flex flex-wrap gap-2 pb-1 border-b border-garis">
-        <button
-          type="button"
-          onClick={() => setTabFilter('menunggu_verifikasi')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabFilter === 'menunggu_verifikasi'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'bg-permukaan border border-blue-200 text-blue-900 hover:bg-blue-50'
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Menunggu Verifikasi ({jumlahMenunggu})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabFilter('semua')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabFilter === 'semua'
-              ? 'bg-marun text-permukaan shadow-sm'
-              : 'bg-permukaan border border-garis text-cokelat-tua/70 hover:bg-latar'
-          }`}
-        >
-          Semua Tagihan ({daftarTagihan.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabFilter('lunas')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabFilter === 'lunas'
-              ? 'bg-emerald-700 text-white shadow-sm'
-              : 'bg-permukaan border border-emerald-200 text-emerald-900 hover:bg-emerald-50'
-          }`}
-        >
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Lunas ({jumlahLunas})</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTabFilter('ditolak')}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            tabFilter === 'ditolak'
-              ? 'bg-rose-600 text-white shadow-sm'
-              : 'bg-permukaan border border-rose-200 text-rose-900 hover:bg-rose-50'
-          }`}
-        >
-          <XCircle className="w-3.5 h-3.5" />
-          <span>Ditolak ({jumlahDitolak})</span>
-        </button>
+      <div className="flex flex-wrap gap-2 pb-4 border-b border-garis">
+        {[
+          { id: 'menunggu_verifikasi', label: `Menunggu Verifikasi (${jumlahMenunggu})` },
+          { id: 'semua', label: `Semua Tagihan (${daftarTagihan.length})` },
+          { id: 'lunas', label: `Lunas (${jumlahLunas})` },
+          { id: 'ditolak', label: `Ditolak (${jumlahDitolak})` },
+        ].map((tab) => {
+          const aktif = tabFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setTabFilter(tab.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer tabular-nums ${
+                aktif
+                  ? 'bg-marun text-permukaan shadow-sm'
+                  : 'bg-latar border border-garis text-cokelat-tua/75 hover:border-marun/40 hover:text-marun'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Input Pencarian */}
@@ -256,41 +232,71 @@ export const VerifikasiPembayaran = () => {
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <Reveal className="space-y-4">
           <div className="space-y-4 scroll-mt-6">
           {tagihanHalamanIni.map((tagihan) => (
             <div
               key={tagihan.id}
-              className="kartu-bento p-5 sm:p-6 space-y-4 bg-permukaan border-garis hover:border-marun/30 transition-all"
+              className="rounded-3xl p-5 sm:p-6 space-y-5 bg-permukaan border border-garis"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-garis">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-marun bg-latar px-2.5 py-1 rounded-md border border-garis">
-                    {tagihan.id}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-garis">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono text-xs font-bold text-marun">
+                    #{tagihan.id}
                   </span>
-                  <span className="text-xs font-semibold text-cokelat-tua">
+                  <span className="text-cokelat-tua/30">·</span>
+                  <span className="text-xs font-bold text-cokelat-tua">
                     Kamar {tagihan.nomor_kamar} ({tagihan.tipe_kamar})
                   </span>
-                  <LencanaPengingatJatuhTempo pengingat={tagihan.pengingat} />
+                  {tagihan.status !== 'lunas' && (
+                    <LencanaPengingatJatuhTempo pengingat={tagihan.pengingat} />
+                  )}
                 </div>
-                <LencanaStatusTagihan status={tagihan.status} />
+                <span
+                  className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+                    tagihan.status === 'lunas'
+                      ? 'text-emerald-700'
+                      : tagihan.status === 'ditolak'
+                      ? 'text-rose-700'
+                      : 'text-amber-700'
+                  }`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      tagihan.status === 'lunas'
+                        ? 'bg-emerald-600'
+                        : tagihan.status === 'ditolak'
+                        ? 'bg-rose-600'
+                        : 'bg-amber-500'
+                    }`}
+                  />
+                  <span>
+                    {tagihan.status === 'lunas'
+                      ? 'Lunas'
+                      : tagihan.status === 'ditolak'
+                      ? 'Ditolak'
+                      : tagihan.status === 'menunggu_verifikasi'
+                      ? 'Menunggu Verifikasi'
+                      : 'Belum Bayar'}
+                  </span>
+                </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                 {/* Info Penghuni & Nominal */}
-                <div className="md:col-span-5 space-y-1">
-                  <h3 className="text-base font-bold text-marun">
+                <div className="md:col-span-5 space-y-1.5">
+                  <h3 className="text-base font-black text-marun">
                     {tagihan.nama_penghuni}
                   </h3>
                   <p className="text-xs text-cokelat-tua/75">
-                    Periode: <strong>{tagihan.periode_bulan}</strong> • Jatuh Tempo: {tagihan.jatuh_tempo}
+                    Periode: <strong>{tagihan.periode_bulan}</strong> · Jatuh Tempo: {tagihan.jatuh_tempo}
                   </p>
-                  <p className="text-sm font-extrabold text-marun pt-1">
-                    Nominal: {formatMataUang(tagihan.nominal)}
+                  <p className="text-lg font-black text-marun tabular-nums pt-0.5">
+                    {formatMataUang(tagihan.nominal)}
                   </p>
                   {tagihan.catatan_penghuni && (
-                    <p className="text-[11px] text-cokelat-tua/70 italic bg-latar p-2 rounded-lg border border-garis">
-                      "{tagihan.catatan_penghuni}"
+                    <p className="text-xs text-cokelat-tua/75 italic pt-1">
+                      “{tagihan.catatan_penghuni}”
                     </p>
                   )}
                 </div>
@@ -334,36 +340,30 @@ export const VerifikasiPembayaran = () => {
                         type="button"
                         disabled={sedangProses}
                         onClick={() => tanganiSetujui(tagihan)}
-                        className="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                        className="w-full py-2.5 px-4 rounded-full bg-marun hover:bg-marun/90 text-permukaan font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                       >
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 className="w-4 h-4 text-kuning-mas" />
                         <span>Setujui Pembayaran</span>
                       </button>
                       <button
                         type="button"
                         disabled={sedangProses}
                         onClick={() => bukaModalTolak(tagihan)}
-                        className="w-full py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-all"
+                        className="w-full py-2.5 px-4 rounded-full border border-garis bg-latar hover:border-rose-300 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <XCircle className="w-4 h-4 text-rose-600" />
+                        <XCircle className="w-4 h-4" />
                         <span>Tolak Pembayaran</span>
                       </button>
                     </>
                   ) : tagihan.status === 'lunas' ? (
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                      <span className="text-xs font-bold text-emerald-800 flex items-center justify-center gap-1">
-                        <CheckCircle2 className="w-4 h-4" /> Terverifikasi Lunas
-                      </span>
-                      <span className="text-[10px] text-emerald-900/70 block mt-0.5">
-                        {formatTanggal(tagihan.verified_at)}
-                      </span>
+                    <div className="text-xs text-cokelat-tua/70 md:text-right space-y-0.5">
+                      <p className="font-semibold text-emerald-700">Diverifikasi</p>
+                      <p>{formatTanggal(tagihan.verified_at)}</p>
                     </div>
                   ) : (
-                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950 space-y-1">
-                      <span className="font-bold text-rose-800 flex items-center gap-1">
-                        <XCircle className="w-3.5 h-3.5 text-rose-600" /> Ditolak
-                      </span>
-                      <p className="text-[11px] leading-tight text-rose-900/80">
+                    <div className="text-xs text-rose-800 md:text-right space-y-0.5">
+                      <p className="font-semibold">Alasan penolakan:</p>
+                      <p className="text-cokelat-tua/75">
                         {tagihan.alasan_penolakan || 'Bukti tidak valid.'}
                       </p>
                     </div>
@@ -374,7 +374,7 @@ export const VerifikasiPembayaran = () => {
           ))}
           </div>
           <Paginasi {...propsPaginasi} />
-        </div>
+        </Reveal>
       )}
 
       {/* Modal Zoom Foto Struk */}
