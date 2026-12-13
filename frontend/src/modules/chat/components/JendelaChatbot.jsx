@@ -278,7 +278,7 @@ export const JendelaChatbot = ({ onTutup }) => {
     <section
       role="dialog"
       aria-label="Chatbot Asisten Kos Putri Alhamra"
-      className="fixed bottom-24 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] sm:w-96 max-h-[70vh] flex flex-col bg-permukaan border border-garis rounded-3xl shadow-2xl overflow-hidden"
+      className="fixed bottom-28 right-4 sm:right-6 z-40 w-[calc(100vw-2rem)] sm:w-[28rem] sm:h-[min(38rem,80dvh)] max-h-[80dvh] flex flex-col bg-permukaan border border-garis rounded-3xl shadow-2xl overflow-hidden"
     >
       {/* Kepala Jendela */}
       <header className="flex items-center justify-between gap-3 px-5 py-4 bg-marun text-permukaan">
@@ -351,14 +351,14 @@ export const JendelaChatbot = ({ onTutup }) => {
       </div>
 
       {/* Saran Pertanyaan */}
-      <div className="flex flex-wrap gap-2 px-4 pt-3 bg-permukaan border-t border-garis">
+      <div className="flex flex-nowrap gap-2 overflow-x-auto pl-4 pr-8 sm:pr-4 pt-3 bg-permukaan border-t border-garis [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible">
         {SARAN_PERTANYAAN.map((saran) => (
           <button
             key={saran}
             type="button"
             onClick={() => kirimPertanyaan(saran)}
             disabled={sedangMengetik}
-            className="min-h-[44px] px-3.5 rounded-full border border-garis bg-latar text-xs font-semibold text-marun hover:border-marun/30 hover:bg-permukaan disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-kuning-mas transition-colors"
+            className="shrink-0 whitespace-nowrap min-h-[44px] px-3.5 rounded-full border border-garis bg-latar text-xs font-semibold text-marun hover:border-marun/30 hover:bg-permukaan disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-kuning-mas transition-colors"
           >
             {saran}
           </button>
