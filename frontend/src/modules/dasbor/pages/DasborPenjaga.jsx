@@ -11,7 +11,6 @@ import { useAuth } from "../../auth/context/AuthContext";
 import { ambilSemuaTiket } from "../../laporan/services/kerusakanService";
 import DaftarTiketKerusakan from "../../laporan/components/DaftarTiketKerusakan";
 import RingkasanKebersihanHariIni from "../../kebersihan/components/RingkasanKebersihanHariIni";
-import LoncengNotifikasi from "../../notifikasi/components/LoncengNotifikasi";
 import Reveal from "../../../shared/components/common/Reveal";
 
 export const DasborPenjaga = () => {
@@ -53,9 +52,6 @@ export const DasborPenjaga = () => {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden md:block">
-            <LoncengNotifikasi varian="ikon" />
-          </div>
           <Link
             to="/penjaga/pengeluaran"
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-marun hover:bg-marun/90 text-permukaan text-xs sm:text-sm font-bold shadow-sm transition-colors"

@@ -33,10 +33,6 @@ export const DashboardLayout = () => {
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
   const tombolBatalRef = useRef(null);
 
-  const tampilkanNotifikasi = ["/penghuni", "/penjaga", "/pemilik"].includes(
-    lokasi.pathname,
-  );
-
   // Tombol "Keluar Akun" hanya membuka konfirmasi; keluar sungguhan di sini
   const tanganiLogout = () => {
     setBukaSidebarMobile(false);
@@ -215,7 +211,7 @@ export const DashboardLayout = () => {
           />
         </Link>
         <div className="flex items-center gap-1">
-        {tampilkanNotifikasi && <LoncengNotifikasi varian="ikon" />}
+        <LoncengNotifikasi varian="ikon" />
         <button
           type="button"
           onClick={() => setBukaSidebarMobile(!bukaSidebarMobile)}
@@ -268,6 +264,10 @@ export const DashboardLayout = () => {
       {/* Area Konten Utama */}
       <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
         <div className="max-w-6xl mx-auto">
+          {/* Lonceng notifikasi desktop: tampil di semua halaman dasbor, semua peran */}
+          <div className="hidden md:flex justify-end mb-3">
+            <LoncengNotifikasi varian="header" />
+          </div>
           <Outlet />
         </div>
       </main>
