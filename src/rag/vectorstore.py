@@ -152,7 +152,7 @@ class VectorStore:
         if len(self._lexical_ids) != count:
             self._refresh_lexical_index()
 
-        candidate_k = min(count, max(n_results * 5, 30))
+        candidate_k = min(count, max(n_results * 5, 50))
         dense_res = self.collection.query(
             query_texts=[text],
             n_results=candidate_k,

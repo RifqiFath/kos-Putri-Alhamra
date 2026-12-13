@@ -120,7 +120,7 @@ def test_faq_json_integrity():
     with open(faq_path, "r", encoding="utf-8") as f:
         faqs = json.load(f)
 
-    assert isinstance(faqs, list) and len(faqs) >= 29
+    assert isinstance(faqs, list) and len(faqs) >= 37
     ids = [item["id"] for item in faqs]
     assert len(ids) == len(set(ids))
     for item in faqs:
@@ -166,8 +166,29 @@ def test_faq_json_integrity():
     faq_28 = by_id["faq_28"]["jawaban"].lower()
     assert "sampah" in faq_28 and "petugas kebersihan" in faq_28 and "09.00" in faq_28
 
+    faq_10 = by_id["faq_10"]["jawaban"].lower()
+    assert "dispenser" in faq_10 and "rice cooker" in faq_10
+
+    faq_21 = by_id["faq_21"]["jawaban"].lower()
+    assert "meja belajar" in faq_21 and "kipas angin" in faq_21
+
+    faq_23 = by_id["faq_23"]["jawaban"].lower()
+    assert "5 menit" in faq_23 and "7 menit" in faq_23 and "8 menit" in faq_23
+
     faq_29 = by_id["faq_29"]["jawaban"].lower()
     assert "jam malam" in faq_29 and "teguran" in faq_29
+
+    for new_id in (f"faq_{i}" for i in range(30, 38)):
+        assert new_id in by_id, f"FAQ baru {new_id} tidak ditemukan di data/faq.json"
+    assert "kos-putri-alhamra.vercel.app/kamar" in by_id["faq_30"]["jawaban"]
+    assert "1.580.000" in by_id["faq_31"]["jawaban"] and "4.560.000" in by_id["faq_31"]["jawaban"]
+    assert "550.000" in by_id["faq_31"]["jawaban"] and "750.000" in by_id["faq_31"]["jawaban"]
+    assert "lapor kerusakan" in by_id["faq_32"]["jawaban"].lower()
+    assert "bukti transfer" in by_id["faq_33"]["jawaban"].lower()
+    assert "ganti password" in by_id["faq_34"]["jawaban"].lower()
+    assert "refund" in by_id["faq_35"]["jawaban"].lower()
+    assert "@alhamraaa_bot" in by_id["faq_36"]["jawaban"].lower()
+    assert "20 kamar" in by_id["faq_37"]["jawaban"].lower()
 
 
 def test_normalize_rag_query_slang_and_typo():
@@ -186,6 +207,8 @@ def test_normalize_rag_query_slang_and_typo():
     assert normalize_rag_query("apa saja aturannya?") == "apa saja aturan"
     assert normalize_rag_query("Kosnya dimana?") == "kos di mana alamat lokasi"
     assert normalize_rag_query("Dimana letak kosnya?") == "di mana letak kos alamat lokasi"
+    assert normalize_rag_query("lupa pw login web") == "lupa password login website"
+    assert normalize_rag_query("katalognya & chatbotnya") == "katalog chatbot"
 
     # Light typos corrected via difflib without corrupting OOC/protected words
     assert normalize_rag_query("blh bawa kucng?") == "boleh bawa kucing"

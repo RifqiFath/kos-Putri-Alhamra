@@ -396,7 +396,7 @@ def test_prediksi_faktor_risiko_explainability(client):
 
 
 def test_chat_safe_intent_routing_and_zero_faq_hijacks(client, monkeypatch):
-    """POST /api/v1/chat routes real complaint/billing intents safely and lets all 48 FAQ_EVAL_CASES reach RAG."""
+    """POST /api/v1/chat routes real complaint/billing intents safely and lets all 56 FAQ_EVAL_CASES reach RAG."""
     from tests.eval_chatbot import FAQ_EVAL_CASES
 
     monkeypatch.setattr(main, "RATE_LIMIT_COUNT", 100)
@@ -431,8 +431,8 @@ def test_chat_safe_intent_routing_and_zero_faq_hijacks(client, monkeypatch):
     assert "Tagihan & Pembayaran" in tag_body["jawaban"]
     mock_rag.generate_response.assert_not_called()
 
-    # Zero hijacks across all 48 FAQ_EVAL_CASES
-    assert len(FAQ_EVAL_CASES) == 48
+    # Zero hijacks across all 56 FAQ_EVAL_CASES
+    assert len(FAQ_EVAL_CASES) == 56
     hijacked = []
     for case in FAQ_EVAL_CASES:
         mock_rag.generate_response.reset_mock()

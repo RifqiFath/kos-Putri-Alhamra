@@ -12,6 +12,35 @@ _MENU_INTENT_MAP = {
     "3": "tagihan",
     "4": "hubungi_pemilik",
 }
+_LEADING_NON_WORD_RE = re.compile(r"^[^\w]+")
+QUICK_BUTTON_MAP: dict[str, dict] = {
+    "harga & diskon": {
+        "mode": "rag",
+        "query": "Berapa harga sewa kamar dan diskon bayar beberapa bulan sekaligus?",
+    },
+    "fasilitas & kamar": {
+        "mode": "rag",
+        "query": "Apa saja fasilitas kamar, fasilitas bersama, dan rincian tipe kamar?",
+    },
+    "lokasi & kampus": {
+        "mode": "rag",
+        "query": "Di mana alamat lengkap Kos Putri Alhamra dan dekat kampus apa saja?",
+    },
+    "jam malam & aturan": {
+        "mode": "rag",
+        "query": "Apa saja peraturan kos, jam malam, dan aturan tamu menginap?",
+    },
+    "lapor kerusakan": {"mode": "intent", "intent": "laporan"},
+    "tagihan & bayar": {"mode": "intent", "intent": "tagihan"},
+    "website & katalog": {"mode": "website"},
+    "hubungi pak yusuf": {"mode": "intent", "intent": "hubungi_pemilik"},
+}
+
+
+def resolve_quick_button(teks: str) -> dict | None:
+    """Cocokkan label tombol cepat 1-tap (baik dengan maupun tanpa emoji di awal)."""
+    kunci = _LEADING_NON_WORD_RE.sub("", (teks or "").strip()).strip().lower()
+    return QUICK_BUTTON_MAP.get(kunci)
 
 
 def _extract_intent(res) -> tuple[str, float]:
@@ -48,6 +77,8 @@ def proses_pesan_kanal(
     wa_link = WHATSAPP_BASE_URL
 
     menu_match = _MENU_CHOICE_RE.match(bersih)
+    quick_btn = None
+    skip_laporan_ai = False
     if menu_match:
         pilihan = menu_match.group(1)
         if pilihan == "1":
@@ -67,13 +98,62 @@ def proses_pesan_kanal(
             }
         intent = _MENU_INTENT_MAP[pilihan]
         keyakinan = 1.0
+        skip_laporan_ai = True
     else:
-        try:
-            intent_res = intent_fn(bersih)
-            intent, keyakinan = _extract_intent(intent_res)
-        except Exception:
-            intent = "luar_konteks"
-            keyakinan = 0.0
+        quick_btn = resolve_quick_button(bersih)
+        if quick_btn is not None:
+            mode = quick_btn.get("mode")
+            if mode == "rag":
+                if rag_engine is not None:
+                    try:
+                        chat_res = rag_engine.generate_response(quick_btn["query"])
+                        return {
+                            "intent": "info_kos",
+                            "keyakinan": 1.0,
+                            "balasan": chat_res["jawaban"],
+                            "ditolak": bool(chat_res.get("ditolak", False)),
+                            "darurat": False,
+                        }
+                    except Exception:
+                        pass
+                return {
+                    "intent": "info_kos",
+                    "keyakinan": 1.0,
+                    "balasan": build_whatsapp_fallback(bersih),
+                    "ditolak": False,
+                    "darurat": False,
+                }
+            if mode == "website":
+                if base_url:
+                    balasan_web = (
+                        "Kunjungi website resmi Kos Putri Alhamra untuk melihat profil lengkap, fasilitas, "
+                        "galeri foto, dan katalog kamar terbaru:\n"
+                        f"• Landing Page: {base_url}\n"
+                        f"• Katalog Kamar: {base_url}/kamar"
+                    )
+                else:
+                    balasan_web = (
+                        "Kunjungi website resmi Kos Putri Alhamra untuk melihat informasi lengkap, fasilitas, "
+                        f"dan katalog kamar terbaru, atau hubungi Pak Yusuf melalui WhatsApp ({WHATSAPP_DISPLAY_NUMBER}): {wa_link}"
+                    )
+                return {
+                    "intent": "info_kos",
+                    "keyakinan": 1.0,
+                    "balasan": balasan_web,
+                    "ditolak": False,
+                    "darurat": False,
+                    "aksi_tombol": "website",
+                }
+            intent = quick_btn["intent"]
+            keyakinan = 1.0
+            skip_laporan_ai = True
+        else:
+            try:
+                intent_res = intent_fn(bersih)
+                intent, keyakinan = _extract_intent(intent_res)
+            except Exception:
+                intent = "luar_konteks"
+                keyakinan = 0.0
 
     if keyakinan < ambang_keyakinan:
         if rag_engine is not None and intent != "luar_konteks":
@@ -128,7 +208,7 @@ def proses_pesan_kanal(
         darurat = False
         ringkasan_laporan = None
         catatan_ai = ""
-        if laporan_fn is not None and not menu_match:
+        if laporan_fn is not None and not skip_laporan_ai:
             try:
                 lap_res = laporan_fn(bersih)
                 kategori, urgensi, lap_conf = _extract_laporan(lap_res)

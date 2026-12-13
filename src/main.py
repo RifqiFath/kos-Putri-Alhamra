@@ -1,5 +1,6 @@
 """FastAPI application for Alhamra AI inference."""
 
+import asyncio
 import hashlib
 import hmac
 import html
@@ -694,6 +695,9 @@ _FAQ_INFO_CUES = (
     "survei",
     "sewa harian",
     "sewa mingguan",
+    "cara ",
+    "gimana",
+    "bagaimana",
 )
 _KOS_DOMAIN_FAQ_CUES = (
     "dokumen",
@@ -703,6 +707,23 @@ _KOS_DOMAIN_FAQ_CUES = (
     "pak yusuf",
     "jatuh tempo",
     "sewa",
+    "website",
+    "katalog",
+    "portal",
+    "login",
+    "password",
+    "chatbot",
+    "bot",
+    "asisten",
+    "refund",
+    "patungan",
+    "kipas",
+    "meja belajar",
+    "dispenser",
+    "rice cooker",
+    "unri",
+    "uin",
+    "stifar",
 )
 _PERSONAL_TAGIHAN_CUES = (
     "cek tagihan",
@@ -865,9 +886,21 @@ WEB_APP_URL = os.getenv("WEB_APP_URL", "")
 
 TELEGRAM_WELCOME_MESSAGE = (
     "Halo! Saya Alhamra AI, asisten virtual Kos Putri Alhamra.\n"
-    "Silakan tanyakan seputar harga kamar, kamar AC/Non-AC, diskon, fasilitas, "
+    "Silakan pilih tombol menu cepat di bawah kolom ketik (atau ketik /menu kapan saja), "
+    "maupun tanyakan langsung seputar harga kamar, kamar AC/Non-AC, diskon, fasilitas, "
     "alamat, jam malam, atau lapor kerusakan!"
 )
+
+TELEGRAM_REPLY_KEYBOARD = {
+    "keyboard": [
+        ["💰 Harga & Diskon", "🛏️ Fasilitas & Kamar"],
+        ["📍 Lokasi & Kampus", "📋 Jam Malam & Aturan"],
+        ["🔧 Lapor Kerusakan", "💳 Tagihan & Bayar"],
+        ["🌐 Website & Katalog", "📞 Hubungi Pak Yusuf"],
+    ],
+    "resize_keyboard": True,
+    "is_persistent": True,
+}
 
 _WEBHOOK_DEDUP_MAX = 500
 _telegram_seen_updates: OrderedDict[str, float] = OrderedDict()
@@ -922,23 +955,81 @@ def reset_webhook_dedup_cache() -> None:
     _notifikasi_dedup.clear()
 
 
+def _send_telegram_typing(token: str, chat_id: str) -> None:
+    """Kirim indikator 'sedang mengetik...' ke Telegram secara best-effort (tidak menggagalkan webhook)."""
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendChatAction",
+            json={"chat_id": chat_id, "action": "typing"},
+            timeout=2,
+        )
+    except Exception:
+        pass
+
+
+def _build_telegram_action_inline_markup(
+    intent_label: str,
+    aksi_tombol: str | None = None,
+) -> dict | None:
+    """Bangun inline_keyboard URL kontekstual untuk balasan bot Telegram."""
+    base_url = (WEB_APP_URL or "").strip().rstrip("/")
+    if aksi_tombol == "website":
+        if _is_public_https_url(base_url):
+            return {
+                "inline_keyboard": [
+                    [{"text": "🏠 Buka Landing Page Kos", "url": base_url}],
+                    [{"text": "🛏️ Lihat Katalog Kamar", "url": f"{base_url}/kamar"}],
+                ]
+            }
+        return None
+    if intent_label == "laporan":
+        laporan_url = f"{base_url}/penghuni/lapor-kerusakan" if base_url else ""
+        if _is_public_https_url(laporan_url):
+            return {
+                "inline_keyboard": [
+                    [{"text": "🔧 Buka Form Lapor Kerusakan", "url": laporan_url}]
+                ]
+            }
+        return None
+    if intent_label == "tagihan":
+        tagihan_url = f"{base_url}/penghuni/tagihan" if base_url else ""
+        if _is_public_https_url(tagihan_url):
+            return {
+                "inline_keyboard": [
+                    [{"text": "💳 Buka Menu Tagihan", "url": tagihan_url}]
+                ]
+            }
+        return None
+    if intent_label == "hubungi_pemilik":
+        return {
+            "inline_keyboard": [
+                [{"text": "💬 Chat WhatsApp Pak Yusuf", "url": WHATSAPP_BASE_URL}]
+            ]
+        }
+    return None
+
+
 def _send_telegram_reply(
     token: str,
     chat_id: str,
     reply: str,
     preformatted_html: str | None = None,
+    reply_markup: dict | None = None,
 ) -> None:
     """Kirim balasan ke Telegram Bot API secara sinkron melalui BackgroundTasks."""
     try:
         send_url = f"https://api.telegram.org/bot{token}/sendMessage"
         html_body = preformatted_html if preformatted_html is not None else format_telegram_html(reply)
+        payload: dict = {
+            "chat_id": chat_id,
+            "text": html_body,
+            "parse_mode": "HTML",
+        }
+        if reply_markup:
+            payload["reply_markup"] = reply_markup
         resp = requests.post(
             send_url,
-            json={
-                "chat_id": chat_id,
-                "text": html_body,
-                "parse_mode": "HTML",
-            },
+            json=payload,
             timeout=8,
         )
         status_code = getattr(resp, "status_code", None)
@@ -1549,13 +1640,17 @@ async def telegram_webhook(request: Request, background_tasks: BackgroundTasks):
             return {"ok": True, "duplikat": True}
 
         msg = payload.get("message") or {}
-        raw_chat_id = (msg.get("chat") or {}).get("id")
+        chat_obj = msg.get("chat") or {}
+        raw_chat_id = chat_obj.get("id")
         chat_id = str(raw_chat_id if raw_chat_id is not None else TELEGRAM_CHAT_ID).strip()
+        chat_type = str(chat_obj.get("type") or "private").strip().lower()
+        is_private_chat = chat_type == "private"
         text = (msg.get("text") or msg.get("caption") or "").strip()[:2000]
         if not text:
             return {"ok": True, "balasan": "Pesan kosong diabaikan."}
 
         hasil = None
+        reply_markup = None
         if text.lower().startswith("/status"):
             admin_ids = set(_get_telegram_recipients_by_target("pemilik_dan_penjaga"))
             if chat_id and chat_id in admin_ids:
@@ -1564,25 +1659,50 @@ async def telegram_webhook(request: Request, background_tasks: BackgroundTasks):
             else:
                 intent_label = "command"
                 reply = TELEGRAM_WELCOME_MESSAGE
-        elif text.lower().startswith(("/start", "/help")):
+                reply_markup = TELEGRAM_REPLY_KEYBOARD if is_private_chat else None
+        elif text.lower().startswith(("/start", "/help", "/menu")):
             intent_label = "command"
             reply = TELEGRAM_WELCOME_MESSAGE
+            reply_markup = TELEGRAM_REPLY_KEYBOARD if is_private_chat else None
         else:
-            hasil = await run_in_threadpool(
-                proses_pesan_kanal,
-                teks=text,
-                intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
-                rag_engine=rag_engine,
-                ambang_keyakinan=AMBANG_KEYAKINAN,
-                web_app_url=WEB_APP_URL,
-                laporan_fn=lambda t: classify_laporan(LaporanRequest(teks=t)),
-            )
+            typing_task = None
+            if chat_id:
+                typing_task = asyncio.create_task(
+                    run_in_threadpool(_send_telegram_typing, TELEGRAM_TOKEN, chat_id)
+                )
+            try:
+                hasil = await run_in_threadpool(
+                    proses_pesan_kanal,
+                    teks=text,
+                    intent_fn=lambda t: classify_intent(IntentRequest(teks=t)),
+                    rag_engine=rag_engine,
+                    ambang_keyakinan=AMBANG_KEYAKINAN,
+                    web_app_url=WEB_APP_URL,
+                    laporan_fn=lambda t: classify_laporan(LaporanRequest(teks=t)),
+                )
+            finally:
+                if typing_task is not None:
+                    try:
+                        await typing_task
+                    except Exception:
+                        pass
             intent_label = hasil["intent"]
             reply = hasil["balasan"]
+            reply_markup = _build_telegram_action_inline_markup(
+                intent_label,
+                hasil.get("aksi_tombol"),
+            )
 
         # Jadwalkan pengiriman balasan ke Telegram tanpa memblokir event loop
         if chat_id:
-            background_tasks.add_task(_send_telegram_reply, TELEGRAM_TOKEN, chat_id, reply)
+            background_tasks.add_task(
+                _send_telegram_reply,
+                TELEGRAM_TOKEN,
+                chat_id,
+                reply,
+                None,
+                reply_markup,
+            )
 
         # Alert darurat otomatis ke Telegram & WA pemilik+penjaga (hindari kirim dobel ke chat_id pengirim)
         has_tg_alert_target = bool(
