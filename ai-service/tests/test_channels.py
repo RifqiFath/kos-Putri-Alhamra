@@ -8,7 +8,12 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from src.channels.router import format_telegram_html, format_whatsapp_text, proses_pesan_kanal
+from src.channels.router import (
+    format_telegram_html,
+    format_whatsapp_text,
+    proses_pesan_kanal,
+    resolve_quick_button,
+)
 import src.main as main
 from src.rag.engine import WHATSAPP_BASE_URL
 
@@ -145,9 +150,13 @@ def test_webhook_telegram_missing_token_and_dynamic_chat_id(client, monkeypatch)
     assert body["balasan"]
     assert "intent" in body
 
-    mock_post.assert_called_once()
-    called_url = mock_post.call_args[0][0]
-    called_json = mock_post.call_args[1]["json"]
+    typing_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendChatAction")]
+    msg_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
+    assert len(typing_calls) == 1
+    assert typing_calls[0].kwargs["json"] == {"chat_id": "98765", "action": "typing"}
+    assert len(msg_calls) == 1
+    called_url = msg_calls[0].args[0]
+    called_json = msg_calls[0].kwargs["json"]
     assert called_url == "https://api.telegram.org/botbot-token-demo/sendMessage"
     assert called_json["chat_id"] == "98765"
 
@@ -502,10 +511,11 @@ def test_emergency_report_triggers_owner_telegram_alert(client, monkeypatch):
         json={"update_id": 88001, "message": {"chat": {"id": 12345}, "text": "Stop kontak berasap bau gosong"}},
     )
     assert res_tg_high.status_code == 200
-    assert mock_post.call_count == 2
-    chat_ids_called = [call.kwargs["json"]["chat_id"] for call in mock_post.call_args_list]
+    msg_high_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
+    assert len(msg_high_calls) == 2
+    chat_ids_called = [call.kwargs["json"]["chat_id"] for call in msg_high_calls]
     assert chat_ids_called == ["12345", "999000"]
-    assert "ALERT DARURAT" in mock_post.call_args_list[1].kwargs["json"]["text"]
+    assert "ALERT DARURAT" in msg_high_calls[1].kwargs["json"]["text"]
 
     # Webhook Telegram: low urgency sends reply only (no owner alert)
     mock_post.reset_mock()
@@ -525,8 +535,9 @@ def test_emergency_report_triggers_owner_telegram_alert(client, monkeypatch):
         json={"update_id": 88002, "message": {"chat": {"id": 12345}, "text": "Cat dinding terkelupas"}},
     )
     assert res_tg_low.status_code == 200
-    assert mock_post.call_count == 1
-    assert mock_post.call_args_list[0].kwargs["json"]["chat_id"] == "12345"
+    msg_low_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
+    assert len(msg_low_calls) == 1
+    assert msg_low_calls[0].kwargs["json"]["chat_id"] == "12345"
 
     # Webhook WhatsApp: high urgency sends WhatsApp reply + Telegram owner alert
     monkeypatch.setattr(main, "WHATSAPP_ACCESS_TOKEN", "wa-access-demo")
@@ -639,10 +650,11 @@ def test_emergency_alert_multi_recipient_owner_and_guards_no_duplicate(client, m
         json={"update_id": 99101, "message": {"chat": {"id": 55555}, "text": "Kabel listrik korslet percikan api"}},
     )
     assert res_tg.status_code == 200
-    assert mock_post.call_count == 4
-    called_ids = [call.kwargs["json"]["chat_id"] for call in mock_post.call_args_list]
+    tg_msg_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
+    assert len(tg_msg_calls) == 4
+    called_ids = [call.kwargs["json"]["chat_id"] for call in tg_msg_calls]
     assert called_ids == ["55555", "999000", "888001", "888002"]
-    for alert_call in mock_post.call_args_list[1:]:
+    for alert_call in tg_msg_calls[1:]:
         assert "ALERT DARURAT" in alert_call.kwargs["json"]["text"]
 
     # 2. Jika pengirim adalah salah satu penjaga (888001) -> tidak dikirimi alert ganda
@@ -652,8 +664,9 @@ def test_emergency_alert_multi_recipient_owner_and_guards_no_duplicate(client, m
         json={"update_id": 99102, "message": {"chat": {"id": 888001}, "text": "Stop kontak berasap bau gosong"}},
     )
     assert res_tg_guard.status_code == 200
-    assert mock_post.call_count == 3
-    called_guard_ids = [call.kwargs["json"]["chat_id"] for call in mock_post.call_args_list]
+    tg_guard_msg_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
+    assert len(tg_guard_msg_calls) == 3
+    called_guard_ids = [call.kwargs["json"]["chat_id"] for call in tg_guard_msg_calls]
     assert called_guard_ids == ["888001", "999000", "888002"]
 
     # 3. Laporan darurat dari WhatsApp -> 1 balasan WA + 3 alert Telegram (pemilik + 2 penjaga)
@@ -726,10 +739,11 @@ def test_webhook_photo_caption_and_cross_channel_emergency_alert(client, monkeyp
     assert res_tg_photo.json()["ok"] is True
     assert res_tg_photo.json()["intent"] == "laporan"
 
-    # 1 balasan pelapor (44444) + 2 alert TG (999000, 888001) + 2 alert WA (628111..., 628222...)
-    assert mock_post.call_count == 5
-    tg_calls = [c for c in mock_post.call_args_list if "api.telegram.org" in c.args[0]]
+    # 1 typing + 1 balasan pelapor (44444) + 2 alert TG (999000, 888001) + 2 alert WA (628111..., 628222...)
+    tg_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
     wa_calls = [c for c in mock_post.call_args_list if "graph.facebook.com" in c.args[0]]
+    assert len(tg_calls) == 3
+    assert len(wa_calls) == 2
     assert [c.kwargs["json"]["chat_id"] for c in tg_calls] == ["44444", "999000", "888001"]
     assert [c.kwargs["json"]["to"] for c in wa_calls] == ["628111111111", "628222222222"]
     assert "https://alhamra.vercel.app/pemilik/perbaikan" in tg_calls[1].kwargs["json"]["text"]
@@ -858,4 +872,144 @@ def test_emoji_and_symbol_only_messages_do_not_crash_router_or_webhook(client, m
         assert "1. Info Kos" in body["balasan"]
 
     mock_rag.generate_response.assert_not_called()
-    assert mock_post.call_count == 2
+    emoji_msg_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
+    assert len(emoji_msg_calls) == 2
+
+
+def test_telegram_quick_buttons_reply_keyboard_inline_urls_and_typing(client, monkeypatch):
+    """Telegram /start & /menu show 8-button Reply Keyboard in private only, quick buttons route accurately with typing & inline URLs."""
+    # Verifikasi helper resolve_quick_button dengan & tanpa emoji
+    assert resolve_quick_button("💰 Harga & Diskon")["mode"] == "rag"
+    assert resolve_quick_button("Harga & Diskon")["mode"] == "rag"
+    assert resolve_quick_button("🛏️ Fasilitas & Kamar")["mode"] == "rag"
+    assert resolve_quick_button("🌐 Website & Katalog") == {"mode": "website"}
+    assert resolve_quick_button("📞 Hubungi Pak Yusuf") == {"mode": "intent", "intent": "hubungi_pemilik"}
+    assert resolve_quick_button("Pesan biasa bukan tombol") is None
+
+    monkeypatch.setattr(main, "TELEGRAM_TOKEN", "bot-token-ux")
+    monkeypatch.setattr(main, "WEB_APP_URL", "https://alhamra.vercel.app")
+    mock_post = MagicMock(return_value=MagicMock(status_code=200))
+    monkeypatch.setattr(main.requests, "post", mock_post)
+
+    # a. /start dan /menu pada chat private menyertakan reply_markup keyboard 8 tombol cepat, sedangkan group TIDAK
+    for idx, cmd in enumerate(("/start", "/menu"), start=1):
+        mock_post.reset_mock()
+        res_priv = client.post(
+            "/api/v1/webhook_telegram",
+            json={"update_id": 95000 + idx, "message": {"chat": {"id": 7001, "type": "private"}, "text": cmd}},
+        )
+        assert res_priv.status_code == 200
+        assert res_priv.json()["intent"] == "command"
+        assert mock_post.call_count == 1
+        sent_json = mock_post.call_args.kwargs["json"]
+        assert sent_json["reply_markup"] == main.TELEGRAM_REPLY_KEYBOARD
+        flat_buttons = [btn for row in sent_json["reply_markup"]["keyboard"] for btn in row]
+        assert len(flat_buttons) == 8
+        assert sent_json["reply_markup"]["resize_keyboard"] is True
+        assert sent_json["reply_markup"]["is_persistent"] is True
+
+    mock_post.reset_mock()
+    res_group = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 95010, "message": {"chat": {"id": -1007001, "type": "group"}, "text": "/menu"}},
+    )
+    assert res_group.status_code == 200
+    assert mock_post.call_count == 1
+    assert "reply_markup" not in mock_post.call_args.kwargs["json"]
+
+    # b. Tap tombol "💰 Harga & Diskon" -> memanggil rag_engine langsung tanpa intent_fn + sendChatAction(typing) + sendMessage
+    mock_rag = MagicMock()
+    mock_rag.generate_response.return_value = {
+        "jawaban": "Harga kamar Non-AC sendiri Rp800.000/bulan dengan diskon multi-bulan.",
+        "sumber": ["faq_1", "faq_26"],
+        "ditolak": False,
+    }
+    mock_intent = MagicMock(side_effect=AssertionError("intent_fn tidak boleh dipanggil untuk tombol cepat"))
+    mock_laporan = MagicMock(side_effect=AssertionError("laporan_fn tidak boleh dipanggil untuk label tombol"))
+    monkeypatch.setattr(main, "rag_engine", mock_rag)
+    monkeypatch.setattr(main, "classify_intent", mock_intent)
+    monkeypatch.setattr(main, "classify_laporan", mock_laporan)
+
+    mock_post.reset_mock()
+    res_harga = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 95020, "message": {"chat": {"id": 7001, "type": "private"}, "text": "💰 Harga & Diskon"}},
+    )
+    assert res_harga.status_code == 200
+    assert res_harga.json()["intent"] == "info_kos"
+    assert "Rp800.000" in res_harga.json()["balasan"]
+    mock_intent.assert_not_called()
+    mock_rag.generate_response.assert_called_once_with(
+        "Berapa harga sewa kamar dan diskon bayar beberapa bulan sekaligus?"
+    )
+    typing_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendChatAction")]
+    msg_calls = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")]
+    assert len(typing_calls) == 1
+    assert typing_calls[0].kwargs["json"] == {"chat_id": "7001", "action": "typing"}
+    assert len(msg_calls) == 1
+    assert "reply_markup" not in msg_calls[0].kwargs["json"]
+
+    # c. Tap tombol "🌐 Website & Katalog" -> 0 token Gemini + 2 inline URL button (Landing Page & Katalog Kamar)
+    mock_rag.reset_mock()
+    mock_post.reset_mock()
+    res_web = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 95030, "message": {"chat": {"id": 7001, "type": "private"}, "text": "🌐 Website & Katalog"}},
+    )
+    assert res_web.status_code == 200
+    assert res_web.json()["intent"] == "info_kos"
+    assert "https://alhamra.vercel.app" in res_web.json()["balasan"]
+    assert "https://alhamra.vercel.app/kamar" in res_web.json()["balasan"]
+    mock_rag.generate_response.assert_not_called()
+    mock_intent.assert_not_called()
+    web_msg = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")][0]
+    assert web_msg.kwargs["json"]["reply_markup"] == {
+        "inline_keyboard": [
+            [{"text": "🏠 Buka Landing Page Kos", "url": "https://alhamra.vercel.app"}],
+            [{"text": "🛏️ Lihat Katalog Kamar", "url": "https://alhamra.vercel.app/kamar"}],
+        ]
+    }
+
+    # d. Tap tombol "📞 Hubungi Pak Yusuf", "🔧 Lapor Kerusakan", dan "💳 Tagihan & Bayar" -> inline URL button sesuai
+    mock_post.reset_mock()
+    res_wa_btn = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 95040, "message": {"chat": {"id": 7001, "type": "private"}, "text": "📞 Hubungi Pak Yusuf"}},
+    )
+    assert res_wa_btn.status_code == 200
+    assert res_wa_btn.json()["intent"] == "hubungi_pemilik"
+    wa_btn_msg = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")][0]
+    assert wa_btn_msg.kwargs["json"]["reply_markup"] == {
+        "inline_keyboard": [
+            [{"text": "💬 Chat WhatsApp Pak Yusuf", "url": WHATSAPP_BASE_URL}]
+        ]
+    }
+
+    mock_post.reset_mock()
+    res_lap_btn = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 95050, "message": {"chat": {"id": 7001, "type": "private"}, "text": "🔧 Lapor Kerusakan"}},
+    )
+    assert res_lap_btn.status_code == 200
+    assert res_lap_btn.json()["intent"] == "laporan"
+    mock_laporan.assert_not_called()
+    lap_btn_msg = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")][0]
+    assert lap_btn_msg.kwargs["json"]["reply_markup"] == {
+        "inline_keyboard": [
+            [{"text": "🔧 Buka Form Lapor Kerusakan", "url": "https://alhamra.vercel.app/penghuni/lapor-kerusakan"}]
+        ]
+    }
+
+    mock_post.reset_mock()
+    res_tag_btn = client.post(
+        "/api/v1/webhook_telegram",
+        json={"update_id": 95060, "message": {"chat": {"id": 7001, "type": "private"}, "text": "💳 Tagihan & Bayar"}},
+    )
+    assert res_tag_btn.status_code == 200
+    assert res_tag_btn.json()["intent"] == "tagihan"
+    tag_btn_msg = [c for c in mock_post.call_args_list if c.args[0].endswith("/sendMessage")][0]
+    assert tag_btn_msg.kwargs["json"]["reply_markup"] == {
+        "inline_keyboard": [
+            [{"text": "💳 Buka Menu Tagihan", "url": "https://alhamra.vercel.app/penghuni/tagihan"}]
+        ]
+    }
