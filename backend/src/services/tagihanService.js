@@ -212,16 +212,21 @@ const labelTipeKamar = (tipe, ac) => {
 const AWALAN_BUKTI = 'sb:';
 
 // Ganti lokasi bucket ("sb:...") pada daftar tagihan dengan tautan bertanda tangan Supabase (berlaku 1 jam).
-// Satu permintaan batch untuk semua tagihan, lalu mengembalikan daftar yang telah diperbarui.
+// Dibuat per 100 path, lalu mengembalikan daftar yang telah diperbarui.
 const sertakanTautanBukti = async (daftar) => {
   const perlu = daftar.filter((t) => typeof t.bukti_transfer_url === 'string' && t.bukti_transfer_url.startsWith(AWALAN_BUKTI));
   if (perlu.length === 0) return daftar;
   const { supabase, BUCKET_BUKTI } = require('../config/supabase');
   try {
     const paths = perlu.map((t) => t.bukti_transfer_url.slice(AWALAN_BUKTI.length));
-    const { data, error } = await supabase.storage.from(BUCKET_BUKTI).createSignedUrls(paths, 3600);
-    if (error) throw new Error(error.message);
-    perlu.forEach((t, i) => { t.bukti_transfer_url = (data[i] && data[i].signedUrl) || null; });
+    const batch = 100;
+    const tautan = [];
+    for (let i = 0; i < paths.length; i += batch) {
+      const { data, error } = await supabase.storage.from(BUCKET_BUKTI).createSignedUrls(paths.slice(i, i + batch), 3600);
+      if (error) throw new Error(error.message);
+      tautan.push(...data);
+    }
+    perlu.forEach((t, i) => { t.bukti_transfer_url = (tautan[i] && tautan[i].signedUrl) || null; });
   } catch (err) {
     console.error('Gagal membuat tautan bukti bayar:', err.message);
     perlu.forEach((t) => { t.bukti_transfer_url = null; });
@@ -277,7 +282,7 @@ const ambilTagihan = async (db, { akunId, role, id = null, sertakanBukti = false
             t.status AS status_db, k.nomor_kamar, k.tipe AS tipe_kamar, k.ac,
             a.akun_id AS tenant_id, a.nama AS nama_penghuni,
             p.pembayaran_id, p.status AS status_pembayaran, p.catatan, p.alasan_penolakan,
-            CASE WHEN $3::boolean OR p.status = 'menunggu_verifikasi' THEN p.bukti_bayar END AS bukti_bayar,
+            CASE WHEN $3::boolean OR p.status = 'menunggu_verifikasi' OR p.bukti_bayar LIKE 'sb:%' THEN p.bukti_bayar END AS bukti_bayar,
             (p.bukti_bayar IS NOT NULL) AS ada_bukti,
             p.created_at AS tanggal_unggah, p.diverifikasi_pada
        FROM tagihan t
