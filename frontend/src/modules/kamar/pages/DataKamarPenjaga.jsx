@@ -86,9 +86,9 @@ export const DataKamarPenjaga = () => {
     if (filter === "kosong" && k.status !== "kosong") return false;
     if (kataKunci.trim()) {
       const kunci = kataKunci.toLowerCase();
-      const cocokNomor = k.nomor.toLowerCase().includes(kunci);
-      const cocokNama = k.penghuni.some((p) =>
-        (p.nama || "").toLowerCase().includes(kunci),
+      const cocokNomor = String(k.nomor ?? "").toLowerCase().includes(kunci);
+      const cocokNama = (k.penghuni || []).some((p) =>
+        String(p.nama ?? "").toLowerCase().includes(kunci),
       );
       return cocokNomor || cocokNama;
     }

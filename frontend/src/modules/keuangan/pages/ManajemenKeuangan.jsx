@@ -30,7 +30,6 @@ import { GrafikTren, GrafikKategori } from '../components/GrafikKeuangan';
 import { useToast } from '../../../shared/context/ToastContext';
 import formatMataUang from '../../../shared/utils/formatMataUang';
 import formatTanggal from '../../../shared/utils/formatTanggal';
-import Reveal from '../../../shared/components/common/Reveal';
 
 export const ManajemenKeuangan = () => {
   const { tampilkanToast } = useToast();
@@ -135,10 +134,12 @@ export const ManajemenKeuangan = () => {
       return false;
     }
     if (kataKunci.trim()) {
-      const k = kataKunci.toLowerCase();
-      const cocokKeterangan = t.keterangan.toLowerCase().includes(k);
-      const cocokId = t.id.toLowerCase().includes(k);
-      const cocokKategori = t.kategori.toLowerCase().includes(k);
+      const k = kataKunci.trim().toLowerCase();
+      // String(... ?? '') supaya nilai kosong atau angka tidak membuat halaman putih
+      const teks = (nilai) => String(nilai ?? '').toLowerCase();
+      const cocokKeterangan = teks(t.keterangan).includes(k);
+      const cocokId = teks(t.id).includes(k);
+      const cocokKategori = teks(t.kategori).includes(k);
       return cocokKeterangan || cocokId || cocokKategori;
     }
     return true;
@@ -148,10 +149,10 @@ export const ManajemenKeuangan = () => {
     <div className="space-y-8">
       {/* <!-- dikerjakan oleh Anggita Natarina (Manajemen Arus Kas & Pengeluaran) --> */}
       {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-garis">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-black text-marun tracking-tight">Manajemen Keuangan &amp; Arus Kas</h1>
-          <p className="text-sm text-cokelat-tua/75">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-garis">
+        <div>
+          <h1 className="text-2xl font-bold text-marun">Manajemen Keuangan & Arus Kas</h1>
+          <p className="text-sm text-cokelat-tua/75 mt-0.5">
             Pencatatan mutasi kas masuk pelunasan sewa dan pos pengeluaran operasional Kos Putri Alhamra.
           </p>
         </div>
@@ -159,7 +160,7 @@ export const ManajemenKeuangan = () => {
           <button
             type="button"
             onClick={tanganiResetData}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full border border-garis bg-permukaan hover:bg-latar text-xs font-semibold text-terakota transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-garis bg-permukaan hover:bg-latar text-xs font-semibold text-terakota transition-colors"
             title="Reset data pengujian"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -168,36 +169,30 @@ export const ManajemenKeuangan = () => {
           <button
             type="button"
             onClick={() => setModalBuka(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-marun hover:bg-marun/90 text-permukaan text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
+            className="tombol-marun py-2.5 px-4 text-xs gap-1.5 font-bold shadow-sm"
           >
             <PlusCircle className="w-4 h-4 text-kuning-mas" />
             <span>Catat Kas Keluar</span>
           </button>
         </div>
-      </header>
+      </div>
 
       {/* Bulan ini vs bulan lalu, dan keseluruhan */}
-      {!sedangMemuat && ringkasan ? (
-        <Reveal>
-          <KartuBulanan ringkasan={ringkasan} />
-        </Reveal>
-      ) : null}
+      {!sedangMemuat && ringkasan ? <KartuBulanan ringkasan={ringkasan} /> : null}
 
       {/* Grafik tren */}
       {!sedangMemuat && tren.length > 0 ? (
-        <Reveal delay={80}>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-            <section className="rounded-3xl border border-garis p-6 bg-permukaan space-y-3" aria-labelledby="judul-tren-kas">
-              <h2 id="judul-tren-kas" className="text-sm font-bold text-marun">Pemasukan vs Pengeluaran (12 bulan terakhir)</h2>
-              <GrafikTren bulan={tren} />
-              <p className="text-[11px] text-cokelat-tua/60">Dihitung dari tanggal uang diterima/keluar. Bulan berjalan belum penuh.</p>
-            </section>
-            <section className="rounded-3xl border border-garis p-6 bg-permukaan space-y-3" aria-labelledby="judul-kategori-kas">
-              <h2 id="judul-kategori-kas" className="text-sm font-bold text-marun">Pengeluaran per Kategori</h2>
-              <GrafikKategori bulan={tren} />
-            </section>
-          </div>
-        </Reveal>
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+          <section className="kartu-bento p-5 bg-permukaan space-y-3" aria-labelledby="judul-tren-kas">
+            <h2 id="judul-tren-kas" className="text-sm font-bold text-marun">Pemasukan vs Pengeluaran (12 bulan terakhir)</h2>
+            <GrafikTren bulan={tren} />
+            <p className="text-[11px] text-cokelat-tua/60">Dihitung dari tanggal uang diterima/keluar. Bulan berjalan belum penuh.</p>
+          </section>
+          <section className="kartu-bento p-5 bg-permukaan space-y-3" aria-labelledby="judul-kategori-kas">
+            <h2 id="judul-kategori-kas" className="text-sm font-bold text-marun">Pengeluaran per Kategori</h2>
+            <GrafikKategori bulan={tren} />
+          </section>
+        </div>
       ) : null}
 
       {/* Ringkasan keseluruhan (sejak data pertama) + tunggakan */}
