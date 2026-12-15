@@ -62,12 +62,13 @@ Kos/
 │   └── package.json
 ├── ai-service/              # Microservice AI (FastAPI, Klasifikasi Teks, Prediksi Sewa, Chatbot RAG)
 │   ├── src/                 # API FastAPI, preprocessing, training, RAG & router kanal
-│   ├── data/                # Dataset gabungan & basis pengetahuan FAQ (29 entri)
+│   ├── data/                # Dataset gabungan & basis pengetahuan FAQ (37 entri)
 │   ├── models/              # Metadata evaluasi model & artefak joblib lokal
 │   ├── notebooks/           # Notebook evaluasi model bebas data leakage
 │   ├── tests/               # Unit test & skrip evaluasi chatbot/latensi
 │   ├── docs/                # Kontrak API AI, audit tech stack & laporan evaluasi
 │   └── README.md            # Dokumentasi lengkap jalur Next Gen AI Engineer
+├── data-science/            # Notebook wrangling, EDA, model retensi, & dasbor Streamlit jalur Data Science
 ├── frontend/                # Aplikasi React + Vite (Soft Bento UI)
 │   ├── src/
 │   │   ├── app/             # Root App, router & guard peran, serta layout utama
@@ -149,6 +150,7 @@ npm run preview
 ## Dokumentasi Lanjutan
 
 - [Dokumentasi Layanan AI & Jalur Next Gen AI Engineer](ai-service/README.md)
+- [Dokumentasi Jalur Data Science](data-science/README.md)
 - [Arsitektur & Aturan Pengembangan](docs/agent.md)
 - [Spesifikasi Sistem & Alur Bisnis](docs/spec.md)
 - [Panduan Gaya Desain & Kode](docs/styleguide.md)
@@ -158,3 +160,12 @@ npm run preview
 ## Tim Pengembang
 
 Proyek ini dikembangkan oleh **Tim Capstone A26-CS136** pada program **ASAH 2026** untuk **Kos Putri Alhamra**.
+
+| ID Peserta | Nama | Peran |
+| :--- | :--- | :--- |
+| FS308B6Y0586 | Fathin Ahmad Zidan | AI Full-Stack Developer |
+| FS308B6X0203 | Anggita Natarina | AI Full-Stack Developer |
+| FS308B6X1698 | Syifa 'Alin Anufy | AI Full-Stack Developer |
+| DS308B6Y1251 | Muhammad Rifqi Fathurrahman | Data Science Specialist |
+| AE308B6Y0060 | Afdhal Fidi Ansori | Next Gen AI-Engineer |
+| AE308B6Y1804 | Yusuf Budiawan Azri | Next Gen AI-Engineer |
