@@ -6,6 +6,8 @@ const {
   resetPassword,
 } = require('./penghuni.controller');
 const { verifikasiToken, cekRole } = require('../../middlewares/auth');
+const { validasi } = require('../../middlewares/validasi');
+const S = require('./penghuni.validasi');
 
 const router = express.Router();
 
@@ -13,12 +15,12 @@ const router = express.Router();
 router.use(verifikasiToken, cekRole('pemilik'));
 
 // Mengambil daftar penghuni (aktif atau keluar)
-router.get('/', daftarPenghuni);
+router.get('/', validasi(S.daftar), daftarPenghuni);
 // Menambahkan penghuni baru beserta akun dan huniannya
-router.post('/', tambahPenghuni);
+router.post('/', validasi(S.tambah), tambahPenghuni);
 // Mengakhiri hunian aktif penghuni
-router.patch('/:id/keluar', akhiriHunian);
+router.patch('/:id/keluar', validasi(S.keluar), akhiriHunian);
 // Mereset password akun penghuni ke password sementara
-router.post('/:id/reset-password', resetPassword);
+router.post('/:id/reset-password', validasi(S.resetPassword), resetPassword);
 
 module.exports = router;
