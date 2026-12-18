@@ -1,6 +1,4 @@
-"""Dasbor Kos Putri Alhamra v1 (Streamlit). DATA DUMMY.
-
-Jalankan dari folder data-science/:   streamlit run dashboard/app.py
+"""Jalankan dari folder data-science/:   streamlit run dashboard/app.py
 Membaca: data_wrangled/, temuan.csv, model/ (hasil 02_wrangling, 03_eda, 04_model).
 """
 import io
@@ -98,7 +96,7 @@ def bulanan():
 
 
 st.title('Dasbor Kos Putri Alhamra')
-st.caption(f'Data dummy untuk pengembangan, bukan kondisi kos sebenarnya. Tanggal acuan data: {D["acuan"]:%d-%m-%Y}. '
+st.caption(f'⚠️ Data dummy untuk pengembangan, bukan kondisi kos sebenarnya. Tanggal acuan data: {D["acuan"]:%d-%m-%Y}. '
            'Bulan terakhir belum penuh.')
 risiko = muat_csv(MODEL / 'skor_risiko_penghuni_aktif.csv')
 
@@ -108,10 +106,13 @@ if halaman == 'Ringkasan':
     b.metric('Pengeluaran', rp(keluar.jumlah.sum()))
     c.metric('Saldo bersih', rp(masuk.jumlah.sum() - keluar.jumlah.sum()))
     e.metric('Tagihan belum lunas', f'{len(belum)}', rp(belum.jumlah.sum()), delta_color='off')
-    a, b, c = st.columns(3)
-    a.metric('Laporan belum selesai', int(lap.status.isin(['menunggu', 'diproses']).sum()))
-    b.metric('Pembayaran telat', f'{(masuk.hari_telat > 0).mean():.0%}' if len(masuk) else '-')
-    c.metric('Penghuni berisiko tinggi', int((risiko.tingkat_risiko == 'tinggi').sum()) if len(risiko) else '-')
+    a, b, c, e = st.columns(4)
+    kmr = D['kamar'][D['kamar'].tipe.isin(tipe)]
+    terisi = int((kmr.status == 'terisi').sum())
+    a.metric('Okupansi', f'{terisi}/{len(kmr)}', f'{terisi / len(kmr):.0%}' if len(kmr) else '-', delta_color='off')
+    b.metric('Laporan belum selesai', int(lap.status.isin(['menunggu', 'diproses']).sum()))
+    c.metric('Pembayaran telat', f'{(masuk.hari_telat > 0).mean():.0%}' if len(masuk) else '-')
+    e.metric('Penghuni berisiko tinggi', int((risiko.tingkat_risiko == 'tinggi').sum()) if len(risiko) else '-')
     st.subheader('Temuan dan rekomendasi')
     temuan = muat_csv(ROOT / 'temuan.csv')
     for _, r in temuan.iterrows():
@@ -123,6 +124,8 @@ if halaman == 'Ringkasan':
 
 elif halaman == 'Keuangan':
     f = bulanan()
+    if st.radio('Periode grafik', ['12 bulan terakhir', 'Seluruh rentang'], horizontal=True) == '12 bulan terakhir':
+        f = f.tail(12)
     st.subheader('Pemasukan, pengeluaran, dan saldo per bulan (Rp juta)')
     st.line_chart(f / 1e6)
     kiri, kanan = st.columns(2)
