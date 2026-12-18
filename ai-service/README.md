@@ -72,6 +72,32 @@ Copy-Item .env.example .env
 
 > **Catatan Windows PowerShell:** Apabila virtual environment berada di root repositori (`../.venv`), ganti `.\.venv\Scripts\python.exe` dengan `..\.venv\Scripts\python.exe` pada seluruh perintah di atas.
 
+### Tautan Unduh & Cara Memuat Model AI (`.joblib`)
+
+Artefak model terlatih (`.joblib`) di-hosting secara terpisah pada Google Drive: [Folder Model AI A26-CS136](https://drive.google.com/drive/folders/1CuVQP6c7Ruq6Jf3oDWyM0w36w0CUav7K?usp=sharing) (akses *Viewer* diberikan kepada `capstone@student.devacademy.id` serta publik *Anyone with the link*).
+
+Daftar 6 berkas artefak model siap pakai:
+- `laporan_kategori.joblib` — Model klasifikasi 5 kategori laporan kerusakan (`CalibratedLinearSVC`)
+- `laporan_urgensi.joblib` — Model klasifikasi 3 tingkat urgensi laporan (`CalibratedLinearSVC`)
+- `vectorizer.joblib` — `FeatureUnion` Word + Char TF-IDF bersama untuk model laporan
+- `intent.joblib` — Model klasifikasi 5 intent chatbot (`CalibratedLinearSVC`)
+- `intent_vectorizer.joblib` — `FeatureUnion` Word + Char TF-IDF untuk model intent
+- `prediksi.joblib` — Model prediksi risiko perpanjangan sewa (`SoftVotingEnsemble + Feature Engineering`)
+
+**Cara memuat model:**
+- **Opsi A (Unduh dari Google Drive):** Simpan keenam berkas `.joblib` ke direktori `ai-service/models/`, lalu jalankan `uvicorn src.main:app --host 127.0.0.1 --port 8000` (seluruh model dimuat otomatis saat startup melalui `joblib.load()`). Untuk memuat langsung melalui skrip Python dari folder `ai-service/`:
+  ```python
+  import joblib
+
+  vec = joblib.load("models/vectorizer.joblib")
+  kat_clf = joblib.load("models/laporan_kategori.joblib")
+  X = vec.transform(["keran kamar mandi bocor deras"])
+  print(kat_clf.predict(X)[0])
+  ```
+- **Opsi B (Latih ulang dari dataset lokal):** Jalankan `python -m src.train` dan `python -m src.train_prediksi` dari folder `ai-service/` untuk menghasilkan ulang keenam berkas `.joblib` beserta metadata evaluasinya.
+
+> **Catatan Model Embedding & RAG:** Model embedding `paraphrase-multilingual-MiniLM-L12-v2` akan diunduh otomatis oleh `sentence-transformers`/ChromaDB saat pertama dijalankan, dan basis pengetahuan `data/faq.json` (37 entri) diindeks otomatis saat startup aplikasi.
+
 ### Pengujian Otomatis & Evaluasi Lokal
 ```powershell
 # Unit test (66 passed, 1 skipped; tambahkan $env:RUN_TRAIN_SMOKE="1" untuk menjalankan test_train_smoke.py)

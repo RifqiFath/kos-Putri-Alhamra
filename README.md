@@ -13,7 +13,7 @@ Aplikasi web terintegrasi yang menghubungkan calon penghuni, penghuni aktif, pen
 - **Landing Page Publik & Asisten AI:** Informasi kamar, tarif, fasilitas, galeri, peta lokasi, FAQ, serta chatbot asisten berbasis AI untuk calon penghuni.
 - **Portal Penghuni:** Pemantauan status hunian & tagihan sewa, unggah bukti transfer, kuitansi digital, pelaporan kerusakan fasilitas dengan klasifikasi AI otomatis, serta pembaruan status perbaikan.
 - **Portal Penjaga:** Antrean tugas perbaikan kamar & fasilitas, pembaruan progres & biaya realisasi, unggah foto proses/hasil perbaikan, serta kontrol kebersihan harian area bersama.
-- **Portal Pemilik:** Denah okupansi 20 kamar, verifikasi pembayaran sewa, manajemen tarif & paket durasi, buku kas & pengeluaran operasional, rekap keuangan bulanan, penugasan penjaga, serta inspeksi hasil perbaikan.
+- **Portal Pemilik:** Denah okupansi 20 kamar, verifikasi pembayaran sewa, manajemen tarif & paket durasi, buku kas & pengeluaran operasional, rekap keuangan bulanan, penugasan penjaga, inspeksi hasil perbaikan, serta prediksi retensi penghuni berbasis AI.
 
 ---
 
@@ -24,7 +24,8 @@ Aplikasi web terintegrasi yang menghubungkan calon penghuni, penghuni aktif, pen
 | **Frontend** | React 19, Vite, Tailwind CSS, React Router, Axios, Recharts, Lucide React |
 | **Backend** | Node.js, Express 5, Joi, JSON Web Token (JWT), Multer, BcryptJS |
 | **Database & Storage** | PostgreSQL (Supabase), Supabase Storage (`foto-laporan`, `bukti-bayar`) |
-| **Layanan AI & Otomasi** | Klasifikasi laporan kerusakan & asisten chat berbasis AI, serta penjadwal pengingat & tagihan |
+| **Layanan AI & Bot** | Python 3.12, FastAPI, scikit-learn, PySastrawi, ChromaDB, Sentence-Transformers, Google Gemini API (`google-genai`), Telegram Bot & WhatsApp Cloud API |
+| **Data Science & Analitik** | Python 3.12, Pandas, Scikit-Learn, Jupyter Notebook, Streamlit |
 
 ---
 
@@ -59,6 +60,7 @@ Kos/
 │   │   ├── services/        # Layanan bersama (AI, tagihan, pengingat, rekap, notifikasi)
 │   │   ├── utils/           # Utilitas penanggalan WIB & helper umum
 │   │   └── server.js        # Entrypoint Express API (/api/v1)
+│   ├── .env.example         # Template variabel lingkungan backend
 │   └── package.json
 ├── ai-service/              # Microservice AI (FastAPI, Klasifikasi Teks, Prediksi Sewa, Chatbot RAG)
 │   ├── src/                 # API FastAPI, preprocessing, training, RAG & router kanal
@@ -67,6 +69,7 @@ Kos/
 │   ├── notebooks/           # Notebook evaluasi model bebas data leakage
 │   ├── tests/               # Unit test & skrip evaluasi chatbot/latensi
 │   ├── docs/                # Kontrak API AI, audit tech stack & laporan evaluasi
+│   ├── .env.example         # Template variabel lingkungan layanan AI
 │   └── README.md            # Dokumentasi lengkap jalur Next Gen AI Engineer
 ├── data-science/            # Notebook wrangling, EDA, model retensi, & dasbor Streamlit jalur Data Science
 ├── frontend/                # Aplikasi React + Vite (Soft Bento UI)
@@ -76,9 +79,10 @@ Kos/
 │   │   │                    #   laporan, kebersihan, keuangan, notifikasi, dasbor)
 │   │   ├── shared/          # Komponen umum, ToastContext, Axios client, aset & utilitas
 │   │   └── main.jsx         # Entrypoint Vite/React
+│   ├── .env.example         # Template variabel lingkungan frontend
 │   └── package.json
 ├── docs/
-│   ├── agent.md             # Panduan arsitektur & aturan pengembangan
+│   ├── api.md               # Daftar kontrak endpoint REST API backend
 │   ├── spec.md              # Spesifikasi fungsional, alur bisnis, & skema data
 │   └── styleguide.md        # Panduan desain Soft Bento & konvensi penulisan kode
 └── README.md
@@ -86,13 +90,50 @@ Kos/
 
 ---
 
+## Tautan Layanan Online & Petunjuk Penggunaan
+
+| Layanan | Tautan | Keterangan |
+| :--- | :--- | :--- |
+| **Aplikasi Web (Vercel)** | https://kos-putri-alhamra.vercel.app | Landing page publik, katalog kamar (`/kamar`), chatbot AI, dan portal peran |
+| **Backend API Health (Azure VM)** | https://kos-alhamra-api.indiasouthcentral.cloudapp.azure.com/api/v1/health | Pemeriksaan status server Express dan koneksi PostgreSQL |
+| **Dokumentasi API AI / Swagger UI (Azure Container Apps)** | https://alhamra-ai.thankfulriver-6acc05f6.indonesiacentral.azurecontainerapps.io/docs | Dokumentasi interaktif FastAPI untuk klasifikasi, RAG, prediksi, dan webhook |
+| **Bot Telegram 24 Jam** | https://t.me/Alhamraaa_bot (`@Alhamraaa_bot`) | Asisten virtual Alhamra AI 24 jam dengan tombol menu cepat 1-tap |
+
+### Alur Penggunaan Singkat
+
+- **Calon Penghuni (Tanpa Login):** Buka landing page dan halaman katalog kamar (`/kamar`) untuk melihat rincian tipe kamar, tarif resmi, fasilitas, lokasi, serta bertanya langsung lewat ikon chatbot AI di website. Dapat pula membuka Bot Telegram `@Alhamraaa_bot` lalu mengirim `/start` atau `/menu` untuk memilih tombol cepat 1-tap (Harga & Diskon, Fasilitas & Kamar, Lokasi & Kampus, Jam Malam & Aturan, Website & Katalog, serta kontak Pak Yusuf).
+- **Penghuni:** Masuk melalui halaman `/login` untuk memantau status hunian dan tagihan bulanan, mengunggah foto bukti transfer serta mengunduh kuitansi digital saat lunas, melaporkan kerusakan fasilitas beserta foto kondisi awal (kategori dan urgensi diklasifikasikan otomatis oleh AI), dan memantau progres perbaikan.
+- **Penjaga & Petugas Kebersihan:** Masuk melalui `/login` untuk memantau antrean tiket perbaikan, memperbarui status pengerjaan beserta catatan teknisi, biaya realisasi, dan foto hasil perbaikan, serta mencatat kontrol kebersihan harian area bersama.
+- **Pemilik:** Masuk melalui `/login` untuk melihat denah okupansi 20 kamar, memverifikasi bukti pembayaran sewa, mengatur tarif dan paket durasi, mengelola buku kas & pengeluaran operasional, meninjau hasil perbaikan, serta membuka halaman **Prediksi Retensi Penghuni (AI Churn Risk)** untuk melihat skor risiko dan faktor penyebab utama setiap penghuni aktif.
+
+> **Catatan Keamanan:** Demi menjaga keamanan lingkungan produksi, akun demo, kredensial database, dan nilai `X-API-Key` tidak dicantumkan di repositori publik ini dan dibagikan melalui kanal terbatas kepada asesor.
+
+---
+
 ## Memulai Secara Lokal
 
 ### Prasyarat
 
-- **Node.js** v18+ (direkomendasikan v20 / v22)
-- **npm** v9+
-- Akses database **PostgreSQL / Supabase** dan variabel lingkungan `.env` pada `backend/` dan `frontend/`.
+- **Node.js** v18+ (direkomendasikan v20 / v22) dan **npm** v9+
+- **Python** 3.11 / 3.12+ (untuk menjalankan layanan AI `ai-service/` dan analitik `data-science/`)
+- Akses database **PostgreSQL / Supabase** serta berkas variabel lingkungan `.env` yang disalin dari `.env.example`
+
+### Setup Environment (`.env.example` → `.env`)
+
+Salin masing-masing berkas template menjadi `.env` sebelum menjalankan layanan:
+
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+cp ai-service/.env.example ai-service/.env
+```
+
+> **Catatan Windows PowerShell:** Gunakan `Copy-Item` (misal `Copy-Item backend\.env.example backend\.env`) dan **jangan pernah melakukan commit** terhadap berkas `.env` yang berisi nilai rahasia.
+
+Ringkasan variabel lingkungan inti yang perlu diisi pada masing-masing layanan:
+- **`backend/.env`** (lihat [backend/.env.example](backend/.env.example)): `PORT` (default `5000`), `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET_FOTO`, `JWT_SECRET`, `AI_SERVICE_URL`, `AI_SERVICE_KEY`, `CORS_ORIGIN`.
+- **`frontend/.env`** (lihat [frontend/.env.example](frontend/.env.example)): `VITE_API_BASE_URL`.
+- **`ai-service/.env`** (lihat [ai-service/.env.example](ai-service/.env.example)): `GOOGLE_API_KEY`, `AI_API_KEY`, `ALLOWED_ORIGINS`, `WEB_APP_URL`, serta variabel opsional `TELEGRAM_BOT_TOKEN` / `WHATSAPP_*` (daftar lengkap tersedia di [ai-service/.env.example](ai-service/.env.example)).
 
 ### 1. Menjalankan Backend
 
@@ -102,7 +143,7 @@ npm install
 npm run dev        # development dengan nodemon (atau npm start untuk produksi)
 ```
 
-Server backend berjalan pada `http://localhost:3000` dengan prefix `/api/v1`.
+Server backend berjalan pada `http://localhost:5000` dengan prefix `/api/v1`.
 
 ### 2. Menjalankan Frontend
 
@@ -121,6 +162,48 @@ cd frontend
 npm run build
 npm run preview
 ```
+
+### 4. Menjalankan Layanan AI & Mengunduh Model ML (`.joblib`)
+
+Artefak model machine learning siap pakai (`.joblib`) tersedia di Google Drive: [Folder Model AI A26-CS136](https://drive.google.com/drive/folders/1CuVQP6c7Ruq6Jf3oDWyM0w36w0CUav7K?usp=sharing) (akses *Viewer* dibuka untuk `capstone@student.devacademy.id` dan publik *Anyone with the link*).
+
+Unduh keenam berkas berikut lalu simpan ke dalam direktori `ai-service/models/`:
+- `laporan_kategori.joblib`
+- `laporan_urgensi.joblib`
+- `vectorizer.joblib`
+- `intent.joblib`
+- `intent_vectorizer.joblib`
+- `prediksi.joblib`
+
+Atau latih ulang langsung dari dataset lokal di `ai-service/data/`, lalu jalankan server FastAPI:
+
+```bash
+cd ai-service
+python -m venv .venv
+# Aktifkan .venv, lalu pasang dependensi:
+pip install -r requirements.txt
+
+# (Opsional jika tidak mengunduh .joblib dari Google Drive) Latih ulang model lokal:
+python -m src.train
+python -m src.train_prediksi
+
+# Jalankan server FastAPI:
+uvicorn src.main:app --host 127.0.0.1 --port 8000
+```
+
+Dokumentasi interaktif Swagger UI lokal tersedia di `http://127.0.0.1:8000/docs`. Panduan detail instalasi, arsitektur, metrik evaluasi, dan pengujian AI tersedia di [ai-service/README.md](ai-service/README.md).
+
+### 5. Menjalankan Notebook & Dasbor Data Science (Opsional)
+
+Model retensi jalur Data Science (`data-science/model/model_perpanjangan.joblib`) sudah tersedia langsung di dalam repositori. Untuk menjalankan dasbor analitik Streamlit secara lokal:
+
+```bash
+cd data-science
+pip install -r requirements.txt
+streamlit run dashboard/app.py
+```
+
+Penjelasan lengkap mengenai notebook wrangling, EDA, evaluasi model, dan dasbor dapat dibaca di [data-science/README.md](data-science/README.md).
 
 ---
 
@@ -151,7 +234,7 @@ npm run preview
 
 - [Dokumentasi Layanan AI & Jalur Next Gen AI Engineer](ai-service/README.md)
 - [Dokumentasi Jalur Data Science](data-science/README.md)
-- [Arsitektur & Aturan Pengembangan](docs/agent.md)
+- [Kontrak REST API Backend](docs/api.md)
 - [Spesifikasi Sistem & Alur Bisnis](docs/spec.md)
 - [Panduan Gaya Desain & Kode](docs/styleguide.md)
 
