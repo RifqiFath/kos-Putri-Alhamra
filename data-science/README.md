@@ -110,6 +110,3 @@ Deskripsi tiap kolom ada di `data_dictionary.xlsx`.
 6. Dasbor v1 membaca berkas CSV statis, belum terhubung ke database, belum memakai login, dan belum di-deploy; pembatasan akses pemilik masih keputusan terbuka.
 7. Dua pengeluaran perbaikan bernilai 0 dan satu pembayaran sebagian dicatat sebagai peringatan validasi, bukan dikoreksi.
 8. Komposisi kamar per tipe, nomor kamar, definisi "perpanjangan", dan harga lama AC sendiri belum dikonfirmasi pemilik.
-
-## 10. Yang belum dikerjakan
-Dasbor v2 dan deploy, integrasi dasbor dan skor risiko ke website bersama FS, pengujian (dasbor, prediksi, demo ke pemilik), dan audit akhir checklist Tech Stack.
