@@ -60,6 +60,7 @@ Kos/
 │   │   ├── services/        # Layanan bersama (AI, tagihan, pengingat, rekap, notifikasi)
 │   │   ├── utils/           # Utilitas penanggalan WIB & helper umum
 │   │   └── server.js        # Entrypoint Express API (/api/v1)
+│   ├── db/                  # Skema awal (000), migrasi bernomor, dan seed FAQ
 │   ├── .env.example         # Template variabel lingkungan backend
 │   └── package.json
 ├── ai-service/              # Microservice AI (FastAPI, Klasifikasi Teks, Prediksi Sewa, Chatbot RAG)
@@ -83,10 +84,45 @@ Kos/
 │   └── package.json
 ├── docs/
 │   ├── api.md               # Daftar kontrak endpoint REST API backend
+│   ├── erd.md               # ERD lengkap 21 tabel database
 │   ├── spec.md              # Spesifikasi fungsional, alur bisnis, & skema data
 │   └── styleguide.md        # Panduan desain Soft Bento & konvensi penulisan kode
 └── README.md
 ```
+
+---
+
+## Struktur Database
+
+Database PostgreSQL (Supabase) terdiri dari **21 tabel**. Struktur lengkapnya ada di [`backend/db/000_skema_awal.sql`](backend/db/000_skema_awal.sql) dan diagram beserta kolom tiap tabel ada di [`docs/erd.md`](docs/erd.md).
+
+```mermaid
+erDiagram
+    akun ||--o| penghuni : "profil"
+    penghuni ||--o{ hunian : "menempati"
+    kamar ||--o{ hunian : "ditempati"
+    hunian ||--o{ tagihan : "ditagih"
+    tagihan ||--o{ pembayaran : "dibayar"
+    tagihan ||--o{ pengingat_log : "diingatkan"
+    hunian ||--o{ prediksi_perpanjangan : "diprediksi"
+    tarif ||--o{ tarif_diskon : "potongan paket"
+    akun ||--o{ laporan : "melapor"
+    kamar ||--o{ laporan : "lokasi"
+    laporan ||--o{ pekerjaan : "ditugaskan"
+    akun ||--o{ pekerjaan : "penjaga"
+    laporan ||--o{ foto : "dokumentasi"
+    pekerjaan ||--o{ foto : "foto pengerjaan"
+    laporan ||--o{ riwayat_laporan : "timeline"
+    laporan ||--o{ riwayat_klasifikasi : "hasil AI"
+    akun ||--o{ kontrol_kebersihan : "petugas"
+    akun ||--o{ pengeluaran : "mencatat"
+    pekerjaan ||--o{ pengeluaran : "biaya perbaikan"
+    akun ||--o{ pembayaran : "memverifikasi"
+    akun ||--o{ notifikasi : "menerima"
+    akun ||--o{ riwayat_chat : "bertanya"
+```
+
+`pengaturan_pengingat` dan `faq` berdiri sendiri tanpa relasi. Foto laporan dan kebersihan disimpan di Supabase Storage bucket `foto-laporan`, bukti transfer di bucket `bukti-bayar`; database hanya menyimpan path atau URL-nya.
 
 ---
 
@@ -144,6 +180,8 @@ npm run dev        # development dengan nodemon (atau npm start untuk produksi)
 ```
 
 Server backend berjalan pada `http://localhost:5000` dengan prefix `/api/v1`.
+
+> **Catatan port:** proxy Vite di `frontend/vite.config.js` meneruskan `/api` ke `http://localhost:3000`. Jika `VITE_API_BASE_URL` dikosongkan, isi `PORT=3000` di `backend/.env`; atau biarkan `PORT=5000` dan isi `VITE_API_BASE_URL=http://localhost:5000/api/v1` di `frontend/.env`.
 
 ### 2. Menjalankan Frontend
 
@@ -236,6 +274,7 @@ Penjelasan lengkap mengenai notebook wrangling, EDA, evaluasi model, dan dasbor 
 - [Dokumentasi Jalur Data Science](data-science/README.md)
 - [Kontrak REST API Backend](docs/api.md)
 - [Spesifikasi Sistem & Alur Bisnis](docs/spec.md)
+- [ERD Database](docs/erd.md)
 - [Panduan Gaya Desain & Kode](docs/styleguide.md)
 
 ---

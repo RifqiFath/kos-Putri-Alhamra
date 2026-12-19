@@ -97,16 +97,12 @@ Backend menyimpan role dalam bahasa Indonesia dan memetakannya ke role frontend 
 ---
 
 ## 4. Skema Database Utama (PostgreSQL / Supabase)
-Entitas inti dan migrasi (`backend/db/`):
-- `akun` (`akun_id`, `username`, `password`, `nama`, `role` CHECK `penghuni|penjaga|pemilik|kebersihan`, `is_active`, `password_diganti_pada`)
-- `kamar` (`kamar_id`, `nomor_kamar`, `tipe`, `ac` boolean)
-- `hunian` (`hunian_id`, `kamar_id`, `akun_id`, `tanggal_masuk`, `tanggal_keluar`, `durasi_bayar_bulan` CHECK `1|2|3|6`)
-- `tarif` & `tarif_diskon` (harga sewa berbasis AC, tipe, `berlaku_mulai`, `durasi_diizinkan`, dan potongan paket)
-- `laporan`, `riwayat_laporan`, `riwayat_klasifikasi` (tiket kerusakan, `perlu_ditinjau`, `hasil_diterima_pada`, `hasil_diterima_oleh`, log timeline, dan log prediksi AI)
-- `kontrol_kebersihan` (`kontrol_id`, `tanggal`, `area`, `petugas_id`, `dicek_pada`, `catatan`, `foto`, UNIQUE `(tanggal, area)`)
-- `tagihan`, `pembayaran`, `pengeluaran` (status tagihan, `jumlah_bulan`, `harga_per_bulan`, `potongan_per_bulan`, `bukti_bayar` text, pembatalan pengeluaran lunak)
-- `notifikasi`, `pengaturan_pengingat`, `pengingat_log`
-- `riwayat_chat` (`session_id`, `sender`, `pesan`, `akun_id`, `created_at`)
+Database terdiri dari 21 tabel. Struktur lengkap ada di `backend/db/000_skema_awal.sql` dan diagram relasinya di [docs/erd.md](erd.md); ringkasannya:
+- **Akun & penghuni:** `akun` (login, `role` `penghuni|penjaga|pemilik|kebersihan`, `password_diganti_pada`), `penghuni` (profil, terhubung ke `akun`), `kamar` (20 kamar, `ac`), `hunian` (penghuni menempati kamar, `durasi_bayar_bulan` `1|2|3|6`).
+- **Keuangan:** `tarif` & `tarif_diskon`, `tagihan`, `pembayaran` (`bukti_bayar` berisi path di bucket `bukti-bayar`), `pengeluaran` (pembatalan lunak), `pengaturan_pengingat`, `pengingat_log`.
+- **Laporan kerusakan:** `laporan` (`perlu_ditinjau`, `hasil_diterima_pada`, `hasil_diterima_oleh`), `pekerjaan` (penugasan penjaga), `foto` (`kerusakan|proses|hasil_perbaikan`), `riwayat_laporan` (timeline), `riwayat_klasifikasi` (hasil AI).
+- **Kebersihan:** `kontrol_kebersihan` (UNIQUE `(tanggal, area)`, foto bukti).
+- **Lainnya:** `notifikasi`, `riwayat_chat`, `faq`, `prediksi_perpanjangan`.
 
 ---
 
