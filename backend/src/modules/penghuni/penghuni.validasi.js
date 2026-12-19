@@ -7,6 +7,15 @@ const { Joi, id, tanggalNyata, teksOpsional } = require('../../middlewares/valid
 
 const DURASI_BAYAR = [1, 2, 3, 6];
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const POLA_HP = /^\+?\d{8,15}$/; // opsional '+', lalu 8–15 angka (tanpa huruf, spasi, atau tanda hubung)
+
+/**
+ * Nomor HP opsional: boleh kosong; jika diisi hanya angka 8–15 digit, boleh diawali '+'.
+ * @param {string} label - Label field untuk pesan galat.
+ * @returns {import('joi').StringSchema}
+ */
+const hpOpsional = (label) => Joi.string().allow('', null).pattern(POLA_HP).label(label)
+  .messages({ 'string.pattern.base': '{#label} harus berisi 8–15 angka, contoh 081234567890' });
 
 /**
  * Teks wajib: tidak boleh kosong setelah dipangkas spasi, panjang dihitung sesudah dipangkas.
@@ -49,11 +58,11 @@ module.exports = {
           'any.only': `Paket bayar harus salah satu dari ${DURASI_BAYAR.join(', ')} bulan`,
           'number.base': `Paket bayar harus salah satu dari ${DURASI_BAYAR.join(', ')} bulan`,
         }),
-      no_hp: teksOpsional('No. HP', 20),
+      no_hp: hpOpsional('No. HP'),
       asal_instansi: teksOpsional('Asal instansi', 100),
       alamat_asal: teksOpsional('Alamat asal', 500),
       kontak_darurat_nama: teksOpsional('Nama kontak darurat', 100),
-      kontak_darurat_hp: teksOpsional('No. HP kontak darurat', 20),
+      kontak_darurat_hp: hpOpsional('No. HP kontak darurat'),
     }),
   },
 

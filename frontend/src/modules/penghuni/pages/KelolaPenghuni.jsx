@@ -23,6 +23,9 @@ const FORM_KOSONG = {
   asal_instansi: '', alamat_asal: '', kontak_darurat_nama: '', kontak_darurat_hp: '',
 };
 
+// Sama dengan aturan Joi di backend: opsional '+', lalu 8–15 angka
+const POLA_HP = /^\+?\d{8,15}$/;
+
 const kelasInput =
   'w-full px-3 py-2.5 rounded-xl border border-garis bg-latar/60 text-sm text-cokelat-tua focus:outline-none focus:border-marun focus:ring-2 focus:ring-marun/15';
 
@@ -111,6 +114,12 @@ export const KelolaPenghuni = () => {
 
   const ubahForm = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
+  // Nomor HP: hanya angka, boleh diawali "+" (huruf/spasi/simbol lain dibuang saat diketik)
+  const ubahHp = (e) => {
+    const bersih = e.target.value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+    setForm((f) => ({ ...f, [e.target.name]: bersih }));
+  };
+
   // Kamar berdua yang sudah ada penghuninya: harga dan paket mengikuti penghuni pertama (pemegang tagihan)
   const kamarSudahTerisi = pilihanKamar.berdua.some((k) => String(k.id) === String(form.kamar_id));
 
@@ -147,6 +156,12 @@ export const KelolaPenghuni = () => {
     e.preventDefault();
     if (!form.nama.trim() || !form.email.trim() || !form.kamar_id) {
       tampilkanToast('Nama, email, dan kamar wajib diisi.', 'galat');
+      return;
+    }
+    const nomorTidakValid = [['No. HP', form.no_hp], ['HP kontak darurat', form.kontak_darurat_hp]]
+      .find(([, v]) => v && !POLA_HP.test(v));
+    if (nomorTidakValid) {
+      tampilkanToast(`${nomorTidakValid[0]} harus berisi 8–15 angka, contoh 081234567890.`, 'galat');
       return;
     }
     setSedangMenyimpan(true);
@@ -375,7 +390,7 @@ export const KelolaPenghuni = () => {
               </label>
               <label className="space-y-1">
                 <span className="text-xs font-semibold text-cokelat-tua">No. HP / WhatsApp</span>
-                <input name="no_hp" value={form.no_hp} onChange={ubahForm} className={kelasInput} maxLength={20} />
+                <input name="no_hp" type="tel" inputMode="tel" placeholder="081234567890" value={form.no_hp} onChange={ubahHp} className={kelasInput} maxLength={16} />
               </label>
               <label className="space-y-1">
                 <span className="text-xs font-semibold text-cokelat-tua">Kamar *</span>
@@ -454,7 +469,7 @@ export const KelolaPenghuni = () => {
               </label>
               <label className="space-y-1">
                 <span className="text-xs font-semibold text-cokelat-tua">HP kontak darurat</span>
-                <input name="kontak_darurat_hp" value={form.kontak_darurat_hp} onChange={ubahForm} className={kelasInput} maxLength={20} />
+                <input name="kontak_darurat_hp" type="tel" inputMode="tel" placeholder="081234567890" value={form.kontak_darurat_hp} onChange={ubahHp} className={kelasInput} maxLength={16} />
               </label>
             </div>
             <p className="text-[11px] text-cokelat-tua/60">
