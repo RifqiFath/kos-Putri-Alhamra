@@ -1,7 +1,7 @@
 # Data Science - Kos Putri Alhamra (Tim A26-CS136)
 
 **Penanggung jawab:** Muhammad Rifqi Fathurrahman (DS308B6Y1251)
-**Versi paket data:** v2.1.1 
+**Versi paket data:** v2.1.1 | **Status:** Minggu 2-3 (wrangling, EDA, model v1, dan dasbor v1 selesai; dasbor belum di-deploy)
 
 > **Penting:** semua data di folder ini adalah **data dummy berlabel**. Hanya informasi kos (jumlah kamar, tipe, harga, aturan, bahan FAQ) yang bersumber dari pemilik, Pak Yusuf. Pola, temuan, dan skor model berasal dari aturan yang ditanam saat data dibuat, jadi dibaca sebagai **contoh alur analisis** yang akan divalidasi dengan data asli.
 
@@ -16,24 +16,21 @@ data-science/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── notebooks/
-│   ├── 02_wrangling.ipynb      # data_raw -> data_wrangled (+ validasi + cocokkan dengan kunci jawaban)
-│   ├── 03_eda.ipynb            # data_wrangled -> docs/temuan.csv + figur/
-│   └── 04_model.ipynb          # dataset prediksi -> model/ + skor penghuni aktif
-├── scripts/
-│   ├── buat_data_raw.py        # membuat data_raw (dikotori) dari tabel bersih, seed 42
-│   ├── kerangka_dictionary.py  # membuat/menyegarkan docs/data_dictionary.xlsx
-├── docs/
-│   ├── data_dictionary.xlsx    # kamus kolom
-│   └── temuan.csv              # temuan + rekomendasi untuk dasbor
+├── 02_wrangling.ipynb          # data_raw -> data_wrangled (+ validasi + cocokkan dengan kunci jawaban)
+├── 03_eda.ipynb                # data_wrangled -> temuan.csv + figur/
+├── 04_model.ipynb              # dataset prediksi -> model/ + skor penghuni aktif
+├── buat_data_raw.py            # membuat data_raw (dikotori) dari tabel bersih, seed 42
+├── kerangka_dictionary.py      # membuat/menyegarkan data_dictionary.xlsx
+├── data_dictionary.xlsx        # kamus kolom
+├── temuan.csv                  # temuan + rekomendasi untuk dasbor
 ├── dashboard/                  # dasbor Streamlit v1 (app.py)
 ├── db_seed/                    # paket data untuk Full-Stack (CSV per tabel + seed.sql)
-├── data_ai/                    # data model dan AE
+├── data_ai/                    # data model dan AE: dataset_prediksi_perpanjangan, hunian_aktif_fitur, laporan_dummy_gabungan, intent_dummy_gabungan
 ├── data_raw/                   # bahan latihan wrangling (sengaja kotor)
 ├── data_clean/                 # kunci jawaban: tabel bersih (hanya untuk evaluasi wrangling)
-├── data_wrangled/              # hasil wrangling + log + hasil validasi
-├── kunci/                      # daftar kotoran yang disuntikkan
-├── model/                      # model, model_info.json, metrik, skor penghuni aktif
+├── data_wrangled/              # hasil wrangling (bertipe data benar) + log + hasil validasi
+├── kunci/                      # daftar kotoran yang disuntikkan (untuk evaluasi)
+├── model/                      # model_perpanjangan.joblib, model_info.json, metrik, skor penghuni aktif
 └── figur/                      # gambar EDA dan model (PNG)
 ```
 
@@ -91,7 +88,7 @@ Deskripsi tiap kolom ada di `data_dictionary.xlsx`.
 - **Wrangling:** semua kotoran tertangani; hasil dicocokkan dengan kunci jawaban (tabel yang bisa dipulihkan persis identik 100%; selisih hanya pada kolom hasil imputasi median). Hasil validasi di `data_wrangled/hasil_validasi.csv`.
 - **EDA:** enam temuan dengan rekomendasi untuk dasbor di `temuan.csv`; grafik di `figur/`.
 - **Model v1:** `logreg` dengan fitur telat_bayar, rata_hari_telat, jumlah_laporan, rata_hari_penyelesaian, jumlah_perpanjangan_sebelumnya. Validasi silang per penghuni: F1 0.78, presisi 0.82, recall 0.75, AUC 0.81. Catatan: F1 model tidak melampaui aturan sederhana (telat bayar >= 2 atau laporan >= 2); keunggulan model ada pada presisi, akurasi seimbang, dan skor 0-1 yang bisa dijelaskan. Rincian di `04_model.ipynb`.
-- **Dasbor v1** (`dashboard/app.py`): lima halaman (Ringkasan, Keuangan, Operasional, Penghuni berisiko, Unggah CSV), filter rentang tanggal, tipe kamar, dan jenis transaksi, delapan indikator utama (termasuk okupansi) beserta enam temuan dan rekomendasi, serta penilaian skor risiko dari CSV unggahan.
+- **Dasbor v1** (`dashboard/app.py`): lima halaman (Ringkasan, Keuangan, Operasional, Penghuni berisiko, Unggah CSV), filter rentang tanggal dan tipe kamar, tujuh indikator utama beserta enam temuan dan rekomendasi, serta penilaian skor risiko dari CSV unggahan.
 
 ## 8. Serah terima
 **Full-Stack (FS)**

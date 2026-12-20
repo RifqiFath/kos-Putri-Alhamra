@@ -13,8 +13,6 @@ Seluruh data adalah DUMMY. Kotoran disuntikkan oleh skrip ini (seed tetap), buka
 import numpy as np
 import pandas as pd
 from pathlib import Path
-import os
-os.chdir(Path(__file__).resolve().parent.parent)
 
 SEED = 42
 DB_SEED, DATA_AI = Path('db_seed'), Path('data_ai')

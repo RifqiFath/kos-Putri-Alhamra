@@ -13,8 +13,7 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 FOLDERS = ['data_clean', 'db_seed', 'data_ai']
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LAMA, KELUAR = 'docs/data_dictionary.xlsx', 'docs/data_dictionary_otomatis.xlsx'
+LAMA, KELUAR = 'data_dictionary.xlsx', 'data_dictionary_otomatis.xlsx'
 KOLOM = ['file', 'kolom', 'tipe', 'contoh', 'nilai_kosong', 'nilai_unik', 'arti', 'catatan', 'sumber_data']
 
 
