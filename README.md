@@ -134,6 +134,7 @@ erDiagram
 | **Backend API Health (Azure VM)** | https://kos-alhamra-api.indiasouthcentral.cloudapp.azure.com/api/v1/health | Pemeriksaan status server Express dan koneksi PostgreSQL |
 | **Dokumentasi API AI / Swagger UI (Azure Container Apps)** | https://alhamra-ai.thankfulriver-6acc05f6.indonesiacentral.azurecontainerapps.io/docs | Dokumentasi interaktif FastAPI untuk klasifikasi, RAG, prediksi, dan webhook |
 | **Bot Telegram 24 Jam** | https://t.me/Alhamraaa_bot (`@Alhamraaa_bot`) | Asisten virtual Alhamra AI 24 jam dengan tombol menu cepat 1-tap |
+| **Dashboard Analitik (Streamlit)** | https://kos-putri-alhamra.streamlit.app/ | Dashboard interaktif untuk eksplorasi EDA, tren pendapatan, okupansi kamar, serta temuan dan rekomendasi bisnis |
 
 ### Alur Penggunaan Singkat
 
