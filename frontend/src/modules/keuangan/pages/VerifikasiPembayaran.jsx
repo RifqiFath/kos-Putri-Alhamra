@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   RotateCcw,
   RefreshCw,
+  Download,
 } from 'lucide-react';
 import {
   ambilDaftarTagihan,
@@ -27,6 +28,18 @@ import Paginasi, { usePaginasi } from '../../../shared/components/feedback/Pagin
 import { useToast } from '../../../shared/context/ToastContext';
 import formatMataUang from '../../../shared/utils/formatMataUang';
 import formatTanggal from '../../../shared/utils/formatTanggal';
+
+// Tautan Supabase beda domain, jadi atribut download saja diabaikan browser; parameter ?download= membuatnya terunduh.
+const tautanUnduh = (url, nama) => {
+  if (url.startsWith('data:')) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}download=${encodeURIComponent(nama)}`;
+};
+
+const namaBerkasBukti = (url, kamar, periode) => {
+  const ext = (url.match(/\.(png|jpe?g|webp)(?=\?|$)/i) || url.match(/^data:image\/(png|jpeg|webp)/i) || [])[1] || 'jpg';
+  const dasar = ['bukti-transfer', kamar, periode].filter(Boolean).join('-').replace(/\s+/g, '-');
+  return `${dasar}.${ext.toLowerCase().replace('jpeg', 'jpg')}`;
+};
 
 export const VerifikasiPembayaran = () => {
   const { tampilkanToast } = useToast();
@@ -333,6 +346,15 @@ export const VerifikasiPembayaran = () => {
                       Belum ada bukti diunggah
                     </div>
                   )}
+                  {tagihan.bukti_transfer_url && (
+                    <a
+                      href={tautanUnduh(tagihan.bukti_transfer_url, namaBerkasBukti(tagihan.bukti_transfer_url, tagihan.nomor_kamar, tagihan.periode_bulan))}
+                      download={namaBerkasBukti(tagihan.bukti_transfer_url, tagihan.nomor_kamar, tagihan.periode_bulan)}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-marun hover:underline"
+                    >
+                      <Download className="w-3 h-3" /> Unduh bukti
+                    </a>
+                  )}
                   {tagihan.tanggal_unggah && (
                     <span className="text-[10px] text-cokelat-tua/60 block">
                       Diunggah: {formatTanggal(tagihan.tanggal_unggah)}
@@ -434,6 +456,13 @@ export const VerifikasiPembayaran = () => {
               alt="Bukti Transfer Penuh"
               className="w-full max-h-[85vh] object-contain rounded-xl"
             />
+            <a
+              href={tautanUnduh(modalFoto, namaBerkasBukti(modalFoto))}
+              download={namaBerkasBukti(modalFoto)}
+              className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/60 text-white text-xs font-semibold hover:bg-black transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" /> Unduh
+            </a>
           </div>
         </div>
       )}
