@@ -1,4 +1,6 @@
-"""Jalankan dari folder data-science/:   streamlit run dashboard/app.py
+"""Dasbor Kos Putri Alhamra v1 (Streamlit). DATA DUMMY.
+
+Jalankan dari folder data-science/:   streamlit run dashboard/app.py
 Membaca: data_wrangled/, temuan.csv, model/ (hasil 02_wrangling, 03_eda, 04_model).
 """
 import io
@@ -73,7 +75,11 @@ if len(rentang) != 2:
 awal, akhir = rentang
 semua_tipe = sorted(D['kamar'].tipe.unique())
 tipe = st.sidebar.multiselect('Tipe kamar', semua_tipe, default=semua_tipe)
-st.sidebar.caption('Pengeluaran tidak terhubung ke tipe kamar, jadi tidak ikut tersaring.')
+JENIS = ['Pemasukan', 'Pengeluaran']
+pilih_jenis = st.sidebar.multiselect('Jenis transaksi', JENIS, default=JENIS)
+jenis = [j for j in JENIS if j in pilih_jenis]
+st.sidebar.caption('Pengeluaran tidak terhubung ke tipe kamar, jadi tidak ikut tersaring. '
+                   'Jenis transaksi memengaruhi halaman Ringkasan (kartu keuangan) dan Keuangan.')
 
 
 def saring(df, kolom):
@@ -101,11 +107,20 @@ st.caption(f'⚠️ Data dummy untuk pengembangan, bukan kondisi kos sebenarnya.
 risiko = muat_csv(MODEL / 'skor_risiko_penghuni_aktif.csv')
 
 if halaman == 'Ringkasan':
-    a, b, c, e = st.columns(4)
-    a.metric('Pemasukan', rp(masuk.jumlah.sum()))
-    b.metric('Pengeluaran', rp(keluar.jumlah.sum()))
-    c.metric('Saldo bersih', rp(masuk.jumlah.sum() - keluar.jumlah.sum()))
-    e.metric('Tagihan belum lunas', f'{len(belum)}', rp(belum.jumlah.sum()), delta_color='off')
+    kartu = []
+    if 'Pemasukan' in jenis:
+        kartu.append(('Pemasukan', rp(masuk.jumlah.sum()), None))
+    if 'Pengeluaran' in jenis:
+        kartu.append(('Pengeluaran', rp(keluar.jumlah.sum()), None))
+    if len(jenis) == 2:
+        kartu.append(('Saldo bersih', rp(masuk.jumlah.sum() - keluar.jumlah.sum()), None))
+    if 'Pemasukan' in jenis:
+        kartu.append(('Tagihan belum lunas', f'{len(belum)}', rp(belum.jumlah.sum())))
+    if kartu:
+        for kolom, (judul, nilai, delta) in zip(st.columns(len(kartu)), kartu):
+            kolom.metric(judul, nilai, delta, delta_color='off')
+    else:
+        st.info('Pilih minimal satu jenis transaksi pada filter di samping untuk menampilkan kartu keuangan.')
     a, b, c, e = st.columns(4)
     kmr = D['kamar'][D['kamar'].tipe.isin(tipe)]
     terisi = int((kmr.status == 'terisi').sum())
@@ -114,7 +129,7 @@ if halaman == 'Ringkasan':
     c.metric('Pembayaran telat', f'{(masuk.hari_telat > 0).mean():.0%}' if len(masuk) else '-')
     e.metric('Penghuni berisiko tinggi', int((risiko.tingkat_risiko == 'tinggi').sum()) if len(risiko) else '-')
     st.subheader('Temuan dan rekomendasi')
-    temuan = muat_csv(ROOT / 'temuan.csv')
+    temuan = muat_csv(ROOT / 'docs' / 'temuan.csv')
     for _, r in temuan.iterrows():
         with st.expander(f'{r.no}. {r.pertanyaan}', expanded=r.no <= 3):
             st.write(r.temuan)
@@ -123,20 +138,29 @@ if halaman == 'Ringkasan':
     st.caption('Teks temuan dihitung pada seluruh data, tidak mengikuti filter di samping.')
 
 elif halaman == 'Keuangan':
-    f = bulanan()
+    if not jenis:
+        st.info('Pilih minimal satu jenis transaksi pada filter di samping.')
+        st.stop()
+    f = bulanan()[jenis + (['Saldo bersih'] if len(jenis) == 2 else [])]
     if st.radio('Periode grafik', ['12 bulan terakhir', 'Seluruh rentang'], horizontal=True) == '12 bulan terakhir':
         f = f.tail(12)
-    st.subheader('Pemasukan, pengeluaran, dan saldo per bulan (Rp juta)')
+    st.subheader(f'{" dan ".join(j.lower() for j in jenis).capitalize()} per bulan (Rp juta)')
     st.line_chart(f / 1e6)
     kiri, kanan = st.columns(2)
     with kiri:
-        st.subheader('Komposisi pengeluaran')
-        st.bar_chart(keluar.groupby('kategori').jumlah.sum().sort_values() / 1e6, horizontal=True)
+        if 'Pengeluaran' in jenis:
+            st.subheader('Komposisi pengeluaran')
+            st.bar_chart(keluar.groupby('kategori').jumlah.sum().sort_values() / 1e6, horizontal=True)
+        else:
+            st.caption('Komposisi pengeluaran disembunyikan karena jenis transaksi pengeluaran tidak dipilih.')
     with kanan:
-        st.subheader('Tagihan belum lunas')
-        status = st.multiselect('Status', sorted(belum.status.unique()), default=sorted(belum.status.unique()))
-        st.dataframe(belum[belum.status.isin(status)].sort_values('jatuh_tempo')[
-            ['tagihan_id', 'hunian_id', 'tipe', 'periode', 'jumlah', 'jatuh_tempo', 'status']], hide_index=True)
+        if 'Pemasukan' in jenis:
+            st.subheader('Tagihan belum lunas')
+            status = st.multiselect('Status', sorted(belum.status.unique()), default=sorted(belum.status.unique()))
+            st.dataframe(belum[belum.status.isin(status)].sort_values('jatuh_tempo')[
+                ['tagihan_id', 'hunian_id', 'tipe', 'periode', 'jumlah', 'jatuh_tempo', 'status']], hide_index=True)
+        else:
+            st.caption('Tagihan belum lunas disembunyikan karena jenis transaksi pemasukan tidak dipilih.')
 
 elif halaman == 'Operasional':
     kiri, kanan = st.columns(2)
