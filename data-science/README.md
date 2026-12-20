@@ -1,7 +1,7 @@
 # Data Science - Kos Putri Alhamra (Tim A26-CS136)
 
 **Penanggung jawab:** Muhammad Rifqi Fathurrahman (DS308B6Y1251)
-**Versi paket data:** v2.1.1 | **Status:** Minggu 2-3 (wrangling, EDA, model v1, dan dasbor v1 selesai; dasbor belum di-deploy)
+**Versi paket data:** v2.1.1
 
 > **Penting:** semua data di folder ini adalah **data dummy berlabel**. Hanya informasi kos (jumlah kamar, tipe, harga, aturan, bahan FAQ) yang bersumber dari pemilik, Pak Yusuf. Pola, temuan, dan skor model berasal dari aturan yang ditanam saat data dibuat, jadi dibaca sebagai **contoh alur analisis** yang akan divalidasi dengan data asli.
 
@@ -16,21 +16,25 @@ data-science/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
-├── 02_wrangling.ipynb          # data_raw -> data_wrangled (+ validasi + cocokkan dengan kunci jawaban)
-├── 03_eda.ipynb                # data_wrangled -> temuan.csv + figur/
-├── 04_model.ipynb              # dataset prediksi -> model/ + skor penghuni aktif
-├── buat_data_raw.py            # membuat data_raw (dikotori) dari tabel bersih, seed 42
-├── kerangka_dictionary.py      # membuat/menyegarkan data_dictionary.xlsx
-├── data_dictionary.xlsx        # kamus kolom
-├── temuan.csv                  # temuan + rekomendasi untuk dasbor
+├── notebooks/
+│   ├── 02_wrangling.ipynb      # data_raw -> data_wrangled (+ validasi + cocokkan dengan kunci jawaban)
+│   ├── 03_eda.ipynb            # data_wrangled -> docs/temuan.csv + figur/
+│   └── 04_model.ipynb          # dataset prediksi -> model/ + skor penghuni aktif
+├── scripts/
+│   ├── buat_data_raw.py        # membuat data_raw (dikotori) dari tabel bersih, seed 42
+│   ├── kerangka_dictionary.py  # membuat/menyegarkan docs/data_dictionary.xlsx
+│   └── buat_data_halaman_analisis.py  # membuat serah_terima_fs/analisis_temuan.json
+├── docs/
+│   ├── data_dictionary.xlsx    # kamus kolom
+│   └── temuan.csv              # temuan + rekomendasi untuk dasbor
 ├── dashboard/                  # dasbor Streamlit v1 (app.py)
 ├── db_seed/                    # paket data untuk Full-Stack (CSV per tabel + seed.sql)
-├── data_ai/                    # data model dan AE: dataset_prediksi_perpanjangan, hunian_aktif_fitur, laporan_dummy_gabungan, intent_dummy_gabungan
+├── data_ai/                    # data model dan AE
 ├── data_raw/                   # bahan latihan wrangling (sengaja kotor)
 ├── data_clean/                 # kunci jawaban: tabel bersih (hanya untuk evaluasi wrangling)
-├── data_wrangled/              # hasil wrangling (bertipe data benar) + log + hasil validasi
-├── kunci/                      # daftar kotoran yang disuntikkan (untuk evaluasi)
-├── model/                      # model_perpanjangan.joblib, model_info.json, metrik, skor penghuni aktif
+├── data_wrangled/              # hasil wrangling + log + hasil validasi
+├── kunci/                      # daftar kotoran yang disuntikkan
+├── model/                      # model, model_info.json, metrik, skor penghuni aktif
 └── figur/                      # gambar EDA dan model (PNG)
 ```
 
