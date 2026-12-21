@@ -24,6 +24,7 @@ import {
   resetDataKeuanganKeAwal,
 } from '../services/keuanganService';
 import SkeletonLoader from '../../../shared/components/feedback/SkeletonLoader';
+import Paginasi, { usePaginasi } from '../../../shared/components/feedback/Paginasi';
 import KartuBulanan from '../components/KartuBulanan';
 import KartuPengingatTagihan from '../components/KartuPengingatTagihan';
 import { GrafikTren, GrafikKategori } from '../components/GrafikKeuangan';
@@ -144,6 +145,13 @@ export const ManajemenKeuangan = () => {
     }
     return true;
   });
+
+  // Paginasi ledger: 10 transaksi per halaman, kembali ke halaman 1 saat filter berubah
+  const { itemHalaman: transaksiHalamanIni, propsPaginasi } = usePaginasi(
+    transaksiTerfilter,
+    10,
+    [tabJenis, filterKategori, kataKunci]
+  );
 
   return (
     <div className="space-y-8">
@@ -346,7 +354,7 @@ export const ManajemenKeuangan = () => {
                   </td>
                 </tr>
               ) : (
-                transaksiTerfilter.map((trx) => {
+                transaksiHalamanIni.map((trx) => {
                   const adalahPemasukan = trx.jenis_kas === 'pemasukan';
                   return (
                     <tr key={trx.id} className="hover:bg-latar/50 transition-colors">
@@ -378,6 +386,7 @@ export const ManajemenKeuangan = () => {
             </tbody>
           </table>
         </div>
+        <Paginasi {...propsPaginasi} />
       </div>
 
       {/* Modal Pencatatan Pengeluaran Operasional */}
